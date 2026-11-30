@@ -673,7 +673,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">Majid Al-Rumaimi — IT Engineer &amp; Programmer</div></span></button></div></section>
   <div class="credit">تصميم وبرمجة: م. ماجد الرميمي · <span class="en" dir="ltr">Designed &amp; developed by Eng. Majid Al-Rumaimi</span></div>`};
-const APP_VER="3.7";
+const APP_VER="3.8";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. Majid Al-Rumaimi</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1828,6 +1828,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.8","منصة الشركاء والتجار: زر «هل تريد أن تصبح شريكًا؟» في الكتالوج، بوابة خاصة لكل تاجر يضيف منها منتجاته ويرى مبيعاته ومستحقاته، اعتماد المنتجات، استلام البضاعة بالأمانة بسندات، الشحن مع شركات النقل ورقم التتبع، كشف حساب لكل تاجر (عمولة أو سعر التاجر) وتسوية المستحقات، والمستثمرون بنسبة من صافي الربح وكشوفهم الشهرية."],
  ["3.7","كتالوج مستقل لكل شركة على نفس الخادم: لكل شركة رابطها ومنتجاتها وألوانها وطلباتها وزوارها، و«كل الشركات» يعرض الجميع معًا. «الزوار الآن»: من يتصفح الكتالوج في هذه اللحظة، ماذا يشاهد، ومن لديه سلة، مع إحصاءات اليوم وآخر 7 أيام ونسبة التحويل والأكثر إضافة للسلة وكلمات البحث. و«مظهر الكتالوج»: اختر ثيم ولون كتالوج الزبائن من التطبيق مع معاينة فاتحة وداكنة."],
  ["3.6","تصميم جديد: 8 ثيمات بوضع فاتح وداكن ولون مخصص وحجم خط وكثافة عرض؛ واجهة كمبيوتر احترافية للماك وويندوز بشريط جانبي وبحث سريع ⌘K واختصارات؛ مدير ملفات بالسحب والإفلات والتحديد المتعدد والمعاينة؛ مزامنة Drive هادئة لا تظهر إلا عند وجود مشكلة؛ وزر طباعة سريع بجانب كل طلب زبون (A4 أو إيصال 80mm)."],
  ["3.5","المنتجات في Excel وNumbers: ملف واحد بالصور والباركود والأسعار والتكلفة، يُعدَّل خارج التطبيق ويُعاد استيراده مع مراجعة كل تغيير، وحماية تعديلات التطبيق الأحدث، وجرد رسمي، والتراجع عن آخر استيراد. واستيراد صور الأصناف من ملفات الموردين."],
@@ -1964,12 +1965,77 @@ function _live(p) {
   return _json({ ok: true, v: 3, now: now, live: out, today: _statsFor(bizs, _day(now)), days: days });
 }
 
+/* ---------- منصة الشركاء: طلبات الانضمام، بوابة التاجر، منتجات التجار (الإصدار 4 من الخادم) ---------- */
+function _shN(name, head) {
+  const pr = _props(); let ss = null; const ssId = pr.getProperty("SS");
+  if (ssId) { try { ss = SpreadsheetApp.openById(ssId); } catch (e) {} }
+  if (!ss) { _sheet(); ss = SpreadsheetApp.openById(pr.getProperty("SS")); }
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); }
+  return sh;
+}
+function _rows(sh, col, since, lim) {
+  const n = sh.getLastRow(); if (n < 2) return [];
+  const from = Math.max(2, n - (lim || 800) + 1); const out = [];
+  sh.getRange(from, col, n - from + 1, 1).getValues().forEach(function (r) { try { const o = JSON.parse(r[0]); if ((o.ts || 0) > since) out.push(o); } catch (x) {} });
+  return out;
+}
+function _rate(key, max, sec) { const c = CacheService.getScriptCache(); const n = +(c.get(key) || 0); if (n >= max) return false; c.put(key, String(n + 1), sec); return true; }
+function _apply(a) {
+  const type = a.type === "investor" ? "investor" : "merchant";
+  const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
+  if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
+  if (!_rate("ap_" + phone, 3, 3600)) return _json({ ok: false, error: "rate" });
+  const rec = { id: Utilities.getUuid(), ts: Date.now(), type: type, biz: _clean(a.biz, 40), name: name, phone: phone, email: _clean(a.email, 80), city: _clean(a.city, 60),
+    brand: _clean(a.brand, 80), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar" };
+  _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
+    .appendRow([new Date(), type === "investor" ? "مستثمر" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
+  try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
+    if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام تاجر — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
+  return _json({ ok: true });
+}
+function _mget(token) { token = _clean(token, 40); if (!token) return null; try { return JSON.parse(_props().getProperty("M_" + token) || "null"); } catch (e) { return null; } }
+function _mreg(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const pr = _props(); let old = []; try { old = JSON.parse(pr.getProperty("MLIST") || "[]"); } catch (e) {}
+  const now = []; (b.merchants || []).slice(0, 300).forEach(function (m) {
+    const t = _clean(m.token, 40); if (t.length < 16) return; now.push(t);
+    const prev = _mget(t) || {}; const s = JSON.stringify({ name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
+      st: m.st || {}, items: (m.items || []).slice(0, 80), pays: (m.pays || []).slice(0, 12), pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() });
+    pr.setProperty("M_" + t, s.length > 8800 ? JSON.stringify({ name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model, rate: +m.rate || 0, st: m.st || {}, items: (m.items || []).slice(0, 25), pays: [], pend: [], at: Date.now() }) : s);
+  });
+  old.forEach(function (t) { if (now.indexOf(t) < 0) pr.deleteProperty("M_" + t); });
+  pr.setProperty("MLIST", JSON.stringify(now));
+  return _json({ ok: true, n: now.length });
+}
+function _msub(b) {
+  const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
+  if (!_rate("ms_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
+  const p = b.prod || {}; const name = _clean(p.name, 100); if (!name) return _json({ ok: false, error: "name" });
+  const img = String(p.img || ""); let imgId = "";
+  if (img) { if (img.length > 420000 || img.indexOf("data:image/") !== 0) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); }
+  const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
+    unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), imgId: imgId };
+  _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
+  const pr = _props(); const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, name: name, price: rec.price, qty: rec.qty }]).slice(-30); const s = JSON.stringify(cur); if (s.length < 8800) pr.setProperty("M_" + t, s);
+  return _json({ ok: true, id: rec.id });
+}
+function _msubs(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const out = _rows(_shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]), 8, +p.since || 0, 400).slice(0, 30);
+  out.forEach(function (r) { if (r.imgId) { try { r.img = DriveApp.getFileById(r.imgId).getBlob().getDataAsString(); } catch (e) {} } });
+  return _json({ ok: true, subs: out });
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.action === "catalog") return _json({ ok: true, catalog: _catalog(_clean(p.b, 40)) });
     if (p.action === "live") return _live(p);
-    if (p.action === "ping") return _json({ ok: true, v: 3, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
+    if (p.action === "msubs") return _msubs(p);
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); return _json({ ok: true, m: m }); }
+    if (p.action === "ping") return _json({ ok: true, v: 4, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -1994,9 +2060,12 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 3 });
+      return _json({ ok: true, at: Date.now(), v: 4 });
     }
     if (b.action === "hb") return _hb(b);
+    if (b.action === "apply") return _apply(b.app || {});
+    if (b.action === "msub") return _msub(b);
+    if (b.action === "mreg") return _mreg(b);
     if (b.action === "order") return _order(b.order || {});
     return _json({ ok: false, error: "action" });
   } catch (err) { return _json({ ok: false, error: String(err) }); }
@@ -4056,6 +4125,243 @@ Object.assign(ACT2,{mcOpen:async ds=>{S.local.co=ds.id;await saveLocal();render(
  mcRetry:async()=>{const v=await srvVer();if(v>=3){closeModal();toast("تم تحديث الخادم ✓ — جارٍ النشر…");await save();publishCatalog(false)}else toast("ما زال الخادم بالإصدار القديم. تأكد من Deploy ← Manage deployments ← Edit ← New version.",5000)}});
 document.head.insertAdjacentHTML("beforeend",`<style>.mc-list{display:flex;flex-direction:column}.mc-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}.mc-row:last-child{border:0}.mc-row .main{flex:1 1 180px;min-width:0}.mc-row .t{font-weight:600}.mc-row .s{font-size:12.5px;color:var(--muted)}
 .mc-sw{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:700;font-family:var(--f-display);flex-shrink:0}.mc-tag{font-weight:500}</style>`);
+
+/* ---------- K. Partners platform: merchants on consignment, investors, shipping, settlements ---------- */
+["merchants","investors","mpay","ipay","mintake","shipments","carriers","preqs","msubs"].forEach(c=>{if(!COLL.includes(c))COLL.push(c)});
+{const _e=emptyDB;emptyDB=function(){const d=_e.apply(this,arguments);COLL.forEach(c=>{if(!Array.isArray(d[c]))d[c]=[]});return d}}
+function mkEnsure(){if(S.db)COLL.forEach(c=>{if(!Array.isArray(S.db[c]))S.db[c]=[]})}
+["مستحقات التجار","أرباح المستثمرين","شحن وتوصيل"].forEach(c=>{if(!OUT_CATS.includes(c))OUT_CATS.splice(OUT_CATS.length-1,0,c)});
+const MKI={hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.6-2.2L4.2 16a1.6 1.6 0 0 1 2.4-2.1L8 15.5"/></svg>',
+ truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+ coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>'};
+SRAIL.splice(SRAIL.findIndex(x=>x[0]==="s-pur")+1,0,["s-mk","الشركاء والتجار",MKI.hand]);
+try{SB_S.find(g=>g[0]==="المخزون")[1].push("s-mk")}catch(e){}
+const MSHIP={me:"على المتجر",merchant:"تُخصم من حصة التاجر",split:"مناصفة حسب النسبة"};
+const SHST=[["ready","جاهز للشحن","info"],["shipped","مع شركة النقل","warn"],["delivered","تم التسليم","ok"],["returned","مرتجع","bad"]];
+const shSt=k=>SHST.find(x=>x[0]===k)||SHST[0];
+const mkOk=r=>!scopeCo()||!r.companyId||r.companyId===scopeCo();
+const mById=id=>(S.db.merchants||[]).find(m=>m.id===id);
+const iById=id=>(S.db.investors||[]).find(m=>m.id===id);
+const mkName=m=>m?(m.brand||m.name):"";
+const mkTok=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("");
+const mkPortal=m=>webLinkFor(m.companyId||(wcfg().biz))+(webLinkFor(m.companyId||wcfg().biz).includes("?")?"&":"?")+"m="+m.token;
+/* ---- snapshot the merchant share on every sale line, at the moment of sale ---- */
+function mkAnnot(s){const items=s.items||[];const t=saleTot(s);const df=t.sub>0?t.disc/t.sub:0;const vf=s.vatInc?1+(+s.vatRate||0)/100:1;
+ items.forEach(it=>{if(it.mid!==undefined)return;const p=it.productId&&prodById(it.productId);const m=p&&p.merchantId&&mById(p.merchantId);if(!m){it.mid="";return}
+  const f=+it.f||1;it.mid=m.id;it.mm=m.model||"commission";it.mr=+m.rate||0;it.ms=m.model==="price"?r3((+p.mPrice||0)*f):r3((+it.price||0)*(1-df)/vf*(1-(+m.rate||0)/100))})}
+{const _u=upsert;upsert=function(coll,rec){try{if(S.db&&!Array.isArray(S.db[coll]))S.db[coll]=[];if(coll==="sales"&&rec&&Array.isArray(rec.items))mkAnnot(rec);if(["merchants","products","sales","mpay","mintake","shipments","msubs","returns"].includes(coll))S.mkDirty=1}catch(e){}return _u.apply(this,arguments)}}
+/* ---- ledger: sales shares − returns − shipping deductions − payouts ---- */
+function saleOfShip(sh){if(sh.saleId)return S.db.sales.find(s=>s.id===sh.saleId);const o=sh.orderId&&S.db.orders.find(x=>x.id===sh.orderId);return o&&o.saleId?S.db.sales.find(s=>s.id===o.saleId):null}
+function mkLedger(m){const L=[];const retDate=n=>{const r=(S.db.returns||[]).find(x=>x.number===n);return r?r.date:""};
+ S.db.sales.forEach(s=>{if(s.cancelled)return;(s.items||[]).forEach((it,k)=>{if(it.mid!==m.id)return;const q=+it.qty||0;
+  L.push({d:s.date,t:"sale",ref:s.number,sid:s.id,txt:`${it.name} × ${q}`,q,amt:r3(it.ms*q),gross:r3(q*(+it.price||0))});
+  (s.ret||[]).filter(r=>String(r.k)===String(k)).forEach(r=>L.push({d:retDate(r.cn)||s.date,t:"ret",ref:r.cn||s.number,txt:`مرتجع ${it.name} × ${r.qty}`,q:-(+r.qty||0),amt:-r3(it.ms*(+r.qty||0)),gross:-r3((+r.qty||0)*(+it.price||0))}))})});
+ (S.db.shipments||[]).forEach(sh=>{if(!(+sh.cost>0)||sh.status==="returned"&&!sh.chargeRet)return;const s=saleOfShip(sh);if(!s||s.cancelled)return;const goods=(s.items||[]).filter(i=>i.productId).reduce((a,i)=>a+i.qty*i.price,0);const mv=(s.items||[]).filter(i=>i.mid===m.id).reduce((a,i)=>a+i.qty*i.price,0);if(!goods||!mv)return;
+  const part=+sh.cost*mv/goods;const pol=sh.pol||m.ship||"me";const ded=pol==="merchant"?part:pol==="split"?part*(+m.shipPct||50)/100:0;if(ded>0.0005)L.push({d:sh.date,t:"ship",ref:sh.tracking||s.number,txt:`شحن ${sh.carrier||""} — ${s.number}`,amt:-r3(ded)})});
+ (S.db.mpay||[]).filter(p=>p.merchantId===m.id).forEach(p=>L.push({d:p.date,t:p.kind==="adj"?"adj":"pay",ref:p.kind==="adj"?"تسوية":"دفعة",txt:p.note||(p.kind==="adj"?"تسوية يدوية":`دفعة ${PMETH[p.method]||""}`),amt:p.kind==="adj"?r3(+p.amount):-r3(+p.amount),pid:p.id}));
+ L.sort((a,b)=>String(a.d).localeCompare(String(b.d))||((a.t==="pay")-(b.t==="pay")));let bal=0;L.forEach(x=>{bal=r3(bal+x.amt);x.bal=bal});return L}
+function mkSum(m,a,b){const L=mkLedger(m);const inR=x=>(!a||x.d>=a)&&(!b||x.d<=b);const s={due:0,paid:0,share:0,gross:0,units:0,ship:0,profit:0};
+ L.forEach(x=>{s.due=r3(s.due+x.amt);if(!inR(x))return;if(x.t==="sale"||x.t==="ret"){s.share=r3(s.share+x.amt);s.gross=r3(s.gross+x.gross);s.units+=x.q}if(x.t==="ship")s.ship=r3(s.ship-x.amt);if(x.t==="pay")s.paid=r3(s.paid-x.amt)});
+ const vf=1+vatR()/100;s.profit=r3((sset().vatInc!==false?s.gross/vf:s.gross)-s.share);s.stock=S.db.products.filter(p=>p.merchantId===m.id).reduce((t,p)=>t+(+p.stock||0),0);return s}
+/* ---- investors: profit of the company for a month ---- */
+function mkProfit(co,a,b){let inc=0,exp=0;S.db.tx.forEach(t=>{if(t.companyId!==co||t.date<a||t.date>b)return;if(t.kind==="in")inc+=+t.amount;else if(t.kind==="out"&&!["أرباح المستثمرين","مستحقات التجار"].includes(t.category))exp+=+t.amount});
+ let acc=0;(S.db.merchants||[]).filter(m=>m.companyId===co).forEach(m=>mkLedger(m).forEach(x=>{if(x.d>=a&&x.d<=b&&(x.t==="sale"||x.t==="ret"||x.t==="ship"))acc+=x.amt}));
+ return{inc:r3(inc),exp:r3(exp),acc:r3(acc),net:r3(inc-exp-acc)}}
+function invMonths(v){const out=[];const st=(v.start||today()).slice(0,7);const d=new Date();for(let i=0;i<24;i++){const m=new Date(d.getFullYear(),d.getMonth()-i,1);const k=ymd(m).slice(0,7);if(k<st)break;out.push(k)}return out}
+function invRow(v,ym){const a=ym+"-01",e=new Date(+ym.slice(0,4),+ym.slice(5,7),0);const b=ymd(e);const p=mkProfit(v.companyId,a,b);const share=r3(Math.max(0,p.net)*(+v.pct||0)/100);const paid=r3((S.db.ipay||[]).filter(x=>x.investorId===v.id&&x.period===ym).reduce((t,x)=>t+ +x.amount,0));return{ym,...p,share,paid,due:r3(share-paid)}}
+const ymName=ym=>new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).toLocaleDateString("ar-OM",{month:"long",year:"numeric"});
+/* ---------- the page ---------- */
+const MKT=[["ov","نظرة عامة"],["req","طلبات الانضمام"],["sub","منتجات بانتظار الموافقة"],["mer","التجار"],["ship","الشحن"],["inv","المستثمرون"]];
+VIEWS["s-mk"]=()=>{mkEnsure();const tab=S.f.mk||"ov";const ms=(S.db.merchants||[]).filter(mkOk),ivs=(S.db.investors||[]).filter(mkOk);const reqs=(S.db.preqs||[]).filter(r=>r.status==="new"&&(!scopeCo()||!r.biz||r.biz===scopeCo()));const subs=(S.db.msubs||[]).filter(r=>r.status==="new"&&(!scopeCo()||(mById(r.merchantId)||{}).companyId===scopeCo()));
+ const cnt={req:reqs.length,sub:subs.length};const sv=+(wcfg().sv||0);
+ return`${sHead("الشركاء والتجار","تجار يعرضون منتجاتهم في متجرك بإدارتك: تستلم البضاعة، تبيع وتشحن، وتوزّع الأرباح بكشوف حساب واضحة — ومستثمرون يشاركونك صافي الربح.",`<button class="btn" data-act="mkFetch">${I.refresh} تحديث</button><button class="btn" data-act="mkNewInv">${MKI.coin} مستثمر</button><button class="btn primary" data-act="mkNewMer">${I.plus} تاجر</button>`)}
+ ${webOn()&&sv<4?`<section class="panel mk-up">${srvUpdHTML("لتفعيل زر «هل تريد أن تصبح شريكًا؟» في الكتالوج وبوابة التاجر (يضيف منها منتجاته ويرى مبيعاته وأرباحه)، يحتاج خادم الطلبات تحديث الكود مرة واحدة. يمكنك استخدام بقية الأقسام الآن.")}<div class="row-end"><span class="sp"></span><button class="btn" data-act="mcRetry2">${I.refresh} فحص</button><button class="btn primary" data-act="lvCode">نسخ كود الخادم الجديد</button></div></section>`:""}
+ <div class="chips mk-tabs">${MKT.map(([k,l])=>`<button class="chip${tab===k?" on":""}" data-act="mkTab" data-v="${k}">${l}${cnt[k]?` <b class="mk-n">${cnt[k]}</b>`:""}</button>`).join("")}</div>
+ ${({ov:mkOv,req:mkReqs,sub:mkSubs,mer:mkMers,ship:mkShips,inv:mkInvs}[tab]||mkOv)({ms,ivs,reqs,subs})}`};
+function mkOv({ms,ivs,reqs,subs}){const[a,b]=monthRange(0);const rows=ms.map(m=>({m,s:mkSum(m,a,b)}));const T=k=>r3(rows.reduce((t,x)=>t+(x.s[k]||0),0));const dueAll=T("due");
+ const shipM=r3((S.db.shipments||[]).filter(x=>mkOk(x)&&x.date>=a&&x.date<=b).reduce((t,x)=>t+(+x.cost||0),0));const ym=today().slice(0,7);const invDue=r3(ivs.reduce((t,v)=>t+invRow(v,ym).share,0));
+ const cta=wcfg().partnerCta!==false;
+ return`<div class="grid g4"><div class="stat"><span class="lbl">مبيعات منتجات التجار (الشهر)</span><span class="val num">${M(T("gross"))}</span><span class="muted" style="font-size:12px">${T("units")} قطعة</span></div><div class="stat ok"><span class="lbl">ربحك منها (الشهر)</span><span class="val num">${M(T("profit"))}</span></div><div class="stat warn"><span class="lbl">مستحق للتجار الآن</span><span class="val num">${M(dueAll)}</span></div><div class="stat"><span class="lbl">تكاليف الشحن (الشهر)</span><span class="val num">${M(shipM)}</span></div></div>
+ ${reqs.length||subs.length?`<div class="demo-note" style="border-style:solid">${MKI.hand}<span class="sp">${reqs.length?`<b>${reqs.length}</b> طلب انضمام جديد`:""}${reqs.length&&subs.length?" · ":""}${subs.length?`<b>${subs.length}</b> منتج بانتظار موافقتك`:""}</span>${reqs.length?`<button class="btn sm" data-act="mkTab" data-v="req">مراجعة الطلبات</button>`:""}${subs.length?`<button class="btn sm primary" data-act="mkTab" data-v="sub">مراجعة المنتجات</button>`:""}</div>`:""}
+ <div class="quick"><button data-act="mkIntake">${I.in||I.box}استلام بضاعة</button><button data-act="mkPayAll">${MKI.coin}تسوية المستحقات</button><button data-act="mkShipNew">${MKI.truck}شحنة جديدة</button><button data-act="mkCarriers">${MKI.truck}شركات النقل</button></div>
+ <section class="panel"><h2>${MKI.hand} التجار هذا الشهر</h2>${rows.length?`<div class="tblw"><table class="fin mk-t"><tr class="h"><td>التاجر</td><td>الاتفاق</td><td class="n">قطع</td><td class="n">المبيعات</td><td class="n">ربحك</td><td class="n">المستحق له</td><td></td></tr>${rows.map(({m,s})=>`<tr><td><button class="mk-l" data-act="mkOpen" data-id="${m.id}">${esc(mkName(m))}</button>${m.active===false?` <span class="pill">موقوف</span>`:""}</td><td class="muted" style="font-size:12.5px">${m.model==="price"?"سعر التاجر + هامشك":`عمولة ${+m.rate||0}%`}</td><td class="n">${s.units}</td><td class="n">${money(s.gross)}</td><td class="n" style="color:var(--ok)">${money(s.profit)}</td><td class="n"><b>${money(s.due)}</b></td><td>${s.due>0.0005?`<button class="btn sm" data-act="mkPay" data-id="${m.id}">دفع</button>`:""}</td></tr>`).join("")}</table></div>`:`<div class="empty">لا يوجد تجار بعد. أضف تاجرًا، أو فعّل زر «هل تريد أن تصبح شريكًا؟» في الكتالوج ليصلك طلب الانضمام.</div>`}</section>
+ <div class="grid g2"><section class="panel"><h2>${MKI.coin} المستثمرون — ${ymName(ym)}</h2>${ivs.length?`<div class="list">${ivs.map(v=>{const r=invRow(v,ym);return`<button class="item" data-act="mkInvOpen" data-id="${v.id}"><span class="main"><span class="t">${esc(v.name)}</span><div class="s">${money(+v.amount||0)} ر.ع · ${+v.pct||0}% من صافي الربح</div></span><span class="mini"><b>${M(r.share)}</b></span></button>`}).join("")}</div><div class="muted" style="font-size:12px">حصة هذا الشهر حتى الآن (تقديرية حتى نهاية الشهر). المجموع ${M(invDue)}.</div>`:`<div class="empty">لا يوجد مستثمرون.</div>`}</section>
+ <section class="panel"><h2>${I.globe} زر الشراكة في الكتالوج</h2><p class="muted" style="margin:0 0 8px;font-size:13px">يظهر أسفل كتالوج «${esc(wcfg().storeAr||coName(wcfg().biz)||"")}»: «هل تريد أن تصبح شريكًا؟» مع «انضم كتاجر» و«استثمر معنا». الطلبات تصلك هنا وعلى بريدك.</p>
+  <div class="seg"><button class="${cta?"on":""}" data-act="mkCta" data-v="1">ظاهر</button><button class="${cta?"":"on"}" data-act="mkCta" data-v="0">مخفي</button></div></section></div>`}
+function mkReqs({reqs}){const all=(S.db.preqs||[]).filter(r=>!scopeCo()||!r.biz||r.biz===scopeCo()).sort((a,b)=>(a.status==="new"?0:1)-(b.status==="new"?0:1)||b.ts-a.ts);
+ return all.length?`<div class="mk-cards">${all.map(r=>`<section class="panel mk-req${r.status!=="new"?" done":""}"><div class="row"><span class="pill ${r.type==="investor"?"info":"ok"}">${r.type==="investor"?"مستثمر":"تاجر"}</span><b style="flex:1">${esc(r.name)}${r.brand?` · ${esc(r.brand)}`:""}</b><span class="muted num" style="font-size:12px">${new Date(r.ts).toLocaleDateString("en-GB")}</span></div>
+  <dl class="kv"><dt>الهاتف</dt><dd class="num" style="text-align:right">${esc(r.phone)}</dd>${r.city?`<dt>المدينة</dt><dd>${esc(r.city)}</dd>`:""}${r.category?`<dt>المنتجات</dt><dd>${esc(r.category)}</dd>`:""}${+r.amount?`<dt>المبلغ المقترح</dt><dd>${money(r.amount)} ر.ع</dd>`:""}${r.email?`<dt>البريد</dt><dd>${esc(r.email)}</dd>`:""}${r.link?`<dt>الرابط</dt><dd style="direction:ltr;text-align:right">${esc(r.link)}</dd>`:""}${r.about?`<dt>نبذة</dt><dd>${esc(r.about)}</dd>`:""}</dl>
+  <div class="row-end"><a class="btn sm" href="https://wa.me/${waNum(r.phone)}" target="_blank" rel="noopener">واتساب</a><span class="sp"></span>${r.status==="new"?`<button class="btn sm danger" data-act="mkReqNo" data-id="${r.id}">رفض</button><button class="btn sm primary" data-act="mkReqYes" data-id="${r.id}">موافقة وإنشاء ${r.type==="investor"?"مستثمر":"حساب تاجر"}</button>`:`<span class="pill">${r.status==="approved"?"تمت الموافقة":"مرفوض"}</span>`}</div></section>`).join("")}</div>`:`<div class="empty panel">لا توجد طلبات بعد. تظهر هنا طلبات «انضم كتاجر» و«استثمر معنا» من الكتالوج.</div>`}
+function mkSubs({subs}){return subs.length?`<div class="mk-cards">${subs.map(r=>{const m=mById(r.merchantId);return`<section class="panel mk-sub"><div class="mk-img">${r.img?`<img src="${r.img}" alt="">`:I.img}</div><div class="main"><b>${esc(r.name)}</b>${r.nameEn?`<div class="muted" dir="ltr" style="text-align:right;font-size:12.5px">${esc(r.nameEn)}</div>`:""}
+  <div class="muted" style="font-size:13px">${esc(mkName(m)||"تاجر غير معروف")} · ${m&&m.model==="price"?"يريد استلام":"سعر مقترح"} ${money(r.price)} ر.ع · الكمية ${r.qty||0}${r.category?" · "+esc(r.category):""}</div>${r.desc?`<div style="font-size:13px">${esc(r.desc)}</div>`:""}
+  <div class="row-end"><span class="sp"></span><button class="btn sm danger" data-act="mkSubNo" data-id="${r.id}">رفض</button><button class="btn sm primary" data-act="mkSubYes" data-id="${r.id}">مراجعة واعتماد</button></div></div></section>`}).join("")}</div>`:`<div class="empty panel">لا توجد منتجات بانتظار الموافقة. يضيف التاجر منتجاته من رابط بوابته الخاصة.</div>`}
+function mkMers({ms}){return ms.length?`<section class="panel"><div class="list">${ms.map(m=>{const s=mkSum(m);const n=S.db.products.filter(p=>p.merchantId===m.id).length;return`<button class="item" data-act="mkOpen" data-id="${m.id}"><span class="ico">${MKI.hand}</span><span class="main"><span class="t">${esc(mkName(m))}${m.brand&&m.name!==m.brand?` <span class="muted" style="font-weight:400">· ${esc(m.name)}</span>`:""}${m.active===false?` <span class="pill">موقوف</span>`:""}</span><div class="s">${m.model==="price"?"سعر التاجر + هامشك":`عمولة ${+m.rate||0}%`} · الشحن ${MSHIP[m.ship||"me"]} · ${n} منتج · لديك ${s.stock} قطعة${multiCo()?" · "+esc(coName(m.companyId)):""}</div></span><span class="mini"><b>${M(s.due)}</b><span class="muted" style="font-size:11.5px">مستحق</span></span></button>`}).join("")}</div></section>`:`<div class="empty panel">لا يوجد تجار بعد.</div>`}
+function mkShips(){const f=S.f.mkSh||"open";let l=(S.db.shipments||[]).filter(mkOk);if(f==="open")l=l.filter(x=>x.status==="ready"||x.status==="shipped");l=l.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const ch=(v,lb)=>`<button class="chip${f===v?" on":""}" data-act="mkShF" data-v="${v}">${lb}</button>`;
+ return`<div class="row"><div class="chips">${ch("open","الحالية")}${ch("all","الكل")}</div><span class="sp"></span><button class="btn sm" data-act="mkCarriers">${MKI.truck} شركات النقل</button><button class="btn sm primary" data-act="mkShipNew">${I.plus} شحنة</button></div>
+ <section class="panel">${l.length?`<div class="list">${l.map(x=>{const st=shSt(x.status);const s=saleOfShip(x);const o=x.orderId&&S.db.orders.find(y=>y.id===x.orderId);return`<button class="item" data-act="mkShipEdit" data-id="${x.id}"><span class="ico">${MKI.truck}</span><span class="main"><span class="t">${esc(x.carrier||"شركة نقل")}${x.tracking?` · <span class="num">${esc(x.tracking)}</span>`:""}</span><div class="s">${esc(x.to||(o&&(o.shop||o.name))||(s&&s.customerName)||"")}${o?" · طلب "+esc(o.number):s?" · "+esc(s.number):""} · ${fdate(x.date)}</div></span><span class="mini"><b>${M(+x.cost||0)}</b><span class="pill ${st[2]}">${st[1]}</span></span></button>`}).join("")}</div>`:`<div class="empty">لا توجد شحنات${f==="open"?" حالية":""}. سجّل الشحنة من داخل الطلب أو من «شحنة».</div>`}</section>`}
+function mkInvs({ivs}){const ym=today().slice(0,7);return ivs.length?`<section class="panel"><div class="list">${ivs.map(v=>{const r=invRow(v,ym);const all=invMonths(v).map(k=>invRow(v,k));const due=r3(all.reduce((t,x)=>t+x.due,0));return`<button class="item" data-act="mkInvOpen" data-id="${v.id}"><span class="ico">${MKI.coin}</span><span class="main"><span class="t">${esc(v.name)}${v.active===false?` <span class="pill">منتهٍ</span>`:""}</span><div class="s">${money(+v.amount||0)} ر.ع · ${+v.pct||0}% من صافي ربح ${esc(coName(v.companyId))} · منذ ${fdate(v.start)}</div></span><span class="mini"><b>${M(due)}</b><span class="muted" style="font-size:11.5px">مستحق</span></span></button>`}).join("")}</div></section>`:`<div class="empty panel">لا يوجد مستثمرون بعد.</div>`}
+/* ---------- merchant page ---------- */
+VIEWS["s-mrc"]=()=>{const m=mById(S.f.mrc);if(!m)return VIEWS["s-mk"]();const[a,b]=monthRange(0);const s=mkSum(m),sm=mkSum(m,a,b);const L=mkLedger(m);const ps=S.db.products.filter(p=>p.merchantId===m.id);
+ const sold=id=>S.db.sales.filter(x=>!x.cancelled).reduce((t,x)=>t+(x.items||[]).filter(i=>i.productId===id).reduce((q,i)=>q+(+i.qty||0),0),0);
+ return`${sHead(esc(mkName(m)),`${m.model==="price"?"يستلم التاجر السعر الذي يحدده لكل قطعة، وربحك هو الفرق":`عمولتك ${+m.rate||0}% من سعر البيع`} · الشحن: ${MSHIP[m.ship||"me"]}${m.ship==="split"?` (${+m.shipPct||50}% على التاجر)`:""}${multiCo()?" · "+esc(coName(m.companyId)):""}`,`<button class="btn" data-act="mkEdit" data-id="${m.id}">✎ الاتفاق والبيانات</button><button class="btn" data-act="mkLink" data-id="${m.id}">${I.globe} رابط البوابة</button><button class="btn primary" data-act="mkPay" data-id="${m.id}">${MKI.coin} دفع للتاجر</button>`)}
+ <div class="grid g4"><div class="stat warn"><span class="lbl">المستحق للتاجر</span><span class="val num">${M(s.due)}</span></div><div class="stat"><span class="lbl">مبيعات الشهر</span><span class="val num">${M(sm.gross)}</span><span class="muted" style="font-size:12px">${sm.units} قطعة</span></div><div class="stat ok"><span class="lbl">ربحك (الشهر)</span><span class="val num">${M(sm.profit)}</span></div><div class="stat"><span class="lbl">بضاعته لديك</span><span class="val num">${s.stock}</span><span class="muted" style="font-size:12px">قطعة في ${ps.length} منتج</span></div></div>
+ <div class="row"><button class="btn" data-act="mkIntake" data-id="${m.id}">${I.in||I.box} استلام بضاعة منه</button><button class="btn" data-act="mkIntake" data-id="${m.id}" data-k="out">إرجاع بضاعة له</button><button class="btn" data-act="mkAdj" data-id="${m.id}">± تسوية</button><span class="sp"></span><button class="btn" data-act="mkStmt" data-id="${m.id}">${PRT_IC} طباعة كشف الحساب</button></div>
+ <section class="panel"><h2>${I.box} منتجاته</h2>${ps.length?`<div class="tblw"><table class="fin"><tr class="h"><td>المنتج</td><td class="n">سعر البيع</td><td class="n">${m.model==="price"?"سعر التاجر":"نصيبه للقطعة"}</td><td class="n">لديك</td><td class="n">بيع</td><td></td></tr>${ps.map(p=>{const y=m.model==="price"?+p.mPrice||0:r3((+p.price||0)/(sset().vatInc!==false?1+vatR()/100:1)*(1-(+m.rate||0)/100));return`<tr><td>${esc(p.name)}${p.active===false?` <span class="pill">موقوف</span>`:p.web===false?` <span class="pill">مخفي</span>`:""}</td><td class="n">${money(+p.price||0)}</td><td class="n">${money(y)}</td><td class="n${(+p.stock||0)<=0?" mk-bad":""}">${+p.stock||0}</td><td class="n">${sold(p.id)}</td><td><button class="btn sm ghost" data-act="editProd" data-id="${p.id}">✎</button></td></tr>`}).join("")}</table></div>`:`<div class="empty">لا توجد منتجات. تصلك من بوابة التاجر للموافقة، أو أضفها من «المنتجات» واختر التاجر.</div>`}</section>
+ <section class="panel"><h2>كشف الحساب</h2>${L.length?`<div class="tblw"><table class="fin"><tr class="h"><td>التاريخ</td><td>البيان</td><td class="n">له</td><td class="n">عليه</td><td class="n">الرصيد</td></tr>${L.slice().reverse().slice(0,120).map(x=>`<tr><td class="num" style="white-space:nowrap">${esc(x.d)}</td><td>${esc(x.txt)}${x.ref?` <span class="muted num" style="font-size:12px">${esc(x.ref)}</span>`:""}</td><td class="n">${x.amt>0?money(x.amt):""}</td><td class="n">${x.amt<0?money(-x.amt):""}</td><td class="n"><b>${money(x.bal)}</b></td></tr>`).join("")}</table></div>`:`<div class="empty">لا توجد حركات بعد.</div>`}</section>
+ ${(S.db.mintake||[]).some(x=>x.merchantId===m.id)?`<section class="panel"><h2>سندات الاستلام والإرجاع</h2><div class="list">${(S.db.mintake||[]).filter(x=>x.merchantId===m.id).sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`<button class="item" data-act="mkIntakePrint" data-id="${x.id}"><span class="main"><span class="t">${x.kind==="out"?"إرجاع للتاجر":"استلام من التاجر"} · <span class="num">${esc(x.no||"")}</span></span><div class="s">${fdate(x.date)} · ${x.lines.length} منتج · ${x.lines.reduce((t,l)=>t+(+l.qty||0),0)} قطعة</div></span><span class="mini">${PRT_IC}</span></button>`).join("")}</div></section>`:""}`};
+/* ---------- forms & actions ---------- */
+function mkForm(m,fromReq){m=m||{};const isNew=!m.id;openForm({title:isNew?"تاجر جديد":"الاتفاق وبيانات التاجر",fields:[
+ {type:"row",items:[{k:"name",label:"اسم التاجر",req:1,val:m.name},{k:"brand",label:"اسم المتجر / العلامة",val:m.brand}]},
+ {type:"row",items:[{k:"phone",label:"الهاتف / واتساب",req:1,val:m.phone,im:"tel"},{k:"city",label:"المدينة",val:m.city}]},
+ {k:"companyId",label:"الشركة التي تعرض منتجاته",type:"select",options:coOpts(),val:m.companyId||scopeCo()||wcfg().biz||defCo()},
+ {k:"model",label:"طريقة حساب حصة التاجر",type:"select",options:[["commission","عمولة: تأخذ نسبة من سعر البيع والباقي للتاجر"],["price","سعر التاجر: يحدد ما يستلمه للقطعة وتضيف هامشك"]],val:m.model||"commission"},
+ {type:"row",items:[{k:"rate",label:"نسبة عمولتك %",type:"number",val:m.rate??20},{k:"margin",label:"هامشك المقترح % (لسعر التاجر)",type:"number",val:m.margin??25}]},
+ {type:"row",items:[{k:"ship",label:"تكلفة شركة النقل",type:"select",options:Object.entries(MSHIP),val:m.ship||"me"},{k:"shipPct",label:"نسبة التاجر عند المناصفة %",type:"number",val:m.shipPct??50}]},
+ {k:"bank",label:"طريقة الدفع للتاجر (اختياري)",val:m.bank,ph:"مثال: تحويل — بنك مسقط"},
+ {k:"active",label:"الحالة",type:"select",options:[["1","نشط"],["0","موقوف (تُخفى منتجاته من الكتالوج وتُغلق البوابة)"]],val:m.active===false?"0":"1"},
+ {k:"note",label:"ملاحظات الاتفاق",type:"textarea",val:m.note,ph:"مدة الاتفاق، مواعيد التسوية، شروط الإرجاع…"}],
+ onSave:async v=>{v.rate=+v.rate||0;v.margin=+v.margin||0;v.shipPct=+v.shipPct||0;v.active=v.active!=="0";const rec=upsert("merchants",{...m,...v,id:m.id||uid(),token:m.token||mkTok(),created:m.created||today(),appId:m.appId||(fromReq&&fromReq.id)||""});
+  if(fromReq){fromReq.status="approved";fromReq.decided=today();upsert("preqs",fromReq)}
+  if(m.id&&m.active!==false&&!v.active)S.db.products.filter(p=>p.merchantId===m.id&&p.web!==false).forEach(p=>upsert("products",{...p,web:false,mHid:1}));
+  if(m.id&&m.active===false&&v.active)S.db.products.filter(p=>p.merchantId===m.id&&p.mHid).forEach(p=>{const q={...p,web:true};delete q.mHid;upsert("products",q)});
+  await save();closeModal();S.f.mrc=rec.id;go("s-mrc");render();mkPortalSync(true);if(isNew)setTimeout(()=>mkLinkUI(rec.id,true),300)}})}
+function mkLinkUI(id,welcome){const m=mById(id);if(!m)return;if(!webOn())return toast("أكمل إعداد الكتالوج أولًا ليعمل رابط البوابة");const link=mkPortal(m);
+ const msg=`مرحبًا ${m.name}،\n${welcome?"تمت الموافقة على انضمامك كتاجر في "+(wcfg().storeAr||coName(m.companyId))+" 🎉\n\n":""}هذا رابط بوابتك الخاصة — أضف منه منتجاتك وصورها، وتابع مبيعاتك ومستحقاتك:\n${link}\n\nالاتفاق: ${m.model==="price"?"تستلم السعر الذي تحدده لكل قطعة مباعة.":"عمولة المتجر "+(+m.rate||0)+"% من سعر البيع والباقي لك."}\nاحتفظ بالرابط ولا تشاركه.`;
+ S.mkMsg=msg;modal(`<h2>${I.globe} رابط بوابة ${esc(mkName(m))}</h2><p class="muted" style="margin:0;font-size:13px">رابط خاص بهذا التاجر وحده. منه يضيف منتجاته للمراجعة ويرى مبيعاته ومستحقاته ودفعاته.</p><div class="muted num" style="font-size:12px;overflow-wrap:anywhere;text-align:left;direction:ltr">${esc(link)}</div>
+ <textarea id="mk_msg" style="width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)">${esc(msg)}</textarea>
+ <div class="row-end"><button class="btn ghost" data-act="close">إغلاق</button><span class="sp"></span><button class="btn" data-act="mkLinkCopy">نسخ الرابط</button><button class="btn primary" data-act="mkLinkWa" data-id="${m.id}">إرسال واتساب</button></div>`)}
+function invForm(v,fromReq){v=v||{};openForm({title:v.id?"بيانات المستثمر":"مستثمر جديد",fields:[{type:"row",items:[{k:"name",label:"الاسم",req:1,val:v.name},{k:"phone",label:"الهاتف",val:v.phone,im:"tel"}]},
+ {k:"companyId",label:"يستثمر في",type:"select",options:coOpts(),val:v.companyId||scopeCo()||defCo()},
+ {type:"row",items:[{k:"amount",label:"مبلغ الاستثمار (ر.ع)",type:"number",req:1,val:v.amount},{k:"pct",label:"نسبته من صافي الربح %",type:"number",req:1,val:v.pct}]},
+ {type:"row",items:[{k:"start",label:"تاريخ البداية",type:"date",val:v.start||today()},{k:"active",label:"الحالة",type:"select",options:[["1","مستمر"],["0","منتهٍ"]],val:v.active===false?"0":"1"}]},
+ {k:"rec",label:"تسجيل مبلغ الاستثمار في المالية كدخل؟",type:"select",options:[["0","لا"],["1","نعم — تسجيله كحركة دخل «رأس مال مستثمر»"]],val:"0"},
+ {k:"note",label:"شروط الاتفاق",type:"textarea",val:v.note,ph:"المدة، موعد توزيع الأرباح، طريقة الانسحاب…"}],
+ onSave:async x=>{const rec=upsert("investors",{...v,...x,amount:r3(+x.amount),pct:+x.pct||0,active:x.active!=="0",id:v.id||uid(),appId:v.appId||(fromReq&&fromReq.id)||""});delete rec.rec;
+  if(x.rec==="1"&&!v.capTx){const t=upsert("tx",{id:uid(),companyId:rec.companyId,projectId:"",kind:"in",category:(IN_CATS.includes("رأس مال")?"رأس مال":IN_CATS[IN_CATS.length-1]),amount:rec.amount,date:rec.start||today(),note:"رأس مال مستثمر — "+rec.name,files:[]});rec.capTx=t.id;upsert("investors",rec)}
+  if(fromReq){fromReq.status="approved";fromReq.decided=today();upsert("preqs",fromReq)}await save();closeModal();S.f.mk="inv";render();invOpen(rec.id)}})}
+function invOpen(id){const v=iById(id);if(!v)return;const rows=invMonths(v).map(k=>invRow(v,k));const due=r3(rows.reduce((t,x)=>t+x.due,0));
+ modal(`<div class="row"><h2 style="flex:1">${MKI.coin} ${esc(v.name)}</h2><span class="pill">${+v.pct||0}% من صافي الربح</span></div><dl class="kv"><dt>الاستثمار</dt><dd>${money(+v.amount||0)} ر.ع في ${esc(coName(v.companyId))}</dd><dt>منذ</dt><dd>${fdate(v.start)}</dd>${v.note?`<dt>الاتفاق</dt><dd>${esc(v.note)}</dd>`:""}</dl>
+ <div class="tblw"><table class="fin"><tr class="h"><td>الشهر</td><td class="n">صافي الربح</td><td class="n">حصته</td><td class="n">دُفع</td><td class="n">المتبقي</td><td></td></tr>${rows.map(r=>`<tr><td>${ymName(r.ym)}</td><td class="n" title="دخل ${money(r.inc)} − مصاريف ${money(r.exp)} − حصص التجار ${money(r.acc)}">${money(r.net)}</td><td class="n">${money(r.share)}</td><td class="n">${money(r.paid)}</td><td class="n"><b>${money(r.due)}</b></td><td>${r.due>0.0005?`<button class="btn sm" data-act="mkInvPay" data-id="${v.id}" data-ym="${r.ym}">دفع</button>`:""}</td></tr>`).join("")}<tr class="g"><td>المستحق</td><td></td><td></td><td></td><td class="n">${money(due)}</td><td></td></tr></table></div>
+ <div class="muted" style="font-size:12px">صافي الربح = الدخل − المصاريف (عدا توزيعات المستثمرين ومدفوعات التجار) − حصص التجار المستحقة. الشهر الحالي تقديري حتى نهايته.</div>
+ <div class="row-end"><button class="btn" data-act="mkInvEdit" data-id="${v.id}">✎ تعديل</button><span class="sp"></span><button class="btn" data-act="mkInvStmt" data-id="${v.id}">${PRT_IC} طباعة الكشف</button><button class="btn primary" data-act="close">تم</button></div>`,true)}
+function payForm(m,amt){const s=mkSum(m);openForm({title:"دفع مستحقات "+mkName(m),fields:[{type:"html",html:`<div class="demo-note" style="border-style:solid">${MKI.coin}<span class="sp">المستحق الآن: <b>${M(s.due)}</b>${m.bank?` · ${esc(m.bank)}`:""}</span></div>`},
+ {type:"row",items:[{k:"amount",label:"المبلغ (ر.ع)",type:"number",req:1,val:amt??(s.due>0?s.due:"")},{k:"date",label:"التاريخ",type:"date",val:today()}]},
+ {k:"method",label:"طريقة الدفع",type:"select",options:[["transfer","تحويل بنكي"],["cash","نقدًا"]],val:"transfer"},...(S.db.accounts.length?[{k:"accountId",label:"من حساب",type:"select",options:accOpts(),val:defAcc(m.companyId)}]:[]),{k:"note",label:"ملاحظة",val:"",ph:"مثال: مستحقات نوفمبر"}],
+ onSave:async v=>{const a=r3(+v.amount);if(!(a>0))return toast("أدخل مبلغًا صحيحًا");const tx=upsert("tx",{id:uid(),companyId:m.companyId,projectId:"",kind:"out",category:"مستحقات التجار",amount:a,date:v.date||today(),accountId:v.accountId||"",note:"مستحقات التاجر "+mkName(m)+(v.note?" — "+v.note:""),files:[]});
+  upsert("mpay",{id:uid(),merchantId:m.id,companyId:m.companyId,kind:"pay",amount:a,date:v.date||today(),method:v.method,note:v.note||"",txId:tx.id});await save();closeModal();render();toast(`تم تسجيل دفعة ${M(a)} لـ ${mkName(m)}`);mkPortalSync(true)}})}
+function mkIntakeUI(mid,kind){const ms=(S.db.merchants||[]).filter(mkOk);const m=mById(mid)||ms[0];if(!m)return toast("أضف تاجرًا أولًا");const out=kind==="out";const ps=S.db.products.filter(p=>p.merchantId===m.id);
+ S.mkIn={mid:m.id,kind:out?"out":"in"};
+ modal(`<h2>${out?"إرجاع بضاعة للتاجر":"استلام بضاعة من التاجر"}</h2><div class="fld"><label>التاجر</label><select id="mk_im">${ms.map(x=>`<option value="${x.id}"${x.id===m.id?" selected":""}>${esc(mkName(x))}</option>`).join("")}</select></div>
+ ${ps.length?`<div class="tblw"><table class="fin"><tr class="h"><td>المنتج</td><td class="n">لديك الآن</td><td class="n">${out?"الكمية المرتجعة":"الكمية المستلمة"}</td></tr>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${+p.stock||0}</td><td class="n"><input class="mk-q" data-id="${p.id}" type="number" min="0" step="1" inputmode="numeric" style="width:84px;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);text-align:center"></td></tr>`).join("")}</table></div>`:`<div class="empty">لا توجد منتجات لهذا التاجر بعد. اعتمد منتجاته أولًا من «منتجات بانتظار الموافقة».</div>`}
+ <div class="fld"><label>ملاحظة</label><input id="mk_inote" placeholder="${out?"سبب الإرجاع":"حالة البضاعة، اسم المستلم…"}"></div>
+ <div class="row-end"><button class="btn ghost" data-act="close">إلغاء</button><span class="sp"></span><button class="btn primary" data-act="mkIntakeGo"${ps.length?"":" disabled"}>حفظ وطباعة السند</button></div>`,true)}
+async function mkIntakeGo(){const m=mById($("#mk_im").value);const lines=[...document.querySelectorAll(".mk-q")].map(i=>({productId:i.dataset.id,qty:Math.floor(+i.value||0)})).filter(l=>l.qty>0).map(l=>({...l,name:(prodById(l.productId)||{}).name||""}));
+ if(!lines.length)return toast("اكتب الكميات أولًا");const out=S.mkIn.kind==="out";
+ for(const l of lines){const p=prodById(l.productId);if(!p)continue;if(out&&(+p.stock||0)<l.qty)return toast(`الكمية المرتجعة من «${p.name}» أكبر من الموجود`)}
+ lines.forEach(l=>{const p=prodById(l.productId);upsert("products",{...p,stock:r3((+p.stock||0)+(out?-l.qty:l.qty))})});
+ const no=(out?"MR-":"MI-")+today().replace(/-/g,"").slice(2)+"-"+String((S.db.mintake||[]).filter(x=>x.date===today()).length+1).padStart(2,"0");
+ const rec=upsert("mintake",{id:uid(),no,merchantId:m.id,companyId:m.companyId,kind:out?"out":"in",date:today(),lines,note:($("#mk_inote")||{}).value||"",by:devName()});await save();closeModal();render();mkPortalSync(true);mkIntakePrint(rec.id)}
+async function mkPrint(title,body){const c=S.db.companies.find(x=>x.id===(S.mkPCo||wcfg().biz))||{};let lg="";try{lg=await logoURL(c)}catch(e){}
+ const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:12mm}${PRT_CSS}</style></head><body><div class="doc a4"><div class="hd">${lg?`<img class="lg" src="${lg}" alt="">`:""}<div class="co"><b>${esc(c.name||"")}</b>${c.phone?`<span>${esc(c.phone)}</span>`:""}</div><div class="tt"><b>${esc(title)}</b></div></div>${body}<div class="ft">طُبع ${new Date().toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"})} · إدارة أعمالي</div></div></body></html>`;
+ document.querySelectorAll("iframe.prtf").forEach(x=>x.remove());const f=document.createElement("iframe");f.className="prtf";f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(html);d.close();
+ setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast("تعذرت الطباعة من هذا المتصفح")}setTimeout(()=>f.remove(),60000)},250)}
+function mkIntakePrint(id){const x=(S.db.mintake||[]).find(y=>y.id===id);if(!x)return;const m=mById(x.merchantId)||{};S.mkPCo=x.companyId;
+ mkPrint(x.kind==="out"?"سند إرجاع بضاعة للتاجر":"سند استلام بضاعة من التاجر",`<div class="meta"><div><span>التاجر</span><b>${esc(mkName(m))}</b><i class="num">${esc(m.phone||"")}</i></div><div><span>رقم السند</span><b class="num">${esc(x.no)}</b><span>التاريخ</span><b class="num">${esc(x.date)}</b></div></div>
+ <table><thead><tr><th>#</th><th>المنتج</th><th class="n">الكمية</th></tr></thead><tbody>${x.lines.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.name)}</td><td class="n">${l.qty}</td></tr>`).join("")}</tbody><tfoot><tr class="g"><td></td><td>المجموع</td><td class="n">${x.lines.reduce((t,l)=>t+l.qty,0)}</td></tr></tfoot></table>${x.note?`<div class="nt">${esc(x.note)}</div>`:""}
+ <div class="sg"><div>${x.kind==="out"?"سلّمه المتجر":"سلّمه التاجر"}</div><div>${x.kind==="out"?"استلمه التاجر":"استلمه المتجر"}</div><div>الختم</div></div>`)}
+function mkStmt(id){const m=mById(id);if(!m)return;const L=mkLedger(m),s=mkSum(m);S.mkPCo=m.companyId;
+ mkPrint("كشف حساب تاجر",`<div class="meta"><div><span>التاجر</span><b>${esc(mkName(m))}</b><i>${esc(m.name)} · <span class="num">${esc(m.phone||"")}</span></i></div><div><span>الاتفاق</span><b>${m.model==="price"?"سعر التاجر لكل قطعة":"عمولة "+(+m.rate||0)+"%"}</b><span>الشحن</span><b>${MSHIP[m.ship||"me"]}</b></div></div>
+ <table><thead><tr><th>التاريخ</th><th>البيان</th><th class="n">له</th><th class="n">عليه</th><th class="n">الرصيد</th></tr></thead><tbody>${L.map(x=>`<tr><td class="n">${esc(x.d)}</td><td>${esc(x.txt)} <span class="sk">${esc(x.ref||"")}</span></td><td class="n">${x.amt>0?money(x.amt):""}</td><td class="n">${x.amt<0?money(-x.amt):""}</td><td class="n">${money(x.bal)}</td></tr>`).join("")}</tbody>
+ <tfoot><tr><td></td><td>إجمالي المبيعات: ${money(s.gross)} · قطع: ${s.units} · شحن مخصوم: ${money(s.ship)} · مدفوع: ${money(s.paid)}</td><td></td><td></td><td></td></tr><tr class="g"><td></td><td>الرصيد المستحق للتاجر</td><td></td><td></td><td class="n">${money(s.due)}</td></tr></tfoot></table>
+ <div class="sg"><div>المحاسب</div><div>التاجر</div><div>الختم</div></div>`)}
+function invStmt(id){const v=iById(id);if(!v)return;const rows=invMonths(v).map(k=>invRow(v,k)).reverse();S.mkPCo=v.companyId;
+ mkPrint("كشف أرباح مستثمر",`<div class="meta"><div><span>المستثمر</span><b>${esc(v.name)}</b><i class="num">${esc(v.phone||"")}</i></div><div><span>الاستثمار</span><b>${money(+v.amount||0)} ر.ع</b><span>النسبة</span><b>${+v.pct||0}% من صافي الربح</b></div></div>
+ <table><thead><tr><th>الشهر</th><th class="n">الدخل</th><th class="n">المصاريف</th><th class="n">حصص التجار</th><th class="n">صافي الربح</th><th class="n">الحصة</th><th class="n">مدفوع</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${ymName(r.ym)}</td><td class="n">${money(r.inc)}</td><td class="n">${money(r.exp)}</td><td class="n">${money(r.acc)}</td><td class="n">${money(r.net)}</td><td class="n">${money(r.share)}</td><td class="n">${money(r.paid)}</td></tr>`).join("")}</tbody>
+ <tfoot><tr class="g"><td>المستحق</td><td></td><td></td><td></td><td></td><td></td><td class="n">${money(r3(rows.reduce((t,x)=>t+x.due,0)))}</td></tr></tfoot></table><div class="sg"><div>المحاسب</div><div>المستثمر</div><div>الختم</div></div>`)}
+function subReview(id){const r=(S.db.msubs||[]).find(x=>x.id===id);if(!r)return;const m=mById(r.merchantId)||{};const pr=m.model==="price";const vf=sset().vatInc!==false?1+vatR()/100:1;
+ const sell=pr?r3(r.price*(1+(+m.margin||25)/100)*vf):r3(r.price);const cats=[...new Set(S.db.products.map(p=>p.category).filter(Boolean))];
+ openForm({title:"اعتماد منتج من "+mkName(m),fields:[{type:"html",html:r.img?`<div style="text-align:center"><img src="${r.img}" alt="" style="max-height:180px;border-radius:12px;border:1px solid var(--line)"></div>`:""},
+  {type:"row",items:[{k:"name",label:"اسم المنتج",req:1,val:r.name},{k:"nameEn",label:"الاسم بالإنجليزية",val:r.nameEn}]},
+  {type:"row",items:[{k:"category",label:"القسم",val:r.category,list:cats},{k:"unit",label:"الوحدة",val:r.unit||"حبة"}]},
+  ...(pr?[{type:"row",items:[{k:"mPrice",label:"سعر التاجر للقطعة (ما يستلمه)",type:"number",req:1,val:r.price},{k:"price",label:"سعر البيع للزبون",type:"number",req:1,val:sell}]}]
+   :[{type:"row",items:[{k:"price",label:"سعر البيع للزبون",type:"number",req:1,val:sell},{type:"html",html:`<div class="muted" style="font-size:12.5px;align-self:end;padding-bottom:10px">عمولتك ${+m.rate||0}% — نصيب التاجر ≈ ${money(r3(sell/vf*(1-(+m.rate||0)/100)))} للقطعة</div>`}]}]),
+  {type:"row",items:[{k:"recv",label:"الكمية المستلمة الآن (اختياري)",type:"number",val:"",ph:`عرض التاجر ${r.qty||0}`},{k:"sku",label:"الباركود",val:r.sku||""}]},
+  {k:"web",label:"الظهور في الكتالوج",type:"select",options:[["1","يظهر فورًا (يظهر «غير متوفر» حتى الاستلام)"],["0","مخفي حتى أقرر"]],val:"1"}],
+  onSave:async v=>{const price=r3(+v.price);if(!(price>0))return toast("أدخل سعر البيع");const mp=pr?r3(+v.mPrice):0;
+   const cost=pr?mp:r3(price/vf*(1-(+m.rate||0)/100));const recv=Math.max(0,Math.floor(+v.recv||0));
+   let img="";if(r.img){try{const b=await(await fetch(r.img)).blob();const[x]=await storeFiles([new File([b],"merchant.jpg",{type:b.type||"image/jpeg"})]);img=x.id}catch(e){}}
+   const p=upsert("products",{id:uid(),name:v.name,nameEn:v.nameEn||"",category:v.category||"",unit:v.unit||"حبة",price,cost,mPrice:mp,merchantId:m.id,companyId:m.companyId||defCo(),track:"yes",stock:recv,minStock:2,active:true,web:v.web!=="0",sku:v.sku||"",img,created:today()});
+   if(recv>0)upsert("mintake",{id:uid(),no:"MI-"+today().replace(/-/g,"").slice(2)+"-"+String((S.db.mintake||[]).length+1).padStart(2,"0"),merchantId:m.id,companyId:p.companyId,kind:"in",date:today(),lines:[{productId:p.id,name:p.name,qty:recv}],note:"استلام عند الاعتماد",by:devName()});
+   upsert("msubs",{...r,img:"",status:"approved",productId:p.id,decided:today()});await save();closeModal();render();mkPortalSync(true);toast(`تم اعتماد «${p.name}»${recv?` واستلام ${recv}`:""}${webOn()?" — يُحدَّث الكتالوج تلقائيًا":""}`,4000)}})}
+function shipForm(sh,ctx){sh=sh||{};const cs=S.db.carriers||[];const o=ctx&&ctx.orderId&&S.db.orders.find(x=>x.id===ctx.orderId);const s=ctx&&ctx.saleId&&S.db.sales.find(x=>x.id===ctx.saleId);
+ const lst=[...cs.map(c=>c.name),...new Set((S.db.shipments||[]).map(x=>x.carrier).filter(Boolean))];
+ openForm({title:sh.id?"تعديل الشحنة":"شحنة جديدة"+(o?" — طلب "+o.number:s?" — "+s.number:""),fields:[
+  {type:"row",items:[{k:"carrier",label:"شركة النقل",req:1,val:sh.carrier||((S.db.shipments||[]).slice().sort((x,y)=>(y.u||0)-(x.u||0))[0]||{}).carrier||(cs[0]||{}).name||"",list:[...new Set(lst)]},{k:"tracking",label:"رقم التتبع / البوليصة",val:sh.tracking,im:"text"}]},
+  {type:"row",items:[{k:"cost",label:"تكلفة الشحن عليك (ر.ع)",type:"number",val:sh.cost??((cs.find(c=>c.name===sh.carrier)||cs[0]||{}).cost||"")},{k:"date",label:"التاريخ",type:"date",val:sh.date||today()}]},
+  {k:"status",label:"الحالة",type:"select",options:SHST.map(x=>[x[0],x[1]]),val:sh.status||"ready"},
+  {k:"to",label:"المستلم والعنوان",val:sh.to||(o?[o.shop||o.name,o.area,o.address].filter(Boolean).join(" — "):s?s.customerName:"")},
+  {k:"rec",label:"تسجيل التكلفة في المالية كمصروف؟",type:"select",options:[["1","نعم — مصروف «شحن وتوصيل»"],["0","لا"]],val:sh.txId?"1":"1"},
+  {k:"note",label:"ملاحظة",val:sh.note}],
+  onSave:async v=>{const cost=r3(+v.cost||0);const co=sh.companyId||(o&&o.biz)||(s&&s.companyId)||scopeCo()||defCo();
+   const rec={...sh,...v,cost,companyId:co,id:sh.id||uid(),orderId:sh.orderId||(ctx&&ctx.orderId)||"",saleId:sh.saleId||(ctx&&ctx.saleId)||""};delete rec.rec;
+   if(v.rec==="1"&&cost>0){const t=upsert("tx",{id:rec.txId||uid(),companyId:co,projectId:"",kind:"out",category:"شحن وتوصيل",amount:cost,date:rec.date,note:`شحن ${rec.carrier}${rec.tracking?" "+rec.tracking:""}${o?" — طلب "+o.number:""}`,files:[]});rec.txId=t.id}
+   else if(v.rec==="0"&&rec.txId){remove("tx",rec.txId);rec.txId=""}
+   upsert("shipments",rec);if(!cs.some(c=>c.name===rec.carrier)&&rec.carrier)upsert("carriers",{id:uid(),name:rec.carrier,cost});await save();closeModal();render();toast("تم حفظ الشحنة");if(o)setTimeout(()=>openOrder(o.id),50)}})}
+function carriersUI(){const cs=S.db.carriers||[];modal(`<h2>${MKI.truck} شركات النقل</h2>${cs.length?`<div class="list">${cs.map(c=>`<button class="item" data-act="mkCarEdit" data-id="${c.id}"><span class="main"><span class="t">${esc(c.name)}</span><div class="s">${c.phone?esc(c.phone)+" · ":""}التكلفة المعتادة ${money(+c.cost||0)} ر.ع${c.url?" · رابط تتبع":""}</div></span></button>`).join("")}</div>`:`<div class="empty">أضف شركات النقل التي تتعامل معها.</div>`}<div class="row-end"><button class="btn ghost" data-act="close">إغلاق</button><span class="sp"></span><button class="btn primary" data-act="mkCarEdit">${I.plus} شركة نقل</button></div>`)}
+function carForm(c){c=c||{};openForm({title:c.id?"تعديل شركة النقل":"شركة نقل",fields:[{type:"row",items:[{k:"name",label:"الاسم",req:1,val:c.name},{k:"phone",label:"الهاتف",val:c.phone,im:"tel"}]},{k:"cost",label:"التكلفة المعتادة للشحنة (ر.ع)",type:"number",val:c.cost},{k:"url",label:"رابط التتبع (اختياري، ضع {n} مكان رقم التتبع)",val:c.url,ph:"https://…/track?n={n}"}],
+ onSave:async v=>{upsert("carriers",{...c,...v,cost:r3(+v.cost||0),id:c.id||uid()});await save();carriersUI()},onDelete:c.id&&(()=>{remove("carriers",c.id);save();carriersUI()})})}
+/* ---------- order & sale windows: shipping section ---------- */
+{const _o=openOrder;openOrder=function(id){const r=_o.apply(this,arguments);try{const sh=$("#scrim .sheet");const o=S.db.orders.find(x=>x.id===id);if(sh&&o&&!sh.querySelector(".mk-shp")){const l=(S.db.shipments||[]).filter(x=>x.orderId===id);
+ const h=`<div class="mk-shp">${MKI.truck}<div class="sp" style="min-width:0">${l.length?l.map(x=>{const st=shSt(x.status);const c=(S.db.carriers||[]).find(y=>y.name===x.carrier);const u=c&&c.url&&x.tracking?c.url.replace("{n}",encodeURIComponent(x.tracking)):"";return`<div><b>${esc(x.carrier)}</b>${x.tracking?` · ${u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="num">${esc(x.tracking)}</a>`:`<span class="num">${esc(x.tracking)}</span>`}`:""} · ${M(+x.cost||0)} <span class="pill ${st[2]}">${st[1]}</span> <button class="btn sm ghost" data-act="mkShipEdit" data-id="${x.id}">✎</button></div>`}).join(""):`<span class="muted" style="font-size:13px">لم تُسجَّل شحنة لهذا الطلب.</span>`}</div><button class="btn sm" data-act="mkShipNew" data-order="${id}">${l.length?"شحنة أخرى":"تسليم لشركة نقل"}</button></div>`;
+ const k=sh.querySelector(".oprt")||sh.querySelector(".ostep");(k||sh.firstElementChild).insertAdjacentHTML("afterend",h)}}catch(e){}return r}}
+{const _s=openSale;openSale=async function(id){const r=await _s.apply(this,arguments);try{const sh=$("#scrim .sheet");if(sh&&!sh.querySelector("[data-act=mkShipNew]")){const re=sh.querySelector(".row-end");if(re)re.insertAdjacentHTML("afterbegin",`<button class="btn" data-act="mkShipNew" data-sale="${id}">${MKI.truck} شحن</button>`)}}catch(e){}return r}}
+/* ---------- products: merchant field ---------- */
+{const _fp=formProd;formProd=function(p){const _of=openForm;openForm=function(o){try{const ms=S.db.merchants||[];if(ms.length){o.fields=[...o.fields,{type:"row",items:[{k:"merchantId",label:"منتج تاجر (بيع بالأمانة)",type:"select",options:[["","لا — منتجي"],...ms.map(m=>[m.id,mkName(m)])],val:(p||{}).merchantId||""},{k:"mPrice",label:"سعر التاجر للقطعة (لنظام سعر التاجر)",type:"number",val:(p||{}).mPrice||""}]}];
+ const sv=o.onSave;o.onSave=async v=>{v.mPrice=r3(+v.mPrice||0);const m=v.merchantId&&mById(v.merchantId);if(m&&m.model==="price"){if(!(v.mPrice>0))return toast("أدخل سعر التاجر للقطعة");if(!(+v.cost>0))v.cost=v.mPrice}return sv(v)}}}catch(e){}return _of.apply(this,arguments)};try{return _fp.apply(this,arguments)}finally{openForm=_of}}}
+/* ---------- server: applications, submissions, portal statements ---------- */
+async function mkFetch(manual){mkEnsure();if(!webOn())return;const w=wcfg();if(+(w.sv||0)<4){if(manual||!S._svChk){S._svChk=1;const v=await srvVer();if(v>=4){await save();publishCatalog(true);if(S.view==="s-mk")render()}else{if(manual){render();toast("حدّث خادم الطلبات أولًا (الخطوات في أعلى الصفحة)",4000)}return}}else return}
+ let n1=0,n2=0;try{const j=await wGet({action:"partners",key:w.key,since:S.local.mkA||0});if(j.ok){(j.apps||[]).forEach(a=>{S.local.mkA=Math.max(S.local.mkA||0,a.ts);if((S.db.preqs||[]).some(x=>x.id===a.id)||S.db.del[a.id])return;upsert("preqs",{...a,status:"new"});n1++})}}catch(e){}
+ try{const j=await wGet({action:"msubs",key:w.key,since:S.local.mkS||0});if(j.ok){(j.subs||[]).forEach(r=>{S.local.mkS=Math.max(S.local.mkS||0,r.ts);if((S.db.msubs||[]).some(x=>x.id===r.id)||S.db.del[r.id])return;const m=(S.db.merchants||[]).find(x=>x.token===r.token);upsert("msubs",{id:r.id,ts:r.ts,merchantId:m?m.id:"",name:r.name,nameEn:r.nameEn,price:r.price,qty:r.qty,unit:r.unit,category:r.category,desc:r.desc,sku:r.sku,img:r.img||"",status:"new"});n2++})}}catch(e){}
+ saveLocal();if(n1||n2){await save();render();toast([n1?`${n1} طلب شراكة جديد`:"",n2?`${n2} منتج جديد من التجار`:""].filter(Boolean).join(" · "),5000)}else if(manual){render();toast("لا يوجد جديد")}
+ if(S.mkDirty)mkPortalSync()}
+function mkStatement(m){const[a,b]=monthRange(0);const s=mkSum(m),sm=mkSum(m,a,b);const vf=sset().vatInc!==false?1+vatR()/100:1;
+ const sold=id=>S.db.sales.filter(x=>!x.cancelled).reduce((t,x)=>t+(x.items||[]).filter(i=>i.productId===id).reduce((q,i)=>q+(+i.qty||0),0),0);
+ const items=S.db.products.filter(p=>p.merchantId===m.id).map(p=>({n:p.name,p:+p.price||0,y:m.model==="price"?+p.mPrice||0:r3((+p.price||0)/vf*(1-(+m.rate||0)/100)),k:+p.stock||0,d:sold(p.id),s:p.active===false||p.web===false?"off":(+p.stock||0)<=0?"out":"on"}));
+ (S.db.msubs||[]).filter(r=>r.merchantId===m.id&&r.status==="rejected").slice(-10).forEach(r=>items.push({n:r.name,p:r.price,s:"rej",r:r.reason||""}));
+ const pays=(S.db.mpay||[]).filter(p=>p.merchantId===m.id&&p.kind!=="adj").sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,12).map(p=>({d:p.date,a:+p.amount}));
+ const seen=Math.max(0,...(S.db.msubs||[]).filter(r=>r.merchantId===m.id).map(r=>r.ts||0));
+ return{token:m.token,name:m.name,brand:m.brand,biz:m.companyId,active:m.active!==false,model:m.model||"commission",rate:+m.rate||0,seen,st:{due:s.due,paid:s.paid,mSales:sm.gross,mUnits:sm.units,ship:MSHIP[m.ship||"me"]},items,pays}}
+async function mkPortalSync(now){if(!webOn()||+(wcfg().sv||0)<4)return;clearTimeout(S._mkT);const go=async()=>{try{const j=await wPost({action:"mreg",key:wcfg().key,merchants:(S.db.merchants||[]).filter(m=>m.token).map(mkStatement)});if(j.ok)S.mkDirty=0}catch(e){}};if(now)S._mkT=setTimeout(go,600);else go()}
+{const _f=fetchOrders;fetchOrders=async function(manual){const r=await _f.apply(this,arguments);try{await mkFetch(false)}catch(e){}return r}}
+/* catalog: «become a partner» + hide products of paused merchants */
+{const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);const w=wcfg();if(+(w.sv||0)>=4&&w.partnerCta!==false)c.partner={on:true,merchant:true,investor:true};return c}}
+{const _wp=webProducts;webProducts=function(){return _wp.apply(this,arguments).filter(p=>{const m=p.merchantId&&mById(p.merchantId);return!m||m.active!==false})}}
+Object.assign(ACT2,{mkTab:ds=>{S.f.mk=ds.v;render()},mkFetch:()=>mkFetch(true),mkNewMer:()=>mkForm(),mkNewInv:()=>invForm(),mkOpen:ds=>{S.f.mrc=ds.id;go("s-mrc")},mkEdit:ds=>mkForm(mById(ds.id)),
+ mkLink:ds=>mkLinkUI(ds.id),mkLinkCopy:()=>copyRaw(($("#mk_msg")||{}).value||S.mkMsg,"تم النسخ"),mkLinkWa:ds=>{const m=mById(ds.id);anchorOpen(`https://wa.me/${waNum(m.phone)}?text=${encodeURIComponent(($("#mk_msg")||{}).value||S.mkMsg)}`)},
+ mkPay:ds=>payForm(mById(ds.id)),mkAdj:ds=>{const m=mById(ds.id);openForm({title:"تسوية حساب "+mkName(m),fields:[{k:"amount",label:"المبلغ (موجب = يُضاف للتاجر، سالب = يُخصم منه)",type:"number",req:1},{k:"note",label:"السبب",req:1,ph:"مثال: تعويض قطعة تالفة"}],onSave:async v=>{upsert("mpay",{id:uid(),merchantId:m.id,companyId:m.companyId,kind:"adj",amount:r3(+v.amount),date:today(),note:v.note});await save();closeModal();render();mkPortalSync(true)}})},
+ mkPayAll:()=>{const l=(S.db.merchants||[]).filter(mkOk).map(m=>({m,d:mkSum(m).due})).filter(x=>x.d>0.0005);if(!l.length)return toast("لا توجد مستحقات للتجار الآن");
+  modal(`<h2>${MKI.coin} تسوية مستحقات التجار</h2><div class="list">${l.map(x=>`<label class="item" style="cursor:pointer"><input type="checkbox" class="mk-pa" data-id="${x.m.id}" checked style="width:auto"><span class="main"><span class="t">${esc(mkName(x.m))}</span><div class="s">${esc(x.m.bank||"")}</div></span><b>${M(x.d)}</b></label>`).join("")}</div><div class="fld"><label>طريقة الدفع</label><select id="mk_pam"><option value="transfer">تحويل بنكي</option><option value="cash">نقدًا</option></select></div><div class="row-end"><button class="btn ghost" data-act="close">إلغاء</button><span class="sp"></span><button class="btn primary" data-act="mkPayAllGo">تسجيل الدفعات (${M(r3(l.reduce((t,x)=>t+x.d,0)))})</button></div>`)},
+ mkPayAllGo:async()=>{const meth=$("#mk_pam").value;let n=0,t=0;for(const c of document.querySelectorAll(".mk-pa:checked")){const m=mById(c.dataset.id);const d=mkSum(m).due;if(!(d>0))continue;const tx=upsert("tx",{id:uid(),companyId:m.companyId,projectId:"",kind:"out",category:"مستحقات التجار",amount:d,date:today(),accountId:defAcc(m.companyId),note:"مستحقات التاجر "+mkName(m),files:[]});upsert("mpay",{id:uid(),merchantId:m.id,companyId:m.companyId,kind:"pay",amount:d,date:today(),method:meth,note:"تسوية "+ymName(today().slice(0,7)),txId:tx.id});n++;t+=d}
+  await save();closeModal();render();mkPortalSync(true);toast(`تم تسجيل ${n} دفعة بمجموع ${M(r3(t))}`)},
+ mkIntake:ds=>mkIntakeUI(ds.id,ds.k),mkIntakeGo:()=>mkIntakeGo(),mkIntakePrint:ds=>mkIntakePrint(ds.id),mkStmt:ds=>mkStmt(ds.id),
+ mkReqYes:ds=>{const r=(S.db.preqs||[]).find(x=>x.id===ds.id);if(!r)return;if(r.type==="investor")invForm({name:r.name,phone:r.phone,amount:+r.amount||"",companyId:r.biz||scopeCo()||defCo(),note:r.about||""},r);else mkForm({name:r.name,phone:r.phone,city:r.city,brand:r.brand,companyId:r.biz||scopeCo()||wcfg().biz,note:[r.category,r.about].filter(Boolean).join(" — ")},r)},
+ mkReqNo:ds=>{const r=(S.db.preqs||[]).find(x=>x.id===ds.id);ask(`رفض طلب ${r.name}؟`,async()=>{upsert("preqs",{...r,status:"rejected",decided:today()});await save();closeModal();render()},"رفض")},
+ mkSubYes:ds=>subReview(ds.id),mkSubNo:ds=>{const r=(S.db.msubs||[]).find(x=>x.id===ds.id);openForm({title:"رفض «"+r.name+"»",fields:[{k:"reason",label:"السبب (يظهر للتاجر في بوابته)",ph:"مثال: الصورة غير واضحة"}],onSave:async v=>{upsert("msubs",{...r,img:"",status:"rejected",reason:v.reason||"",decided:today()});await save();closeModal();render();mkPortalSync(true)}})},
+ mkShF:ds=>{S.f.mkSh=ds.v;render()},mkShipNew:ds=>shipForm(null,{orderId:ds.order||"",saleId:ds.sale||""}),mkShipEdit:ds=>shipForm((S.db.shipments||[]).find(x=>x.id===ds.id)),mkCarriers:()=>carriersUI(),mkCarEdit:ds=>carForm((S.db.carriers||[]).find(x=>x.id===ds.id)),
+ mkInvOpen:ds=>invOpen(ds.id),mkInvEdit:ds=>invForm(iById(ds.id)),mkInvStmt:ds=>invStmt(ds.id),
+ mkInvPay:ds=>{const v=iById(ds.id);const r=invRow(v,ds.ym);openForm({title:`أرباح ${v.name} — ${ymName(ds.ym)}`,fields:[{type:"row",items:[{k:"amount",label:"المبلغ (ر.ع)",type:"number",req:1,val:r.due},{k:"date",label:"التاريخ",type:"date",val:today()}]},...(S.db.accounts.length?[{k:"accountId",label:"من حساب",type:"select",options:accOpts(),val:defAcc(v.companyId)}]:[]),{k:"note",label:"ملاحظة",val:""}],
+  onSave:async x=>{const a=r3(+x.amount);if(!(a>0))return toast("أدخل مبلغًا صحيحًا");const tx=upsert("tx",{id:uid(),companyId:v.companyId,projectId:"",kind:"out",category:"أرباح المستثمرين",amount:a,date:x.date||today(),accountId:x.accountId||"",note:`أرباح ${v.name} — ${ymName(ds.ym)}`,files:[]});upsert("ipay",{id:uid(),investorId:v.id,period:ds.ym,amount:a,date:x.date||today(),note:x.note||"",txId:tx.id});await save();closeModal();invOpen(v.id)}})},
+ mkCta:async ds=>{S.db.settings={...S.db.settings,web:{...wcfg(),partnerCta:ds.v==="1"},u:now()};await save();render();if(webOn())publishCatalog(true)},
+ mcRetry2:async()=>{const v=await srvVer();await save();render();toast(v>=4?"تم تحديث الخادم ✓":"ما زال الخادم بالإصدار القديم",3500);if(v>=4){publishCatalog(true);mkFetch(true);mkPortalSync(true)}}});
+document.head.insertAdjacentHTML("beforeend",`<style>
+.mk-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.mk-n{background:var(--warn);color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-inline-start:4px}
+.mk-t td{vertical-align:middle}.mk-l{background:none;border:0;padding:0;color:var(--brand);font-weight:600;cursor:pointer;font:inherit;font-weight:600}.mk-bad{color:var(--bad);font-weight:700}
+.mk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.mk-req.done{opacity:.65}
+.mk-sub{display:flex;gap:12px;align-items:flex-start}.mk-sub .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.mk-img{width:96px;height:96px;border-radius:12px;background:var(--surface-2);overflow:hidden;display:grid;place-items:center;flex-shrink:0;color:var(--muted)}.mk-img img{width:100%;height:100%;object-fit:cover}.mk-img svg{width:30px;height:30px}
+.mk-shp{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--bg);font-size:13.5px}.mk-shp>svg{width:20px;height:20px;color:var(--brand);flex-shrink:0}.mk-shp>div>div{padding:2px 0}
+@media (max-width:480px){.mk-cards{grid-template-columns:1fr}.mk-sub{flex-direction:column}.mk-img{width:100%;height:160px}}
+</style>`);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){

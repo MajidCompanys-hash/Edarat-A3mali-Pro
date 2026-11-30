@@ -95,12 +95,77 @@ function _live(p) {
   return _json({ ok: true, v: 3, now: now, live: out, today: _statsFor(bizs, _day(now)), days: days });
 }
 
+/* ---------- منصة الشركاء: طلبات الانضمام، بوابة التاجر، منتجات التجار (الإصدار 4 من الخادم) ---------- */
+function _shN(name, head) {
+  const pr = _props(); let ss = null; const ssId = pr.getProperty("SS");
+  if (ssId) { try { ss = SpreadsheetApp.openById(ssId); } catch (e) {} }
+  if (!ss) { _sheet(); ss = SpreadsheetApp.openById(pr.getProperty("SS")); }
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); }
+  return sh;
+}
+function _rows(sh, col, since, lim) {
+  const n = sh.getLastRow(); if (n < 2) return [];
+  const from = Math.max(2, n - (lim || 800) + 1); const out = [];
+  sh.getRange(from, col, n - from + 1, 1).getValues().forEach(function (r) { try { const o = JSON.parse(r[0]); if ((o.ts || 0) > since) out.push(o); } catch (x) {} });
+  return out;
+}
+function _rate(key, max, sec) { const c = CacheService.getScriptCache(); const n = +(c.get(key) || 0); if (n >= max) return false; c.put(key, String(n + 1), sec); return true; }
+function _apply(a) {
+  const type = a.type === "investor" ? "investor" : "merchant";
+  const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
+  if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
+  if (!_rate("ap_" + phone, 3, 3600)) return _json({ ok: false, error: "rate" });
+  const rec = { id: Utilities.getUuid(), ts: Date.now(), type: type, biz: _clean(a.biz, 40), name: name, phone: phone, email: _clean(a.email, 80), city: _clean(a.city, 60),
+    brand: _clean(a.brand, 80), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar" };
+  _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
+    .appendRow([new Date(), type === "investor" ? "مستثمر" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
+  try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
+    if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام تاجر — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
+  return _json({ ok: true });
+}
+function _mget(token) { token = _clean(token, 40); if (!token) return null; try { return JSON.parse(_props().getProperty("M_" + token) || "null"); } catch (e) { return null; } }
+function _mreg(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const pr = _props(); let old = []; try { old = JSON.parse(pr.getProperty("MLIST") || "[]"); } catch (e) {}
+  const now = []; (b.merchants || []).slice(0, 300).forEach(function (m) {
+    const t = _clean(m.token, 40); if (t.length < 16) return; now.push(t);
+    const prev = _mget(t) || {}; const s = JSON.stringify({ name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
+      st: m.st || {}, items: (m.items || []).slice(0, 80), pays: (m.pays || []).slice(0, 12), pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() });
+    pr.setProperty("M_" + t, s.length > 8800 ? JSON.stringify({ name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model, rate: +m.rate || 0, st: m.st || {}, items: (m.items || []).slice(0, 25), pays: [], pend: [], at: Date.now() }) : s);
+  });
+  old.forEach(function (t) { if (now.indexOf(t) < 0) pr.deleteProperty("M_" + t); });
+  pr.setProperty("MLIST", JSON.stringify(now));
+  return _json({ ok: true, n: now.length });
+}
+function _msub(b) {
+  const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
+  if (!_rate("ms_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
+  const p = b.prod || {}; const name = _clean(p.name, 100); if (!name) return _json({ ok: false, error: "name" });
+  const img = String(p.img || ""); let imgId = "";
+  if (img) { if (img.length > 420000 || img.indexOf("data:image/") !== 0) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); }
+  const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
+    unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), imgId: imgId };
+  _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
+  const pr = _props(); const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, name: name, price: rec.price, qty: rec.qty }]).slice(-30); const s = JSON.stringify(cur); if (s.length < 8800) pr.setProperty("M_" + t, s);
+  return _json({ ok: true, id: rec.id });
+}
+function _msubs(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const out = _rows(_shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]), 8, +p.since || 0, 400).slice(0, 30);
+  out.forEach(function (r) { if (r.imgId) { try { r.img = DriveApp.getFileById(r.imgId).getBlob().getDataAsString(); } catch (e) {} } });
+  return _json({ ok: true, subs: out });
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.action === "catalog") return _json({ ok: true, catalog: _catalog(_clean(p.b, 40)) });
     if (p.action === "live") return _live(p);
-    if (p.action === "ping") return _json({ ok: true, v: 3, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
+    if (p.action === "msubs") return _msubs(p);
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); return _json({ ok: true, m: m }); }
+    if (p.action === "ping") return _json({ ok: true, v: 4, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -125,9 +190,12 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 3 });
+      return _json({ ok: true, at: Date.now(), v: 4 });
     }
     if (b.action === "hb") return _hb(b);
+    if (b.action === "apply") return _apply(b.app || {});
+    if (b.action === "msub") return _msub(b);
+    if (b.action === "mreg") return _mreg(b);
     if (b.action === "order") return _order(b.order || {});
     return _json({ ok: false, error: "action" });
   } catch (err) { return _json({ ok: false, error: String(err) }); }

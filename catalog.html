@@ -229,6 +229,84 @@ function applyTh(){const th=S.cat&&S.cat.theme;let st=document.getElementById("t
  try{const m=document.querySelector('meta[name="theme-color"]')||Object.assign(document.head.appendChild(document.createElement("meta")),{name:"theme-color"});m.setAttribute("content",getComputedStyle(document.documentElement).getPropertyValue("--brand").trim())}catch(e){}}
 {const _drw=draw;draw=function(){const r=_drw.apply(this,arguments);try{applyTh();if(!LV.open&&S.cat&&S.cat.products){LV.open=true;setTimeout(()=>hb("open"),400)}}catch(e){}return r}}
 
+/* ---------- partner programme: «become a partner» in the catalog + merchant portal (?m=TOKEN) ---------- */
+const MT=(Q.get("m")||"").replace(/[^\w-]/g,"").slice(0,40);
+const LL=(ar,en)=>S.lang==="en"?en:ar;
+const apiU=q=>API+(API.includes("?")?"&":"?")+q+"&t="+Date.now();
+async function apiP(body){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()}
+function ptnCTA(){const c=S.cat&&S.cat.partner;if(!c||!c.on||document.getElementById("ptn"))return;const f=document.querySelector("#app footer");const h=`<section id="ptn" class="wrap"><div class="ptn-box"><div class="ptn-t"><b>${esc(LL(c.title||"هل تريد أن تصبح شريكًا؟",c.titleEn||"Want to become a partner?"))}</b><span>${esc(LL(c.text||"اعرض منتجاتك في متجرنا ونحن نستلمها ونوصلها لزبائنك، أو استثمر معنا وشاركنا الأرباح.",c.textEn||"List your products in our store — we receive and deliver them — or invest with us and share the profits."))}</span></div>
+ <div class="ptn-b">${c.merchant!==false?`<button data-a="ptnOpen" data-v="merchant">🛍️ ${LL("انضم كتاجر","Join as a merchant")}</button>`:""}${c.investor!==false?`<button data-a="ptnOpen" data-v="investor">💼 ${LL("استثمر معنا","Invest with us")}</button>`:""}</div></div></section>`;
+ if(f)f.insertAdjacentHTML("beforebegin",h);else document.getElementById("app").insertAdjacentHTML("beforeend",h)}
+function ptnForm(type){const inv=type==="investor";const me=S.me||{};const fld=(id,l,v,t,ph)=>`<label class="pf"><span>${l}</span>${t==="ta"?`<textarea id="${id}" rows="3" placeholder="${esc(ph||"")}">${esc(v||"")}</textarea>`:`<input id="${id}" type="${t||"text"}" value="${esc(v||"")}" placeholder="${esc(ph||"")}"${t==="tel"?' inputmode="tel" dir="ltr"':t==="number"?' inputmode="decimal" dir="ltr"':""}>`}</label>`;
+ sheet(`<h2>${inv?LL("استثمر معنا","Invest with us"):LL("انضم كتاجر","Join as a merchant")}</h2><p class="note" style="margin:0 0 6px">${inv?LL("اترك بياناتك وسنتواصل معك لشرح فرص الاستثمار ونسبة الأرباح.","Leave your details and we'll contact you about the investment and profit share."):LL("أرسل بياناتك ونوع منتجاتك. بعد الموافقة يصلك رابط بوابة خاصة تضيف منها منتجاتك وتتابع مبيعاتك وأرباحك.","Send your details and what you sell. Once approved you'll get a private portal link to add products and follow your sales and earnings.")}</p>
+ <div class="pfs">${fld("pt_name",LL("الاسم *","Name *"),me.name)}${fld("pt_phone",LL("رقم الهاتف / واتساب *","Phone / WhatsApp *"),me.phone,"tel","9XXXXXXX")}${fld("pt_city",LL("المدينة","City"),me.area)}${fld("pt_email",LL("البريد (اختياري)","Email (optional)"),"","email")}
+ ${inv?fld("pt_amount",LL("المبلغ المقترح للاستثمار (ر.ع)","Proposed amount (OMR)"),"","number"):fld("pt_brand",LL("اسم المتجر أو العلامة","Shop / brand name"),me.shop)+fld("pt_cat",LL("نوع المنتجات","What do you sell?"),"","text",LL("مثال: عطور، ملابس، أكلات منزلية","e.g. perfumes, clothes, home food"))+fld("pt_link",LL("حساب إنستغرام أو رابط (اختياري)","Instagram or link (optional)"))}
+ ${fld("pt_about",LL("نبذة","About"),"","ta",inv?LL("مثال: أرغب في الاستثمار لمدة سنة","e.g. I'd like to invest for one year"):LL("عدد المنتجات، الأسعار التقريبية، طريقة التسليم…","Number of products, approx. prices, how you deliver…"))}</div>
+ <div id="pt_msg"></div><div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-a="close" style="flex:1">${LL("إلغاء","Cancel")}</button><button class="btn primary" data-a="ptnSend" data-v="${type}" style="flex:2">${LL("إرسال الطلب","Send request")}</button></div>`)}
+async function ptnSend(type,btn){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():""};const msg=document.getElementById("pt_msg");
+ const a={type,biz:(S.cat&&S.cat.biz)||BZ||"",name:g("pt_name"),phone:g("pt_phone"),city:g("pt_city"),email:g("pt_email"),amount:g("pt_amount"),brand:g("pt_brand"),category:g("pt_cat"),link:g("pt_link"),about:g("pt_about"),lang:S.lang};
+ if(!a.name||a.phone.replace(/\D/g,"").length<7){msg.innerHTML=`<div class="err">${LL("اكتب الاسم ورقم الهاتف","Enter your name and phone number")}</div>`;return}
+ btn.disabled=true;btn.textContent=LL("جارٍ الإرسال…","Sending…");
+ try{const j=await apiP({action:"apply",app:a});if(!j.ok)throw j.error;document.querySelector("#scrim .sheet").innerHTML=`<div style="text-align:center;padding:24px 8px"><div style="font-size:46px">✅</div><h2>${LL("وصل طلبك","Request received")}</h2><p class="note">${LL("شكرًا لك. سنراجع طلبك ونتواصل معك على","Thank you. We'll review it and contact you on")} <b dir="ltr">${esc(a.phone)}</b>.</p><button class="btn primary" data-a="close" style="width:100%">${LL("تم","Done")}</button></div>`}
+ catch(e){btn.disabled=false;btn.textContent=LL("إرسال الطلب","Send request");msg.innerHTML=`<div class="err">${e==="rate"?LL("وصل طلبك سابقًا. سنتواصل معك قريبًا.","We already have your request. We'll contact you soon."):LL("تعذر الإرسال. حاول مرة أخرى.","Couldn't send. Please try again.")}</div>`}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="ptnOpen")ptnForm(b.dataset.v);else if(b.dataset.a==="ptnSend")ptnSend(b.dataset.v,b);
+ else if(b.dataset.a==="ptTab"){PT.tab=b.dataset.v;ptDraw()}else if(b.dataset.a==="ptAdd")ptAdd(b);else if(b.dataset.a==="ptPick")document.getElementById("pp_img").click()});
+{const _dw=draw;draw=function(){const r=_dw.apply(this,arguments);try{ptnCTA()}catch(e){}return r}}
+/* ---------- merchant portal ---------- */
+const PT={tab:"items",m:null,img:""};
+async function portal(){document.documentElement.dir="rtl";document.documentElement.lang="ar";document.title="بوابة التاجر";S.lang="ar";
+ document.getElementById("app").innerHTML=`<div class="empty" style="padding-top:30vh">جارٍ التحميل…</div>`;
+ try{const j=await(await fetch(apiU("action=mme&m="+MT))).json();if(!j.ok)throw j.error;PT.m=j.m;ptDraw()}
+ catch(e){document.getElementById("app").innerHTML=`<div class="empty" style="padding-top:28vh">الرابط غير صالح أو أُوقف.<br>تواصل مع إدارة المتجر.</div>`}}
+const pm=n=>`<span class="num">${(+n||0).toFixed(3)}</span> ر.ع`;
+function ptDraw(){const m=PT.m,st=m.st||{};const th=document.getElementById("thv");
+ const tab=(k,l)=>`<button class="pt-tab${PT.tab===k?" on":""}" data-a="ptTab" data-v="${k}">${l}</button>`;
+ const items=(m.items||[]),pend=(m.pend||[]);
+ const stv={on:["معروض","ok"],pend:["بانتظار الموافقة","warn"],rej:["مرفوض","bad"],out:["نفد — أرسل كمية","bad"],off:["موقوف",""]};
+ document.getElementById("app").innerHTML=`<header class="top"><div class="wrap"><div class="logo">${esc((m.brand||m.name||"؟").trim()[0])}</div><div style="min-width:0"><div class="sname">بوابة التاجر</div><div class="ssub">${esc(m.brand||m.name)}</div></div></div></header>
+ <main class="wrap pt">${m.active===false?`<div class="err">حسابك موقوف حاليًا. تواصل مع إدارة المتجر.</div>`:""}
+ <div class="pt-cards"><div class="pt-c hi"><span>المستحق لك الآن</span><b>${pm(st.due)}</b></div><div class="pt-c"><span>تم تحويله لك</span><b>${pm(st.paid)}</b></div><div class="pt-c"><span>مبيعات هذا الشهر</span><b>${pm(st.mSales)}</b><i>${st.mUnits||0} قطعة</i></div><div class="pt-c"><span>منتجاتك المعروضة</span><b class="num">${items.filter(x=>x.s==="on").length}</b></div></div>
+ <div class="pt-deal">${m.model==="price"?"الاتفاق: تستلم السعر الذي تحدده لكل قطعة مباعة.":`الاتفاق: عمولة المتجر <b class="num">${m.rate||0}%</b> من سعر البيع، والباقي لك.`} ${st.ship?`· الشحن: ${esc(st.ship)}`:""}</div>
+ <div class="pt-tabs">${tab("items","منتجاتي")}${tab("add","＋ إضافة منتج")}${tab("pays","الدفعات")}</div>
+ ${PT.tab==="add"?ptForm():PT.tab==="pays"?`<div class="pt-list">${(m.pays||[]).length?m.pays.map(p=>`<div class="pt-row"><span class="num">${esc(p.d)}</span><span class="sp"></span><b>${pm(p.a)}</b></div>`).join(""):`<div class="empty">لا توجد دفعات بعد.</div>`}</div>`
+ :`<div class="pt-list">${pend.map(p=>`<div class="pt-row"><div class="pt-n"><b>${esc(p.name)}</b><span>${pm(p.price)} · الكمية ${p.qty||0}</span></div><span class="pill warn">بانتظار الموافقة</span></div>`).join("")}
+  ${items.map(x=>{const s=stv[x.s]||stv.on;return`<div class="pt-row"><div class="pt-n"><b>${esc(x.n)}</b><span>${x.p?`سعر البيع ${pm(x.p)}`:""}${x.y?` · نصيبك ${pm(x.y)}`:""} · لدى المتجر ${x.k||0} · بيع ${x.d||0}</span>${x.r?`<span style="color:var(--bad)">${esc(x.r)}</span>`:""}</div><span class="pill ${s[1]}">${s[0]}</span></div>`}).join("")||(!pend.length?`<div class="empty">لا توجد منتجات بعد. اضغط «＋ إضافة منتج».</div>`:"")}</div>`}
+ <div class="note" style="text-align:center;margin:18px 0 90px">آخر تحديث للحساب: ${m.at?new Date(m.at).toLocaleString("ar-OM",{dateStyle:"medium",timeStyle:"short"}):"—"}</div></main>`}
+function ptForm(){const pr=PT.m.model==="price";const f=(id,l,t,ph,extra)=>`<label class="pf"><span>${l}</span><input id="${id}" type="${t||"text"}" placeholder="${esc(ph||"")}"${t==="number"?' inputmode="decimal" dir="ltr"':""}${extra||""}></label>`;
+ return`<div class="pt-form"><div class="pt-img" data-a="ptPick">${PT.img?`<img src="${PT.img}" alt="">`:`<span>📷<br>صورة المنتج</span>`}</div><input id="pp_img" type="file" accept="image/*" hidden>
+ ${f("pp_name","اسم المنتج *","text","مثال: عطر عود 100 مل")}${f("pp_en","الاسم بالإنجليزية (اختياري)","text","Oud perfume 100 ml",' dir="ltr"')}
+ <div class="pf2">${f("pp_price",pr?"السعر الذي تريد استلامه للقطعة (ر.ع) *":"سعر البيع المقترح للزبون (ر.ع) *","number","0.000")}${f("pp_qty","الكمية التي ستسلّمها","number","10")}</div>
+ <div class="pf2">${f("pp_unit","الوحدة","text","حبة")}${f("pp_cat","القسم","text","عطور")}</div>${f("pp_sku","الباركود (اختياري)","text","",' dir="ltr" inputmode="numeric"')}
+ <label class="pf"><span>الوصف</span><textarea id="pp_desc" rows="3" placeholder="المقاس، اللون، المكونات…"></textarea></label>
+ <div id="pp_msg"></div><button class="btn primary" data-a="ptAdd" style="width:100%;margin-top:6px">إرسال للمراجعة</button><div class="note" style="margin-top:6px">يراجع المتجر المنتج ويحدد سعر العرض، ثم يظهر في الكتالوج بعد استلام البضاعة منك.</div></div>`}
+document.addEventListener("change",async e=>{if(e.target.id!=="pp_img"||!e.target.files[0])return;try{PT.img=await ptShrink(e.target.files[0]);const b=document.querySelector(".pt-img");if(b)b.innerHTML=`<img src="${PT.img}" alt="">`}catch(x){}});
+function ptShrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let mx=900,q=.8,out="";for(let i=0;i<5;i++){const r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<380000)break;mx*=.8;q-=.08}URL.revokeObjectURL(u);res(out)};im.onerror=rej;im.src=u})}
+async function ptAdd(btn){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():""};const msg=document.getElementById("pp_msg");const pr=+g("pp_price").replace(",",".");
+ if(!g("pp_name")||!(pr>0)){msg.innerHTML=`<div class="err">اكتب اسم المنتج والسعر</div>`;return}
+ btn.disabled=true;btn.textContent="جارٍ الإرسال…";
+ try{const j=await apiP({action:"msub",token:MT,prod:{name:g("pp_name"),nameEn:g("pp_en"),price:pr,qty:g("pp_qty"),unit:g("pp_unit"),category:g("pp_cat"),sku:g("pp_sku"),desc:g("pp_desc"),img:PT.img}});if(!j.ok)throw j.error;
+  PT.m.pend=(PT.m.pend||[]).concat([{ts:Date.now(),name:g("pp_name"),price:pr,qty:+g("pp_qty")||0}]);PT.img="";PT.tab="items";ptDraw();window.scrollTo({top:0,behavior:"smooth"})}
+ catch(e){btn.disabled=false;btn.textContent="إرسال للمراجعة";msg.innerHTML=`<div class="err">${e==="rate"?"أرسلت منتجات كثيرة خلال ساعة. حاول لاحقًا.":e==="img"?"الصورة كبيرة جدًا. اختر صورة أخرى.":e==="token"?"الرابط أُوقف. تواصل مع المتجر.":"تعذر الإرسال. تحقق من الاتصال وحاول مرة أخرى."}</div>`}}
+if(MT){load=async function(){await portal()}}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on);font-weight:700}
+#ptn{margin:22px auto 8px}.ptn-box{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:linear-gradient(135deg,var(--brand),var(--brand2));color:var(--on);border-radius:18px;padding:18px}
+.ptn-t{flex:1 1 260px;display:flex;flex-direction:column;gap:4px}.ptn-t b{font-family:var(--fd);font-size:18px}.ptn-t span{font-size:13.5px;opacity:.9;line-height:1.6}
+.ptn-b{display:flex;gap:8px;flex-wrap:wrap}.ptn-b button{border:0;background:var(--card);color:var(--ink);font-weight:700;border-radius:12px;padding:11px 16px;cursor:pointer}
+.pfs{display:flex;flex-direction:column;gap:10px}.pf{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.pf input,.pf textarea{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:16px}
+.pf2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pt{display:flex;flex-direction:column;gap:14px;padding-top:16px}.pt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pt-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}.pt-c span{font-size:12px;color:var(--muted)}.pt-c b{font-family:var(--fd);font-size:19px}.pt-c i{font-style:normal;font-size:12px;color:var(--muted)}
+.pt-c.hi{background:var(--brand);color:var(--on);border-color:var(--brand)}.pt-c.hi span{color:inherit;opacity:.85}
+.pt-deal{font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:9px 12px}
+.pt-tabs{display:flex;gap:6px;overflow-x:auto}.pt-tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap}.pt-tab.on{background:var(--brand);border-color:var(--brand);color:var(--on);font-weight:700}
+.pt-list{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 12px}.pt-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.pt-row:last-child{border:0}
+.pt-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pt-n span{font-size:12.5px;color:var(--muted)}
+.pill{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--muted);white-space:nowrap}.pill.ok{color:var(--ok)}.pill.warn{color:var(--accent)}.pill.bad{color:var(--bad)}
+.pt-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.pt-img{aspect-ratio:4/3;max-height:240px;border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;color:var(--muted);cursor:pointer;overflow:hidden;background:var(--bg)}.pt-img img{width:100%;height:100%;object-fit:contain}
+</style>`);
+
 load();
 }
 </script>
