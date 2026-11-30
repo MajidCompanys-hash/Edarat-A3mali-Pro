@@ -195,7 +195,7 @@ function _cmp(b) { _maybeGc();
     return _json({ ok: true, no: no });
   } finally { lock.releaseLock(); }
 }
-function _cmpst(p) { const no = _clean(p.no, 30).toUpperCase(); let t = null; try { t = JSON.parse(_props().getProperty("CT_" + no) || "null"); } catch (e) {} const ph = String(p.ph || "").replace(/\D/g, "");
+function _cmpst(p) { const no = _clean(p.no, 30).toUpperCase(); if (!_rate("cs_" + no, 12, 3600)) return _json({ ok: false, error: "rate" }); let t = null; try { t = JSON.parse(_props().getProperty("CT_" + no) || "null"); } catch (e) {} const ph = String(p.ph || "").replace(/\D/g, "");
   if (!t || ph.length < 4 || ph.slice(-4) !== t.p4) return _json({ ok: false, error: "notfound" }); return _json({ ok: true, s: t.s, r: t.r, at: t.at }); }
 function _cmpupd(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const pr = _props();
   (b.items || []).slice(0, 100).forEach(function (x) { const no = _clean(x.no, 30); let t = null; try { t = JSON.parse(pr.getProperty("CT_" + no) || "null"); } catch (e) {} if (!t) return;
@@ -223,7 +223,8 @@ function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: fals
   if (!j.success || !j.data || !j.data.session_id) return _json({ ok: false, error: "gw", msg: _clean(j.description, 200) });
   _props().setProperty("PS_" + o.number, j.data.session_id + "|" + Date.now()); _maybeGc();
   return _json({ ok: true, url: _thBase(c) + "/pay/" + j.data.session_id + "?key=" + c.pub }); }
-function _paychk(no) { const c = _payCfg(); const sid = String(_props().getProperty("PS_" + no) || "").split("|")[0]; if (!c.sec || !sid) return { s: "none" };
+function _paychk(no) { const cc = CacheService.getScriptCache(); const hit = cc.get("pc_" + no); if (hit) { try { return JSON.parse(hit); } catch (e) {} } const out = _paychk0(no); try { cc.put("pc_" + no, JSON.stringify(out), out.s === "paid" ? 21600 : 20); } catch (e) {} return out; }
+function _paychk0(no) { const c = _payCfg(); const sid = String(_props().getProperty("PS_" + no) || "").split("|")[0]; if (!c.sec || !sid) return { s: "none" };
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session/" + sid, { method: "get", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {} const st = j.data && j.data.payment_status || "unknown";
   if (st === "paid") { const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const f = _findOrder(no); if (f && !f.o.paid) { f.o.paid = true; f.o.paidAt = Date.now(); f.o.payRef = sid; _sheet().getRange(f.row, 15).setValue(JSON.stringify(f.o)); _mailOwner(f.o.biz, "💳 تم الدفع إلكترونيًا — طلب " + no + " — " + (+f.o.total || 0).toFixed(3), ["الطلب: " + no, "الزبون: " + (f.o.shop || f.o.name || "") + " (" + (f.o.phone || "") + ")", "المبلغ: " + (+f.o.total || 0).toFixed(3), "مرجع الدفع: " + sid, "", "المبلغ يصل لحسابك في ثواني. جهّز الطلب للشحن."]); } } finally { lock.releaseLock(); } }
