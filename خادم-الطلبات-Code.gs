@@ -124,24 +124,22 @@ function _apply(a) {
     if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
   return _json({ ok: true });
 }
-function _mget(token) { token = _clean(token, 40); if (!token) return null; try { return JSON.parse(_props().getProperty("M_" + token) || "null"); } catch (e) { return null; } }
+function _mget(token) { return _jget("M_", token); }
 function _mreg(b) {
   if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
-  const pr = _props(); let old = []; try { old = JSON.parse(pr.getProperty("MLIST") || "[]"); } catch (e) {}
-  const now = []; (b.merchants || []).slice(0, 300).forEach(function (m) {
+  const old = _jlist("M_");
+  const now = []; (b.merchants || []).slice(0, 3000).forEach(function (m) {
     const t = _clean(m.token, 40); if (t.length < 16) return; now.push(t);
-    const prev = _mget(t) || {};
+    const meta = _jmeta("M_", t); const prev = (!meta || meta.p) ? (_mget(t) || {}) : {};
     const o = { name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
       acc: !!m.acc, ver: _clean(m.ver, 20), accAt: _clean(m.accAt, 30), accBy: _clean(m.accBy, 80), link: _clean(m.link, 300),
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
-      intakes: (m.intakes || []).slice(0, 15), st: m.st || {}, items: (m.items || []).slice(0, 80), pays: (m.pays || []).slice(0, 12),
+      intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
-    let js = JSON.stringify(o); if (js.length > 8800) { o.items = o.items.slice(0, 25); o.pays = o.pays.slice(0, 5); o.intakes = o.intakes.slice(0, 5); o.pend = o.pend.slice(-8); o.cx = (o.cx || []).slice(0, 3); js = JSON.stringify(o); }
-    if (js.length > 8800) { o.store.about = o.store.about.slice(0, 200); o.items = o.items.slice(0, 10); js = JSON.stringify(o); }
-    pr.setProperty("M_" + t, js);
+    if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 120); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
+    _jput("M_", t, o);
   });
-  old.forEach(function (t) { if (now.indexOf(t) < 0) pr.deleteProperty("M_" + t); });
-  pr.setProperty("MLIST", JSON.stringify(now));
+  old.forEach(function (t) { if (now.indexOf(t) < 0) _jdel("M_", t); }); _maybeGc();
   return _json({ ok: true, n: now.length });
 }
 function _msub(b) {
@@ -154,7 +152,7 @@ function _msub(b) {
   const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, kind: kind, pid: _clean(p.pid, 60), ver: _clean(p.ver, 20), about: _clean(p.about, 800), city: _clean(p.city, 60), links: _clean(p.links, 300), biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
     unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId };
   _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
-  const pr = _props(); const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, kind: kind, pid: rec.pid, name: name, price: rec.price, qty: rec.qty }]).slice(-30); const s = JSON.stringify(cur); if (s.length < 8800) pr.setProperty("M_" + t, s);
+  const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, kind: kind, pid: rec.pid, name: name, price: rec.price, qty: rec.qty }]).slice(-30); _jput("M_", t, cur);
   if (kind === "prod" || kind === "edit") _mailOwner("", (kind === "prod" ? "🆕 منتج جديد من الشريك " : "✏️ طلب تعديل من الشريك ") + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "افتح «إدارة أعمالي» ← منصة الشركاء ← الموافقات."]);
   return _json({ ok: true, id: rec.id });
 }
@@ -168,26 +166,24 @@ function _msubs(p) {
 /* ---------- بوابة المستثمر: كشف شفاف لكل مستثمر برابطه الخاص ---------- */
 function _ireg(b) {
   if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
-  const pr = _props(); let old = []; try { old = JSON.parse(pr.getProperty("ILIST") || "[]"); } catch (e) {}
-  const now = []; (b.investors || []).slice(0, 300).forEach(function (v) { const t = _clean(v.token, 40); if (t.length < 16) return; now.push(t);
-    let s = JSON.stringify(v); if (s.length > 8800) { v.rows = (v.rows || []).slice(0, 6); v.pays = (v.pays || []).slice(0, 6); s = JSON.stringify(v); }
-    v.at = Date.now(); pr.setProperty("I_" + t, JSON.stringify(v)); });
-  old.forEach(function (t) { if (now.indexOf(t) < 0) pr.deleteProperty("I_" + t); });
-  pr.setProperty("ILIST", JSON.stringify(now));
+  const old = _jlist("I_");
+  const now = []; (b.investors || []).slice(0, 3000).forEach(function (v) { const t = _clean(v.token, 40); if (t.length < 16) return; now.push(t);
+    v.at = Date.now(); _jput("I_", t, v); });
+  old.forEach(function (t) { if (now.indexOf(t) < 0) _jdel("I_", t); });
   return _json({ ok: true, n: now.length });
 }
-function _ime(token) { token = _clean(token, 40); let v = null; try { v = JSON.parse(_props().getProperty("I_" + token) || "null"); } catch (e) {} if (!v) return _json({ ok: false, error: "token" }); delete v.token; return _json({ ok: true, v: v }); }
+function _ime(token) { token = _clean(token, 40); const v = _jget("I_", token); if (!v) return _json({ ok: false, error: "token" }); delete v.token; return _json({ ok: true, v: v }); }
 
 function _mailOwner(biz, subj, lines) { try { let cat = {}; try { cat = _catalog(biz || "") || {}; } catch (e) {} if (cat.notify === false) return; const to = cat.notifyTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, subj, lines.filter(function (x) { return x !== null; }).join("\n")); } catch (e) {} }
 
 /* ---------- الشكاوى: تذاكر برقم لكل شكوى، ومتابعة حالتها بالرقم والهاتف (الإصدار 6 من الخادم) ---------- */
-function _cmp(b) {
+function _cmp(b) { _maybeGc();
   const a = b.c || {}; const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20), text = _clean(a.text, 1500);
   if (!name || phone.replace(/\D/g, "").length < 7 || text.length < 5) return _json({ ok: false, error: "fields" });
   if (!_rate("cp_" + phone, 5, 3600)) return _json({ ok: false, error: "rate" });
   const who = ["customer", "partner", "investor"].indexOf(a.who) >= 0 ? a.who : "customer";
   let ref = ""; if (who === "partner") { const m = _mget(a.token); if (!m) return _json({ ok: false, error: "token" }); ref = "m:" + _clean(a.token, 40); }
-  if (who === "investor") { let v = null; try { v = JSON.parse(_props().getProperty("I_" + _clean(a.token, 40)) || "null"); } catch (e) {} if (!v) return _json({ ok: false, error: "token" }); ref = "i:" + _clean(a.token, 40); }
+  if (who === "investor") { const v = _jget("I_", a.token); if (!v) return _json({ ok: false, error: "token" }); ref = "i:" + _clean(a.token, 40); }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const pr = _props(); const day = Utilities.formatDate(new Date(), "Asia/Muscat", "yyMMdd"); const n = (+pr.getProperty("CX_" + day) || 0) + 1; pr.setProperty("CX_" + day, String(n));
@@ -225,25 +221,77 @@ function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: fals
     payload: JSON.stringify({ client_reference_id: o.number, mode: "payment", products: products, success_url: ret + sep + "pay=ok&ord=" + encodeURIComponent(o.number), cancel_url: ret + sep + "pay=cancel&ord=" + encodeURIComponent(o.number), metadata: { order: o.number, biz: o.biz || "" } }) });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {}
   if (!j.success || !j.data || !j.data.session_id) return _json({ ok: false, error: "gw", msg: _clean(j.description, 200) });
-  _props().setProperty("PS_" + o.number, j.data.session_id);
+  _props().setProperty("PS_" + o.number, j.data.session_id + "|" + Date.now()); _maybeGc();
   return _json({ ok: true, url: _thBase(c) + "/pay/" + j.data.session_id + "?key=" + c.pub }); }
-function _paychk(no) { const c = _payCfg(); const sid = _props().getProperty("PS_" + no); if (!c.sec || !sid) return { s: "none" };
+function _paychk(no) { const c = _payCfg(); const sid = String(_props().getProperty("PS_" + no) || "").split("|")[0]; if (!c.sec || !sid) return { s: "none" };
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session/" + sid, { method: "get", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {} const st = j.data && j.data.payment_status || "unknown";
   if (st === "paid") { const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const f = _findOrder(no); if (f && !f.o.paid) { f.o.paid = true; f.o.paidAt = Date.now(); f.o.payRef = sid; _sheet().getRange(f.row, 15).setValue(JSON.stringify(f.o)); _mailOwner(f.o.biz, "💳 تم الدفع إلكترونيًا — طلب " + no + " — " + (+f.o.total || 0).toFixed(3), ["الطلب: " + no, "الزبون: " + (f.o.shop || f.o.name || "") + " (" + (f.o.phone || "") + ")", "المبلغ: " + (+f.o.total || 0).toFixed(3), "مرجع الدفع: " + sid, "", "المبلغ يصل لحسابك في ثواني. جهّز الطلب للشحن."]); } } finally { lock.releaseLock(); } }
   return { s: st, total: j.data ? (+j.data.total_amount || 0) / 1000 : 0 }; }
 function _paystat(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const out = {}; String(p.nos || "").split(",").slice(0, 15).forEach(function (n) { n = _clean(n, 40); if (n) out[n] = _paychk(n); }); return _json({ ok: true, st: out }); }
 /* ---------- توقيع اتفاق المستثمر من بوابته ---------- */
-function _iacc(b) { const t = _clean(b.token, 40); let v = null; try { v = JSON.parse(_props().getProperty("I_" + t) || "null"); } catch (e) {} if (!v) return _json({ ok: false, error: "token" });
+function _iacc(b) { const t = _clean(b.token, 40); const v = _jget("I_", t); if (!v) return _json({ ok: false, error: "token" });
   const name = _clean(b.name, 80); if (name.length < 3) return _json({ ok: false, error: "name" }); _props().setProperty("IA_" + t, JSON.stringify({ name: name, at: Date.now(), ver: _clean(b.ver, 20) })); return _json({ ok: true }); }
-function _iaccs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const pr = _props(); let l = []; try { l = JSON.parse(pr.getProperty("ILIST") || "[]"); } catch (e) {} const out = {};
+function _iaccs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const pr = _props(); const l = _jlist("I_"); const out = {};
   l.forEach(function (t) { const x = pr.getProperty("IA_" + t); if (x) { try { out[t] = JSON.parse(x); } catch (e) {} } }); return _json({ ok: true, acc: out }); }
+/* ---------- تخزين صفحات الشركاء والمستثمرين في ملفات Drive (بدل مساحة الإعدادات المحدودة) ---------- */
+function _dfolder() { const pr = _props(); const id = pr.getProperty("DATA_FOLDER"); if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder("إدارة أعمالي — بيانات المنصة (لا تحذفه)"); pr.setProperty("DATA_FOLDER", f.getId()); return f; }
+function _jhash(o) { const c = {}; Object.keys(o).forEach(function (k) { if (k !== "at") c[k] = o[k]; }); return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(c))).slice(0, 16); }
+function _jmeta(pref, token) { const v = _props().getProperty("F" + pref + token); if (!v) return null; const a = v.split("|"); return { fid: a[0], h: a[1] || "", p: a[2] === "1" }; }
+function _jput(pref, token, obj) {
+  token = _clean(token, 40); if (!token) return; const pr = _props(); const ck = pref + token; const m = _jmeta(pref, token); const h = _jhash(obj);
+  const p = obj && obj.pend && obj.pend.length ? "1" : "0"; if (m && m.h === h && (m.p ? "1" : "0") === p) return;
+  const s = JSON.stringify(obj); let fid = m && m.fid; let done = false;
+  if (fid) { try { DriveApp.getFileById(fid).setContent(s); done = true; } catch (e) {} }
+  if (!done) fid = _dfolder().createFile(ck + ".json", s, MimeType.PLAIN_TEXT).getId();
+  pr.setProperty("F" + ck, fid + "|" + h + "|" + p);
+  try { const c = CacheService.getScriptCache(); if (s.length < 95000) c.put(ck, s, 900); else c.remove(ck); } catch (e) {}
+}
+function _jget(pref, token) {
+  token = _clean(token, 40); if (!token) return null; const ck = pref + token;
+  try { const c = CacheService.getScriptCache().get(ck); if (c) return JSON.parse(c); } catch (e) {}
+  const pr = _props(); const m = _jmeta(pref, token); let v = null;
+  if (m) { try { v = JSON.parse(DriveApp.getFileById(m.fid).getBlob().getDataAsString()); } catch (e) { v = null; } }
+  else { try { v = JSON.parse(pr.getProperty(ck) || "null"); } catch (e) {} if (v) { _jput(pref, token, v); pr.deleteProperty(ck); } }
+  if (v) { try { const s = JSON.stringify(v); if (s.length < 95000) CacheService.getScriptCache().put(ck, s, 900); } catch (e) {} }
+  return v;
+}
+function _jdel(pref, token) { const pr = _props(); const ck = pref + token; const m = _jmeta(pref, token); if (m) { try { DriveApp.getFileById(m.fid).setTrashed(true); } catch (e) {} pr.deleteProperty("F" + ck); } pr.deleteProperty(ck); try { CacheService.getScriptCache().remove(ck); } catch (e) {} }
+function _jlist(pref) { const out = []; const fp = "F" + pref; _props().getKeys().forEach(function (k) { if (k.indexOf(fp) === 0) out.push(k.slice(fp.length)); else if (k.indexOf(pref) === 0) out.push(k.slice(pref.length)); }); return out.filter(function (x, i, a) { return a.indexOf(x) === i; }); }
+/* تنظيف تلقائي: الشكاوى المغلقة القديمة وجلسات الدفع القديمة */
+function _gc(force) {
+  const pr = _props(); const all = pr.getProperties(); const now = Date.now(); let n = 0;
+  Object.keys(all).forEach(function (k) { const v = all[k];
+    if (k.indexOf("CT_") === 0) { let t = null; try { t = JSON.parse(v); } catch (e) {} const age = now - ((t && t.at) || 0);
+      if (!t || ((t.s === "closed" || t.s === "resolved") && age > 120 * 864e5) || age > 365 * 864e5) { pr.deleteProperty(k); n++; } }
+    else if (k.indexOf("PS_") === 0) { const ts = +(String(v).split("|")[1] || 0); if ((ts && now - ts > 14 * 864e5) || (!ts && force)) { pr.deleteProperty(k); n++; } }
+  });
+  ["MLIST", "ILIST"].forEach(function (k) { if (all[k] !== undefined) pr.deleteProperty(k); });
+  return n;
+}
+function _maybeGc() { if (Math.random() < 0.04) { try { _gc(false); } catch (e) {} } }
+/* مؤشر استهلاك الخادم */
+function _usage(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const all = _props().getProperties(); let bytes = 0; const cnt = { partners: 0, investors: 0, complaints: 0, payments: 0, stats: 0, legacy: 0, other: 0 };
+  Object.keys(all).forEach(function (k) { bytes += Utilities.newBlob(k + all[k]).getBytes().length;
+    if (k.indexOf("FM_") === 0) cnt.partners++; else if (k.indexOf("FI_") === 0) cnt.investors++; else if (k.indexOf("CT_") === 0) cnt.complaints++; else if (k.indexOf("PS_") === 0) cnt.payments++;
+    else if (k.indexOf("st_") === 0) cnt.stats++; else if (k.indexOf("M_") === 0 || k.indexOf("I_") === 0) cnt.legacy++; else cnt.other++; });
+  let mail = -1; try { mail = MailApp.getRemainingDailyQuota(); } catch (e) {}
+  let orders = 0; try { orders = Math.max(0, _sheet().getLastRow() - 1); } catch (e) {}
+  return _json({ ok: true, v: 7, bytes: bytes, limit: 500 * 1024, cnt: cnt, mail: mail, orders: orders, cells: orders * 15, cellLimit: 20000000, at: Date.now() });
+}
+function _gcApi(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let migrated = 0;
+  _props().getKeys().forEach(function (k) { if (/^M_/.test(k)) { _jget("M_", k.slice(2)); migrated++; } else if (/^I_/.test(k)) { _jget("I_", k.slice(2)); migrated++; } });
+  return _json({ ok: true, removed: _gc(!!b.force), migrated: migrated }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.action === "catalog") return _json({ ok: true, catalog: _catalog(_clean(p.b, 40)) });
     if (p.action === "live") return _live(p);
+    if (p.action === "usage") return _usage(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
     if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); return _json({ ok: true, m: m }); }
@@ -253,7 +301,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
-    if (p.action === "ping") return _json({ ok: true, v: 6, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "ping") return _json({ ok: true, v: 7, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -278,9 +326,10 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 6 });
+      return _json({ ok: true, at: Date.now(), v: 7 });
     }
     if (b.action === "hb") return _hb(b);
+    if (b.action === "gc") return _gcApi(b);
     if (b.action === "apply") return _apply(b.app || {});
     if (b.action === "msub") return _msub(b);
     if (b.action === "mreg") return _mreg(b);

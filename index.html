@@ -671,13 +671,13 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   return`<div class="page-h"><div><h1>المزيد</h1><p>كل أقسام التطبيق في مكان واحد.</p></div></div>
   <section class="panel"><div class="list"><button class="item" data-act="toSales"><span class="ico">${I.cart}</span><span class="main"><span class="t">إدارة المبيعات</span><div class="s">بيع سريع، الطلبات، الزبائن، المنتجات والمخزون</div></span></button>${it("emps",I.users,"الموظفون","ملف لكل عامل ومستنداته")}${it("projects",I.brief,"المشاريع","الميزانيات والإنجاز والمصروف الفعلي")}${it("reports",I.chart,"التقارير","يومي، أسبوعي، شهري، سنوي")}${it("advisor",I.spark,"المستشار الذكي","المالي والمبيعات والمخزون وإدارة الملفات")}</div></section>
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
-  <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">Majid Al-Rumaimi — IT Engineer &amp; Programmer</div></span></button></div></section>
-  <div class="credit">تصميم وبرمجة: م. ماجد الرميمي · <span class="en" dir="ltr">Designed &amp; developed by Eng. Majid Al-Rumaimi</span></div>`};
-const APP_VER="3.9";
+  <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
+  <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
+const APP_VER="3.9.1";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
-  <div class="nm en" style="font-size:16px">Eng. Majid Al-Rumaimi</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="rl">تصميم وبرمجة تطبيق «إدارة أعمالي»</div><div class="rl en">Designer &amp; developer of “Idarat A'mali”</div>
+  <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -697,7 +697,7 @@ VIEWS.prefs=()=>{const sy=S.sync;
   ${securityPanel()}${calPanel()}
   ${aboutPanel()}
   <section class="panel"><h2>النسخ الاحتياطي</h2><p class="muted" style="margin:0 0 10px;font-size:13.5px">ملف واحد يحتوي كل البيانات والمرفقات، للاحتفاظ به أو نقله يدويًا.</p><div class="row"><button class="btn" data-act="exportBk">تصدير نسخة احتياطية</button><button class="btn" data-act="snapUI">النسخ التلقائية اليومية</button><label class="btn" for="importBk">استيراد نسخة</label><input id="importBk" type="file" accept=".json,application/json" hidden><span class="sp"></span><button class="btn danger" data-act="wipe">مسح كل البيانات من هذا الجهاز</button></div></section>
-  <div class="verline"><div><b>إدارة أعمالي</b> · الإصدار <span class="num">${APP_VER}</span></div><div>تحديث نوفمبر <span class="num">2026</span> · تصميم وبرمجة م. ماجد الرميمي</div><div class="en" dir="ltr">Idarat A'mali v${APP_VER} · Eng. Majid Al-Rumaimi</div></div>`};
+  <div class="verline"><div><b>إدارة أعمالي</b> · الإصدار <span class="num">${APP_VER}</span></div><div>تحديث نوفمبر <span class="num">2026</span> · تصميم وبرمجة م. ماجد الرميمي</div><div class="en" dir="ltr">Idarat A'mali v${APP_VER} · Managed &amp; Designed by Eng. MAJID ALRAMIMI</div></div>`};
 
 /* ========== forms ========== */
 const coOpts=()=>S.db.companies.map(c=>[c.id,c.name]);
@@ -1828,7 +1828,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
- ["3.9","قسم «الشركاء» مستقل بجانب الإدارة والمبيعات: منصة الشركاء ومتاجرهم وطلباتهم ومبيعاتهم وروابطهم والموافقات في مكان واحد. الشريك يدير صفحته من رابطه: الاسم والشعار والنبذة وسياسات المتجر، ويضيف منتجاته ويعدّلها بوصف كامل (المميزات، المواصفات، الخامة، المنشأ، الضمان، العناية) ويقترح الأسعار — ولا يظهر شيء للزبائن إلا بموافقتك. صفحة تفاصيل لكل منتج في الكتالوج. صفحة «الروابط» مع QR وطباعة وواتساب، والتحكم في الروابط: إيقاف رابط أي شريك وإعادة تفعيله، رابط جديد بدل المسرّب، إيقاف التسجيل أو المنصة مؤقتًا، ورسوم تشغيل شهرية مع إيقاف تلقائي عند عدم الدفع. الدفع الإلكتروني Apple Pay والبطاقات عبر ثواني، ويختار الزبون الدفع الآن أو عند الاستلام. قسم «الشكاوى» برقم متابعة ورد يراه صاحب الشكوى. حماية من الاحتيال: إخفاء أرقام الشركاء، علامة مائية على صورهم، تنبيهات المستشار، ورمز تحقق على كل كشف. إشعارات فورية داخل التطبيق وعلى الجهاز وبالإيميل. «فحص البيانات»: يكتشف التكرار والروابط المكسورة والبيانات غير المرتبطة بشركة ويصلحها بضغطة، مع تصدير بيانات كل شركة."],
+ ["3.9.1","سعة أكبر للمنصة: صفحات الشركاء تُحفظ في ملفات Google Drive بدل مساحة الإعدادات المحدودة — من 50–100 شريك إلى آلاف الشركاء، مع نقل تلقائي للبيانات القديمة وتنظيف تلقائي للشكاوى المغلقة وجلسات الدفع القديمة. «إدارة البيانات والنسخ»: نسخ احتياطية مشفّرة AES-256 بكلمة مرور لكل الأقسام أو لقسم أو لشركة واحدة مع بصمة تكشف أي تعديل على الملف، استعادة بمعاينة ومقارنة واختيار الدمج أو الاستبدال مع نسخة تلقائية قبلها، تصدير Excel لكل الأقسام بأوراق عربية، استيراد الزبائن من Excel/CSV مع تخطي المكرر، سجل العمليات CSV، فحص سلامة نسخة Google Drive المشفّرة وسجل المزامنة، ومؤشر مساحة الخادم والإيميلات اليومية."],
+ ["3.9","قسم «الشركاء» مستقل بجانب الإدارة والمبيعات: منصة الشركاء ومتاجرهم وطلباتهم ومبيعاتهم وروابطهم والموافقات في مكان واحد. الشريك يدير صفحته من رابطه: الاسم والشعار والنبذة وسياسات المتجر، ويضيف منتجاته ويعدّلها بوصف كامل (المميزات، المواصفات، الخامة، المنشأ، الضمان، العناية) ويقترح الأسعار — ولا يظهر شيء للزبائن إلا بموافقتك. صفحة تفاصيل لكل منتج في الكتالوج. صفحة «الروابط» مع QR وطباعة وواتساب، والتحكم في الروابط: إيقاف رابط أي شريك وإعادة تفعيله، رابط جديد بدل المسرّب، إيقاف التسجيل أو المنصة مؤقتًا، ورسوم تشغيل شهرية مع إيقاف تلقائي عند عدم الدفع. الدفع الإلكتروني Apple Pay والبطاقات عبر ثواني، ويختار الزبون الدفع الآن أو عند الاستلام. قسم «الشكاوى» برقم متابعة ورد يراه صاحب الشكوى. حماية من الاحتيال: إخفاء أرقام الشركاء، علامة مائية على صورهم، تنبيهات المستشار، ورمز تحقق على كل كشف. إشعارات فورية داخل التطبيق وعلى الجهاز وبالإيميل. «فحص البيانات»: يكتشف التكرار والروابط المكسورة والبيانات غير المرتبطة بشركة ويصلحها بضغطة، مع تصدير بيانات كل شركة. مركز التقارير: تقارير المبيعات والشركاء والمالية لكل شركة أو للجميع — طباعة وإرسال بالواتساب والإيميل وExcel، واعتماد برمز تحقق مع تنبيه إذا تغيّرت الأرقام بعد الاعتماد. شعار وصورة غلاف للمنصة، ورابط قصير سهل للنشر، والزبون يختار ألوان الصفحة التي تناسبه (8 ثيمات وفاتح/داكن). توافق مراجَع على الآيفون والأندرويد والآيباد، وعبارة «بإدارة وتصميم: م. ماجد الرميمي — Managed & Designed by: Eng. MAJID ALRAMIMI» ورقم الإصدار في كل الصفحات والروابط."],
  ["3.8","منصة الشركاء والتجار: زر «هل تريد أن تصبح شريكًا؟» في الكتالوج، بوابة خاصة لكل تاجر يضيف منها منتجاته ويرى مبيعاته ومستحقاته، اعتماد المنتجات، استلام البضاعة بالأمانة بسندات، الشحن مع شركات النقل ورقم التتبع، كشف حساب لكل تاجر (عمولة أو سعر التاجر) وتسوية المستحقات، والمستثمرون بنسبة من صافي الربح وكشوفهم الشهرية."],
  ["3.7","كتالوج مستقل لكل شركة على نفس الخادم: لكل شركة رابطها ومنتجاتها وألوانها وطلباتها وزوارها، و«كل الشركات» يعرض الجميع معًا. «الزوار الآن»: من يتصفح الكتالوج في هذه اللحظة، ماذا يشاهد، ومن لديه سلة، مع إحصاءات اليوم وآخر 7 أيام ونسبة التحويل والأكثر إضافة للسلة وكلمات البحث. و«مظهر الكتالوج»: اختر ثيم ولون كتالوج الزبائن من التطبيق مع معاينة فاتحة وداكنة."],
  ["3.6","تصميم جديد: 8 ثيمات بوضع فاتح وداكن ولون مخصص وحجم خط وكثافة عرض؛ واجهة كمبيوتر احترافية للماك وويندوز بشريط جانبي وبحث سريع ⌘K واختصارات؛ مدير ملفات بالسحب والإفلات والتحديد المتعدد والمعاينة؛ مزامنة Drive هادئة لا تظهر إلا عند وجود مشكلة؛ وزر طباعة سريع بجانب كل طلب زبون (A4 أو إيصال 80mm)."],
@@ -1855,7 +1856,7 @@ const CHANGES=[
  ["1.0","الإصدار الأول: الشركات والمستندات والموظفون والتنبيهات والمالية والتقارير والمستشار الذكي والمزامنة مع Google Drive."]];
 function whatsNew(fresh){modal(`<div class="row"><span class="ico">${I.spark}</span><h2 style="flex:1;min-width:0">${fresh?"تم التحديث إلى الإصدار "+APP_VER:"الإصدار "+APP_VER}</h2></div>
  <div class="list">${CHANGES.map(([v,t],i)=>`<div class="item" style="cursor:default;align-items:flex-start"><span class="pill ${i===0?"ok":""} num" style="margin-top:2px">${v}</span><span class="main"><span class="s" style="font-size:13.5px;color:var(${i===0?"--ink":"--muted"})">${esc(t)}</span></span></div>`).join("")}</div>
- <div class="muted" style="font-size:12.5px;text-align:center">تصميم وبرمجة م. ماجد الرميمي · Eng. Majid Al-Rumaimi</div>
+ <div class="muted" style="font-size:12.5px;text-align:center">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by Eng. MAJID ALRAMIMI</div>
  <div class="row-end"><span class="sp"></span><button class="btn primary" data-act="close">${fresh?"تمام":"إغلاق"}</button></div>`)}
 function checkVersion(){if(S.local.seenVer===APP_VER||$("#lock"))return;const first=!S.local.seenVer&&!S.local.onboarded;S.local.seenVer=APP_VER;saveLocal();if(!first)setTimeout(()=>{if(!$("#lock")&&!$(".ob")&&!$("#scrim"))whatsNew(true)},500)}
 Object.assign(ACT2,{whatsNew:()=>whatsNew(false)});
@@ -1995,24 +1996,22 @@ function _apply(a) {
     if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
   return _json({ ok: true });
 }
-function _mget(token) { token = _clean(token, 40); if (!token) return null; try { return JSON.parse(_props().getProperty("M_" + token) || "null"); } catch (e) { return null; } }
+function _mget(token) { return _jget("M_", token); }
 function _mreg(b) {
   if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
-  const pr = _props(); let old = []; try { old = JSON.parse(pr.getProperty("MLIST") || "[]"); } catch (e) {}
-  const now = []; (b.merchants || []).slice(0, 300).forEach(function (m) {
+  const old = _jlist("M_");
+  const now = []; (b.merchants || []).slice(0, 3000).forEach(function (m) {
     const t = _clean(m.token, 40); if (t.length < 16) return; now.push(t);
-    const prev = _mget(t) || {};
+    const meta = _jmeta("M_", t); const prev = (!meta || meta.p) ? (_mget(t) || {}) : {};
     const o = { name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
       acc: !!m.acc, ver: _clean(m.ver, 20), accAt: _clean(m.accAt, 30), accBy: _clean(m.accBy, 80), link: _clean(m.link, 300),
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
-      intakes: (m.intakes || []).slice(0, 15), st: m.st || {}, items: (m.items || []).slice(0, 80), pays: (m.pays || []).slice(0, 12),
+      intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
-    let js = JSON.stringify(o); if (js.length > 8800) { o.items = o.items.slice(0, 25); o.pays = o.pays.slice(0, 5); o.intakes = o.intakes.slice(0, 5); o.pend = o.pend.slice(-8); o.cx = (o.cx || []).slice(0, 3); js = JSON.stringify(o); }
-    if (js.length > 8800) { o.store.about = o.store.about.slice(0, 200); o.items = o.items.slice(0, 10); js = JSON.stringify(o); }
-    pr.setProperty("M_" + t, js);
+    if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 120); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
+    _jput("M_", t, o);
   });
-  old.forEach(function (t) { if (now.indexOf(t) < 0) pr.deleteProperty("M_" + t); });
-  pr.setProperty("MLIST", JSON.stringify(now));
+  old.forEach(function (t) { if (now.indexOf(t) < 0) _jdel("M_", t); }); _maybeGc();
   return _json({ ok: true, n: now.length });
 }
 function _msub(b) {
@@ -2025,7 +2024,7 @@ function _msub(b) {
   const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, kind: kind, pid: _clean(p.pid, 60), ver: _clean(p.ver, 20), about: _clean(p.about, 800), city: _clean(p.city, 60), links: _clean(p.links, 300), biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
     unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId };
   _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
-  const pr = _props(); const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, kind: kind, pid: rec.pid, name: name, price: rec.price, qty: rec.qty }]).slice(-30); const s = JSON.stringify(cur); if (s.length < 8800) pr.setProperty("M_" + t, s);
+  const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, kind: kind, pid: rec.pid, name: name, price: rec.price, qty: rec.qty }]).slice(-30); _jput("M_", t, cur);
   if (kind === "prod" || kind === "edit") _mailOwner("", (kind === "prod" ? "🆕 منتج جديد من الشريك " : "✏️ طلب تعديل من الشريك ") + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "افتح «إدارة أعمالي» ← منصة الشركاء ← الموافقات."]);
   return _json({ ok: true, id: rec.id });
 }
@@ -2039,26 +2038,24 @@ function _msubs(p) {
 /* ---------- بوابة المستثمر: كشف شفاف لكل مستثمر برابطه الخاص ---------- */
 function _ireg(b) {
   if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
-  const pr = _props(); let old = []; try { old = JSON.parse(pr.getProperty("ILIST") || "[]"); } catch (e) {}
-  const now = []; (b.investors || []).slice(0, 300).forEach(function (v) { const t = _clean(v.token, 40); if (t.length < 16) return; now.push(t);
-    let s = JSON.stringify(v); if (s.length > 8800) { v.rows = (v.rows || []).slice(0, 6); v.pays = (v.pays || []).slice(0, 6); s = JSON.stringify(v); }
-    v.at = Date.now(); pr.setProperty("I_" + t, JSON.stringify(v)); });
-  old.forEach(function (t) { if (now.indexOf(t) < 0) pr.deleteProperty("I_" + t); });
-  pr.setProperty("ILIST", JSON.stringify(now));
+  const old = _jlist("I_");
+  const now = []; (b.investors || []).slice(0, 3000).forEach(function (v) { const t = _clean(v.token, 40); if (t.length < 16) return; now.push(t);
+    v.at = Date.now(); _jput("I_", t, v); });
+  old.forEach(function (t) { if (now.indexOf(t) < 0) _jdel("I_", t); });
   return _json({ ok: true, n: now.length });
 }
-function _ime(token) { token = _clean(token, 40); let v = null; try { v = JSON.parse(_props().getProperty("I_" + token) || "null"); } catch (e) {} if (!v) return _json({ ok: false, error: "token" }); delete v.token; return _json({ ok: true, v: v }); }
+function _ime(token) { token = _clean(token, 40); const v = _jget("I_", token); if (!v) return _json({ ok: false, error: "token" }); delete v.token; return _json({ ok: true, v: v }); }
 
 function _mailOwner(biz, subj, lines) { try { let cat = {}; try { cat = _catalog(biz || "") || {}; } catch (e) {} if (cat.notify === false) return; const to = cat.notifyTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, subj, lines.filter(function (x) { return x !== null; }).join("\n")); } catch (e) {} }
 
 /* ---------- الشكاوى: تذاكر برقم لكل شكوى، ومتابعة حالتها بالرقم والهاتف (الإصدار 6 من الخادم) ---------- */
-function _cmp(b) {
+function _cmp(b) { _maybeGc();
   const a = b.c || {}; const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20), text = _clean(a.text, 1500);
   if (!name || phone.replace(/\D/g, "").length < 7 || text.length < 5) return _json({ ok: false, error: "fields" });
   if (!_rate("cp_" + phone, 5, 3600)) return _json({ ok: false, error: "rate" });
   const who = ["customer", "partner", "investor"].indexOf(a.who) >= 0 ? a.who : "customer";
   let ref = ""; if (who === "partner") { const m = _mget(a.token); if (!m) return _json({ ok: false, error: "token" }); ref = "m:" + _clean(a.token, 40); }
-  if (who === "investor") { let v = null; try { v = JSON.parse(_props().getProperty("I_" + _clean(a.token, 40)) || "null"); } catch (e) {} if (!v) return _json({ ok: false, error: "token" }); ref = "i:" + _clean(a.token, 40); }
+  if (who === "investor") { const v = _jget("I_", a.token); if (!v) return _json({ ok: false, error: "token" }); ref = "i:" + _clean(a.token, 40); }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const pr = _props(); const day = Utilities.formatDate(new Date(), "Asia/Muscat", "yyMMdd"); const n = (+pr.getProperty("CX_" + day) || 0) + 1; pr.setProperty("CX_" + day, String(n));
@@ -2096,25 +2093,77 @@ function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: fals
     payload: JSON.stringify({ client_reference_id: o.number, mode: "payment", products: products, success_url: ret + sep + "pay=ok&ord=" + encodeURIComponent(o.number), cancel_url: ret + sep + "pay=cancel&ord=" + encodeURIComponent(o.number), metadata: { order: o.number, biz: o.biz || "" } }) });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {}
   if (!j.success || !j.data || !j.data.session_id) return _json({ ok: false, error: "gw", msg: _clean(j.description, 200) });
-  _props().setProperty("PS_" + o.number, j.data.session_id);
+  _props().setProperty("PS_" + o.number, j.data.session_id + "|" + Date.now()); _maybeGc();
   return _json({ ok: true, url: _thBase(c) + "/pay/" + j.data.session_id + "?key=" + c.pub }); }
-function _paychk(no) { const c = _payCfg(); const sid = _props().getProperty("PS_" + no); if (!c.sec || !sid) return { s: "none" };
+function _paychk(no) { const c = _payCfg(); const sid = String(_props().getProperty("PS_" + no) || "").split("|")[0]; if (!c.sec || !sid) return { s: "none" };
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session/" + sid, { method: "get", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {} const st = j.data && j.data.payment_status || "unknown";
   if (st === "paid") { const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const f = _findOrder(no); if (f && !f.o.paid) { f.o.paid = true; f.o.paidAt = Date.now(); f.o.payRef = sid; _sheet().getRange(f.row, 15).setValue(JSON.stringify(f.o)); _mailOwner(f.o.biz, "💳 تم الدفع إلكترونيًا — طلب " + no + " — " + (+f.o.total || 0).toFixed(3), ["الطلب: " + no, "الزبون: " + (f.o.shop || f.o.name || "") + " (" + (f.o.phone || "") + ")", "المبلغ: " + (+f.o.total || 0).toFixed(3), "مرجع الدفع: " + sid, "", "المبلغ يصل لحسابك في ثواني. جهّز الطلب للشحن."]); } } finally { lock.releaseLock(); } }
   return { s: st, total: j.data ? (+j.data.total_amount || 0) / 1000 : 0 }; }
 function _paystat(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const out = {}; String(p.nos || "").split(",").slice(0, 15).forEach(function (n) { n = _clean(n, 40); if (n) out[n] = _paychk(n); }); return _json({ ok: true, st: out }); }
 /* ---------- توقيع اتفاق المستثمر من بوابته ---------- */
-function _iacc(b) { const t = _clean(b.token, 40); let v = null; try { v = JSON.parse(_props().getProperty("I_" + t) || "null"); } catch (e) {} if (!v) return _json({ ok: false, error: "token" });
+function _iacc(b) { const t = _clean(b.token, 40); const v = _jget("I_", t); if (!v) return _json({ ok: false, error: "token" });
   const name = _clean(b.name, 80); if (name.length < 3) return _json({ ok: false, error: "name" }); _props().setProperty("IA_" + t, JSON.stringify({ name: name, at: Date.now(), ver: _clean(b.ver, 20) })); return _json({ ok: true }); }
-function _iaccs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const pr = _props(); let l = []; try { l = JSON.parse(pr.getProperty("ILIST") || "[]"); } catch (e) {} const out = {};
+function _iaccs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const pr = _props(); const l = _jlist("I_"); const out = {};
   l.forEach(function (t) { const x = pr.getProperty("IA_" + t); if (x) { try { out[t] = JSON.parse(x); } catch (e) {} } }); return _json({ ok: true, acc: out }); }
+/* ---------- تخزين صفحات الشركاء والمستثمرين في ملفات Drive (بدل مساحة الإعدادات المحدودة) ---------- */
+function _dfolder() { const pr = _props(); const id = pr.getProperty("DATA_FOLDER"); if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder("إدارة أعمالي — بيانات المنصة (لا تحذفه)"); pr.setProperty("DATA_FOLDER", f.getId()); return f; }
+function _jhash(o) { const c = {}; Object.keys(o).forEach(function (k) { if (k !== "at") c[k] = o[k]; }); return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(c))).slice(0, 16); }
+function _jmeta(pref, token) { const v = _props().getProperty("F" + pref + token); if (!v) return null; const a = v.split("|"); return { fid: a[0], h: a[1] || "", p: a[2] === "1" }; }
+function _jput(pref, token, obj) {
+  token = _clean(token, 40); if (!token) return; const pr = _props(); const ck = pref + token; const m = _jmeta(pref, token); const h = _jhash(obj);
+  const p = obj && obj.pend && obj.pend.length ? "1" : "0"; if (m && m.h === h && (m.p ? "1" : "0") === p) return;
+  const s = JSON.stringify(obj); let fid = m && m.fid; let done = false;
+  if (fid) { try { DriveApp.getFileById(fid).setContent(s); done = true; } catch (e) {} }
+  if (!done) fid = _dfolder().createFile(ck + ".json", s, MimeType.PLAIN_TEXT).getId();
+  pr.setProperty("F" + ck, fid + "|" + h + "|" + p);
+  try { const c = CacheService.getScriptCache(); if (s.length < 95000) c.put(ck, s, 900); else c.remove(ck); } catch (e) {}
+}
+function _jget(pref, token) {
+  token = _clean(token, 40); if (!token) return null; const ck = pref + token;
+  try { const c = CacheService.getScriptCache().get(ck); if (c) return JSON.parse(c); } catch (e) {}
+  const pr = _props(); const m = _jmeta(pref, token); let v = null;
+  if (m) { try { v = JSON.parse(DriveApp.getFileById(m.fid).getBlob().getDataAsString()); } catch (e) { v = null; } }
+  else { try { v = JSON.parse(pr.getProperty(ck) || "null"); } catch (e) {} if (v) { _jput(pref, token, v); pr.deleteProperty(ck); } }
+  if (v) { try { const s = JSON.stringify(v); if (s.length < 95000) CacheService.getScriptCache().put(ck, s, 900); } catch (e) {} }
+  return v;
+}
+function _jdel(pref, token) { const pr = _props(); const ck = pref + token; const m = _jmeta(pref, token); if (m) { try { DriveApp.getFileById(m.fid).setTrashed(true); } catch (e) {} pr.deleteProperty("F" + ck); } pr.deleteProperty(ck); try { CacheService.getScriptCache().remove(ck); } catch (e) {} }
+function _jlist(pref) { const out = []; const fp = "F" + pref; _props().getKeys().forEach(function (k) { if (k.indexOf(fp) === 0) out.push(k.slice(fp.length)); else if (k.indexOf(pref) === 0) out.push(k.slice(pref.length)); }); return out.filter(function (x, i, a) { return a.indexOf(x) === i; }); }
+/* تنظيف تلقائي: الشكاوى المغلقة القديمة وجلسات الدفع القديمة */
+function _gc(force) {
+  const pr = _props(); const all = pr.getProperties(); const now = Date.now(); let n = 0;
+  Object.keys(all).forEach(function (k) { const v = all[k];
+    if (k.indexOf("CT_") === 0) { let t = null; try { t = JSON.parse(v); } catch (e) {} const age = now - ((t && t.at) || 0);
+      if (!t || ((t.s === "closed" || t.s === "resolved") && age > 120 * 864e5) || age > 365 * 864e5) { pr.deleteProperty(k); n++; } }
+    else if (k.indexOf("PS_") === 0) { const ts = +(String(v).split("|")[1] || 0); if ((ts && now - ts > 14 * 864e5) || (!ts && force)) { pr.deleteProperty(k); n++; } }
+  });
+  ["MLIST", "ILIST"].forEach(function (k) { if (all[k] !== undefined) pr.deleteProperty(k); });
+  return n;
+}
+function _maybeGc() { if (Math.random() < 0.04) { try { _gc(false); } catch (e) {} } }
+/* مؤشر استهلاك الخادم */
+function _usage(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const all = _props().getProperties(); let bytes = 0; const cnt = { partners: 0, investors: 0, complaints: 0, payments: 0, stats: 0, legacy: 0, other: 0 };
+  Object.keys(all).forEach(function (k) { bytes += Utilities.newBlob(k + all[k]).getBytes().length;
+    if (k.indexOf("FM_") === 0) cnt.partners++; else if (k.indexOf("FI_") === 0) cnt.investors++; else if (k.indexOf("CT_") === 0) cnt.complaints++; else if (k.indexOf("PS_") === 0) cnt.payments++;
+    else if (k.indexOf("st_") === 0) cnt.stats++; else if (k.indexOf("M_") === 0 || k.indexOf("I_") === 0) cnt.legacy++; else cnt.other++; });
+  let mail = -1; try { mail = MailApp.getRemainingDailyQuota(); } catch (e) {}
+  let orders = 0; try { orders = Math.max(0, _sheet().getLastRow() - 1); } catch (e) {}
+  return _json({ ok: true, v: 7, bytes: bytes, limit: 500 * 1024, cnt: cnt, mail: mail, orders: orders, cells: orders * 15, cellLimit: 20000000, at: Date.now() });
+}
+function _gcApi(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let migrated = 0;
+  _props().getKeys().forEach(function (k) { if (/^M_/.test(k)) { _jget("M_", k.slice(2)); migrated++; } else if (/^I_/.test(k)) { _jget("I_", k.slice(2)); migrated++; } });
+  return _json({ ok: true, removed: _gc(!!b.force), migrated: migrated }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.action === "catalog") return _json({ ok: true, catalog: _catalog(_clean(p.b, 40)) });
     if (p.action === "live") return _live(p);
+    if (p.action === "usage") return _usage(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
     if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); return _json({ ok: true, m: m }); }
@@ -2124,7 +2173,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
-    if (p.action === "ping") return _json({ ok: true, v: 6, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "ping") return _json({ ok: true, v: 7, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -2149,9 +2198,10 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 6 });
+      return _json({ ok: true, at: Date.now(), v: 7 });
     }
     if (b.action === "hb") return _hb(b);
+    if (b.action === "gc") return _gcApi(b);
     if (b.action === "apply") return _apply(b.app || {});
     if (b.action === "msub") return _msub(b);
     if (b.action === "mreg") return _mreg(b);
@@ -4094,7 +4144,7 @@ const CT0={id:"emerald",accent:"",mode:"auto",hdr:"solid"};
 const ctCfg=()=>({...CT0,...(wcfg().theme||{})});
 function ctTokens(c){c=c||ctCfg();const T=THEMES[c.id]||THEMES.emerald;const l={...T.L},d={...T.D};
  if(/^#[0-9a-f]{6}$/i.test(c.accent||"")){const x=c.accent;l.brand=lum(x)>.45?mixHx(x,"#000000",.35):x;l.bi=lum(l.brand)>.4?"#111111":"#ffffff";d.brand=lum(x)<.25?mixHx(x,"#ffffff",.45):x;d.bi=lum(d.brand)>.4?"#0b0b0b":"#ffffff"}
- const m=(t,dk)=>({bg:t.bg,card:t.surface,ink:t.ink,muted:t.muted,line:t.line,brand:t.brand,brand2:mixHx(t.brand,dk?"#000000":"#ffffff",dk?.3:.22),on:t.bi,accent:t.accent});
+ const m=(t,dk)=>({bg:t.bg,card:t.surface,ink:t.ink,muted:t.muted,line:t.line,brand:t.brand,brand2:mixHx(t.brand,"#ffffff",dk?.16:.22),on:t.bi,accent:t.accent});
  return{L:m(l,false),D:m(d,true),mode:c.mode,hdr:c.hdr}}
 {const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);if(wcfg().theme)c.theme=ctTokens();return c}}
 function ctPreview(t,dark){const x=dark?t.D:t.L;const hb=t.hdr==="grad"?`linear-gradient(135deg,${x.brand},${x.brand2})`:x.brand;const w=wcfg();const nm=w.storeAr||coName(w.biz)||"متجري";
@@ -4615,7 +4665,7 @@ function vIssue(kind,ref,name,summary){const code=vcode(kind+"|"+ref+"|"+summary
 {const _is=invStmt;invStmt=function(id){const v=iById(id);if(v){S._vc=ivStatement(v).code;save()}return _is.apply(this,arguments)}}
 {const _mp=mkPrint;mkPrint=function(title,body){if(S._vc){body+=`<div class="nt">🔐 رمز التحقق: <b dir="ltr">${S._vc}</b> — للتأكد من صحة هذا الكشف يُدخل الرمز في التطبيق («التحقق من كشف»).</div>`;S._vc=""}return _mp.call(this,title,body)}}
 function vVerify(){openForm({title:"التحقق من كشف",fields:[{k:"code",label:"رمز التحقق المكتوب على الكشف",req:1,ph:"مثال: 1A2B3C4D5E"}],onSave:async v=>{const c=String(v.code).trim().toUpperCase();const x=(S.db.vcodes||[]).find(y=>y.code===c);
- modal(x?`<h2>✅ كشف معتمد</h2><dl class="kv"><dt>النوع</dt><dd>${x.kind==="inv"?"كشف مستثمر":"كشف حساب شريك"}</dd><dt>الاسم</dt><dd>${esc(x.name)}</dd><dt>تاريخ الإصدار</dt><dd>${esc(x.date)}</dd><dt>البيانات</dt><dd class="num" style="text-align:right">${esc(x.summary)}</dd></dl><div class="row-end"><span class="sp"></span><button class="btn primary" data-act="close">تم</button></div>`
+ modal(x?`<h2>✅ كشف معتمد</h2><dl class="kv"><dt>النوع</dt><dd>${x.kind==="inv"?"كشف مستثمر":x.kind==="rep"?"تقرير":"كشف حساب شريك"}</dd><dt>الاسم</dt><dd>${esc(x.name)}</dd><dt>تاريخ الإصدار</dt><dd>${esc(x.date)}</dd><dt>البيانات</dt><dd class="num" style="text-align:right">${esc(x.summary)}</dd></dl><div class="row-end"><span class="sp"></span><button class="btn primary" data-act="close">تم</button></div>`
  :`<h2>⚠️ رمز غير معروف</h2><p>هذا الرمز لم يصدر من تطبيقك. قد يكون الكشف معدّلًا أو مزورًا — لا تعتمد عليه، وراجع الكشف الأصلي من التطبيق.</p><div class="row-end"><span class="sp"></span><button class="btn primary" data-act="close">تم</button></div>`)}})}
 /* ---- complaints page ---- */
 const cxLastReply=c=>{const r=(c.notes||[]).filter(n=>n.kind==="reply");return r.length?r[r.length-1].t:""};
@@ -4728,17 +4778,17 @@ const lkFind=k=>lkList().find(x=>x.k===k);
 async function lkPrint(k){const L=lkList();const l=k==="all"?L:k.startsWith("g:")?L.filter(x=>x.g===k.slice(2)):L.filter(x=>x.k===k);if(!l.length)return;toast("جارٍ تجهيز الطباعة…");
  const store=wcfg().storeAr||(S.db.companies.find(c=>c.id===(webMain()||wcfg().biz))||{}).name||"";const cards=[];
  for(const x of l){const q=await qrData(x.u);cards.push(`<div class="lkp"><div class="lkp-h">${esc(store)}</div><div class="lkp-g">${(LKG.find(g=>g[0]===x.g)||[])[1]||""}</div><h3>${esc(x.t)}</h3>${q?`<img src="${q}">`:""}<p>${x.d}</p><div class="lkp-u">${esc(x.u)}</div>${x.g==="ptn"?`<div class="lkp-w">🔐 رابط خاص — لا تشاركه</div>`:`<div class="lkp-s">امسح الرمز بكاميرا الجوال</div>`}</div>`)}
- mkPrint("الروابط",`<style>.lkg{display:grid;grid-template-columns:1fr 1fr;gap:10mm}.lkp{border:1.5px solid #ccc;border-radius:14px;padding:8mm 6mm;text-align:center;page-break-inside:avoid}.lkp-h{font-weight:800;font-size:15px}.lkp-g{color:#666;font-size:12px;margin:2px 0 6px}.lkp h3{margin:4px 0 8px;font-size:18px}.lkp img{width:46mm;height:46mm}.lkp p{font-size:12px;color:#444;margin:6px 0}.lkp-u{direction:ltr;font-size:8.5px;color:#777;word-break:break-all}.lkp-w{margin-top:6px;color:#b42318;font-weight:700;font-size:12px}.lkp-s{margin-top:6px;color:#555;font-size:12px}</style><div class="lkg">${cards.join("")}</div>`)}
+ mkPrint("الروابط",`<style>.lkg{display:grid;grid-template-columns:1fr 1fr;gap:10mm}.lkp{border:1.5px solid #ccc;border-radius:14px;padding:8mm 6mm;text-align:center;page-break-inside:avoid}.lkp-h{font-weight:800;font-size:15px}.lkp-g{color:#666;font-size:12px;margin:2px 0 6px}.lkp h3{margin:4px 0 8px;font-size:18px}.lkp img{width:46mm;height:46mm}.lkp p{font-size:12px;color:#444;margin:6px 0}.lkp-u{direction:ltr;font-size:8.5px;color:#777;word-break:break-all}.lkp-w{margin-top:6px;color:#b42318;font-weight:700;font-size:12px}.lkp-s{margin-top:6px;color:#555;font-size:12px}</style><div class="lkg">${cards.join("")}</div><div style="text-align:center;font-size:10px;color:#888;margin-top:8mm">بإدارة وتصميم: م. ماجد الرميمي · Managed &amp; Designed by: Eng. MAJID ALRAMIMI · الإصدار ${APP_VER}</div>`)}
 Object.assign(ACT2,{
  lkCopy:ds=>{const x=lkFind(ds.k);if(x)copyText(x.u)},lkCopyU:ds=>copyText(ds.u),
  lkWa:ds=>{const x=lkFind(ds.k);if(x)window.open(`https://wa.me/${x.ph?waNum(x.ph):""}?text=${encodeURIComponent(x.msg+x.u)}`,"_blank")},
  lkShare:async ds=>{const x=lkFind(ds.k);if(x)try{await navigator.share({title:x.t,text:x.msg,url:x.u})}catch(e){}},
  lkPrint:ds=>lkPrint(ds.k),lkAppr:ds=>{S.f.mk=ds.v;go("s-mk");if(S.view==="s-mk")render()}});
 if(typeof copyText!=="function")window.copyText=async t=>{try{await navigator.clipboard.writeText(t);toast("تم النسخ ✓")}catch(e){prompt("انسخ الرابط:",t)}};
-document.head.insertAdjacentHTML("beforeend",`<style>.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:10px}
+document.head.insertAdjacentHTML("beforeend",`<style>.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:12px;margin-top:10px}
 .lk-c{display:flex;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--bg)}.lk-qr{flex:0 0 96px;width:96px;height:96px;background:#fff;border-radius:8px;display:grid;place-items:center;overflow:hidden}.lk-qr img{width:92px;height:92px}
-.lk-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.lk-b code{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.lk-appr{border-color:var(--brand)}
-@media(max-width:520px){.lk-c{flex-direction:column;align-items:center;text-align:center}.lk-b .row-end{justify-content:center!important}}</style>`);
+.lk-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.lk-b{overflow:hidden}.lk-b code{font-size:11px;max-width:100%;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.lk-appr{border-color:var(--brand)}
+@media(max-width:520px){.lk-c{flex-direction:column;align-items:center;text-align:center}.lk-b{width:100%;align-self:stretch}.lk-b .row-end{justify-content:center!important}}</style>`);
 
 /* ---------- X4. Notifications: in-app bell + log, device notifications, sound, and e-mail settings ---------- */
 const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
@@ -4874,6 +4924,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.rail .sb-seg{grid-template
 nav.nav button{position:relative}nav.nav .nb{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font:700 10px/16px system-ui;font-style:normal;padding:0 3px}
 :root.sbm .rail .sb-seg{grid-template-columns:1fr!important}</style>`);
 {const _t=topBuild;topBuild=function(){const r=_t.apply(this,arguments);try{if(isP(S.view)){const c=document.querySelector(".top-in .tb-crumb, .top-in .crumb");const sp=c&&c.querySelector("span");if(sp&&sp.textContent.trim()==="المبيعات")sp.textContent="الشركاء";else if(c&&c.firstChild&&c.firstChild.nodeType===3)c.firstChild.textContent=c.firstChild.textContent.replace("المبيعات","الشركاء")}}catch(e){}return r}}
+document.head.insertAdjacentHTML("beforeend",`<style>.x[data-act=hideTip]{min-width:34px;min-height:34px;display:inline-grid;place-items:center}</style>`);
 
 /* ---------- X6. Link control: suspend / resume partner links, renew a leaked link, operating fees with auto-suspend, pause joining or the whole platform ---------- */
 const SUSR={fees:"عدم دفع رسوم التشغيل",violation:"تجاوز الصلاحيات أو مخالفة العقد",quality:"شكاوى متكررة أو جودة المنتجات",other:"سبب آخر"};
@@ -5028,7 +5079,7 @@ function piHTML(o){if(!o)return"";const row=(k,v)=>v?`<dt>${PIL[k]}</dt><dd>${es
  (c.stores||[]).forEach(s=>{const m=mById(s.id);if(m&&m.pol){s.tag=m.pol.tag||"";s.ret=m.pol.ret||"";s.ship=m.pol.ship||"";s.hours=m.pol.hours||""}});return c}}
 const piPub=()=>{clearTimeout(S._piT);S._piT=setTimeout(()=>{try{if(pfCfg().publishedAt)pfPublish(true)}catch(e){}},1500)};
 /* partner statement: send current descriptions so the partner can edit them */
-{const _ms=mkStatement;mkStatement=function(m){const o=_ms.apply(this,arguments);try{o.pol=m.pol||null;const L=JSON.stringify(o).length;if(L<6500)o.items.forEach(it=>{const p=prodById(it.id);if(p&&p.info){const s=JSON.stringify(p.info);if(JSON.stringify(o).length+s.length<7600)it.i=p.info}})}catch(e){}return o}}
+{const _ms=mkStatement;mkStatement=function(m){const o=_ms.apply(this,arguments);try{o.pol=m.pol||null;const L=JSON.stringify(o).length;if(L<60000)o.items.forEach(it=>{const p=prodById(it.id);if(p&&p.info){const s=JSON.stringify(p.info);if(JSON.stringify(o).length+s.length<80000)it.i=p.info}})}catch(e){}return o}}
 /* owner can also write the description of any product (own catalog included) */
 function piForm(id){const p=prodById(id);if(!p)return;const o=p.info||{};openForm({title:"وصف المنتج للزبائن — "+p.name,fields:[{k:"short",label:PIL.short,val:o.short||"",ph:"سطر واحد يظهر تحت اسم المنتج"},{k:"desc",label:"الوصف التفصيلي",type:"textarea",val:p.desc||""},
  {k:"feats",label:PIL.feats+" (كل ميزة في سطر)",type:"textarea",val:(o.feats||[]).join("\n")},{k:"specs",label:PIL.specs+" (كل سطر: الخاصية: القيمة)",type:"textarea",val:(o.specs||[]).map(s=>s.join(": ")).join("\n")},
@@ -5039,6 +5090,288 @@ function piForm(id){const p=prodById(id);if(!p)return;const o=p.info||{};openFor
 {const _o=openProd;openProd=function(id){const r=_o.apply(this,arguments);try{const sh=$("#scrim .sheet .row-end, #scrim .row-end");if(sh&&!$("#scrim [data-act=piForm]"))sh.insertAdjacentHTML("afterbegin",`<button class="btn sm" data-act="piForm" data-id="${id}">📝 وصف المنتج للزبائن</button>`)}catch(e){}return r}}
 Object.assign(ACT2,{piForm:ds=>piForm(ds.id)});
 document.head.insertAdjacentHTML("beforeend",`<style>.pi-box{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--bg);grid-column:1/-1}.pi-h{font-weight:700;margin-bottom:6px}.pi-box .kv dd{text-align:start}.pi-ok{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600}</style>`);
+{const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);c.appv=APP_VER;return c}}
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);c.appv=APP_VER;return c}}
+{const _mp=mkPrint;mkPrint=function(title,body){if(!/MAJID ALRAMIMI/.test(body))body+=`<div style="text-align:center;font-size:10px;color:#888;margin-top:6mm">بإدارة وتصميم: م. ماجد الرميمي · Managed &amp; Designed by: Eng. MAJID ALRAMIMI · الإصدار ${APP_VER}</div>`;return _mp.call(this,title,body)}}
+
+/* ---------- X9. Platform branding (logo + cover image) and short links for easy sharing ---------- */
+async function imgData(fid,mx,q){try{const b=await getBlob(fid);if(!b||!b.type.startsWith("image/"))return"";return await new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q||.82))};im.onerror=()=>res("");im.src=u})}catch(e){return""}}
+const readF=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=()=>r("");x.readAsDataURL(f)});
+function brHTML(pf){const box=(k,l,hint,ratio)=>`<div class="fld br-f"><label>${l}</label><div class="br-p br-${k}" style="aspect-ratio:${ratio}">${S._br&&S._br[k]?`<img src="${S._br[k]}">`:`<span class="muted">${hint}</span>`}</div><div class="row"><label class="btn sm" for="br_${k}">${I.img||"🖼"} اختيار صورة</label><input id="br_${k}" type="file" accept="image/*" hidden data-k="${k}">${pf[k]||(S._br&&S._br[k])?`<button type="button" class="btn sm ghost" data-act="brRm" data-k="${k}">إزالة</button>`:""}</div></div>`;
+ return`<div class="br-row">${box("logo","شعار المنصة (لوجو)","مربع — يظهر بجانب اسم المنصة","1/1")}${box("cover","صورة الغلاف (اختياري)","عريضة — تظهر أعلى صفحة المنصة","3/1")}</div>`}
+{const _ps=pfSettings;pfSettings=async function(){const pf=pfCfg();S._br={logo:pf.logo?await thumb(pf.logo):"",cover:pf.cover?await imgData(pf.cover,900,.8):""};S._brNew={};const r=_ps.apply(this,arguments);
+ try{const f=$("#frm");f.insertAdjacentHTML("afterbegin",brHTML(pf));const o=S.form;const os=o.onSave;o.onSave=async v=>{const nw=S._brNew||{};const u={};
+   for(const k of["logo","cover"]){if(nw[k]==="rm")u[k]="";else if(nw[k]){try{u[k]=await fileOfData(nw[k],"platform-"+k+".jpg")}catch(e){}}}
+   if(Object.keys(u).length){S.db.settings.pf={...pfCfg(),...u};}return os(v)}}catch(e){}return r}}
+document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.id||!/^br_(logo|cover)$/.test(t.id)||!t.files[0])return;const k=t.dataset.k;const d=await readF(t.files[0]);
+ const sm=await new Promise(res=>{const im=new Image();im.onload=()=>{const mx=k==="logo"?512:1600,r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.86))};im.onerror=()=>res("");im.src=d});
+ if(!sm)return toast("تعذرت قراءة الصورة");S._brNew=S._brNew||{};S._brNew[k]=sm;S._br[k]=sm;const p=document.querySelector(".br-"+k);if(p)p.innerHTML=`<img src="${sm}">`});
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);const pf=pfCfg();if(pf.logo)c.logo=await imgData(pf.logo,256,.85);if(pf.cover)c.cover=await imgData(pf.cover,1400,.78);return c}}
+/* ---- short links: a tiny redirect page the owner adds once to his GitHub site ---- */
+const shBase=()=>location.origin+location.pathname.replace(/[^/]*$/,"");
+const shCfg=()=>S.db.settings.shorts||(S.db.settings.shorts={});
+const shUrl=slug=>shBase()+slug+"/";
+function shPage(target,title,desc){const T=esc(title||""),D=esc(desc||"");const u=target.replace(/"/g,"&quot;");
+ return`<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${T}</title><meta property="og:title" content="${T}"><meta property="og:description" content="${D}"><meta name="description" content="${D}">\n<meta http-equiv="refresh" content="0;url=${u}">\n<scr${""}ipt>location.replace(${JSON.stringify(target)}+(location.search?"&"+location.search.slice(1):"")+location.hash)<\/script>\n<style>body{font-family:system-ui,Tahoma;text-align:center;padding:30vh 20px;color:#333}a{color:#1f6f5c}</style></head>\n<body><p>جارٍ فتح ${T}…</p><p><a href="${u}">اضغط هنا إذا لم تفتح الصفحة</a></p></body></html>\n`}
+function shForm(key){const L=lkList();const x=L.find(y=>y.k===key);if(!x)return;const cur=shCfg()[key]||{};const sug=cur.slug||(key==="pf"?"souq":key.startsWith("cat_")?"shop":key);
+ modal(`<h2>🔗 رابط قصير — ${esc(x.t)}</h2><p style="margin:0" class="muted">رابط سهل للنشر والترويج، يفتح ${esc(x.t)} مباشرة. يعمل من موقعك على GitHub نفسه، مجانًا وبدون أي خدمة خارجية.</p>
+ <div class="fld"><label for="sh_slug">اسم الرابط (حروف إنجليزية صغيرة وأرقام و -)</label><input id="sh_slug" dir="ltr" value="${esc(sug)}" maxlength="30" autocomplete="off"></div>
+ <div class="sh-prev" dir="ltr" id="sh_prev">${esc(shUrl(sug))}</div>
+ <ol class="steps"><li>اضغط «نسخ كود الصفحة».</li><li>افتح مستودع التطبيق في GitHub ← <b dir="ltr">Add file</b> ← <b dir="ltr">Create new file</b>.</li><li>في خانة الاسم اكتب: <b dir="ltr" id="sh_fn">${esc(sug)}/index.html</b> ثم الصق الكود ← <b dir="ltr">Commit changes</b>.</li><li>انتظر دقيقة ثم اضغط «تحقق» — بعدها يظهر الرابط القصير في صفحة الروابط ورموز QR والطباعة.</li></ol>
+ <div class="row-end"><button class="btn" data-act="shDl" data-k="${key}">تنزيل الملف</button><button class="btn" data-act="shCopy" data-k="${key}">نسخ كود الصفحة</button><span class="sp"></span>${cur.slug?`<button class="btn ghost danger" data-act="shDel" data-k="${key}">إلغاء الرابط القصير</button>`:""}<button class="btn primary" data-act="shChk" data-k="${key}">تحقق وحفظ</button></div>`)}
+const shSlugV=()=>{const s=String(($("#sh_slug")||{}).value||"").trim().toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"");return s};
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="sh_slug"){const s=shSlugV()||"…";$("#sh_prev").textContent=shUrl(s);$("#sh_fn").textContent=s+"/index.html"}});
+const shTarget=key=>{const L=S._shRaw?S._shRaw():lkList();const x=L.find(y=>y.k===key);return x?x.u:""};
+/* the links page shows the short link when it is verified */
+{const _l=lkList;S._shRaw=()=>_l.apply(null,[]);lkList=function(){const L=_l.apply(this,arguments);const sh=shCfg();return L.map(x=>{const c=sh[x.k];if(c&&c.ok&&c.slug){const stale=c.target&&c.target!==x.u;return{...x,long:x.u,u:stale?x.u:shUrl(c.slug),short:c.slug,stale}}return x})}}
+{const _v=VIEWS["s-links"];VIEWS["s-links"]=function(){let h=_v.apply(this,arguments);const L=lkList();L.filter(x=>x.g!=="ptn").forEach(x=>{const k=`data-act="lkCopy" data-k="${x.k}"`;const i=h.indexOf(k);if(i<0)return;
+  const btn=`<button class="btn sm ${x.short&&!x.stale?"":"primary"}" data-act="shForm" data-k="${x.k}">🔗 ${x.short?(x.stale?"حدّث الرابط القصير":"الرابط القصير ✓"):"رابط قصير"}</button>`;h=h.slice(0,i-'<button class="btn sm" '.length)+btn+h.slice(i-'<button class="btn sm" '.length);
+  if(x.stale){const j=h.indexOf(btn);h=h.slice(0,j)+`<div class="sh-warn">⚠️ تغيّر الرابط الأصلي — أعد رفع صفحة «${esc(x.short)}» ليعمل الرابط القصير.</div>`+h.slice(j)}});return h}}
+Object.assign(ACT2,{shForm:ds=>shForm(ds.k),
+ shCopy:ds=>{const x=lkList().find(y=>y.k===ds.k)||{};copyText(shPage(x.long||x.u,x.t,x.d&&x.d.replace(/<[^>]+>/g,"")))},
+ shDl:ds=>{const x=lkList().find(y=>y.k===ds.k)||{};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([shPage(x.long||x.u,x.t,"")],{type:"text/html"}));a.download="index.html";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),400);toast(`ارفعه داخل مجلد باسم «${shSlugV()}» في GitHub`,5000)},
+ shDel:async ds=>{delete shCfg()[ds.k];S.db.settings.u=now();await save();closeModal();render();toast("أُلغي الرابط القصير — تُستخدم الروابط الأصلية")},
+ shChk:async ds=>{const slug=shSlugV();if(!slug||slug.length<2)return toast("اكتب اسمًا للرابط (حرفان على الأقل)");const tg=shTarget(ds.k);const taken=Object.entries(shCfg()).find(([k,c])=>k!==ds.k&&c.slug===slug);if(taken)return toast("هذا الاسم مستخدم لرابط آخر");
+  toast("جارٍ التحقق…",4000);let ok=false;try{const r=await fetch(shUrl(slug)+"?v="+Date.now(),{cache:"no-store"});const t=r.ok?await r.text():"";ok=t.includes(JSON.stringify(tg))||t.includes(tg.replace(/"/g,"&quot;"))}catch(e){}
+  shCfg()[ds.k]={slug,ok,target:tg,at:today()};S.db.settings.u=now();await save();
+  if(ok){closeModal();render();toast(`يعمل ✓ — ${shUrl(slug)}`,5000)}else toast("لم نجد الصفحة بعد — تأكد من رفعها باسم "+slug+"/index.html وانتظر دقيقة ثم أعد «تحقق»",6000)}});
+/* catalog side gets logo/cover via c.logo / c.cover (see catalog) */
+document.head.insertAdjacentHTML("beforeend",`<style>.br-row{display:grid;grid-template-columns:1fr 2fr;gap:12px;grid-column:1/-1}@media(max-width:560px){.br-row{grid-template-columns:1fr}}.br-p{border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;background:var(--bg);max-height:170px;margin-bottom:6px;font-size:12px;text-align:center;padding:4px}.br-p img{width:100%;height:100%;object-fit:cover}.br-logo{max-width:150px}
+.sh-prev{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:700;color:var(--brand);word-break:break-all}.sh-warn{width:100%;font-size:12px;color:var(--warn);font-weight:600}</style>`);
+/* customers may choose the colours they like (owner can turn it off) */
+const custThemes=()=>S.db.settings.custTheme===false?null:Object.entries(THEMES).map(([id,T])=>{const t=ctTokens({id,mode:"auto"});return{id,n:T.n,L:t.L,D:t.D}});
+{const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);const t=custThemes();if(t)c.themes=t;return c}}
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);const t=custThemes();if(t)c.themes=t;return c}}
+{const _ps2=pfSettings;pfSettings=async function(){const r=await _ps2.apply(this,arguments);try{const f=$("#frm");const sub=f.querySelector(".row-end");sub.insertAdjacentHTML("beforebegin",`<label class="fld" style="display:flex;gap:8px;align-items:center;grid-column:1/-1"><input type="checkbox" id="ct_cust"${S.db.settings.custTheme===false?"":" checked"} style="width:auto"> السماح للزبون باختيار ألوان الصفحة التي تناسبه (8 ثيمات + فاتح/داكن) — في المنصة والكتالوج</label>`);const o=S.form,os=o.onSave;o.onSave=async v=>{S.db.settings.custTheme=$("#ct_cust").checked;return os(v)}}catch(e){}return r}}
+
+/* ---------- X10. Reports centre: sales, partners and finance per company — print, send, verify, approve & control ---------- */
+const RPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-6M15 17v-4"/></svg>';
+if(!COLL.includes("reports"))COLL.push("reports");
+RAIL.splice(RAIL.findIndex(x=>x[0]==="reports")+1,0,["rpc","مركز التقارير",RPI]);try{SB_A.find(g=>g[0]==="التحليل")[1].unshift("rpc")}catch(e){}
+SRAIL.push(["s-rpc","مركز التقارير",RPI]);try{SB_S.find(g=>g[0]==="التحليل")[1].unshift("s-rpc")}catch(e){}
+PRAIL.push(["s-prep","تقارير الشركاء",RPI]);SRAIL.push(["s-prep","تقارير الشركاء",RPI]);PSET.add("s-prep");try{SB_P.find(g=>g[0]==="التحليل")[1].unshift("s-prep")}catch(e){}
+const RPT=[["sum","الملخص التنفيذي"],["sales","المبيعات"],["partners","الشركاء"],["fin","المالية"]];
+const rpF=()=>S.f.rp||(S.f.rp={type:"sum",per:"month",from:"",to:""});
+function rpRange(){const f=rpF();const t=today();const d=new Date();const y=d.getFullYear(),m=d.getMonth();const iso=x=>ymd(x);
+ if(f.per==="lastm")return[iso(new Date(y,m-1,1)),iso(new Date(y,m,0)),"الشهر الماضي"];if(f.per==="q"){const q=Math.floor(m/3)*3;return[iso(new Date(y,q,1)),t,"هذا الربع"]}if(f.per==="year")return[`${y}-01-01`,t,"هذه السنة"];
+ if(f.per==="custom"&&f.from&&f.to)return[f.from,f.to,`${f.from} ← ${f.to}`];const[a]=monthRange(0);return[a,t,"هذا الشهر"]}
+const rpCo=()=>scopeCo()||"";const coN=id=>(S.db.companies.find(c=>c.id===id)||{}).name||"بدون شركة";
+function rpData(){const[a,b,lab]=rpRange();const co=rpCo();const inCo=r=>!co||r.companyId===co||(!r.companyId&&r.biz===co);
+ const sales=(S.db.sales||[]).filter(s=>!s.cancelled&&s.date>=a&&s.date<=b&&inCo(s));const T=sales.map(s=>({s,t:saleTot(s)}));const sum=k=>r3(T.reduce((x,y)=>x+(y.t[k]||0),0));
+ const byCo={};T.forEach(({s,t})=>{const k=s.companyId||"";const o=byCo[k]||(byCo[k]={n:0,total:0,profit:0,vat:0});o.n++;o.total=r3(o.total+t.total);o.profit=r3(o.profit+t.profit);o.vat=r3(o.vat+t.vat)});
+ const byM={};T.forEach(({s,t})=>{const k=PAYW[s.method]||s.method||"—";byM[k]=r3((byM[k]||0)+t.total)});
+ const prod={};sales.forEach(s=>(s.items||[]).forEach(i=>{const n=(prodById(i.productId)||{}).name||i.name||"—";const o=prod[n]||(prod[n]={q:0,v:0,pm:!!(i.mid)});o.q+=+i.qty||0;o.v=r3(o.v+(+i.qty||0)*(+i.price||0))}));
+ const ord=(S.db.orders||[]).filter(o=>{const d=ymd(new Date(o.ts||0));return d>=a&&d<=b&&o.status!=="cancelled"&&inCo(o)});const ot=o=>+o.total||oTot(o).total;
+ const ms=(S.db.merchants||[]).filter(m=>!co||m.companyId===co).map(m=>{const s=mkSum(m,a,b);const fees=r3((S.db.tx||[]).filter(t=>t.date>=a&&t.date<=b&&/رسوم تشغيل منصة الشركاء/.test(t.note||"")&&(t.note||"").includes(mkName(m))).reduce((x,t)=>x+ +t.amount,0));return{m,s,fees}});
+ const tx=(S.db.tx||[]).filter(t=>t.date>=a&&t.date<=b&&inCo(t));const inc=tx.filter(t=>t.kind==="in"&&!t.capital),out=tx.filter(t=>t.kind==="out");const cat=l=>{const o={};l.forEach(t=>o[t.category||"أخرى"]=r3((o[t.category||"أخرى"]||0)+ +t.amount));return Object.entries(o).sort((x,y)=>y[1]-x[1])};
+ const finCo={};tx.forEach(t=>{if(t.capital)return;const k=t.companyId||"";const o=finCo[k]||(finCo[k]={i:0,o:0});if(t.kind==="in")o.i=r3(o.i+ +t.amount);else if(t.kind==="out")o.o=r3(o.o+ +t.amount)});
+ const P={gross:r3(ms.reduce((x,y)=>x+y.s.gross,0)),share:r3(ms.reduce((x,y)=>x+y.s.share,0)),profit:r3(ms.reduce((x,y)=>x+y.s.profit,0)),paid:r3(ms.reduce((x,y)=>x+y.s.paid,0)),due:r3(ms.reduce((x,y)=>x+y.s.due,0)),fees:r3(ms.reduce((x,y)=>x+y.fees,0)),units:ms.reduce((x,y)=>x+y.s.units,0)};
+ return{a,b,lab,co,sales:{n:sales.length,total:sum("total"),net:sum("net"),vat:sum("vat"),profit:sum("profit"),due:sum("due"),byCo,byM,prod:Object.entries(prod).sort((x,y)=>y[1].v-x[1].v)},
+  ord:{cat:ord.filter(o=>!o.pf),pf:ord.filter(o=>o.pf),catT:r3(ord.filter(o=>!o.pf).reduce((x,o)=>x+ot(o),0)),pfT:r3(ord.filter(o=>o.pf).reduce((x,o)=>x+ot(o),0)),paid:ord.filter(o=>o.paid).length},
+  ms,P,fin:{inc:r3(inc.reduce((x,t)=>x+ +t.amount,0)),out:r3(out.reduce((x,t)=>x+ +t.amount,0)),incC:cat(inc),outC:cat(out),byCo:finCo}}}
+const tb=(h,rows)=>`<table class="tbl rp-t"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="num"':""}>${c}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${h.length}" class="muted">لا توجد بيانات في هذه الفترة</td></tr>`}</tbody></table>`;
+const kp=(l,v,c)=>`<div class="rp-k${c?" "+c:""}"><span>${l}</span><b class="num">${v}</b></div>`;
+function rpBody(d,type){const S1=d.sales,P=d.P,F=d.fin,net=r3(F.inc-F.out);
+ const salesH=`<h3>المبيعات</h3><div class="rp-ks">${kp("إجمالي المبيعات",money(S1.total),"ok")}${kp("عدد العمليات",S1.n)}${kp("متوسط العملية",money(S1.n?r3(S1.total/S1.n):0))}${kp("الربح التقديري",money(S1.profit))}${kp("الضريبة المحصّلة",money(S1.vat))}${kp("آجل غير محصّل",money(S1.due),S1.due?"warn":"")}</div>
+  ${!d.co?`<h4>حسب الشركة</h4>${tb(["الشركة","العمليات","المبيعات","الربح","الضريبة"],Object.entries(S1.byCo).map(([k,o])=>[esc(coN(k)),o.n,money(o.total),money(o.profit),money(o.vat)]))}`:""}
+  <h4>حسب طريقة الدفع</h4>${tb(["الطريقة","المبلغ"],Object.entries(S1.byM).map(([k,v])=>[esc(k),money(v)]))}
+  <h4>أعلى المنتجات</h4>${tb(["المنتج","الكمية","المبيعات"],S1.prod.slice(0,12).map(([n,o])=>[esc(n)+(o.pm?' <span class="pill">شريك</span>':""),o.q,money(o.v)]))}
+  <h4>الطلبات الإلكترونية</h4>${tb(["المصدر","الطلبات","القيمة"],[["كتالوج المتجر",d.ord.cat.length,money(d.ord.catT)],["منصة الشركاء",d.ord.pf.length,money(d.ord.pfT)],["منها مدفوعة إلكترونيًا",d.ord.paid,"—"]])}`;
+ const partH=`<h3>الشركاء</h3><div class="rp-ks">${kp("مبيعات منتجات الشركاء",money(P.gross),"ok")}${kp("حصص الشركاء",money(P.share))}${kp("ربحك من المنصة",money(P.profit),"ok")}${kp("رسوم التشغيل المحصّلة",money(P.fees))}${kp("المدفوع للشركاء",money(P.paid))}${kp("المستحق لهم الآن",money(P.due),P.due?"warn":"")}</div>
+  ${tb(["الشريك","القطع","المبيعات","حصته","ربحك","الرسوم","المدفوع","المستحق"],d.ms.map(({m,s,fees})=>[esc(mkName(m))+(m.active===false?' <span class="pill bad">موقوف</span>':""),s.units,money(s.gross),money(s.share),money(s.profit),money(fees),money(s.paid),money(s.due)]))}`;
+ const finH=`<h3>المالية</h3><div class="rp-ks">${kp("الدخل",money(F.inc),"ok")}${kp("المصروفات",money(F.out),"bad")}${kp("الصافي",money(net),net>=0?"ok":"bad")}${kp("هامش الصافي",F.inc?Math.round(net/F.inc*100)+"%":"—")}</div>
+  ${!d.co?`<h4>حسب الشركة</h4>${tb(["الشركة","الدخل","المصروفات","الصافي"],Object.entries(F.byCo).map(([k,o])=>[esc(coN(k)),money(o.i),money(o.o),money(r3(o.i-o.o))]))}`:""}
+  <div class="rp-2"><div><h4>الدخل حسب البند</h4>${tb(["البند","المبلغ"],F.incC.map(([k,v])=>[esc(k),money(v)]))}</div><div><h4>المصروفات حسب البند</h4>${tb(["البند","المبلغ"],F.outC.map(([k,v])=>[esc(k),money(v)]))}</div></div>`;
+ if(type==="sales")return salesH;if(type==="partners")return partH;if(type==="fin")return finH;
+ return`<h3>الملخص التنفيذي</h3><div class="rp-ks">${kp("المبيعات",money(S1.total),"ok")}${kp("الربح التقديري",money(S1.profit))}${kp("الدخل",money(F.inc))}${kp("المصروفات",money(F.out))}${kp("الصافي",money(net),net>=0?"ok":"bad")}${kp("ربح المنصة",money(P.profit))}${kp("مستحق الشركاء",money(P.due),P.due?"warn":"")}${kp("طلبات إلكترونية",d.ord.cat.length+d.ord.pf.length)}</div>`+salesH+partH+finH}
+const rpTitle=(d,type)=>`${(RPT.find(x=>x[0]===type)||[])[1]} — ${d.co?coN(d.co):"كل الشركات"} — ${d.lab}`;
+const rpKey=(d,type)=>`${type}|${d.co}|${d.a}|${d.b}`;
+const rpSig=(d,type)=>type==="partners"?`${d.P.gross}|${d.P.share}|${d.P.paid}|${d.P.due}|${d.P.fees}`:type==="fin"?`${d.fin.inc}|${d.fin.out}`:type==="sales"?`${d.sales.n}|${d.sales.total}|${d.sales.profit}`:`${d.sales.total}|${d.fin.inc}|${d.fin.out}|${d.P.due}`;
+const rpText=(d,type)=>{const net=r3(d.fin.inc-d.fin.out);const L=[`📊 ${rpTitle(d,type)}`,`الفترة: ${d.a} إلى ${d.b}`];
+ if(type!=="partners"&&type!=="fin")L.push(`المبيعات: ${money(d.sales.total)} (${d.sales.n} عملية) · الربح التقديري: ${money(d.sales.profit)}`);
+ if(type!=="sales"&&type!=="fin")L.push(`مبيعات الشركاء: ${money(d.P.gross)} · ربح المنصة: ${money(d.P.profit)} · المستحق للشركاء: ${money(d.P.due)}`);
+ if(type!=="sales"&&type!=="partners")L.push(`الدخل: ${money(d.fin.inc)} · المصروفات: ${money(d.fin.out)} · الصافي: ${money(net)}`);
+ return L.join("\n").replace(/<[^>]+>/g,"")};
+VIEWS.rpc=()=>{const f=rpF();if(S.view==="s-prep"){if(f.type!=="partners"){f._pt=f.type;f.type="partners"}}else if(f._pt){f.type=f._pt;delete f._pt}const d=rpData();const ch=(v,l)=>`<button class="chip${f.per===v?" on":""}" data-act="rpP" data-v="${v}">${l}</button>`;
+ const arch=(S.db.reports||[]).slice().sort((x,y)=>String(y.at).localeCompare(String(x.at)));const key=rpKey(d,f.type);const appr=arch.find(r=>r.key===key);const sig=rpSig(d,f.type);
+ return`<div class="page-h"><div><h1>${S.view==="s-prep"?"تقارير الشركاء":"مركز التقارير"}</h1><p>تقارير المبيعات والشركاء والمالية لكل شركة أو لكل الشركات — اطبعها، أرسلها، اعتمدها، وتحقق منها برمز.</p></div><span class="sp"></span><button class="btn" data-act="vVerify">🔐 التحقق من تقرير</button></div>
+ ${S.view==="s-prep"?"":`<div class="chips rp-tabs">${RPT.map(([k,l])=>`<button class="chip${f.type===k?" on":""}" data-act="rpT" data-v="${k}">${l}</button>`).join("")}</div>`}
+ <div class="row"><div class="chips">${ch("month","هذا الشهر")}${ch("lastm","الشهر الماضي")}${ch("q","هذا الربع")}${ch("year","هذه السنة")}${ch("custom","فترة مخصصة")}</div>${f.per==="custom"?`<input type="date" id="rp_a" value="${esc(f.from||d.a)}"><span>←</span><input type="date" id="rp_b" value="${esc(f.to||d.b)}"><button class="btn sm" data-act="rpC">عرض</button>`:""}</div>
+ <div class="muted" style="font-size:12.5px">الشركة: <b>${d.co?esc(coN(d.co)):"كل الشركات"}</b> — غيّرها من القائمة أعلى الشاشة.</div>
+ <section class="panel rp-acts"><div class="row-end" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-act="rpPrint">🖨 طباعة / PDF</button><button class="btn" data-act="rpWa">واتساب</button><button class="btn" data-act="rpMail">إيميل</button>${navigator.share?`<button class="btn" data-act="rpShare">مشاركة</button>`:""}<button class="btn" data-act="rpCsv">Excel (CSV)</button><span class="sp"></span>
+  ${appr?(appr.sig===sig?`<span class="pill ok">معتمد ✓ ${esc(appr.at)} · رمز ${esc(appr.code)}</span>`:`<span class="pill bad">⚠️ تغيّرت البيانات بعد اعتماده (${esc(appr.at)})</span><button class="btn sm primary" data-act="rpAppr">إعادة الاعتماد</button>`):`<button class="btn" data-act="rpAppr">✅ اعتماد وأرشفة</button>`}</div></section>
+ <section class="panel rp-body">${rpBody(d,f.type)}</section>
+ <section class="panel"><h2>🗂️ التقارير المعتمدة</h2>${arch.length?`<div class="list">${arch.slice(0,30).map(r=>{const st=r.state==="ok"?["ok","مطابق للبيانات الحالية"]:r.state==="chg"?["bad","تغيّرت البيانات بعد الاعتماد"]:["","—"];return`<div class="item"><span class="ico">${RPI}</span><span class="main"><span class="t">${esc(r.title)}</span><div class="s">اعتُمد ${esc(r.at)} · رمز التحقق <b dir="ltr">${esc(r.code)}</b></div></span><span class="mini"><span class="pill ${st[0]}">${st[1]}</span><div class="row-end" style="flex-wrap:nowrap"><button class="btn sm" data-act="rpOpen" data-id="${r.id}">فتح</button><button class="btn sm ghost" data-act="rpDel" data-id="${r.id}">حذف</button></div></span></div>`}).join("")}</div><div class="muted" style="font-size:12.5px;margin-top:6px">«مطابق» يعني أن أرقام التقرير لم تتغير منذ اعتماده. إذا عُدّلت أي عملية في فترة تقرير معتمد يظهر التنبيه فورًا.</div>`:`<div class="empty">لا توجد تقارير معتمدة بعد. اعتمد تقريرًا ليُحفظ برمز تحقق ويُراقَب أي تعديل لاحق على أرقامه.</div>`}</section>`};
+VIEWS["s-rpc"]=()=>VIEWS.rpc();VIEWS["s-prep"]=()=>VIEWS.rpc();
+/* keep archived reports' state up to date */
+function rpCheck(){const f=S.f.rp;const keep=f?{...f}:null;const sc=S.local.co;(S.db.reports||[]).forEach(r=>{S.f.rp={type:r.type,per:"custom",from:r.a,to:r.b};S.local.co=r.co||"all";const d=rpData();r.state=rpSig(d,r.type)===r.sig?"ok":"chg"});S.local.co=sc;S.f.rp=keep}
+{const _v=VIEWS.rpc;VIEWS.rpc=function(){try{rpCheck()}catch(e){}return _v.apply(this,arguments)}}
+function rpCur(){const f=rpF();const d=rpData();return{f,d,title:rpTitle(d,f.type)}}
+Object.assign(ACT2,{rpT:ds=>{rpF().type=ds.v;render()},rpP:ds=>{rpF().per=ds.v;render()},rpC:()=>{const f=rpF();f.from=$("#rp_a").value;f.to=$("#rp_b").value;render()},
+ rpPrint:()=>{const{f,d,title}=rpCur();const code=vIssue("rep",rpKey(d,f.type),title,rpSig(d,f.type));S._vc=code;save();mkPrint(title,`<div style="color:#666;font-size:12px">الفترة: ${d.a} إلى ${d.b} · أُصدر ${new Date().toLocaleString("ar-OM")}</div>${rpBody(d,f.type)}<style>.rp-ks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}.rp-k{border:1px solid #ddd;border-radius:8px;padding:6px 8px}.rp-k span{display:block;font-size:10.5px;color:#666}.rp-k b{font-size:14px}.rp-t{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:8px}.rp-t th,.rp-t td{border-bottom:1px solid #e5e5e5;padding:4px 6px;text-align:right}.rp-t th{background:#f5f5f5}h3{margin:14px 0 4px}h4{margin:10px 0 4px;font-size:13px}.rp-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{font-size:10px;border:1px solid #ccc;border-radius:8px;padding:0 4px}</style>`)},
+ rpWa:()=>{const{f,d}=rpCur();window.open("https://wa.me/?text="+encodeURIComponent(rpText(d,f.type)+"\n\n— إدارة أعمالي · م. ماجد الرميمي"),"_blank")},
+ rpMail:()=>{const{f,d,title}=rpCur();location.href=`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(rpText(d,f.type)+"\n\nللنسخة الكاملة: اطبع التقرير PDF من التطبيق وأرفقه.\n— إدارة أعمالي")}`},
+ rpShare:async()=>{const{f,d,title}=rpCur();try{await navigator.share({title,text:rpText(d,f.type)})}catch(e){}},
+ rpCsv:()=>{const{f,d,title}=rpCur();const q=v=>`"${String(v??"").replace(/<[^>]+>/g,"").replace(/"/g,'""')}"`;const R=[[title],[`${d.a} - ${d.b}`],[]];
+  if(f.type!=="partners"&&f.type!=="fin"){R.push(["المبيعات"],["المنتج","الكمية","المبيعات"],...d.sales.prod.map(([n,o])=>[n,o.q,o.v]),[],["الإجمالي",d.sales.n,d.sales.total],[])}
+  if(f.type!=="sales"&&f.type!=="fin"){R.push(["الشركاء"],["الشريك","القطع","المبيعات","حصته","ربحك","الرسوم","المدفوع","المستحق"],...d.ms.map(({m,s,fees})=>[mkName(m),s.units,s.gross,s.share,s.profit,fees,s.paid,s.due]),[])}
+  if(f.type!=="sales"&&f.type!=="partners"){R.push(["المالية"],["الدخل",d.fin.inc],["المصروفات",d.fin.out],["الصافي",r3(d.fin.inc-d.fin.out)],[],["بند الدخل","المبلغ"],...d.fin.incC,[],["بند المصروف","المبلغ"],...d.fin.outC)}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+R.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));a.download=title.replace(/[\\/:*?"<>|]/g,"-")+".csv";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),400)},
+ rpAppr:async()=>{const{f,d,title}=rpCur();const key=rpKey(d,f.type);const sig=rpSig(d,f.type);const code=vIssue("rep",key,title,sig);const old=(S.db.reports||[]).find(r=>r.key===key);
+  upsert("reports",{id:old?old.id:uid(),key,type:f.type,co:d.co,a:d.a,b:d.b,title,sig,code,at:new Date().toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"}),state:"ok"});try{logIt("اعتماد","reports",{name:title})}catch(e){}await save();render();toast("تم اعتماد التقرير وأرشفته — رمز التحقق "+code,5000)},
+ rpOpen:ds=>{const r=(S.db.reports||[]).find(x=>x.id===ds.id);if(!r)return;S.f.rp={type:r.type,per:"custom",from:r.a,to:r.b};if(r.co!==scopeCo()){S.local.co=r.co||"all";saveLocal()}render();window.scrollTo({top:0,behavior:"smooth"})},
+ rpDel:async ds=>{if(!confirm("حذف التقرير المعتمد من الأرشيف؟"))return;remove("reports",ds.id);await save();render()}});
+document.head.insertAdjacentHTML("beforeend",`<style>.rp-ks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 12px}.rp-k{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}.rp-k span{display:block;font-size:12px;color:var(--muted)}.rp-k b{font-size:17px}.rp-k.ok b{color:var(--ok)}.rp-k.bad b{color:var(--bad)}.rp-k.warn b{color:var(--warn)}
+.rp-body h3{margin:16px 0 6px;padding-top:10px;border-top:1px solid var(--line)}.rp-body h3:first-child{border-top:0;padding-top:0;margin-top:0}.rp-body h4{margin:12px 0 6px;font-size:14px;color:var(--muted)}.rp-body .tbl{margin-bottom:6px}.rp-body{overflow-x:auto}.rp-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.rp-2{grid-template-columns:1fr}.rp-body .tbl{font-size:12.5px}}
+.rp-tabs .chip{font-weight:700}</style>`);
+{const _m=VIEWS.more;VIEWS.more=function(){const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span class="ico">${i}</span><span class="main"><span class="t">${t}</span><div class="s">${d}</div></span></button>`;const h=_m.apply(this,arguments);const a='<button class="item" data-go="reports">';const i=h.indexOf(a);if(i<0)return h;const j=h.indexOf("</button>",i)+9;
+ return h.slice(0,j)+it("rpc",RPI,"مركز التقارير","تقارير المبيعات والشركاء والمالية — طباعة، إرسال، اعتماد، تحقق")+it("data",DMI,"فحص البيانات وجودتها","التكرار والروابط المكسورة وفصل بيانات الشركات")+h.slice(j)}}
+
+/* ---------- X11. Data centre: encrypted backups, restore with preview, Excel export/import, snapshots, sync integrity, server storage ---------- */
+const BKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></svg>';
+RAIL.splice(RAIL.findIndex(x=>x[0]==="log"),0,["bk","إدارة البيانات والنسخ",BKI]);try{SB_A.find(g=>g[0]==="النظام")[1].unshift("bk")}catch(e){}
+const BKG=[["core","الشركات والمستندات والموظفين",["companies","docs","employees","folders","files","projects","parties","leaves","advances","payruns"]],["fin","المالية",["tx","bills","invoices","payables","accounts","budgets"]],
+ ["sales","المبيعات والزبائن والمنتجات",["products","customers","sales","deals","orders","purchases","counts","returns","visits","receipts","complaints"]],["ptn","الشركاء والمنصة",["merchants","mpay","mintake","shipments","carriers","preqs","msubs","opps","investors","ipay"]],["sys","السجل والتقارير والإعدادات",["log","reports","vcodes"]]];
+const bkGroups=()=>{const used=new Set(BKG.flatMap(g=>g[2]));const extra=COLL.filter(c=>!used.has(c));return BKG.map(g=>g[0]==="sys"?[g[0],g[1],[...g[2],...extra]]:[g[0],g[1],g[2].filter(c=>COLL.includes(c))])};
+const CN={companies:"الشركات",docs:"المستندات",employees:"الموظفون",folders:"المجلدات",files:"الملفات",projects:"المشاريع",parties:"الجهات",leaves:"الإجازات",advances:"السلف",payruns:"الرواتب",tx:"الحركات المالية",bills:"الالتزامات",invoices:"الفواتير",payables:"المستحقات",accounts:"الحسابات",budgets:"الميزانيات",products:"المنتجات",customers:"الزبائن",sales:"المبيعات",deals:"فرص البيع",orders:"الطلبات",purchases:"المشتريات",counts:"الجرد",returns:"المرتجعات",visits:"الزيارات",receipts:"السندات",complaints:"الشكاوى",merchants:"الشركاء",mpay:"دفعات الشركاء",mintake:"سندات الاستلام",shipments:"الشحنات",carriers:"شركات النقل",preqs:"طلبات الانضمام",msubs:"طلبات المنتجات",opps:"الفرص",investors:"المستثمرون",ipay:"دفعات المستثمرين",log:"سجل التعديلات",reports:"التقارير المعتمدة",vcodes:"رموز التحقق"};
+const cn=c=>CN[c]||c;
+async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function encP(pass,buf){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await deriveKey(pass,salt);const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,buf));const out=new Uint8Array(28+ct.length);out.set(salt);out.set(iv,16);out.set(ct,28);return out}
+async function decP(pass,buf){const a=new Uint8Array(buf);const k=await deriveKey(pass,a.slice(0,16));return crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(16,28)},k,a.slice(28))}
+const bkF=()=>S.f.bk||(S.f.bk={tab:"ov"});
+const fmtB=n=>n>1048576?(n/1048576).toFixed(1)+" MB":n>1024?Math.round(n/1024)+" KB":n+" B";
+function bkDL(name,blob){const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent))return shareSheet(name,name,[f]);const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+/* ---- build a backup ---- */
+async function bkBuild(o){const groups=bkGroups().filter(g=>o.groups.includes(g[0]));const cols=groups.flatMap(g=>g[2]);const co=o.co||"";
+ const inCo=(c,r)=>!co||(c==="companies"?r.id===co:(!r.companyId&&!r.biz)||r.companyId===co||r.biz===co);
+ const db={v:S.db.v,del:{}};const counts={};cols.forEach(c=>{db[c]=(S.db[c]||[]).filter(r=>r&&inCo(c,r));counts[c]=db[c].length});
+ Object.entries(S.db.del||{}).forEach(([k,v])=>{db.del[k]=v});if(o.groups.includes("sys")&&!co)db.settings=S.db.settings;
+ let files={},fsz=0;if(o.files){for(const k of await fileKeys()){const b=await fileGet(k);if(b){files[k]={t:b.type,d:b64(await b.arrayBuffer())};fsz+=b.size}}}
+ return{app:"idarat-a3mali",fmt:2,ver:APP_VER,at:new Date().toISOString(),dev:typeof devName==="function"?devName():"",sections:o.groups,co,coName:co?coN(co):"",full:o.groups.length===BKG.length&&!co,counts,nfiles:Object.keys(files).length,fsz,db,files}}
+async function bkExport(o){toast("جارٍ تجهيز النسخة…",6000);const b=await bkBuild(o);const plain=JSON.stringify(b);const sha=await sha256(plain);const stamp=today()+(b.co?"-"+b.coName:"")+(b.full?"":"-جزئية");
+ if(o.pass){const enc=await encP(o.pass,new TextEncoder().encode(plain));const wrap={app:"idarat-a3mali",fmt:"enc1",ver:APP_VER,at:b.at,sections:b.sections,co:b.co,coName:b.coName,full:b.full,counts:b.counts,nfiles:b.nfiles,sha,alg:"AES-256-GCM / PBKDF2-SHA256-150000",data:b64(enc.buffer)};
+  bkDL(`نسخة-مشفرة-ادارة-اعمالي-${stamp}.iabk`,new Blob([JSON.stringify(wrap)],{type:"application/octet-stream"}))}
+ else bkDL(`نسخة-ادارة-اعمالي-${stamp}.json`,new Blob([JSON.stringify({...b,sha})],{type:"application/json"}));
+ S.local.lastBk={at:Date.now(),enc:!!o.pass,full:b.full,n:Object.values(b.counts).reduce((x,y)=>x+y,0)};S.local.bkLog=[{at:Date.now(),k:"export",enc:!!o.pass,full:b.full,co:b.coName,n:S.local.lastBk.n},...(S.local.bkLog||[])].slice(0,40);saveLocal();try{logIt("تصدير","companies",{name:"نسخة احتياطية "+(o.pass?"مشفّرة":"")})}catch(e){}render();toast("تم إنشاء النسخة الاحتياطية ✓",4000)}
+{const _e=exportBackup;exportBackup=async function(){const r=await _e.apply(this,arguments);S.local.lastBk={at:Date.now(),enc:false,full:true};saveLocal();return r}}
+/* ---- restore ---- */
+async function bkRead(file){let j;try{j=JSON.parse(await file.text())}catch(e){throw"bad"}if(!j||j.app!=="idarat-a3mali"&&!(j.db&&j.db.companies))throw"bad";
+ if(j.fmt==="enc1")return{enc:true,wrap:j};if(!j.fmt&&j.db)return{plain:{app:"idarat-a3mali",fmt:1,ver:"",at:j.at,sections:BKG.map(g=>g[0]),co:"",full:true,counts:Object.fromEntries(COLL.map(c=>[c,(j.db[c]||[]).length])),db:j.db,files:j.files||{},nfiles:Object.keys(j.files||{}).length}};
+ if(j.sha){const{sha,...rest}=j;const ok=(await sha256(JSON.stringify(rest)))===sha;if(!ok)throw"tamper"}return{plain:j}}
+async function bkDecrypt(wrap,pass){let plain;try{plain=new TextDecoder().decode(await decP(pass,unb64(wrap.data)))}catch(e){throw"pass"}if(wrap.sha&&(await sha256(plain))!==wrap.sha)throw"tamper";return JSON.parse(plain)}
+function bkPreview(b){S._bkIn=b;const cols=bkGroups().filter(g=>(b.sections||[]).includes(g[0])).flatMap(g=>g[2]);
+ modal(`<h2>📥 استعادة نسخة احتياطية</h2><dl class="kv"><dt>تاريخ النسخة</dt><dd>${esc(new Date(b.at).toLocaleString("ar-OM"))}</dd><dt>إصدار التطبيق</dt><dd>${esc(b.ver||"قديم")}</dd><dt>النطاق</dt><dd>${b.full?"نسخة كاملة":"نسخة جزئية: "+esc((b.sections||[]).map(s=>(BKG.find(g=>g[0]===s)||[])[1]).filter(Boolean).join("، "))}${b.coName?" — شركة «"+esc(b.coName)+"» فقط":""}</dd><dt>المرفقات</dt><dd>${b.nfiles||0} ملف</dd><dt>سلامة الملف</dt><dd style="color:var(--ok);font-weight:700">✓ لم يُعدَّل منذ إنشائه</dd></dl>
+ <div class="tbl-w" style="max-height:34vh;overflow:auto"><table class="tbl"><thead><tr><th>القسم</th><th>في النسخة</th><th>الحالي</th></tr></thead><tbody>${cols.filter(c=>(b.counts||{})[c]||(S.db[c]||[]).length).map(c=>`<tr><td>${cn(c)}</td><td class="num">${(b.counts||{})[c]||0}</td><td class="num">${(S.db[c]||[]).length}</td></tr>`).join("")}</tbody></table></div>
+ <div class="fld"><label>طريقة الاستعادة</label><div class="bk-modes">
+  <label class="bk-m"><input type="radio" name="bkm" value="merge" checked><span><b>دمج ذكي (موصى به)</b><small>يضيف ما ينقصك ويحدّث الأقدم، ولا يحذف شيئًا من بياناتك الحالية.</small></span></label>
+  <label class="bk-m"><input type="radio" name="bkm" value="replace"><span><b>استبدال الأقسام الموجودة في النسخة</b><small>تصبح هذه الأقسام${b.coName?" لهذه الشركة":""} مطابقة تمامًا للنسخة، وتبقى الأقسام الأخرى كما هي.</small></span></label>
+  ${b.full?`<label class="bk-m"><input type="radio" name="bkm" value="full"><span><b>استبدال كامل</b><small>يعود كل التطبيق كما كان وقت النسخة، ويُزامن ذلك مع أجهزتك.</small></span></label>`:""}</div></div>
+ <div class="tip">${MKI.shield}<span>تُحفظ نسخة تلقائية من بياناتك الحالية قبل أي استعادة، فيمكنك التراجع من «النسخ التلقائية».</span></div>
+ <div class="row-end"><button class="btn ghost" data-act="close">إلغاء</button><span class="sp"></span><button class="btn primary" data-act="bkApply">استعادة</button></div>`)}
+async function bkApply(mode){const b=S._bkIn;if(!b)return;await autoSnap(true);const t=now();const inc=normalizeDB(JSON.parse(JSON.stringify(b.db)));const cols=bkGroups().filter(g=>(b.sections||[]).includes(g[0])).flatMap(g=>g[2]);
+ for(const[k,v]of Object.entries(b.files||{}))try{await filePut(k,new Blob([unb64(v.d)],{type:v.t}))}catch(e){}
+ if(mode==="merge"){const keep={};COLL.filter(c=>!cols.includes(c)).forEach(c=>keep[c]=S.db[c]);const m=mergeDB(S.db.demo?stripDemo(S.db):S.db,{...inc,...Object.fromEntries(COLL.filter(c=>!cols.includes(c)).map(c=>[c,[]])),settings:b.db.settings||{u:0}});COLL.filter(c=>!cols.includes(c)).forEach(c=>m[c]=keep[c]);S.db=m}
+ else{const co=b.co||"";cols.forEach(c=>{const inScope=r=>!co||(c==="companies"?r.id===co:(!r.companyId&&!r.biz)||r.companyId===co||r.biz===co);const nl=(inc[c]||[]).map(r=>({...r,u:t}));const ids=new Set(nl.map(r=>r.id));
+   (S.db[c]||[]).forEach(r=>{if(inScope(r)&&!ids.has(r.id))S.db.del[r.id]=t});S.db[c]=[...(S.db[c]||[]).filter(r=>!inScope(r)),...nl];nl.forEach(r=>{delete S.db.del[r.id]})});
+  if(mode==="full"&&b.db.settings)S.db.settings={...b.db.settings,u:t}}
+ delete S.db.demo;await save();closeModal();S.local.bkLog=[{at:Date.now(),k:"restore",mode,full:!!b.full,co:b.coName||""},...(S.local.bkLog||[])].slice(0,40);saveLocal();try{logIt("استعادة","companies",{name:"استعادة نسخة "+new Date(b.at).toLocaleDateString("ar-OM")})}catch(e){}S._bkIn=null;render();toast("تمت الاستعادة ✓",4000)}
+async function bkOpenFile(file){try{const r=await bkRead(file);if(r.enc){S._bkWrap=r.wrap;openForm({title:"نسخة مشفّرة — أدخل كلمة المرور",fields:[{type:"html",html:`<div class="muted" style="font-size:13px">نسخة بتاريخ ${esc(new Date(r.wrap.at).toLocaleString("ar-OM"))}${r.wrap.coName?" — "+esc(r.wrap.coName):""}. التشفير: AES-256.</div>`},{k:"pass",label:"كلمة مرور النسخة",type:"password",req:1}],onSave:async v=>{try{const b=await bkDecrypt(S._bkWrap,v.pass);closeModal();bkPreview(b)}catch(e){toast(e==="pass"?"كلمة المرور غير صحيحة":"الملف تالف أو معدَّل — لا يمكن استعادته",5000)}}});return}bkPreview(r.plain)}
+ catch(e){toast(e==="tamper"?"⚠️ الملف معدَّل بعد إنشائه — رُفضت الاستعادة لحماية بياناتك":"الملف غير صالح. اختر نسخة احتياطية من «إدارة أعمالي».",5500)}}
+/* ---- Excel export / customers import ---- */
+const FN={name:"الاسم",nameEn:"الاسم بالإنجليزية",phone:"الهاتف",email:"البريد",area:"المنطقة",address:"العنوان",type:"النوع",date:"التاريخ",number:"الرقم",amount:"المبلغ",total:"الإجمالي",price:"السعر",cost:"التكلفة",stock:"المخزون",category:"التصنيف",note:"ملاحظة",kind:"النوع",status:"الحالة",unit:"الوحدة",sku:"الباركود",customerName:"الزبون",created:"تاريخ الإضافة",brand:"المتجر",city:"المدينة",rate:"النسبة",method:"طريقة الدفع",expiry:"تاريخ الانتهاء",title:"العنوان",no:"الرقم"};
+const SKIPK=new Set(["u","img","files","logo","cover","token","info","accepted","pol","notes","lines","payments","ret","del"]);
+async function bkExcel(groups,co){try{await loadScript(LIB.xlsx)}catch(e){return toast("تعذر تحميل أداة Excel. تحقق من الاتصال.")}toast("جارٍ إنشاء ملف Excel…");
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};const used=new Set();
+ bkGroups().filter(g=>groups.includes(g[0])).flatMap(g=>g[2]).forEach(c=>{let l=(S.db[c]||[]).filter(r=>r&&(!co||(c==="companies"?r.id===co:r.companyId===co||(!r.companyId&&!r.biz)||r.biz===co)));if(!l.length)return;
+  const keys=[...new Set(l.flatMap(r=>Object.keys(r)))].filter(k=>!SKIPK.has(k)&&k!=="id"&&k!=="companyId");const hasCo=l.some(r=>r.companyId);
+  const rows=[["المعرّف",...(hasCo?["الشركة"]:[]),...keys.map(k=>FN[k]||k)],...l.map(r=>[r.id,...(hasCo?[r.companyId?coN(r.companyId):""]:[]),...keys.map(k=>{const v=r[k];if(v==null)return"";if(typeof v==="object")return k==="items"?(v||[]).map(i=>`${(prodById(i.productId)||{}).name||i.name||""}×${i.qty}`).join("، ").slice(0,30000):JSON.stringify(v).slice(0,30000);return v})])];
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws["!views"]=[{RTL:true}];ws["!cols"]=rows[0].map(()=>({wch:16}));let nm=cn(c).slice(0,28);while(used.has(nm))nm+="_";used.add(nm);XLSX.utils.book_append_sheet(wb,ws,nm)});
+ if(!wb.SheetNames.length)return toast("لا توجد بيانات للتصدير");const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});bkDL(`بيانات-ادارة-اعمالي-${today()}${co?"-"+coN(co):""}.xlsx`,new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+ S.local.bkLog=[{at:Date.now(),k:"excel",co:co?coN(co):""},...(S.local.bkLog||[])].slice(0,40);saveLocal()}
+async function bkImportCust(file){try{await loadScript(LIB.xlsx)}catch(e){return toast("تعذر تحميل أداة Excel")}let rows;try{const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""})}catch(e){return toast("تعذرت قراءة الملف")}
+ const hi=rows.findIndex(r=>r.some(c=>/الاسم|name|اسم/i.test(String(c))));if(hi<0)return toast("لم أجد عمود «الاسم» في الملف");const H=rows[hi].map(x=>String(x).trim());const col=re=>H.findIndex(h=>re.test(h));
+ const ci={name:col(/^(الاسم|اسم الزبون|اسم العميل|name|customer)$/i),phone:col(/الهاتف|الجوال|رقم|phone|mobile|tel/i),area:col(/المنطقة|area|region/i),address:col(/العنوان|address/i),type:col(/النوع|type/i)};if(ci.name<0)ci.name=col(/الاسم|name/i);
+ const co=scopeCo()||(S.db.companies[0]||{}).id||"";const have=new Set((S.db.customers||[]).filter(c=>!co||c.companyId===co).map(c=>ph8(c.phone)).filter(p=>p.length>=7));const add=[],dup=[],bad=[];
+ rows.slice(hi+1).forEach(r=>{const g=k=>ci[k]>=0?String(r[ci[k]]||"").trim():"";const n=g("name");if(!n){if(r.some(x=>String(x).trim()))bad.push(r);return}const p=g("phone");const k=ph8(p);if(k.length>=7&&have.has(k)){dup.push(n);return}if(k.length>=7)have.add(k);add.push({id:uid(),name:n,phone:p,area:g("area"),address:g("address"),type:g("type")||defCustType(co),companyId:co,created:today()})});
+ S._bkCust=add;modal(`<h2>📥 استيراد الزبائن</h2><dl class="kv"><dt>الشركة</dt><dd>${esc(co?coN(co):"—")}</dd><dt>زبائن جدد</dt><dd class="num" style="color:var(--ok);font-weight:700">${add.length}</dd><dt>موجودون مسبقًا (نفس الهاتف)</dt><dd class="num">${dup.length} — سيتم تخطيهم</dd><dt>صفوف بدون اسم</dt><dd class="num">${bad.length}</dd></dl>
+ ${add.length?`<div class="tbl-w" style="max-height:30vh;overflow:auto"><table class="tbl"><thead><tr><th>الاسم</th><th>الهاتف</th><th>المنطقة</th></tr></thead><tbody>${add.slice(0,50).map(c=>`<tr><td>${esc(c.name)}</td><td class="num">${esc(c.phone)}</td><td>${esc(c.area)}</td></tr>`).join("")}</tbody></table></div>`:""}
+ <div class="row-end"><button class="btn ghost" data-act="close">إلغاء</button><span class="sp"></span>${add.length?`<button class="btn primary" data-act="bkCustGo">استيراد ${add.length} زبون</button>`:""}</div>`)}
+/* ---- sync integrity + log ---- */
+{const _s=syncNow;syncNow=async function(silent){const t0=Date.now();const r=await _s.apply(this,arguments);try{if(S.syncState==="on"||S.syncState==="err"){S.local.syncLog=[{at:Date.now(),ok:S.syncState==="on",ms:Date.now()-t0,n:COLL.reduce((x,c)=>x+(S.db[c]||[]).length,0)},...(S.local.syncLog||[])].slice(0,30);saveLocal()}}catch(e){}return r}}
+async function bkVerifyCloud(){if(!S.sync.connected)return toast("اربط Google Drive أولًا");toast("جارٍ فحص النسخة السحابية…",8000);try{await getToken(true);const f=await findFile(MAIN);if(!f)return toast("لا توجد نسخة على Drive بعد — اضغط «مزامنة الآن»");
+ const remote=JSON.parse(new TextDecoder().decode(await dec(await download(f.id))));const rows=COLL.map(c=>[c,(S.db[c]||[]).length,(remote[c]||[]).length]).filter(x=>x[1]||x[2]);const diff=rows.filter(x=>x[1]!==x[2]);
+ modal(`<h2>☁️ فحص النسخة السحابية</h2><div class="demo-note" style="border-style:solid">${diff.length?"⚠️":"✅"}<span class="sp">${diff.length?`يوجد اختلاف في ${diff.length} قسم — اضغط «مزامنة الآن» لتوحيد البيانات.`:"النسخة على Google Drive مطابقة لبيانات هذا الجهاز، وفُكّ تشفيرها بنجاح."}</span></div>
+  <div class="tbl-w" style="max-height:40vh;overflow:auto"><table class="tbl"><thead><tr><th>القسم</th><th>هذا الجهاز</th><th>Google Drive</th></tr></thead><tbody>${rows.map(([c,a,b])=>`<tr${a!==b?' style="color:var(--warn);font-weight:700"':""}><td>${cn(c)}</td><td class="num">${a}</td><td class="num">${b}</td></tr>`).join("")}</tbody></table></div>
+  <div class="row-end"><span class="sp"></span>${diff.length?`<button class="btn primary" data-act="bkSync">مزامنة الآن</button>`:""}<button class="btn" data-act="close">إغلاق</button></div>`)}catch(e){toast(String(e&&e.message)==="pass"?"تعذر فك التشفير — كلمة التشفير مختلفة":"تعذر الوصول إلى Drive: "+(e&&e.message||e),5000)}}
+/* ---- server storage ---- */
+async function bkUsage(force){if(!webOn())return null;if(S._bkU&&!force&&Date.now()-S._bkU.t<60000)return S._bkU.j;try{const j=await wGet({action:"usage",key:wcfg().key});if(j.ok){S._bkU={t:Date.now(),j};return j}if(j.error==="auth")return{err:"auth"}}catch(e){}return{err:"old"}}
+/* ---- the page ---- */
+const meter=(lb,v,max,fmt,warnAt)=>{const p=max?Math.min(100,Math.round(v/max*100)):0;const c=p>=(warnAt||80)?"bad":p>=60?"warn":"ok";return`<div class="bk-mt"><div class="row"><span>${lb}</span><span class="sp"></span><b class="num">${fmt?fmt(v):v} / ${fmt?fmt(max):max}</b></div><div class="bk-bar"><i class="${c}" style="width:${Math.max(2,p)}%"></i></div></div>`};
+VIEWS.bk=()=>{const f=bkF();const tab=f.tab;const tabs=[["ov","نظرة عامة"],["backup","النسخ الاحتياطي"],["restore","الاستعادة"],["excel","التصدير والاستيراد"],["sync","المزامنة والتشفير"],["server","الخادم والتخزين"]];
+ const tot=COLL.reduce((x,c)=>x+(S.db[c]||[]).length,0);const sz=JSON.stringify(S.db).length;const lb=S.local.lastBk;const days=lb?Math.floor((Date.now()-lb.at)/864e5):null;const sy=S.sync;
+ const head=`<div class="page-h"><div><h1>إدارة البيانات والنسخ</h1><p>نسخ احتياطية مشفّرة، استعادة آمنة، تصدير واستيراد، ومزامنة محكمة — لكل الأقسام والشركات.</p></div></div><div class="chips bk-tabs">${tabs.map(([k,l])=>`<button class="chip${tab===k?" on":""}" data-act="bkTab" data-v="${k}">${l}</button>`).join("")}</div>`;
+ const coSel=id=>`<select id="${id}"><option value="">كل الشركات</option>${S.db.companies.map(c=>`<option value="${c.id}"${scopeCo()===c.id?" selected":""}>${esc(c.name)}</option>`).join("")}</select>`;
+ const grpChk=pre=>`<div class="bk-g">${bkGroups().map(([k,l,cs])=>`<label class="bk-c"><input type="checkbox" class="${pre}" value="${k}" checked><span><b>${l}</b><small>${cs.reduce((x,c)=>x+(S.db[c]||[]).length,0)} سجل</small></span></label>`).join("")}</div>`;
+ if(tab==="ov"){const warn=[];if(!lb||days>=7)warn.push(["bad",`لم تأخذ نسخة احتياطية ${lb?"منذ "+days+" يوم":"بعد"} — خذ نسخة مشفّرة الآن واحفظها خارج الجهاز.`]);if(!sy.connected)warn.push(["warn","Google Drive غير مربوط — بياناتك على هذا الجهاز فقط."]);
+  return head+`${warn.map(([c,t])=>`<div class="demo-note bk-w ${c}" style="border-style:solid">⚠️<span class="sp">${t}</span></div>`).join("")}
+  <div class="grid g4"><div class="stat"><span class="lbl">إجمالي السجلات</span><span class="val num">${tot.toLocaleString("en")}</span></div><div class="stat"><span class="lbl">حجم البيانات</span><span class="val">${fmtB(sz)}</span></div><div class="stat${!lb||days>=7?" bad":" ok"}"><span class="lbl">آخر نسخة احتياطية</span><span class="val" style="font-size:16px">${lb?(days?"منذ "+days+" يوم":"اليوم")+(lb.enc?" 🔐":""):"لا يوجد"}</span></div><div class="stat${sy.connected?" ok":" warn"}"><span class="lbl">مزامنة Drive</span><span class="val" style="font-size:16px">${sy.connected?(sy.lastSync?new Date(sy.lastSync).toLocaleString("ar-OM",{dateStyle:"short",timeStyle:"short"}):"متصل"):"غير مربوط"}</span></div></div>
+  <section class="panel"><h2>البيانات حسب القسم</h2><div class="bk-ov">${bkGroups().map(([k,l,cs])=>{const n=cs.reduce((x,c)=>x+(S.db[c]||[]).length,0);return`<div class="bk-o"><b>${l}</b><span class="num">${n.toLocaleString("en")} سجل</span><small>${cs.filter(c=>(S.db[c]||[]).length).slice(0,5).map(c=>cn(c)+" "+(S.db[c]||[]).length).join(" · ")}</small></div>`}).join("")}</div></section>
+  <section class="panel"><h2>إجراءات سريعة</h2><div class="row-end" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-act="bkTab" data-v="backup">🔐 نسخة احتياطية مشفّرة</button><button class="btn" data-act="bkTab" data-v="restore">📥 استعادة</button><button class="btn" data-act="bkTab" data-v="excel">📊 Excel</button>${sy.connected?`<button class="btn" data-act="bkSync">☁️ مزامنة الآن</button>`:""}<button class="btn" data-go="data">🩺 فحص جودة البيانات</button><button class="btn" data-go="log">🧾 سجل العمليات</button></div></section>
+  <section class="panel"><h2>آخر العمليات على البيانات</h2>${(S.local.bkLog||[]).length?`<div class="list">${S.local.bkLog.slice(0,8).map(x=>`<div class="item" style="cursor:default"><span class="ico">${x.k==="restore"?"📥":x.k==="excel"?"📊":"🔐"}</span><span class="main"><span class="t">${x.k==="restore"?"استعادة نسخة ("+({merge:"دمج",replace:"استبدال أقسام",full:"استبدال كامل"}[x.mode]||"")+")":x.k==="excel"?"تصدير Excel":"نسخة احتياطية "+(x.enc?"مشفّرة":"عادية")+(x.full?" كاملة":" جزئية")}${x.co?" — "+esc(x.co):""}</span><div class="s">${new Date(x.at).toLocaleString("ar-OM")}</div></span></div>`).join("")}</div>`:`<div class="empty">لا توجد عمليات بعد.</div>`}</section>`}
+ if(tab==="backup")return head+`<section class="panel"><h2>🔐 إنشاء نسخة احتياطية</h2><p class="muted" style="margin:0 0 8px;font-size:13px">اختر الأقسام والشركة. النسخة المشفّرة لا يفتحها أحد بدون كلمة المرور، وتحمل بصمة تكشف أي تعديل على الملف.</p>
+  ${grpChk("bkx")}<div class="two"><div class="fld"><label>الشركة</label>${coSel("bk_co")}</div><div class="fld"><label>المرفقات (الصور والمستندات)</label><select id="bk_files"><option value="1">تضمين المرفقات</option><option value="0">بدون مرفقات (ملف أصغر)</option></select></div></div>
+  <div class="two"><div class="fld"><label for="bk_p1">كلمة مرور التشفير (8 أحرف على الأقل)</label><input id="bk_p1" type="password" autocomplete="new-password" placeholder="اتركها فارغة لنسخة غير مشفّرة"></div><div class="fld"><label for="bk_p2">تأكيد كلمة المرور</label><input id="bk_p2" type="password" autocomplete="new-password"></div></div>
+  ${sy.pass?`<label class="bk-c" style="max-width:420px"><input type="checkbox" id="bk_usesync"><span><b>استخدم كلمة تشفير المزامنة نفسها</b><small>لا تحتاج تذكّر كلمة جديدة</small></span></label>`:""}
+  <div class="row-end" style="justify-content:flex-start"><button class="btn primary" data-act="bkMake">إنشاء النسخة وتنزيلها</button></div>
+  <div class="tip">💡<span>احفظ النسخة في مكان آخر غير الجهاز (iCloud Drive، Google Drive، فلاش). لا يمكن استرجاع النسخة المشفّرة إذا نُسيت كلمة مرورها.</span></div></section>
+  <section class="panel" id="bk_snaps"><h2>🕘 النسخ التلقائية على هذا الجهاز</h2><div class="muted" style="font-size:13px">يحفظ التطبيق نسخة يوميًا وقبل كل استعادة، ويحتفظ بآخر 14 نسخة.</div><div id="bk_sl" class="list" style="margin-top:8px"><div class="empty">…</div></div><div class="row-end" style="justify-content:flex-start"><button class="btn" data-act="bkSnapNow">حفظ نسخة الآن</button></div></section>`;
+ if(tab==="restore")return head+`<section class="panel"><h2>📥 استعادة من ملف</h2><p class="muted" style="margin:0 0 10px;font-size:13px">اختر ملف نسخة (‎.iabk مشفّرة أو ‎.json). ستعرض لك محتوياتها ومقارنتها ببياناتك قبل أي تغيير، وتختار الدمج أو الاستبدال.</p>
+  <label class="bk-drop" for="bk_in"><b>اختر ملف النسخة</b><span>أو اسحبه وأفلته هنا</span></label><input id="bk_in" type="file" accept=".iabk,.json,application/json,application/octet-stream" hidden>
+  <div class="tip">${MKI.shield}<span>قبل أي استعادة تُحفظ نسخة تلقائية من بياناتك الحالية. والملف المعدَّل بعد إنشائه يُرفض تلقائيًا.</span></div></section>
+  <section class="panel"><h2>🕘 أو استرجع نسخة تلقائية</h2><div id="bk_sl" class="list"><div class="empty">…</div></div></section>`;
+ if(tab==="excel")return head+`<section class="panel"><h2>📊 تصدير إلى Excel</h2><p class="muted" style="margin:0 0 8px;font-size:13px">ملف Excel واحد، كل قسم في ورقة مستقلة بعناوين عربية — للمحاسب أو للأرشفة أو للتحليل.</p>${grpChk("bkxl")}<div class="fld" style="max-width:340px"><label>الشركة</label>${coSel("bkxl_co")}</div><div class="row-end" style="justify-content:flex-start"><button class="btn primary" data-act="bkXl">تنزيل ملف Excel</button><button class="btn" data-act="bkLogCsv">سجل العمليات (CSV)</button></div></section>
+  <section class="panel"><h2>📥 استيراد الزبائن من Excel أو CSV</h2><p class="muted" style="margin:0 0 8px;font-size:13px">أعمدة مقبولة: الاسم، الهاتف، المنطقة، العنوان، النوع. يتخطى المكرر بنفس الهاتف، ويضيفهم للشركة المختارة أعلى الشاشة (${esc(scopeCo()?coN(scopeCo()):(S.db.companies[0]||{}).name||"—")}).</p><label class="btn" for="bk_cust">اختيار ملف الزبائن</label><input id="bk_cust" type="file" accept=".xlsx,.xls,.csv,.numbers" hidden></section>
+  <section class="panel"><h2>📦 المنتجات</h2><p class="muted" style="margin:0 0 8px;font-size:13px">تصدير واستيراد المنتجات بالصور والأسعار والمخزون من صفحة المنتجات.</p><button class="btn" data-go="s-prod">فتح المنتجات ← «استيراد / تصدير»</button></section>`;
+ if(tab==="sync"){const L=S.local.syncLog||[];return head+`<section class="panel"><h2>☁️ المزامنة المشفّرة مع Google Drive</h2><dl class="kv"><dt>الحالة</dt><dd>${sy.connected?'<span class="pill ok">متصل</span>':'<span class="pill warn">غير مربوط</span>'}</dd><dt>آخر مزامنة</dt><dd>${sy.lastSync?new Date(sy.lastSync).toLocaleString("ar-OM"):"—"}</dd><dt>التشفير</dt><dd>AES-256-GCM — المفتاح مشتق من كلمة التشفير (PBKDF2-SHA256، 150,000 دورة). Google لا يرى بياناتك.</dd><dt>مكان التخزين</dt><dd>مجلد التطبيق المخفي في Drive (appDataFolder) — لا يظهر في ملفاتك ولا يمكن مشاركته بالخطأ.</dd><dt>حل التعارض</dt><dd>دمج لكل سجل على حدة: الأحدث يفوز، والمحذوف يبقى محذوفًا على كل الأجهزة.</dd></dl>
+  <div class="row-end" style="justify-content:flex-start;flex-wrap:wrap">${sy.connected?`<button class="btn primary" data-act="bkSync">مزامنة الآن</button><button class="btn" data-act="bkVerify">فحص سلامة النسخة السحابية</button>`:`<button class="btn primary" data-go="prefs">ربط Google Drive</button>`}<button class="btn ghost" data-go="prefs">كلمة التشفير والإعدادات</button></div></section>
+  <section class="panel"><h2>سجل المزامنة</h2>${L.length?`<div class="tbl-w"><table class="tbl"><thead><tr><th>الوقت</th><th>النتيجة</th><th>المدة</th><th>السجلات</th></tr></thead><tbody>${L.slice(0,15).map(x=>`<tr><td>${new Date(x.at).toLocaleString("ar-OM",{dateStyle:"short",timeStyle:"short"})}</td><td>${x.ok?'<span class="pill ok">نجحت</span>':'<span class="pill bad">فشلت</span>'}</td><td class="num">${(x.ms/1000).toFixed(1)} ث</td><td class="num">${x.n}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">لا توجد مزامنات مسجلة بعد.</div>`}</section>`}
+ if(tab==="server")return head+`<section class="panel" id="bk_srv"><h2>🗄️ خادم الطلبات والمنصة</h2>${webOn()?`<div class="empty">جارٍ القراءة…</div>`:`<div class="empty">أكمل إعداد الكتالوج أولًا.</div>`}</section>`;
+ return head};
+async function bkSnapsFill(){const box=$("#bk_sl");if(!box)return;const l=await snapList();box.innerHTML=l.length?l.map(x=>`<div class="item" style="cursor:default"><span class="ico">🕘</span><span class="main"><span class="t">${new Date(x.at).toLocaleString("ar-OM")}</span><div class="s">${x.n} منتج · ${x.s} بيع · ${fmtB(x.sz)}</div></span><span class="mini"><div class="row-end" style="flex-wrap:nowrap"><button class="btn sm" data-act="snapRestore" data-k="${x.k}">استرجاع</button><button class="btn sm ghost" data-act="bkSnapDl" data-k="${x.k}">تنزيل</button></div></span></div>`).join(""):`<div class="empty">لا توجد نسخ بعد.</div>`}
+async function bkSrvFill(force){const box=$("#bk_srv");if(!box||!webOn())return;const j=await bkUsage(force);if(!$("#bk_srv"))return;
+ if(!j||j.err){box.innerHTML=`<h2>🗄️ خادم الطلبات والمنصة</h2>${j&&j.err==="auth"?`<div class="empty">مفتاح الخادم غير صحيح.</div>`:srvUpdHTML("تحديث الخادم إلى الإصدار 7 ينقل صفحات الشركاء إلى ملفات Google Drive (آلاف الشركاء بدل 50–100)، ويضيف التنظيف التلقائي ومؤشر الاستهلاك هذا.")}`;return}
+ const c=j.cnt;box.innerHTML=`<h2>🗄️ خادم الطلبات والمنصة <span class="pill ok">الإصدار ${j.v}</span></h2>
+ ${meter("مساحة إعدادات الخادم",j.bytes,j.limit,fmtB)}${meter("إيميلات الإشعار المرسلة اليوم (حد Gmail المجاني 100)",j.mail<0?0:Math.max(0,100-j.mail),100,v=>String(v),90)}${meter("خلايا جدول الطلبات",j.cells,j.cellLimit,v=>v.toLocaleString("en"))}
+ <div class="grid g4" style="margin-top:10px"><div class="stat"><span class="lbl">صفحات الشركاء (ملفات Drive)</span><span class="val num">${c.partners}</span></div><div class="stat"><span class="lbl">الطلبات المحفوظة</span><span class="val num">${j.orders.toLocaleString("en")}</span></div><div class="stat"><span class="lbl">متابعات الشكاوى</span><span class="val num">${c.complaints}</span></div><div class="stat"><span class="lbl">جلسات الدفع</span><span class="val num">${c.payments}</span></div></div>
+ ${c.legacy?`<div class="demo-note" style="border-style:solid">⚠️<span class="sp">${c.legacy} صفحة بالتخزين القديم — اضغط «تنظيف ونقل» لنقلها إلى Drive.</span></div>`:""}
+ <div class="muted" style="font-size:12.5px;margin-top:8px">صفحات الشركاء محفوظة في مجلد «إدارة أعمالي — بيانات المنصة» في Google Drive — لا تحذفه. تُحذف تلقائيًا الشكاوى المغلقة بعد 120 يومًا وجلسات الدفع بعد 14 يومًا (تبقى كاملة في جداول Google Sheets).</div>
+ <div class="row-end" style="justify-content:flex-start"><button class="btn" data-act="bkGc">🧹 تنظيف ونقل الآن</button><button class="btn ghost" data-act="bkSrvR">تحديث</button></div>`}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);if(S.view==="bk"){const t=bkF().tab;if(t==="backup"||t==="restore")bkSnapsFill();if(t==="server")bkSrvFill(false)}return r}}
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.files||!t.files[0])return;if(t.id==="bk_in"){bkOpenFile(t.files[0]);t.value=""}else if(t.id==="bk_cust"){bkImportCust(t.files[0]);t.value=""}});
+document.addEventListener("dragover",e=>{if(e.target.closest&&e.target.closest(".bk-drop")){e.preventDefault();e.target.closest(".bk-drop").classList.add("on")}});
+document.addEventListener("drop",e=>{const d=e.target.closest&&e.target.closest(".bk-drop");if(!d)return;e.preventDefault();d.classList.remove("on");const f=e.dataTransfer.files[0];if(f)bkOpenFile(f)});
+Object.assign(ACT2,{bkTab:ds=>{bkF().tab=ds.v;if(S.view!=="bk")go("bk");else render()},bkSync:()=>{closeModal();syncNow(false)},bkVerify:()=>bkVerifyCloud(),bkSnapNow:async()=>{await autoSnap(true);bkSnapsFill();toast("تم حفظ نسخة ✓")},
+ bkSnapDl:async ds=>{const j=await kvGet(ds.k);if(!j)return toast("النسخة غير موجودة");bkDL(`نسخة-تلقائية-${ds.k.replace("snap_","")}.json`,new Blob([JSON.stringify({app:"idarat-a3mali",at:new Date().toISOString(),db:JSON.parse(j),files:{}})],{type:"application/json"}))},
+ bkMake:async()=>{const groups=[...document.querySelectorAll(".bkx:checked")].map(x=>x.value);if(!groups.length)return toast("اختر قسمًا واحدًا على الأقل");let pass=$("#bk_p1").value;const p2=$("#bk_p2").value;if($("#bk_usesync")&&$("#bk_usesync").checked)pass=S.sync.pass;else{if(pass&&pass.length<8)return toast("كلمة المرور قصيرة — 8 أحرف على الأقل");if(pass!==p2)return toast("كلمتا المرور غير متطابقتين")}
+  await bkExport({groups,co:$("#bk_co").value,files:$("#bk_files").value==="1",pass})},
+ bkApply:()=>{const m=(document.querySelector("input[name=bkm]:checked")||{}).value||"merge";if(m==="merge")return bkApply("merge");ask(m==="full"?"استبدال كل بيانات التطبيق بمحتوى النسخة؟ تُحفظ نسخة من بياناتك الحالية أولًا.":"استبدال الأقسام الموجودة في النسخة؟ تُحفظ نسخة من بياناتك الحالية أولًا.",()=>bkApply(m),"استعادة")},
+ bkXl:()=>{const g=[...document.querySelectorAll(".bkxl:checked")].map(x=>x.value);if(!g.length)return toast("اختر قسمًا");bkExcel(g,$("#bkxl_co").value)},
+ bkCustGo:async()=>{const l=S._bkCust||[];l.forEach(c=>upsert("customers",c));await save();closeModal();render();toast(`تم استيراد ${l.length} زبون ✓`);S.local.bkLog=[{at:Date.now(),k:"excel",co:"استيراد زبائن "+l.length},...(S.local.bkLog||[])].slice(0,40);saveLocal()},
+ bkLogCsv:()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const R=[["الوقت","الجهاز","العملية","القسم","السجل"],...(S.db.log||[]).slice().reverse().map(x=>[new Date(x.at).toLocaleString("en-GB"),x.dev,x.act,LBL[x.coll]||x.coll,x.name])];bkDL(`سجل-العمليات-${today()}.csv`,new Blob(["﻿"+R.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}))},
+ bkGc:async()=>{toast("جارٍ التنظيف…");try{const j=await wPost({action:"gc",key:wcfg().key,force:true});if(!j.ok)throw j.error;toast(`تم ✓ — حُذف ${j.removed} عنصر قديم، ونُقل ${j.migrated} إلى Drive`,5000);mkPortalSync(true);bkSrvFill(true)}catch(e){toast("تعذر التنظيف — حدّث الخادم إلى الإصدار 7",5000)}},
+ bkSrvR:()=>bkSrvFill(true)});
+/* entry points: settings, admin "more", data check */
+{const _p=VIEWS.prefs;VIEWS.prefs=function(){return _p.apply(this,arguments).replace('<section class="panel"><h2>النسخ الاحتياطي</h2>',`<section class="panel"><h2>النسخ الاحتياطي</h2><button class="webcard" data-go="bk" style="margin-bottom:10px"><span class="ico">${BKI}</span><span class="main"><b>إدارة البيانات والنسخ</b><span>نسخ مشفّرة، استعادة بمعاينة، Excel، مزامنة محكمة، ومساحة الخادم</span></span><span class="go">فتح ←</span></button>`)}}
+{const _m=VIEWS.more;VIEWS.more=function(){const h=_m.apply(this,arguments);return h.replace('<button class="item" data-go="data">',`<button class="item" data-go="bk"><span class="ico">${BKI}</span><span class="main"><span class="t">إدارة البيانات والنسخ</span><div class="s">نسخ احتياطية مشفّرة، استعادة، Excel، مزامنة، مساحة الخادم</div></span></button><button class="item" data-go="data">`)}}
+{const _d=VIEWS.data;VIEWS.data=function(){return _d.apply(this,arguments).replace('<button class="btn" data-act="dmRescan">',`<button class="btn" data-go="bk">${BKI} النسخ والتصدير</button><button class="btn" data-act="dmRescan">`)}}
+document.head.insertAdjacentHTML("beforeend",`<style>.bk-tabs .chip{font-weight:700}.bk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px;margin:8px 0}
+.bk-c{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);cursor:pointer}.bk-c input{width:18px;height:18px;margin-top:2px;flex:0 0 auto}.bk-c span{display:flex;flex-direction:column}.bk-c small{color:var(--muted);font-size:12px}
+.bk-ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px}.bk-o{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:2px}.bk-o span{font-size:18px;font-weight:800;color:var(--brand)}.bk-o small{color:var(--muted);font-size:11.5px;line-height:1.6}
+.bk-modes{display:flex;flex-direction:column;gap:8px}.bk-m{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.bk-m:has(input:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,transparent)}.bk-m input{margin-top:3px;width:18px;height:18px;flex:0 0 auto}.bk-m span{display:flex;flex-direction:column}.bk-m small{color:var(--muted);font-size:12.5px}
+.bk-drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--line);border-radius:16px;padding:28px 12px;cursor:pointer;text-align:center;margin-bottom:10px}.bk-drop.on,.bk-drop:hover{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 5%,transparent)}.bk-drop span{color:var(--muted);font-size:13px}
+.bk-mt{margin:8px 0}.bk-mt span{font-size:13px}.bk-bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.bk-bar i{display:block;height:100%;border-radius:9px}.bk-bar i.ok{background:var(--ok)}.bk-bar i.warn{background:var(--warn)}.bk-bar i.bad{background:var(--bad)}.bk-w.bad{color:var(--bad)}</style>`);
+{const _v=VIEWS["s-mk"];VIEWS["s-mk"]=function(){const h=_v.apply(this,arguments);const sv=+(wcfg().sv||0);if(!webOn()||sv<5||sv>=7||S.view!=="s-pov")return h;const i=h.indexOf('<div class="chips mk-tabs">');const up=`<section class="panel mk-up">${srvUpdHTML("تحديث الخادم إلى الإصدار 7 (مرة واحدة): يرفع سعة المنصة من 50–100 شريك إلى آلاف الشركاء، وينظّف البيانات القديمة تلقائيًا.")}<div class="row-end"><button class="btn" data-act="mcRetry2">${I.refresh} فحص</button><button class="btn primary" data-act="lvCode">نسخ كود الخادم الجديد</button></div></section>`;return i>0?h.slice(0,i)+up+h.slice(i):up+h}}
+{const _v=VIEWS.bk;VIEWS.bk=function(){let h=_v.apply(this,arguments);const sv=+(wcfg().sv||0);if(bkF().tab==="ov"&&webOn()&&sv&&sv<7)h=h.replace('<div class="grid g4">',`<div class="demo-note bk-w" style="border-style:solid">⚠️<span class="sp">خادم الطلبات بالإصدار ${sv} — حدّثه إلى الإصدار 7 لرفع سعة المنصة (الخطوات في «الخادم والتخزين»).</span><button class="btn sm" data-act="bkTab" data-v="server">عرض</button></div><div class="grid g4">`);return h}}
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
