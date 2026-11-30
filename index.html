@@ -673,7 +673,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">Majid Al-Rumaimi — IT Engineer &amp; Programmer</div></span></button></div></section>
   <div class="credit">تصميم وبرمجة: م. ماجد الرميمي · <span class="en" dir="ltr">Designed &amp; developed by Eng. Majid Al-Rumaimi</span></div>`};
-const APP_VER="3.6";
+const APP_VER="3.7";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. Majid Al-Rumaimi</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1828,6 +1828,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.7","كتالوج مستقل لكل شركة على نفس الخادم: لكل شركة رابطها ومنتجاتها وألوانها وطلباتها وزوارها، و«كل الشركات» يعرض الجميع معًا. «الزوار الآن»: من يتصفح الكتالوج في هذه اللحظة، ماذا يشاهد، ومن لديه سلة، مع إحصاءات اليوم وآخر 7 أيام ونسبة التحويل والأكثر إضافة للسلة وكلمات البحث. و«مظهر الكتالوج»: اختر ثيم ولون كتالوج الزبائن من التطبيق مع معاينة فاتحة وداكنة."],
  ["3.6","تصميم جديد: 8 ثيمات بوضع فاتح وداكن ولون مخصص وحجم خط وكثافة عرض؛ واجهة كمبيوتر احترافية للماك وويندوز بشريط جانبي وبحث سريع ⌘K واختصارات؛ مدير ملفات بالسحب والإفلات والتحديد المتعدد والمعاينة؛ مزامنة Drive هادئة لا تظهر إلا عند وجود مشكلة؛ وزر طباعة سريع بجانب كل طلب زبون (A4 أو إيصال 80mm)."],
  ["3.5","المنتجات في Excel وNumbers: ملف واحد بالصور والباركود والأسعار والتكلفة، يُعدَّل خارج التطبيق ويُعاد استيراده مع مراجعة كل تغيير، وحماية تعديلات التطبيق الأحدث، وجرد رسمي، والتراجع عن آخر استيراد. واستيراد صور الأصناف من ملفات الموردين."],
  ["3.4","كلمة تشفير المزامنة: لم يعد الآيفون يملأ الخانة بكلمة سر مقترحة تلقائيًا، وزر «إظهار» لمقارنتها مع الجهاز الآخر، وشرح واضح عند عدم التطابق مع خيار آمن لبدء نسخة جديدة إذا نُسيت."],
@@ -1880,14 +1881,18 @@ function _props() { return PropertiesService.getScriptProperties(); }
 function _r3(n) { return Math.round((+n || 0) * 1000) / 1000; }
 function _clean(s, n) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n || 200); }
 
-function _catFile() {
-  const id = _props().getProperty("CAT_FILE");
+function _catFile(biz) {
+  const pk = biz ? "CAT_FILE_" + biz : "CAT_FILE"; const id = _props().getProperty(pk);
   if (id) { try { return DriveApp.getFileById(id); } catch (e) {} }
-  const f = DriveApp.createFile("idarat-catalog.json", "{}", MimeType.PLAIN_TEXT);
-  _props().setProperty("CAT_FILE", f.getId());
+  const f = DriveApp.createFile(biz ? "idarat-catalog-" + biz + ".json" : "idarat-catalog.json", "{}", MimeType.PLAIN_TEXT);
+  _props().setProperty(pk, f.getId());
   return f;
 }
-function _catalog() { try { return JSON.parse(_catFile().getBlob().getDataAsString() || "{}"); } catch (e) { return {}; } }
+function _catalog(biz) {
+  let c = {}; try { c = JSON.parse(_catFile(biz || "").getBlob().getDataAsString() || "{}"); } catch (e) { c = {}; }
+  if (biz && !c.products) { const m = _catalog(""); if (m.biz === biz) return m; }
+  return c;
+}
 
 function _sheet() {
   const pr = _props(); let ss = null; const ssId = pr.getProperty("SS");
@@ -1902,11 +1907,69 @@ function _sheet() {
   return sh;
 }
 
+/* ---------- كتالوج مستقل لكل شركة + الزوار الآن + إحصاءات يومية (الإصدار 3 من الخادم) ---------- */
+function _day(ts) { return Utilities.formatDate(new Date(ts || Date.now()), "Asia/Muscat", "yyyy-MM-dd"); }
+function _sk(biz, d) { return "st_" + (biz || "_") + "_" + d; }
+function _stats(biz, d) { try { return JSON.parse(_props().getProperty(_sk(biz, d)) || "{}"); } catch (e) { return {}; } }
+function _trim(m, n) { const k = Object.keys(m || {}); if (k.length <= n) return m || {}; k.sort(function (a, b) { return m[b] - m[a]; }); const o = {}; k.slice(0, n).forEach(function (x) { o[x] = m[x]; }); return o; }
+function _statsSave(biz, d, s) { s.a = _trim(s.a, 100); s.k = _trim(s.k, 40); _props().setProperty(_sk(biz, d), JSON.stringify(s)); }
+function _statsClean() {
+  try { const lim = _day(Date.now() - 40 * 864e5); const pr = _props(); pr.getKeys().forEach(function (k) { if (k.indexOf("st_") === 0 && k.slice(-10) < lim) pr.deleteProperty(k); }); } catch (e) {}
+}
+function _statBump(biz, f, amt) { const d = _day(); const s = _stats(biz, d); s[f] = (s[f] || 0) + 1; if (amt) s[f + "v"] = _r3((s[f + "v"] || 0) + amt); _statsSave(biz, d, s); }
+function _statsFor(bizs, d) {
+  if (bizs.length === 1) return _stats(bizs[0], d);
+  const o = { u: 0, s: 0, r: 0, c: 0, o: 0, ov: 0, p: 0, a: {}, k: {} };
+  bizs.forEach(function (b) { const s = _stats(b, d); ["u", "s", "r", "c", "o", "p"].forEach(function (f) { o[f] += s[f] || 0; }); o.ov = _r3(o.ov + (s.ov || 0));
+    ["a", "k"].forEach(function (f) { Object.keys(s[f] || {}).forEach(function (x) { o[f][x] = (o[f][x] || 0) + s[f][x]; }); }); });
+  return o;
+}
+function _liveMap(cache, now) {
+  let live = {}; try { live = JSON.parse(cache.get("live") || "{}"); } catch (e) {}
+  Object.keys(live).forEach(function (k) { if (now - live[k].at > 120000) delete live[k]; });
+  return live;
+}
+function _hb(b) {
+  const sid = _clean(b.sid, 40); if (!sid) return _json({ ok: false, error: "sid" });
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return _json({ ok: true, busy: true });
+  try {
+    const now = Date.now(); const cache = CacheService.getScriptCache(); const live = _liveMap(cache, now); const biz = _clean(b.biz, 40);
+    if (b.ev === "leave") delete live[sid];
+    else {
+      const prev = live[sid] || { start: now };
+      live[sid] = { start: prev.start, at: now, biz: biz, shop: _clean(b.shop, 60), lang: b.lang === "en" ? "en" : "ar", dev: _clean(b.dev, 16), os: _clean(b.os, 16),
+        cat: _clean(b.cat, 60), q: _clean(b.q, 60), step: _clean(b.step, 16), n: Math.max(0, Math.min(9999, +b.n || 0)), items: Math.max(0, Math.min(999, +b.items || 0)), tot: _r3(b.tot), ret: !!b.ret, src: _clean(b.src, 16) };
+    }
+    const ks = Object.keys(live);
+    if (ks.length > 250) { ks.sort(function (x, y) { return live[y].at - live[x].at; }); ks.slice(250).forEach(function (k) { delete live[k]; }); }
+    cache.put("live", JSON.stringify(live), 900);
+    const d = _day(now); const st = _stats(biz, d); let ch = false;
+    if (b.ev === "open") { st.s = (st.s || 0) + 1; if (b.first) st.u = (st.u || 0) + 1; if (b.ret && b.first) st.r = (st.r || 0) + 1; ch = true; if (Math.random() < 0.03) _statsClean(); }
+    const n = Object.keys(live).filter(function (k) { return live[k].biz === biz; }).length; if (n > (st.p || 0)) { st.p = n; ch = true; }
+    (b.adds || []).slice(0, 60).forEach(function (id) { id = _clean(id, 40); if (id) { st.a = st.a || {}; st.a[id] = (st.a[id] || 0) + 1; ch = true; } });
+    const q = _clean(b.qd, 40); if (q) { st.k = st.k || {}; st.k[q] = (st.k[q] || 0) + 1; ch = true; }
+    if (b.cartStart) { st.c = (st.c || 0) + 1; ch = true; }
+    if (ch) _statsSave(biz, d, st);
+    return _json({ ok: true });
+  } finally { lock.releaseLock(); }
+}
+function _live(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const one = _clean(p.b, 40); let bizs = one ? [one] : String(p.bs || "").split(",").map(function (x) { return _clean(x, 40); }).filter(function (x) { return x; }).slice(0, 40);
+  if (!one) bizs.push("");
+  const now = Date.now(); const live = _liveMap(CacheService.getScriptCache(), now); const out = [];
+  Object.keys(live).forEach(function (k) { const x = live[k]; if (now - x.at <= 75000 && (!one || x.biz === one)) { x.sid = k.slice(-6); out.push(x); } });
+  out.sort(function (a, b) { return (b.items > 0) - (a.items > 0) || a.start - b.start; });
+  const days = []; for (let i = 6; i >= 0; i--) { const d = _day(now - i * 864e5); const s = _statsFor(bizs, d); days.push({ d: d, u: s.u || 0, s: s.s || 0, o: s.o || 0, ov: s.ov || 0, c: s.c || 0, p: s.p || 0 }); }
+  return _json({ ok: true, v: 3, now: now, live: out, today: _statsFor(bizs, _day(now)), days: days });
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
-    if (p.action === "catalog") return _json({ ok: true, catalog: _catalog() });
-    if (p.action === "ping") return _json({ ok: true, v: 1, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog().products) });
+    if (p.action === "catalog") return _json({ ok: true, catalog: _catalog(_clean(p.b, 40)) });
+    if (p.action === "live") return _live(p);
+    if (p.action === "ping") return _json({ ok: true, v: 3, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -1928,9 +1991,12 @@ function doPost(e) {
       if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const s = JSON.stringify(b.catalog || {});
       if (s.length > 8000000) return _json({ ok: false, error: "size" });
-      _catFile().setContent(s);
-      return _json({ ok: true, at: Date.now() });
+      const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
+      if (biz) _catFile(biz).setContent(s);
+      if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
+      return _json({ ok: true, at: Date.now(), v: 3 });
     }
+    if (b.action === "hb") return _hb(b);
     if (b.action === "order") return _order(b.order || {});
     return _json({ ok: false, error: "action" });
   } catch (err) { return _json({ ok: false, error: String(err) }); }
@@ -1941,7 +2007,7 @@ function _order(o) {
   try {
     const cid = _clean(o.cid, 60); const cache = CacheService.getScriptCache();
     if (cid) { const prev = cache.get("cid_" + cid); if (prev) return ContentService.createTextOutput(prev).setMimeType(ContentService.MimeType.JSON); }
-    const cat = _catalog();
+    const cat = _catalog(_clean(o.biz, 40));
     if (!cat.products) return _json({ ok: false, error: "nocatalog" });
     const name = _clean(o.name, 80), phone = _clean(o.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
     if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
@@ -1974,6 +2040,7 @@ function _order(o) {
       items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
     const res = JSON.stringify({ ok: true, number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
     if (cid) cache.put("cid_" + cid, res, 21600);
+    try { _statBump(ord.biz, "o", ord.total); } catch (x) {}
     if (cat.notify) _notify(cat, ord);
     return ContentService.createTextOutput(res).setMimeType(ContentService.MimeType.JSON);
   } finally { lock.releaseLock(); }
@@ -3853,6 +3920,142 @@ document.head.insertAdjacentHTML("beforeend",`<style>.oprow{display:flex;align-i
 @media (hover:hover){.oprint:hover{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--surface));color:var(--brand)}}
 .oprt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--bg)}.oprt svg{width:17px;height:17px;vertical-align:-3px;margin-inline-end:5px}
 @media print{body>*:not(iframe){}}</style>`);
+
+/* ---------- L. Live catalog visitors + catalog colours managed from the app ---------- */
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+SRAIL.splice(SRAIL.findIndex(x=>x[0]==="s-web")+1,0,["s-live","الزوار الآن",EYE]);
+try{SB_S.find(g=>g[0]==="البيع")[1].splice(2,0,"s-live")}catch(e){}
+/* ---------- catalog colours ---------- */
+const CT0={id:"emerald",accent:"",mode:"auto",hdr:"solid"};
+const ctCfg=()=>({...CT0,...(wcfg().theme||{})});
+function ctTokens(c){c=c||ctCfg();const T=THEMES[c.id]||THEMES.emerald;const l={...T.L},d={...T.D};
+ if(/^#[0-9a-f]{6}$/i.test(c.accent||"")){const x=c.accent;l.brand=lum(x)>.45?mixHx(x,"#000000",.35):x;l.bi=lum(l.brand)>.4?"#111111":"#ffffff";d.brand=lum(x)<.25?mixHx(x,"#ffffff",.45):x;d.bi=lum(d.brand)>.4?"#0b0b0b":"#ffffff"}
+ const m=(t,dk)=>({bg:t.bg,card:t.surface,ink:t.ink,muted:t.muted,line:t.line,brand:t.brand,brand2:mixHx(t.brand,dk?"#000000":"#ffffff",dk?.3:.22),on:t.bi,accent:t.accent});
+ return{L:m(l,false),D:m(d,true),mode:c.mode,hdr:c.hdr}}
+{const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);if(wcfg().theme)c.theme=ctTokens();return c}}
+function ctPreview(t,dark){const x=dark?t.D:t.L;const hb=t.hdr==="grad"?`linear-gradient(135deg,${x.brand},${x.brand2})`:x.brand;const w=wcfg();const nm=w.storeAr||coName(w.biz)||"متجري";
+ const card=(n,p)=>`<div style="background:${x.card};border:1px solid ${x.line};border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px"><div style="aspect-ratio:4/3;border-radius:7px;background:${mixHx(x.bg,x.brand,.12)}"></div><b style="font-size:11.5px;color:${x.ink}">${n}</b><div style="display:flex;align-items:center;justify-content:space-between"><b class="num" style="font-size:12px;color:${x.brand}">${p}</b><span style="width:22px;height:22px;border-radius:7px;background:${x.brand};color:${x.on};display:grid;place-items:center;font-weight:700">+</span></div></div>`;
+ return`<div class="ctpv" style="background:${x.bg};border-color:${x.line}"><div style="background:${hb};color:${x.on};padding:10px 12px;display:flex;align-items:center;gap:8px"><span style="width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:700">${esc(nm.trim()[0]||"م")}</span><span style="min-width:0"><b style="display:block;font-size:13px">${esc(nm)}</b><small style="opacity:.85;font-size:10.5px">${esc(w.welcome||"أهلًا بك — اختر واطلب بسهولة")}</small></span></div>
+ <div style="padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px">${card("أرز بسمتي 10 كجم","4.500")}${card("مياه 330 مل","1.200")}</div><div style="margin:2px 8px 8px;background:${x.brand};color:${x.on};border-radius:9px;padding:7px 10px;font-size:11.5px;display:flex;justify-content:space-between"><b>السلة · 3</b><b class="num">10.200</b></div></div>`}
+function ctUI(){const c=S.ctl;const t=ctTokens(c);const dkDev=matchMedia("(prefers-color-scheme: dark)").matches;
+ const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${c[k]===v?"on":""}" data-act="ctSet" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
+ const html=`<h2>${UI_I.palette} مظهر الكتالوج عند الزبائن</h2><p class="muted" style="margin:-6px 0 0;font-size:13px">يُنشر مع الكتالوج ويظهر لكل زبون يفتح الرابط. لا يغيّر ألوان تطبيقك.</p>
+ <div class="ctgrid">${Object.entries(THEMES).map(([k,T])=>`<button class="ctsw${c.id===k&&!c.accent?" on":""}" data-act="ctSet" data-k="id" data-v="${k}" title="${T.n}"><i style="background:${T.L.brand}"></i><i style="background:${T.L.accent}"></i><span>${T.n}</span></button>`).join("")}</div>
+ <label class="row" style="gap:10px;cursor:pointer"><input type="color" id="ctl_acc" value="${/^#[0-9a-f]{6}$/i.test(c.accent)?c.accent:THEMES[c.id].L.brand}" style="width:44px;height:36px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--surface)"><span><b>لون مخصص</b><div class="muted" style="font-size:12.5px">${c.accent?"مُفعّل — مثل لون شعارك":"اختياري — مثل لون شعار متجرك"}</div></span>${c.accent?`<span class="sp"></span><button type="button" class="btn sm ghost" data-act="ctSet" data-k="accent" data-v="">إزالة</button>`:""}</label>
+ <div class="fld"><label>الوضع عند الزبون</label>${seg("mode",[["auto","حسب جهاز الزبون"],["light","فاتح دائمًا"],["dark","داكن دائمًا"]])}</div>
+ <div class="fld"><label>الشريط العلوي</label>${seg("hdr",[["solid","لون واحد"],["grad","متدرّج"]])}</div>
+ <div class="ctpvs">${c.mode!=="dark"?`<div><div class="muted" style="font-size:12px;margin-bottom:4px">${c.mode==="auto"?"فاتح":"المعاينة"}</div>${ctPreview(t,false)}</div>`:""}${c.mode!=="light"?`<div><div class="muted" style="font-size:12px;margin-bottom:4px">${c.mode==="auto"?"داكن":"المعاينة"}</div>${ctPreview(t,true)}</div>`:""}</div>
+ <div class="row-end"><button class="btn ghost" data-act="ctReset">الافتراضي</button><span class="sp"></span><button class="btn ghost" data-act="close">إلغاء</button><button class="btn primary" data-act="ctSave">حفظ ونشر للزبائن</button></div>`;
+ const sh=$("#scrim .sheet");if(sh&&sh.dataset.ct){const y=sh.scrollTop;sh.innerHTML=html;sh.scrollTop=y}else{modal(html);const n=$("#scrim .sheet");if(n)n.dataset.ct=1}}
+document.addEventListener("input",e=>{if(e.target.id==="ctl_acc"&&S.ctl){S.ctl.accent=e.target.value;clearTimeout(S._ctT);S._ctT=setTimeout(ctUI,120)}});
+async function ctSave(){if(!webOn())return toast("أكمل إعداد الكتالوج أولًا");S.db.settings={...S.db.settings,web:{...wcfg(),theme:{...S.ctl}},u:now()};await save();closeModal();render();await publishCatalog(false)}
+
+/* ---------- live visitors page ---------- */
+S.lv=S.lv||{};
+const lvAgo=ms=>{const s=Math.round(ms/1000);return s<45?"الآن":s<90?"قبل دقيقة":`قبل ${Math.round(s/60)} د`};
+const lvDur=ms=>{const m=Math.round(ms/60000);return m<1?"أقل من دقيقة":m<60?`${m} د`:`${Math.floor(m/60)} س ${m%60} د`};
+const LV_DEV={phone:"هاتف",tablet:"تابلت",desktop:"كمبيوتر"};
+const LV_STEP={checkout:"يكمل بيانات الطلب الآن",sheet:"يراجع السلة"};
+async function lvFetch(){if(!webOn())return;const w=wcfg();const sc=scopeCo();if(S.lv.scope!==sc){S.lv={scope:sc}}S.lv.busy=1;try{const j=await wGet({action:"live",key:w.key,...(sc?{b:sc}:{bs:S.db.companies.map(c=>c.id).join(",")})});if(S.lv.scope!==sc){S.lv.busy=0;return}S.lv.at=Date.now();if(j.ok){S.lv.data=j;S.lv.err="";S.local.lvV2=1}else S.lv.err=j.error||"err"}catch(e){S.lv.err="net"}S.lv.busy=0;lvPaint()}
+function lvPaint(){const b=$("#lvBox");if(b)b.innerHTML=lvBody();const n=$("#lvN");if(n&&S.lv.data)n.textContent=S.lv.data.live.length;}
+function lvTimer(){clearInterval(S.lvT);S.lvT=null;if(S.view==="s-live"){S.lvT=setInterval(()=>{if(S.view!=="s-live"){clearInterval(S.lvT);S.lvT=null;return}if(document.visibilityState==="visible")lvFetch()},15000)}}
+function lvBody(){const L=S.lv;if(!L.data&&!L.err)return`<div class="empty">${I.refresh} جارٍ الاتصال بخادم الكتالوج…</div>`;
+ if(L.err==="action")return`<section class="panel lv-up"><h2>${I.bolt} خطوة واحدة لتفعيل «الزوار الآن»</h2><p style="margin:0">خادم الطلبات في Google يحتاج تحديث الكود مرة واحدة ليعدّ الزوار. رابط الكتالوج لن يتغيّر، وطلباتك محفوظة كما هي.</p>
+  <ol class="steps"><li>اضغط «نسخ كود الخادم الجديد» بالأسفل.</li><li>افتح <b>script.google.com</b> من الكمبيوتر، ثم مشروع «خادم طلبات الكتالوج».</li><li>امسح الكود القديم كله في <b>Code.gs</b> والصق الجديد، ثم <b>Save</b>.</li><li><b>Deploy</b> ← <b>Manage deployments</b> ← أيقونة القلم ✏️ <b>Edit</b> ← في <b>Version</b> اختر <b>New version</b> ← <b>Deploy</b>.</li><li>ارجع هنا — يظهر الزوار خلال ثوانٍ.</li></ol>
+  <div class="tip">${I.help}<span>مهم: اختر <b>Manage deployments</b> وعدّل النشر الحالي، ولا تختر <b>New deployment</b> حتى لا يتغيّر رابط الكتالوج.</span></div>
+  <div class="row-end"><span class="sp"></span><button class="btn" data-act="lvRetry">${I.refresh} إعادة الفحص</button><button class="btn primary" data-act="lvCode">نسخ كود الخادم الجديد</button></div></section>`;
+ if(L.err&&!L.data)return`<div class="empty">${L.err==="auth"?"المفتاح لا يطابق الخادم. أعد الربط من إعدادات الكتالوج.":"تعذر الاتصال بخادم الكتالوج. تحقق من الإنترنت."}<div class="row-end" style="justify-content:center"><button class="btn sm" data-act="lvRetry">${I.refresh} إعادة المحاولة</button></div></div>`;
+ const d=L.data,now=d.now,live=d.live||[],td=d.today||{};const pn=id=>{const p=prodById(id);return p?p.name:"منتج محذوف"};
+ const cnt=k=>live.filter(x=>x.dev===k).length;const carts=live.filter(x=>x.items>0);const conv=td.u?Math.round((td.o||0)/td.u*100):0;
+ const days=d.days||[];const mx=Math.max(1,...days.map(x=>x.u));
+ const tops=Object.entries(td.a||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);const kws=Object.entries(td.k||{}).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const row=(x,i)=>{const act=LV_STEP[x.step]||(x.q?`يبحث عن «${esc(x.q)}»`:x.cat?`يتصفح قسم «${esc(x.cat)}»`:"يتصفح المنتجات");
+  return`<div class="lv-row${x.items?" hot":""}"><span class="lv-av">${x.shop?esc(x.shop.trim()[0]):i+1}</span><span class="main"><span class="t">${x.shop?esc(x.shop):"زائر "+(i+1)}${x.ret?` <span class="pill info">عائد</span>`:""}${x.lang==="en"?` <span class="pill">EN</span>`:""}${x.src==="link"?` <span class="pill ok">رابط خاص</span>`:""}${!scopeCo()&&S.db.companies.length>1&&x.biz?` <span class="pill">${esc(coName(x.biz))}</span>`:""}</span><div class="s">${act}</div><div class="s">${LV_DEV[x.dev]||""}${x.os?" · "+esc(x.os):""} · منذ ${lvDur(now-x.start)} · ${lvAgo(now-x.at)}</div></span>${x.items?`<span class="lv-cart"><b class="num">${M(x.tot)}</b><span>${x.items} صنف في السلة</span></span>`:""}</div>`};
+ return`<div class="lv-hero"><div class="lv-big"><span class="lv-pulse${live.length?"":" off"}"></span><b class="num">${live.length}</b><span>${live.length===1?"زائر يتصفح الآن":"يتصفحون الكتالوج الآن"}</span></div>
+  <div class="lv-sub">${cnt("phone")?`<span>${cnt("phone")} هاتف</span>`:""}${cnt("tablet")?`<span>${cnt("tablet")} تابلت</span>`:""}${cnt("desktop")?`<span>${cnt("desktop")} كمبيوتر</span>`:""}${carts.length?`<span class="hot">${carts.length} لديهم سلة · ${M(carts.reduce((a,x)=>a+x.tot,0))}</span>`:""}<span>ذروة اليوم ${td.p||0}</span></div></div>
+ <section class="panel"><h2>${EYE} الموجودون الآن</h2>${live.length?`<div class="lv-list">${live.map(row).join("")}</div>`:`<div class="empty">لا أحد يتصفح الكتالوج في هذه اللحظة. أرسل رابط الكتالوج لزبائنك.</div>`}</section>
+ <div class="grid g4"><div class="stat"><span class="lbl">زوار اليوم</span><span class="val num">${td.u||0}</span><span class="muted" style="font-size:12px">${td.s||0} زيارة${td.r?` · ${td.r} عائد`:""}</span></div><div class="stat"><span class="lbl">بدأوا سلة</span><span class="val num">${td.c||0}</span></div><div class="stat ok"><span class="lbl">طلبات اليوم</span><span class="val num">${td.o||0}</span><span class="muted" style="font-size:12px">${M(td.ov||0)}</span></div><div class="stat${conv>=10?" ok":""}"><span class="lbl">التحويل (زائر ← طلب)</span><span class="val num">${conv}%</span></div></div>
+ <div class="grid g2"><section class="panel"><h2>${I.chart} آخر 7 أيام</h2><div class="lv-days">${days.map(x=>`<div class="lv-day" title="${x.d}: ${x.u} زائر، ${x.o} طلب"><div class="lv-bars"><i style="height:${Math.round(x.u/mx*100)}%"></i><u style="height:${Math.round(x.o/mx*100)}%"></u></div><span class="num">${x.d.slice(8)}</span></div>`).join("")}</div><div class="legend"><span><i style="background:var(--brand)"></i>زوار</span><span><i style="background:var(--accent)"></i>طلبات</span></div></section>
+  <section class="panel"><h2>${I.box} الأكثر إضافة للسلة اليوم</h2>${tops.length?`<div class="list">${tops.map(([id,n])=>`<div class="item" style="cursor:default"><span class="main"><span class="t">${esc(pn(id))}</span></span><b class="num">${n}</b></div>`).join("")}</div>`:`<div class="empty">لم يُضف شيء للسلة اليوم بعد.</div>`}
+  ${kws.length?`<h2 style="margin-top:14px">${UI_I.search} ما يبحث عنه الزبائن</h2><div class="chips">${kws.map(([k,n])=>`<span class="chip">${esc(k)} <span class="num muted">${n}</span></span>`).join("")}</div>`:""}</section></div>
+ <div class="muted" style="font-size:12px;text-align:center">${I.lock.replace("<svg",'<svg width="13" height="13" style="vertical-align:-2px"')} لا تُجمع بيانات شخصية. يظهر اسم المحل فقط إذا كتبه الزبون في طلب سابق أو فتح رابطًا خاصًا به. · يتحدّث تلقائيًا كل 15 ثانية · آخر تحديث ${new Date(L.at).toLocaleTimeString("ar-OM",{hour:"numeric",minute:"2-digit",second:"2-digit"})}</div>`}
+VIEWS["s-live"]=()=>{if(!webOn())return`${sHead("الزوار الآن","من يتصفح الكتالوج في هذه اللحظة.")}<section class="panel"><p style="margin:0">فعّل الكتالوج الإلكتروني أولًا.</p><div class="row-end"><span class="sp"></span><button class="btn primary" data-go="s-web">إعداد الكتالوج</button></div></section>`;
+ return`${sHead("الزوار الآن"+(S.db.companies.length>1?` <span class="pill info" style="font-size:13px;vertical-align:middle">${scopeCo()?esc(coName(scopeCo())):"كل الشركات"}</span>`:""),"من يتصفح كتالوجك في هذه اللحظة، وماذا يشاهد، ومن لديه سلة — وإحصاءات اليوم.",`<button class="btn" data-act="lvRetry">${I.refresh} تحديث</button><button class="btn" data-go="s-web">${I.receipt} طلبات الكتالوج</button>`)}<div id="lvBox" class="lv">${lvBody()}</div>`};
+/* hooks: start/stop polling, show live count on the catalog orders page, catalog-look button */
+{const _r=render;render=function(){const prev=S._lvView;const r=_r.apply(this,arguments);try{S._lvView=S.view;
+ if(S.view==="s-live"){if(prev!=="s-live"||!S.lvT||S.lv.scope!==scopeCo()){lvTimer();if(S.lv.scope!==scopeCo()||(!S.lv.busy&&(!S.lv.at||Date.now()-S.lv.at>4000)))lvFetch()}}else if(S.lvT){clearInterval(S.lvT);S.lvT=null}
+ if(S.view==="s-web"&&webOn()){const ph=document.querySelector("main .page-h");if(ph&&!ph.querySelector("[data-go=s-live]"))ph.insertAdjacentHTML("beforeend",`<button class="btn lv-btn" data-go="s-live">${EYE} الزوار الآن <b class="num" id="lvN">${S.lv.data?S.lv.data.live.length:""}</b></button>`);
+  const rowEnd=document.querySelector('main [data-act=webSettings]');if(rowEnd&&!document.querySelector("main [data-act=catLook]"))rowEnd.insertAdjacentHTML("afterend",`<button class="btn sm" data-act="catLook">${UI_I.palette} مظهر الكتالوج</button>`);
+  if(S.lv.scope!==scopeCo()||(!S.lv.busy&&(!S.lv.at||Date.now()-S.lv.at>30000)))lvFetch()}}catch(e){console.warn("live",e)}return r}}
+Object.assign(ACT2,{lvRetry:()=>{S.lv.err="";S.lv.data=S.lv.data||null;lvPaint();lvFetch()},lvCode:()=>copyRaw(CODE_GS.replace("__KEY__",wcfg().key),"تم نسخ كود الخادم الجديد. الصقه في Code.gs ثم Deploy ← Manage deployments ← Edit ← New version."),
+ catLook:()=>{S.ctl=ctCfg();ctUI()},ctSet:ds=>{S.ctl[ds.k]=ds.v;if(ds.k==="id")S.ctl.accent="";ctUI()},ctReset:()=>{S.ctl={...CT0};ctUI()},ctSave:()=>ctSave()});
+document.head.insertAdjacentHTML("beforeend",`<style>
+.ctgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media (max-width:480px){.ctgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ctsw{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px;cursor:pointer;font-size:13px}.ctsw i{width:16px;height:16px;border-radius:50%;flex-shrink:0}.ctsw i+i{margin-inline-start:-10px;border:2px solid var(--surface)}.ctsw.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent);font-weight:600}
+.ctpvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.ctpv{border:1px solid;border-radius:14px;overflow:hidden;font-family:var(--f-body)}
+.lv{display:flex;flex-direction:column;gap:16px}
+.lv-hero{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:var(--r);background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 70%,#000));color:var(--brand-ink)}
+.lv-big{display:flex;align-items:center;gap:12px}.lv-big b{font-family:var(--f-display);font-size:44px;line-height:1}.lv-big span:last-child{font-size:16px;opacity:.9}
+.lv-pulse{width:14px;height:14px;border-radius:50%;background:#5df29a;box-shadow:0 0 0 0 rgba(93,242,154,.7);animation:lvp 1.6s infinite}.lv-pulse.off{background:rgba(255,255,255,.4);animation:none}
+@keyframes lvp{70%{box-shadow:0 0 0 12px rgba(93,242,154,0)}100%{box-shadow:0 0 0 0 rgba(93,242,154,0)}}
+.lv-sub{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px}.lv-sub span{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px}.lv-sub .hot{background:#ffd166;color:#3b2a00;font-weight:700}
+.lv-list{display:flex;flex-direction:column}.lv-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}.lv-row:last-child{border:0}
+.lv-row .main{flex:1;min-width:0}.lv-row .t{font-weight:600}.lv-row .s{font-size:12.5px;color:var(--muted)}
+.lv-av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--surface-2);color:var(--brand);font-weight:700;font-family:var(--f-display);position:relative}
+.lv-av::after{content:"";position:absolute;bottom:0;left:0;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid var(--surface)}
+.lv-row.hot{background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:10px;padding-inline:8px}
+.lv-cart{display:flex;flex-direction:column;align-items:flex-end;font-size:11.5px;color:var(--muted)}.lv-cart b{font-size:15px;color:var(--accent)}
+.lv-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:140px}.lv-day{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.lv-bars{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}.lv-bars i,.lv-bars u{display:block;width:38%;max-width:16px;border-radius:4px 4px 0 0;min-height:2px}.lv-bars i{background:var(--brand)}.lv-bars u{background:var(--accent)}
+.lv-day span{font-size:11px;color:var(--muted)}
+.lv-btn b{background:var(--ok);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;min-width:20px;text-align:center}.lv-btn b:empty{display:none}
+.lv-up .steps li{margin:2px 0}
+</style>`);
+
+/* ---------- M. One catalog per company on the same server; «all companies» shows everything ---------- */
+const WSH=["url","key","auto","sv"];
+const webs=()=>S.db.settings.webs||(S.db.settings.webs={});
+const webMain=()=>S.db.settings.webMain||"";
+function webInit(){const w=S.db.settings.web;if(w&&w.biz&&!S.db.settings.webMain&&(w.publishedAt||w.url))S.db.settings.webMain=w.biz}
+const webStrip=o=>{const x={...o};WSH.forEach(k=>delete x[k]);return x};
+function webCfgOf(biz){const w=S.db.settings.web||{};return biz===w.biz?w:{...webs()[biz]||{},biz}}
+function webActivate(biz){const w=S.db.settings.web||{};if(!biz||w.biz===biz||!S.db.companies.some(c=>c.id===biz))return false;webInit();const ws=webs();if(w.biz)ws[w.biz]=webStrip(w);
+ const sh={};WSH.forEach(k=>{if(w[k]!==undefined)sh[k]=w[k]});S.db.settings.web={...sh,...webStrip(ws[biz]||{}),biz};S.db.settings.u=now();return true}
+const multiCo=()=>S.db.companies.length>1;
+function webLinkFor(biz){const w=S.db.settings.web||{};if(!w.url)return"";const m=w.url.match(/\/macros\/s\/([^/]+)\/exec/);const base=location.origin+location.pathname.replace(/[^/]*$/,"")+"catalog.html";const u=m?`${base}?s=${m[1]}`:`${base}?api=${encodeURIComponent(w.url)}`;webInit();return biz&&webMain()&&biz!==webMain()?u+"&b="+encodeURIComponent(biz):u}
+{const _l=webLink;webLink=function(){return(S.db.settings.web||{}).url?webLinkFor(wcfg().biz):_l.apply(this,arguments)}}
+/* server must be v3 before a second company can publish (otherwise it would overwrite the first catalog) */
+function srvUpdHTML(why){return`<h2>${I.bolt} تحديث الخادم مرة واحدة</h2><p style="margin:0">${why}</p>
+ <ol class="steps"><li>اضغط «نسخ كود الخادم الجديد».</li><li>افتح <b>script.google.com</b> من الكمبيوتر ← مشروع «خادم طلبات الكتالوج».</li><li>امسح الكود القديم في <b>Code.gs</b> والصق الجديد ← <b>Save</b>.</li><li><b>Deploy</b> ← <b>Manage deployments</b> ← ✏️ <b>Edit</b> ← <b>Version</b>: <b>New version</b> ← <b>Deploy</b>.</li></ol>
+ <div class="tip">${I.help}<span>عدّل النشر الحالي من <b>Manage deployments</b> ولا تختر <b>New deployment</b>، حتى يبقى رابط الكتالوج وطلباتك كما هي.</span></div>`}
+async function srvVer(){const w=wcfg();try{const j=await wGet({action:"ping",key:w.key});const v=+j.v||1;if(S.db.settings.web)S.db.settings.web.sv=v;return v}catch(e){return 0}}
+{const _p=publishCatalog;publishCatalog=async function(silent){const w=wcfg();webInit();if(w.biz&&!S.db.settings.webMain&&webOn())S.db.settings.webMain=w.biz;
+ if(webOn()&&w.biz&&webMain()&&w.biz!==webMain()&&!((+w.sv||0)>=3)){const v=await srvVer();if(v<3){if(!silent)modal(srvUpdHTML(`لإنشاء كتالوج مستقل لـ «${esc(coName(w.biz))}» يحتاج خادم الطلبات في Google تحديث الكود مرة واحدة. بعدها يصبح لكل شركة رابطها ومنتجاتها وطلباتها.`)+`<div class="row-end"><button class="btn ghost" data-act="close">لاحقًا</button><span class="sp"></span><button class="btn" data-act="mcRetry">${I.refresh} فحص مرة أخرى</button><button class="btn primary" data-act="lvCode">نسخ كود الخادم الجديد</button></div>`);return}}
+ return _p.apply(this,arguments)}}
+/* settings form: the company comes from the selector at the top */
+{const _f=formWebSettings;formWebSettings=function(){const r=_f.apply(this,arguments);try{const sel=$("#f_biz");if(sel&&multiCo()&&scopeCo()){sel.value=wcfg().biz||scopeCo();const fl=sel.closest(".fld");if(fl){fl.style.display="none";fl.insertAdjacentHTML("afterend",`<div class="demo-note" style="border-style:solid">${I.building}<span class="sp">كتالوج شركة <b>${esc(coName(sel.value))}</b>. لكل شركة كتالوج مستقل؛ لإعداد كتالوج شركة أخرى اخترها من القائمة أعلى الشاشة.</span></div>`)}}}catch(e){}return r}}
+/* follow the company selector */
+{const _r=render;render=function(){try{const sc=scopeCo();if(sc&&(S.db.settings.web||{}).url&&webActivate(sc))save()}catch(e){}const r=_r.apply(this,arguments);try{mcPost()}catch(e){console.warn("mc",e)}return r}}
+function mcRows(){const act=(S.db.settings.web||{}).biz;return S.db.companies.map(c=>{const w=webCfgOf(c.id);const n=S.db.products.filter(p=>p.companyId===c.id&&p.active!==false&&p.web!==false&&+p.price>0).length;
+ const nw=ordersIn(o=>o.biz===c.id&&o.status==="new").length,act2=ordersIn(o=>o.biz===c.id&&["confirmed","preparing","out"].includes(o.status)).length;const col=(w.theme?ctTokens({...CT0,...w.theme}).L.brand:THEMES.emerald.L.brand);
+ return{c,w,n,nw,act2,col,cur:c.id===act}})}
+function mcPost(){if(S.view!=="s-web"||!webOn()||!multiCo())return;
+ if(scopeCo()){const h=document.querySelector("main .page-h p");if(h&&!h.querySelector(".mc-co"))h.insertAdjacentHTML("afterbegin",`<span class="pill info mc-co" style="margin-inline-end:6px">${esc(coName(scopeCo()))}</span>`);return}
+ const first=document.querySelector("main [data-act=webSettings]");const pan=first&&first.closest("section.panel");if(!pan||pan.dataset.mc)return;pan.dataset.mc=1;
+ pan.innerHTML=`<h2>${I.globe} كتالوجات الشركات</h2><p class="muted" style="margin:-4px 0 10px;font-size:13px">لكل شركة كتالوج مستقل برابطه ومنتجاته وألوانه وطلباته. تعرض «كل الشركات» الطلبات والزوار للجميع؛ اختر شركة لإدارة كتالوجها وحدها.</p>
+ <div class="mc-list">${mcRows().map(r=>`<div class="mc-row"><span class="mc-sw" style="background:${r.col}">${esc(r.c.name.trim()[0]||"؟")}</span><span class="main"><span class="t">${esc(r.c.name)}${r.w.storeAr&&r.w.storeAr!==r.c.name?` <span class="muted" style="font-weight:400">· ${esc(r.w.storeAr)}</span>`:""}</span>
+  <div class="s">${r.w.publishedAt?`منشور · ${r.n} منتج`:r.n?`لم يُنشر بعد · ${r.n} منتج جاهز`:"لا توجد منتجات بأسعار بعد"}${r.nw?` · <b style="color:var(--warn)">${r.nw} طلب جديد</b>`:""}${r.act2?` · ${r.act2} قيد التنفيذ`:""}</div></span>
+  ${r.w.publishedAt?`<button class="btn sm" data-act="mcCopy" data-id="${r.c.id}">نسخ الرابط</button>`:""}<button class="btn sm ${r.w.publishedAt?"":"primary"}" data-act="mcOpen" data-id="${r.c.id}">${r.w.publishedAt?"إدارة":"إنشاء كتالوج"}</button></div>`).join("")}</div>`;
+ document.querySelectorAll('main .item[data-act="openOrder"]').forEach(b=>{const o=S.db.orders.find(x=>x.id===b.dataset.id);const t=b.querySelector(".t");if(o&&o.biz&&t&&!t.querySelector(".mc-tag"))t.insertAdjacentHTML("beforeend",` <span class="pill mc-tag">${esc(coName(o.biz))}</span>`)})}
+/* keep every company's catalog up to date (the active one is handled by the existing 90s timer) */
+async function mcAutoPublish(){if(S._mcBusy||!webOn()||!multiCo()||document.hidden)return;S._mcBusy=1;const cur=(S.db.settings.web||{}).biz;
+ try{for(const id of Object.keys(webs())){if(id===cur||!S.db.companies.some(c=>c.id===id))continue;const cfg=webs()[id];if(!cfg.publishedAt||cfg.auto===false)continue;
+  webActivate(id);try{if(webDirty())await publishCatalog(true)}finally{webActivate(cur)}}}catch(e){}finally{S._mcBusy=0}}
+setInterval(mcAutoPublish,120000);
+Object.assign(ACT2,{mcOpen:async ds=>{S.local.co=ds.id;await saveLocal();render();window.scrollTo({top:0})},mcCopy:ds=>copyRaw(webLinkFor(ds.id),"تم نسخ رابط كتالوج "+coName(ds.id)),
+ mcRetry:async()=>{const v=await srvVer();if(v>=3){closeModal();toast("تم تحديث الخادم ✓ — جارٍ النشر…");await save();publishCatalog(false)}else toast("ما زال الخادم بالإصدار القديم. تأكد من Deploy ← Manage deployments ← Edit ← New version.",5000)}});
+document.head.insertAdjacentHTML("beforeend",`<style>.mc-list{display:flex;flex-direction:column}.mc-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}.mc-row:last-child{border:0}.mc-row .main{flex:1 1 180px;min-width:0}.mc-row .t{font-weight:600}.mc-row .s{font-size:12.5px;color:var(--muted)}
+.mc-sw{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:700;font-family:var(--f-display);flex-shrink:0}.mc-tag{font-weight:500}</style>`);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){

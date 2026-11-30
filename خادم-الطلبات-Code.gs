@@ -12,14 +12,18 @@ function _props() { return PropertiesService.getScriptProperties(); }
 function _r3(n) { return Math.round((+n || 0) * 1000) / 1000; }
 function _clean(s, n) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n || 200); }
 
-function _catFile() {
-  const id = _props().getProperty("CAT_FILE");
+function _catFile(biz) {
+  const pk = biz ? "CAT_FILE_" + biz : "CAT_FILE"; const id = _props().getProperty(pk);
   if (id) { try { return DriveApp.getFileById(id); } catch (e) {} }
-  const f = DriveApp.createFile("idarat-catalog.json", "{}", MimeType.PLAIN_TEXT);
-  _props().setProperty("CAT_FILE", f.getId());
+  const f = DriveApp.createFile(biz ? "idarat-catalog-" + biz + ".json" : "idarat-catalog.json", "{}", MimeType.PLAIN_TEXT);
+  _props().setProperty(pk, f.getId());
   return f;
 }
-function _catalog() { try { return JSON.parse(_catFile().getBlob().getDataAsString() || "{}"); } catch (e) { return {}; } }
+function _catalog(biz) {
+  let c = {}; try { c = JSON.parse(_catFile(biz || "").getBlob().getDataAsString() || "{}"); } catch (e) { c = {}; }
+  if (biz && !c.products) { const m = _catalog(""); if (m.biz === biz) return m; }
+  return c;
+}
 
 function _sheet() {
   const pr = _props(); let ss = null; const ssId = pr.getProperty("SS");
@@ -34,11 +38,69 @@ function _sheet() {
   return sh;
 }
 
+/* ---------- كتالوج مستقل لكل شركة + الزوار الآن + إحصاءات يومية (الإصدار 3 من الخادم) ---------- */
+function _day(ts) { return Utilities.formatDate(new Date(ts || Date.now()), "Asia/Muscat", "yyyy-MM-dd"); }
+function _sk(biz, d) { return "st_" + (biz || "_") + "_" + d; }
+function _stats(biz, d) { try { return JSON.parse(_props().getProperty(_sk(biz, d)) || "{}"); } catch (e) { return {}; } }
+function _trim(m, n) { const k = Object.keys(m || {}); if (k.length <= n) return m || {}; k.sort(function (a, b) { return m[b] - m[a]; }); const o = {}; k.slice(0, n).forEach(function (x) { o[x] = m[x]; }); return o; }
+function _statsSave(biz, d, s) { s.a = _trim(s.a, 100); s.k = _trim(s.k, 40); _props().setProperty(_sk(biz, d), JSON.stringify(s)); }
+function _statsClean() {
+  try { const lim = _day(Date.now() - 40 * 864e5); const pr = _props(); pr.getKeys().forEach(function (k) { if (k.indexOf("st_") === 0 && k.slice(-10) < lim) pr.deleteProperty(k); }); } catch (e) {}
+}
+function _statBump(biz, f, amt) { const d = _day(); const s = _stats(biz, d); s[f] = (s[f] || 0) + 1; if (amt) s[f + "v"] = _r3((s[f + "v"] || 0) + amt); _statsSave(biz, d, s); }
+function _statsFor(bizs, d) {
+  if (bizs.length === 1) return _stats(bizs[0], d);
+  const o = { u: 0, s: 0, r: 0, c: 0, o: 0, ov: 0, p: 0, a: {}, k: {} };
+  bizs.forEach(function (b) { const s = _stats(b, d); ["u", "s", "r", "c", "o", "p"].forEach(function (f) { o[f] += s[f] || 0; }); o.ov = _r3(o.ov + (s.ov || 0));
+    ["a", "k"].forEach(function (f) { Object.keys(s[f] || {}).forEach(function (x) { o[f][x] = (o[f][x] || 0) + s[f][x]; }); }); });
+  return o;
+}
+function _liveMap(cache, now) {
+  let live = {}; try { live = JSON.parse(cache.get("live") || "{}"); } catch (e) {}
+  Object.keys(live).forEach(function (k) { if (now - live[k].at > 120000) delete live[k]; });
+  return live;
+}
+function _hb(b) {
+  const sid = _clean(b.sid, 40); if (!sid) return _json({ ok: false, error: "sid" });
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return _json({ ok: true, busy: true });
+  try {
+    const now = Date.now(); const cache = CacheService.getScriptCache(); const live = _liveMap(cache, now); const biz = _clean(b.biz, 40);
+    if (b.ev === "leave") delete live[sid];
+    else {
+      const prev = live[sid] || { start: now };
+      live[sid] = { start: prev.start, at: now, biz: biz, shop: _clean(b.shop, 60), lang: b.lang === "en" ? "en" : "ar", dev: _clean(b.dev, 16), os: _clean(b.os, 16),
+        cat: _clean(b.cat, 60), q: _clean(b.q, 60), step: _clean(b.step, 16), n: Math.max(0, Math.min(9999, +b.n || 0)), items: Math.max(0, Math.min(999, +b.items || 0)), tot: _r3(b.tot), ret: !!b.ret, src: _clean(b.src, 16) };
+    }
+    const ks = Object.keys(live);
+    if (ks.length > 250) { ks.sort(function (x, y) { return live[y].at - live[x].at; }); ks.slice(250).forEach(function (k) { delete live[k]; }); }
+    cache.put("live", JSON.stringify(live), 900);
+    const d = _day(now); const st = _stats(biz, d); let ch = false;
+    if (b.ev === "open") { st.s = (st.s || 0) + 1; if (b.first) st.u = (st.u || 0) + 1; if (b.ret && b.first) st.r = (st.r || 0) + 1; ch = true; if (Math.random() < 0.03) _statsClean(); }
+    const n = Object.keys(live).filter(function (k) { return live[k].biz === biz; }).length; if (n > (st.p || 0)) { st.p = n; ch = true; }
+    (b.adds || []).slice(0, 60).forEach(function (id) { id = _clean(id, 40); if (id) { st.a = st.a || {}; st.a[id] = (st.a[id] || 0) + 1; ch = true; } });
+    const q = _clean(b.qd, 40); if (q) { st.k = st.k || {}; st.k[q] = (st.k[q] || 0) + 1; ch = true; }
+    if (b.cartStart) { st.c = (st.c || 0) + 1; ch = true; }
+    if (ch) _statsSave(biz, d, st);
+    return _json({ ok: true });
+  } finally { lock.releaseLock(); }
+}
+function _live(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const one = _clean(p.b, 40); let bizs = one ? [one] : String(p.bs || "").split(",").map(function (x) { return _clean(x, 40); }).filter(function (x) { return x; }).slice(0, 40);
+  if (!one) bizs.push("");
+  const now = Date.now(); const live = _liveMap(CacheService.getScriptCache(), now); const out = [];
+  Object.keys(live).forEach(function (k) { const x = live[k]; if (now - x.at <= 75000 && (!one || x.biz === one)) { x.sid = k.slice(-6); out.push(x); } });
+  out.sort(function (a, b) { return (b.items > 0) - (a.items > 0) || a.start - b.start; });
+  const days = []; for (let i = 6; i >= 0; i--) { const d = _day(now - i * 864e5); const s = _statsFor(bizs, d); days.push({ d: d, u: s.u || 0, s: s.s || 0, o: s.o || 0, ov: s.ov || 0, c: s.c || 0, p: s.p || 0 }); }
+  return _json({ ok: true, v: 3, now: now, live: out, today: _statsFor(bizs, _day(now)), days: days });
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
-    if (p.action === "catalog") return _json({ ok: true, catalog: _catalog() });
-    if (p.action === "ping") return _json({ ok: true, v: 1, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog().products) });
+    if (p.action === "catalog") return _json({ ok: true, catalog: _catalog(_clean(p.b, 40)) });
+    if (p.action === "live") return _live(p);
+    if (p.action === "ping") return _json({ ok: true, v: 3, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -60,9 +122,12 @@ function doPost(e) {
       if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const s = JSON.stringify(b.catalog || {});
       if (s.length > 8000000) return _json({ ok: false, error: "size" });
-      _catFile().setContent(s);
-      return _json({ ok: true, at: Date.now() });
+      const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
+      if (biz) _catFile(biz).setContent(s);
+      if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
+      return _json({ ok: true, at: Date.now(), v: 3 });
     }
+    if (b.action === "hb") return _hb(b);
     if (b.action === "order") return _order(b.order || {});
     return _json({ ok: false, error: "action" });
   } catch (err) { return _json({ ok: false, error: String(err) }); }
@@ -73,7 +138,7 @@ function _order(o) {
   try {
     const cid = _clean(o.cid, 60); const cache = CacheService.getScriptCache();
     if (cid) { const prev = cache.get("cid_" + cid); if (prev) return ContentService.createTextOutput(prev).setMimeType(ContentService.MimeType.JSON); }
-    const cat = _catalog();
+    const cat = _catalog(_clean(o.biz, 40));
     if (!cat.products) return _json({ ok: false, error: "nocatalog" });
     const name = _clean(o.name, 80), phone = _clean(o.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
     if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
@@ -106,6 +171,7 @@ function _order(o) {
       items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
     const res = JSON.stringify({ ok: true, number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
     if (cid) cache.put("cid_" + cid, res, 21600);
+    try { _statBump(ord.biz, "o", ord.total); } catch (x) {}
     if (cat.notify) _notify(cat, ord);
     return ContentService.createTextOutput(res).setMimeType(ContentService.MimeType.JSON);
   } finally { lock.releaseLock(); }
