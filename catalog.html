@@ -306,7 +306,7 @@ async function ptSend(prod,msgEl,btn,label){btn.disabled=true;const old=btn.text
  try{const j=await apiP({action:"msub",token:MT,prod});if(!j.ok)throw j.error;PT.m.pend=(PT.m.pend||[]).concat([{ts:Date.now(),kind:prod.kind,name:prod.name||"",price:+prod.price||0}]);return true}
  catch(e){btn.disabled=false;btn.textContent=old;if(msgEl)msgEl.innerHTML=`<div class="err">${e==="rate"?"أرسلت طلبات كثيرة خلال ساعة. حاول لاحقًا.":e==="img"?"الصورة كبيرة جدًا. اختر صورة أخرى.":e==="token"?"الرابط أُوقف. تواصل مع الإدارة.":"تعذر الإرسال. تحقق من الاتصال وحاول مرة أخرى."}</div>`;return false}}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;const g=id=>{const x=document.getElementById(id);return x?x.value.trim():""};
- if(a==="ptnOpen")ptnForm(b.dataset.v,b.dataset.o);else if(a==="ptnOpps")ptnOpps();else if(a==="ptnSend")ptnSend(b.dataset.v,b);
+ if(a==="ptnOpen"){if(b.dataset.v==="merchant"&&!b.dataset.o){const u=new URL(location.href);u.searchParams.set("join","1");u.searchParams.delete("st");location.href=u.toString()}else ptnForm(b.dataset.v,b.dataset.o)}else if(a==="ptnOpps")ptnOpps();else if(a==="ptnSend")ptnSend(b.dataset.v,b);
  else if(a==="st"){S.st=b.dataset.v||"";try{const u=new URL(location.href);if(S.st)u.searchParams.set("st",S.st);else u.searchParams.delete("st");history.replaceState(history.state,"",u)}catch(x){}draw();window.scrollTo({top:0,behavior:"smooth"})}
  else if(a==="ptTab"){PT.tab=b.dataset.v;PT.edit="";ptDraw()}else if(a==="ptPick")document.getElementById(b.dataset.v==="logo"?"pp_logo":"pp_img").click()
  else if(a==="ptCopy"){try{await navigator.clipboard.writeText(b.dataset.v);b.textContent="تم النسخ ✓"}catch(x){}}
@@ -414,7 +414,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 </style>`);
 /* deep links from the owner's Links page: &join=1 opens the partner form, &cx=1 opens complaints */
 {let _n=0;const _t=setInterval(()=>{if(++_n>80){clearInterval(_t);return}if(!S.cat||!document.querySelector("#app .card, #app .empty, #app section"))return;clearInterval(_t);
- try{if(Q.get("join")==="1"&&typeof ptnForm==="function")ptnForm("merchant");else if(Q.get("cx")==="1"&&typeof cxOpen==="function")cxOpen()}catch(e){}},250)}
+ try{if(Q.get("join")==="1"){/* handled by the join landing page */}else if(Q.get("cx")==="1"&&typeof cxOpen==="function")cxOpen()}catch(e){}},250)}
 /* payment choice in the cart: "pay now" vs "pay on delivery" as two clear groups */
 T.ar.payNowH="ادفع الآن";T.en.payNowH="Pay now";T.ar.payCodH="أو ادفع عند الاستلام";T.en.payCodH="Or pay on delivery";T.ar.payOthH="أو ادفع لاحقًا";T.en.payOthH="Or pay later";T.ar.payCodOnly="الدفع عند الاستلام";T.en.payCodOnly="Pay on delivery";
 {const _oc=openCart;openCart=function(){const r=_oc.apply(this,arguments);try{const P=document.querySelector(".pays");if(P&&S.cat.payNow&&!P.classList.contains("pays2")){P.classList.add("pays2");const on=P.querySelector('input[value=online]');const cod=[...P.querySelectorAll("input")].filter(i=>i.value!=="online");
@@ -482,7 +482,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.9.3";
+const CAT_VER="3.9.4";
 const crHTML=()=>`<div class="mr-cr"><div>بإدارة وتصميم: م. ماجد الرميمي</div><div dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="mr-v">الإصدار <span class="num">${esc((S.cat&&S.cat.appv)||CAT_VER)}</span> · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div></div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -512,6 +512,207 @@ document.head.insertAdjacentHTML("beforeend",`<style>.th-b{min-width:40px;font-s
 .th-sw{width:54px;height:34px;border-radius:10px;border:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;gap:3px}.th-sw i{width:12px;height:12px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.5)}.th-def{font-size:18px;background:linear-gradient(135deg,#eee,#ddd);color:#555}
 .th-m{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(0,0,0,.05);border-radius:12px;padding:4px}.th-m button{border:0;background:none;border-radius:9px;padding:10px 4px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;min-height:40px}.th-m button.on{background:var(--card,#fff);box-shadow:0 1px 4px rgba(0,0,0,.12);color:var(--brand)}</style>`);
 document.head.insertAdjacentHTML("beforeend",`<style>.st-c .st-l span,.st-h .st-l span{color:var(--on);font-size:inherit}</style>`);
+
+/* ===== Join landing page (…&join=1): a full page that explains the platform and takes the application ===== */
+const JP_DEF={
+ h:"منتجك يستحق سوقًا أكبر",
+ sub:"مكان أنيق لعرض منتجاتك. علينا الاستلام والعرض والبيع والتوصيل والتحصيل، ولك متابعة مبيعاتك وأرباحك من جوالك في أي وقت.",
+ cats:["عطور وبخور","حلويات ومأكولات منزلية","عبايات وأزياء","مشغولات يدوية","منتجات عناية طبيعية","إكسسوارات وهدايا","عسل ومنتجات زراعية","أدوات منزلية"],
+ who:"للأسر المنتجة، ولصاحبات وأصحاب المشاريع الصغيرة والمتاجر، داخل عُمان.",
+ terms:["تختار مع الإدارة نموذج الاتفاق: نسبة من سعر البيع، أو سعرك أنت ونضيف هامشنا عليه.","تُصرف حصتك بعد فترة ضمان قصيرة تحمي الطرفين من المرتجعات، وتراها لحظة بلحظة في كشف حسابك.","كل الشروط مكتوبة في عقد رقمي توقّعه من رابطك قبل أن تبدأ.","منتجاتك وأسعارك تُعرض بعد مراجعتنا، وتطلب أي تعديل متى شئت."],
+ faq:[["هل أحتاج سجلًا تجاريًا؟","ليس شرطًا للأسر المنتجة. اكتب نوع منتجاتك في الطلب ونوضح لك المطلوب عند التواصل."],["من يوصل الطلبات للزبائن؟","نحن. نستلم البضاعة منك بسند استلام، ونشحنها للزبون ونتابعها حتى التسليم."],["متى أستلم أرباحي؟","بعد انتهاء فترة الضمان المتفق عليها لكل بيع. المبلغ المتاح للصرف يظهر في كشف حسابك."],["هل أستطيع تعديل أسعاري؟","نعم، من رابطك الخاص. يصلنا طلب التعديل ويُنشر بعد الموافقة."],["كيف يدفع الزبائن؟","عبر المنصة فقط: الدفع الإلكتروني (Apple Pay أو بطاقة) أو عند الاستلام. هذا يحمي حقك وحق الزبون."],["ماذا لو أردت التوقف؟","تبلغنا، فنسوّي حسابك ونعيد لك بضاعتك المتبقية بسند إرجاع."]]};
+const JPI={store:'<path d="M3 9l1.6-5h14.8L21 9"/><path d="M3 9h18v1.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/>',link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',truck:'<path d="M1.5 6h12v10h-12zM13.5 9.5h4l3 3.5V16h-7"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',chart:'<path d="M3 20h18"/><path d="M6 16v-5M11 16V7M16 16v-8M21 16V4"/>',card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/>',shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/>'};
+const jpIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${JPI[k]}</svg>`;
+const JP_PERKS=[["store","صفحة متجر باسمك","شعارك ونبذتك ومنتجاتك في صفحة واحدة لها رابطها، داخل منصة يزورها الزبائن."],["link","رابط خاص تدير منه كل شيء","تضيف منتجاتك وتعدّل أسعارك ووصفها من جوالك، بلا تطبيق ولا كلمة مرور."],["truck","نحن نستلم ونوصّل","نستلم البضاعة بسند، ونشحن للزبون ونتابع الطلب حتى التسليم."],["chart","حسابك واضح أمامك","كل بيع وحصتك منه، والمتاح للصرف والمدفوع لك، في كشف حساب بتاريخه."],["card","زبائن يدفعون بسهولة","Apple Pay والبطاقات أو الدفع عند الاستلام، والتحصيل علينا."],["shield","حقك محفوظ بعقد","عقد رقمي توقّعه بنفسك، ورمز تحقق على كل كشف، وقسم للدعم والشكاوى."]];
+const JP_JOURNEY=[["الاشتراك","دقيقتان فقط",["تعبئة طلب الانضمام في هذه الصفحة: الاسم والرقم ونوع المنتجات.","نتواصل معك للتعارف والاتفاق على طريقة الحساب والتوصيل.","يصلك رابطك الخاص، ومنه قراءة العقد وتوقيعه."]],
+ ["العرض","من جوالك",["من رابطك: إضافة صور المنتجات ووصفها والسعر المقترح.","نراجعها وننشرها في صفحة متجرك داخل المنصة.","تسليمنا البضاعة بسند استلام يوثّق الكميات."]],
+ ["البيع","علينا بالكامل",["الزبون يطلب من المنصة ويدفع بـ Apple Pay أو البطاقة أو عند الاستلام.","نجهّز الطلب ونشحنه ونتابعه حتى يصل.","كل بيع يظهر في كشف حسابك فورًا."]],
+ ["الاستفادة","أرباح واضحة",["حصتك من كل بيع محسوبة ومسجّلة باسمك.","بعد فترة الضمان تصبح قابلة للصرف ونحوّلها لك.","كشف حساب برمز تحقق، ودعم لأي استفسار أو شكوى."]]];
+
+function jpLattice(){/* eight-point star lattice (khatam) — drawn once */return`<svg class="jp-lat" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 480 320"><defs><pattern id="khatam" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="1.1"><rect x="20" y="20" width="40" height="40"/><rect x="20" y="20" width="40" height="40" transform="rotate(45 40 40)"/><circle cx="40" cy="40" r="9"/><path d="M0 40h11.7M68.3 40H80M40 0v11.7M40 68.3V80"/></g></pattern></defs><rect width="480" height="320" fill="url(#khatam)"/></svg>`}
+function jpPage(){const c=S.cat||{};const j={...JP_DEF,...(c.join||{})};const cats=(j.cats&&j.cats.length?j.cats:JP_DEF.cats);const terms=(j.terms&&j.terms.length?j.terms:JP_DEF.terms);const faq=(j.faq&&j.faq.length?j.faq:JP_DEF.faq);
+ const ns=(c.stores||[]).length,np=(c.products||[]).length;const closed=(c.partner&&c.partner.merchant===false)||c.joinOff;const wa=String(c.wa||"").replace(/\D/g,"");const back=(()=>{const u=new URL(location.href);u.searchParams.delete("join");return u.toString()})();
+ const facts=[ns?[ns,ns===1?"متجر شريك":"متاجر شريكة"]:null,np>5?[np,"منتجًا معروضًا"]:null].filter(Boolean);
+ const fld=(id,l,t,ph,req)=>`<label class="jp-f"><span>${l}${req?' <i aria-hidden="true">*</i>':""}</span>${t==="ta"?`<textarea id="${id}" rows="3" placeholder="${esc(ph||"")}"></textarea>`:`<input id="${id}" type="${t||"text"}" placeholder="${esc(ph||"")}"${t==="tel"?' inputmode="tel" dir="ltr" autocomplete="tel"':""}${req?" required":""}>`}</label>`;
+ return`<div id="jp">
+ <header class="jp-hero">${jpLattice()}<div class="jp-w">
+  <nav class="jp-top"><span class="jp-brand">${c.logo?`<img src="${c.logo}" alt="">`:`<b>${esc((c.store||"؟").trim()[0])}</b>`}<span>${esc(c.store||"")}</span></span><a class="jp-ghost" href="${esc(back)}">تصفّح المنصة</a></nav>
+  <h1>${esc(j.h)}</h1><p class="jp-sub">${esc(j.sub)}</p>
+  <div class="jp-cta">${closed?`<span class="jp-closed">التسجيل مغلق حاليًا — تابعنا، نعلن عند فتحه.</span>`:`<a class="jp-btn" href="#jp-form">قدّم طلب الانضمام</a>`}${wa?`<a class="jp-ghost" href="https://wa.me/${wa}?text=${encodeURIComponent("مرحبًا، عندي استفسار عن الانضمام كشريك في "+(c.store||"المنصة"))}" target="_blank" rel="noopener">اسألنا على واتساب</a>`:""}</div>
+  ${facts.length?`<p class="jp-facts">${facts.map(f=>`<span><b class="num">${f[0]}</b> ${f[1]}</span>`).join("")}</p>`:""}
+ </div></header>
+ <main>
+ <section class="jp-who"><div class="jp-w"><h2>لمن هذه المنصة</h2><p>${esc(j.who)}</p><ul class="jp-cats">${cats.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></section>
+ <section class="jp-sec"><div class="jp-w"><h2>ما الذي تحصل عليه</h2><ul class="jp-perks">${JP_PERKS.map(([k,t,d])=>`<li><span class="jp-ic">${jpIco(k)}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join("")}</ul></div></section>
+ <section class="jp-sec jp-alt" id="jp-how"><div class="jp-w"><h2>رحلتك معنا، ببساطة</h2><p class="jp-lead">من أول طلب حتى وصول أرباحك — هذا كل ما يحدث.</p>
+  <ol class="jp-jr">${JP_JOURNEY.map(([t,tag,l])=>`<li><div class="jp-jh"><h3>${t}</h3><span>${tag}</span></div><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></li>`).join("")}</ol>
+  <div class="jp-ex"><b>مثال توضيحي</b><p>منتج سعره للزبون <span class="num">10.000</span> ر.ع، والاتفاق نسبة <span class="num">20%</span> للمنصة: تُسجَّل لك <span class="num">8.000</span> ر.ع في كشفك لحظة البيع، وتُصرف بعد فترة الضمان. النسبة الفعلية تُتفق معك قبل التوقيع.</p></div></div></section>
+ <section class="jp-sec"><div class="jp-w jp-split"><div><h2>الاتفاق بوضوح</h2><p class="jp-lead">لا مفاجآت: هذا ما نتفق عليه، وكله مكتوب في عقدك.</p></div><ul class="jp-terms">${terms.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></section>
+ <section class="jp-sec jp-alt"><div class="jp-w"><h2>أسئلة شائعة</h2><div class="jp-faq">${faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>
+ <section class="jp-sec" id="jp-form"><div class="jp-w"><div class="jp-card">${closed?`<h2>التسجيل مغلق حاليًا</h2><p>نفتح باب الانضمام قريبًا. ${wa?`تواصل معنا على <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a> لنبلغك عند الفتح.`:""}</p>`:`
+  <h2>قدّم طلب الانضمام</h2><p class="jp-lead">نراجع الطلب ونتصل بك على رقمك خلال أيام العمل.</p>
+  <form id="jp_frm" novalidate><div class="jp-grid">${fld("pt_name","الاسم","text","",1)}${fld("pt_phone","رقم الهاتف أو واتساب","tel","9XXXXXXX",1)}${fld("pt_brand","اسم المتجر أو العلامة","text","مثال: بخور ليالي")}${fld("pt_cat","نوع منتجاتك","text","مثال: عطور، حلويات، عبايات")}${fld("pt_city","المدينة والعنوان","text","لنعرف من أين نستلم البضاعة")}${fld("pt_link","حساب إنستغرام أو متجرك الحالي (اختياري)","text","")}</div>
+  ${fld("pt_about","نبذة قصيرة عنك وعن منتجاتك (اختياري)","ta","")}
+  <div id="pt_msg" role="alert"></div><button class="jp-btn jp-send" type="submit">إرسال الطلب</button>
+  <p class="jp-small">بإرسال الطلب توافق على أن نتواصل معك بخصوص الانضمام. لا ننشر رقمك لأي جهة.</p></form>`}</div></div></section>
+ </main></div>`}
+async function jpSend(btn){const g=id=>{const e=document.getElementById(id);return e?e.value.trim():""};const msg=document.getElementById("pt_msg");
+ const a={type:"merchant",opp:"",biz:(S.cat&&S.cat.biz)||BZ||"",name:g("pt_name"),phone:g("pt_phone"),city:g("pt_city"),email:"",amount:"",brand:g("pt_brand"),category:g("pt_cat"),link:g("pt_link"),about:g("pt_about"),lang:S.lang};
+ if(!a.name){msg.innerHTML=`<div class="err">اكتب اسمك.</div>`;document.getElementById("pt_name").focus();return}
+ if(a.phone.replace(/\D/g,"").length<7){msg.innerHTML=`<div class="err">اكتب رقم هاتف صحيحًا لنتواصل معك.</div>`;document.getElementById("pt_phone").focus();return}
+ btn.disabled=true;btn.textContent="جارٍ الإرسال…";msg.innerHTML="";
+ try{const j=await apiP({action:"apply",app:a});if(!j.ok)throw j.error;document.querySelector("#jp .jp-card").innerHTML=`<div class="jp-done"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 25l7 7 13-15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>وصل طلبك</h2><p>شكرًا ${esc(a.name)}. سنتصل بك على <b dir="ltr">${esc(a.phone)}</b> بعد مراجعة الطلب.</p></div>`;try{store.set("me",{...(S.me||{}),name:a.name,phone:a.phone})}catch(e){}}
+ catch(e){btn.disabled=false;btn.textContent="إرسال الطلب";msg.innerHTML=`<div class="err">${e==="rate"?"وصلنا طلبك سابقًا، وسنتواصل معك قريبًا.":"تعذر الإرسال. تحقق من الاتصال وحاول مرة أخرى."}</div>`}}
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="jp_frm"){e.preventDefault();jpSend(e.target.querySelector(".jp-send"))}});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('#jp a[href="#jp-form"]');if(a){e.preventDefault();const f=document.getElementById("jp-form");f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});setTimeout(()=>{const n=document.getElementById("pt_name");if(n)n.focus({preventScroll:true})},500)}});
+if(Q.get("join")==="1"&&!Q.get("m")&&!Q.get("i")){const fl=document.createElement("link");fl.rel="stylesheet";fl.href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&display=swap";document.head.appendChild(fl);
+ const _dj=draw;draw=function(){if(!S.cat)return _dj.apply(this,arguments);document.title="انضم شريكًا — "+(S.cat.store||"");const app=document.getElementById("app");app.innerHTML=jpPage();document.documentElement.classList.add("jp-on");try{applyTh()}catch(e){}window.scrollTo(0,0)}}
+document.head.insertAdjacentHTML("beforeend",`<style>
+:root.jp-on{--jp-pearl:#FBF9FA;--jp-blush:#F6E8EB;--jp-mist:#EEEBF5;--jp-plum:#4A2E4B;--jp-plum2:#6B4A6C;--jp-rg:#C49A7A;--jp-sage:#7E9F8E;--jp-ink:#3B3140;--jp-mut:#75697A;--jp-line:#ECE3E7;background:var(--jp-pearl)}
+#jp{color:var(--jp-ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.8;background:var(--jp-pearl)}:root.jp-on body{background:var(--jp-pearl)}
+#jp .jp-w{max-width:1040px;margin:0 auto;padding:0 20px}
+#jp h1,#jp h2,#jp h3{font-family:"El Messiri","Readex Pro",sans-serif;font-weight:700;margin:0;line-height:1.3;color:var(--jp-plum)}
+.jp-hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#FFFFFF 0%,var(--jp-blush) 45%,var(--jp-mist) 100%);padding:calc(18px + env(safe-area-inset-top)) 0 70px}
+.jp-lat{position:absolute;inset:0;width:100%;height:100%;color:var(--jp-rg);opacity:.32;-webkit-mask-image:linear-gradient(to left,transparent 0%,#000 55%);mask-image:linear-gradient(to left,transparent 0%,#000 55%)}
+.jp-lat rect,.jp-lat circle,.jp-lat path{stroke-width:.8;stroke-dasharray:120;stroke-dashoffset:120;animation:jp-draw 2.6s ease-out .2s forwards}
+@keyframes jp-draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.jp-lat rect,.jp-lat circle,.jp-lat path{animation:none;stroke-dashoffset:0}}
+.jp-hero .jp-w{position:relative}
+.jp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:54px}
+.jp-brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--jp-plum)}.jp-brand img,.jp-brand b{width:42px;height:42px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#fff;box-shadow:0 2px 10px rgba(74,46,75,.12);font-family:"El Messiri",sans-serif;color:var(--jp-plum)}
+.jp-hero h1{font-size:clamp(36px,8.5vw,68px);max-width:13ch}
+.jp-sub{font-size:clamp(16px,2.4vw,19px);max-width:50ch;color:var(--jp-mut);margin:16px 0 28px}
+.jp-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.jp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:999px;background:var(--jp-plum);color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;box-shadow:0 10px 26px -10px rgba(74,46,75,.55)}
+.jp-btn:hover{background:var(--jp-plum2)}.jp-btn:disabled{opacity:.6;cursor:wait}
+.jp-ghost{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid #DCCAD3;background:rgba(255,255,255,.7);color:var(--jp-plum);text-decoration:none;font-weight:600;font-size:14.5px}
+.jp-ghost:hover{background:#fff}
+.jp-closed{background:#fff;border:1px solid #E5D3DA;padding:12px 18px;border-radius:14px;font-weight:600;color:var(--jp-plum)}
+.jp-facts{display:flex;flex-wrap:wrap;gap:22px;margin:30px 0 0;color:var(--jp-mut);font-size:14.5px}.jp-facts b{font-family:"El Messiri",sans-serif;font-size:28px;color:var(--jp-rg);margin-inline-end:4px}
+.jp-who{background:#fff;padding:46px 0;border-bottom:1px solid var(--jp-line)}
+.jp-who h2,.jp-sec h2{font-size:clamp(24px,4.4vw,34px);margin-bottom:8px}
+.jp-who p{margin:0 0 18px;max-width:60ch;color:var(--jp-mut)}
+.jp-cats{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.jp-cats li{background:var(--jp-blush);border:1px solid #EBD5DB;border-radius:999px;padding:8px 18px;font-weight:600;font-size:14.5px;color:var(--jp-plum)}
+.jp-sec{padding:58px 0}.jp-alt{background:linear-gradient(180deg,#FFFFFF 0%,var(--jp-mist) 100%);border-block:1px solid var(--jp-line)}
+.jp-perks{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:760px){.jp-perks{grid-template-columns:1fr 1fr;column-gap:48px}}
+.jp-perks li{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--jp-line)}
+.jp-ic{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--jp-blush);color:var(--jp-plum)}.jp-ic svg{width:23px;height:23px}
+.jp-perks h3{font-size:18.5px;margin-bottom:2px}.jp-perks p{margin:0;color:var(--jp-mut);font-size:15px}
+.jp-lead{color:var(--jp-mut);margin:0}
+.jp-jr{list-style:none;counter-reset:j;margin:26px 0 0;padding:0;display:grid;gap:16px}
+@media(min-width:860px){.jp-jr{grid-template-columns:repeat(4,1fr)}}
+.jp-jr>li{counter-increment:j;background:#fff;border:1px solid var(--jp-line);border-radius:22px;padding:20px 18px;position:relative}
+.jp-jr>li::before{content:counter(j);position:absolute;top:-14px;right:18px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--jp-plum);color:#fff;font-family:"El Messiri",sans-serif;font-weight:700;font-size:15px}
+.jp-jh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 0 8px}.jp-jh h3{font-size:21px}.jp-jh span{font-size:12.5px;color:var(--jp-rg);font-weight:600;white-space:nowrap}
+.jp-jr ul{list-style:none;margin:0;padding:0}.jp-jr ul li{position:relative;padding:6px 18px 6px 0;font-size:14.5px;color:var(--jp-ink)}
+.jp-jr ul li::before{content:"";position:absolute;right:2px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--jp-sage)}
+.jp-ex{margin-top:22px;background:#fff;border:1px dashed #D9C3CC;border-radius:18px;padding:16px 18px;max-width:760px}.jp-ex b{color:var(--jp-plum);font-family:"El Messiri",sans-serif;font-size:17px}.jp-ex p{margin:4px 0 0;color:var(--jp-mut);font-size:15px}
+.jp-split{display:grid;gap:18px}@media(min-width:760px){.jp-split{grid-template-columns:1fr 1.4fr;gap:56px;align-items:start}}
+.jp-terms{list-style:none;margin:0;padding:0}.jp-terms li{position:relative;padding:14px 28px 14px 0;border-bottom:1px solid var(--jp-line);font-size:15.5px}
+.jp-terms li::before{content:"";position:absolute;right:4px;top:23px;width:9px;height:9px;border-radius:50%;border:2px solid var(--jp-sage)}
+.jp-faq{margin-top:16px;max-width:760px}.jp-faq details{border-bottom:1px solid var(--jp-line)}
+.jp-faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:600;font-size:16px;display:flex;justify-content:space-between;gap:12px;color:var(--jp-plum)}
+.jp-faq summary::-webkit-details-marker{display:none}.jp-faq summary::after{content:"+";font-size:22px;line-height:1;color:var(--jp-rg);transition:transform .2s}
+.jp-faq details[open] summary::after{transform:rotate(45deg)}.jp-faq p{margin:0 0 16px;color:var(--jp-mut);max-width:64ch}
+.jp-card{background:#fff;border:1px solid var(--jp-line);border-radius:26px;padding:28px 22px;max-width:760px;margin:0 auto;box-shadow:0 30px 60px -40px rgba(74,46,75,.45);position:relative;overflow:hidden}
+.jp-card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--jp-mist),var(--jp-rg),var(--jp-blush))}
+.jp-card h2{font-size:clamp(24px,4.4vw,30px)}.jp-card .jp-lead{margin:4px 0 18px}
+.jp-grid{display:grid;gap:12px}@media(min-width:640px){.jp-grid{grid-template-columns:1fr 1fr}}
+.jp-f{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.jp-grid .jp-f{margin:0}.jp-f span{font-weight:600;font-size:14px;color:var(--jp-plum)}.jp-f i{color:#B4566C;font-style:normal}
+.jp-f input,.jp-f textarea{font:inherit;font-size:16px;border:1px solid #E2D6DC;border-radius:14px;padding:12px 14px;background:var(--jp-pearl);color:var(--jp-ink);width:100%;box-sizing:border-box}
+.jp-f input:focus,.jp-f textarea:focus{outline:none;border-color:var(--jp-plum2);box-shadow:0 0 0 3px rgba(107,74,108,.14);background:#fff}
+#jp a:focus-visible,#jp button:focus-visible,#jp summary:focus-visible{outline:3px solid var(--jp-rg);outline-offset:3px}
+.jp-send{width:100%;margin-top:6px}.jp-small{font-size:12.5px;color:var(--jp-mut);margin:12px 0 0;text-align:center}
+.jp-done{text-align:center;padding:12px 4px}.jp-done svg{width:64px;height:64px;color:var(--jp-sage);margin-bottom:8px}.jp-done p{color:var(--jp-mut)}
+#jp main{margin:0;padding:0;max-width:none}#jp>header{margin:0}:root.jp-on .mr-cr{background:var(--jp-pearl);padding-bottom:40px}
+</style>`);
+/* the "join us" box on the catalog and platform carries the same identity and leads to the landing page */
+document.head.insertAdjacentHTML("beforeend",`<style>
+#ptn .ptn-box{position:relative;overflow:hidden;background:radial-gradient(120% 120% at 100% 0%,#FFFFFF 0%,#F6E8EB 50%,#EEEBF5 100%);color:#3B3140;border:1px solid #ECE3E7;border-radius:24px;padding:24px 20px;isolation:isolate}
+#ptn .ptn-box::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;-webkit-mask-image:linear-gradient(to left,transparent 0%,#000 60%);mask-image:linear-gradient(to left,transparent 0%,#000 60%);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='%23C49A7A' stroke-width='.8'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/g%3E%3C/svg%3E")}
+#ptn .ptn-t b{font-family:"El Messiri",var(--fd),sans-serif;font-size:22px;color:#4A2E4B}#ptn .ptn-t span{color:#75697A;opacity:1}
+#ptn .pb{background:#fff;color:#4A2E4B;border:1px solid #DCCAD3;border-radius:999px}
+#ptn .pb[data-v=merchant]{background:#4A2E4B;color:#fff;border-color:#4A2E4B}
+</style>`);
+if(!document.querySelector('link[href*="El+Messiri"]')){const fl=document.createElement("link");fl.rel="stylesheet";fl.href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&display=swap";document.head.appendChild(fl)}
+/* ===== illustrations for the journey (hand-drawn style line art in the page palette) ===== */
+const JP_ART=[
+ /* joining: phone with a short form and a check */
+ `<svg viewBox="0 0 160 110" aria-hidden="true"><ellipse cx="80" cy="100" rx="56" ry="6" fill="#F6E8EB"/><rect x="52" y="8" width="56" height="90" rx="12" fill="#fff" stroke="#4A2E4B" stroke-width="2.2"/><rect x="72" y="13" width="16" height="3" rx="1.5" fill="#4A2E4B" opacity=".4"/>
+ <rect x="61" y="26" width="38" height="8" rx="4" fill="#F6E8EB"/><rect x="61" y="40" width="38" height="8" rx="4" fill="#F6E8EB"/><rect x="61" y="54" width="26" height="8" rx="4" fill="#F6E8EB"/><rect x="61" y="72" width="38" height="12" rx="6" fill="#4A2E4B"/>
+ <circle cx="114" cy="30" r="13" fill="#7E9F8E"/><path d="M108 30l4.5 4.5L120 26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 44c6-10 14-12 20-10M128 70c8 2 12 8 12 14" fill="none" stroke="#C49A7A" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 5"/></svg>`,
+ /* listing: phone showing a little store grid */
+ `<svg viewBox="0 0 160 110" aria-hidden="true"><ellipse cx="80" cy="100" rx="56" ry="6" fill="#F6E8EB"/><rect x="40" y="10" width="80" height="86" rx="12" fill="#fff" stroke="#4A2E4B" stroke-width="2.2"/><rect x="48" y="18" width="64" height="12" rx="6" fill="#EEEBF5"/><circle cx="56" cy="24" r="3.5" fill="#C49A7A"/>
+ <rect x="48" y="36" width="30" height="26" rx="7" fill="#F6E8EB"/><path d="M58 56v-9h10v9M60 47v-3h6v3" fill="none" stroke="#4A2E4B" stroke-width="1.8" stroke-linejoin="round"/><rect x="82" y="36" width="30" height="26" rx="7" fill="#EEEBF5"/><circle cx="97" cy="49" r="7" fill="none" stroke="#4A2E4B" stroke-width="1.8"/>
+ <rect x="48" y="66" width="30" height="22" rx="7" fill="#EEEBF5"/><rect x="82" y="66" width="30" height="22" rx="7" fill="#F6E8EB"/><path d="M126 28l6-6M130 40h8M24 66h8" stroke="#C49A7A" stroke-width="2" stroke-linecap="round"/></svg>`,
+ /* selling: a gift bag on its way, with tap-to-pay */
+ `<svg viewBox="0 0 160 110" aria-hidden="true"><ellipse cx="80" cy="100" rx="56" ry="6" fill="#F6E8EB"/><path d="M58 40h40l5 54H53z" fill="#F6E8EB" stroke="#4A2E4B" stroke-width="2.2" stroke-linejoin="round"/><path d="M68 40v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#4A2E4B" stroke-width="2.2"/><path d="M70 62c3 5 13 5 16 0" fill="none" stroke="#C49A7A" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M18 56h22M24 68h18M14 80h24" stroke="#C49A7A" stroke-width="2" stroke-linecap="round"/><rect x="110" y="34" width="34" height="46" rx="8" fill="#fff" stroke="#4A2E4B" stroke-width="2"/><path d="M121 52a8 8 0 0 1 12 0M118 47a13 13 0 0 1 18 0" fill="none" stroke="#7E9F8E" stroke-width="2" stroke-linecap="round"/><circle cx="127" cy="58" r="2.4" fill="#7E9F8E"/><rect x="117" y="66" width="20" height="6" rx="3" fill="#EEEBF5"/></svg>`,
+ /* earning: wallet, coins and a rising line */
+ `<svg viewBox="0 0 160 110" aria-hidden="true"><ellipse cx="80" cy="100" rx="56" ry="6" fill="#F6E8EB"/><rect x="40" y="44" width="72" height="50" rx="10" fill="#fff" stroke="#4A2E4B" stroke-width="2.2"/><path d="M40 56h72" stroke="#4A2E4B" stroke-width="2.2"/><rect x="92" y="64" width="26" height="16" rx="8" fill="#F6E8EB" stroke="#4A2E4B" stroke-width="2"/><circle cx="102" cy="72" r="3" fill="#C49A7A"/>
+ <circle cx="58" cy="34" r="9" fill="#F3E2C9" stroke="#C49A7A" stroke-width="2"/><circle cx="74" cy="26" r="9" fill="#F3E2C9" stroke="#C49A7A" stroke-width="2"/><path d="M118 40l8-10 8 6 10-16" fill="none" stroke="#7E9F8E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M138 20h6v6" fill="none" stroke="#7E9F8E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`];
+{const _p=jpPage;jpPage=function(){let h=_p.apply(this,arguments);let k=0;h=h.replace(/<li><div class="jp-jh">/g,()=>`<li><div class="jp-art">${JP_ART[k++]||""}</div><div class="jp-jh">`);
+ const i=h.indexOf('<a class="jp-ghost"');const j=h.indexOf('</a>',i)+4;return i>0?h.slice(0,i)+`<span class="jp-nav">${h.slice(i,j)}<button class="jp-menu" data-a="jpMenu" aria-label="القائمة"><span></span><span></span><span></span></button></span>`+h.slice(j):h}}
+/* ===== menu (☰) + policies — on the join page, the catalog and the platform ===== */
+const POL_DEF={
+ platform:[["عن المنصة","{s} سوق إلكتروني يعرض منتجات شركاء مختارين. المنصة تتولى عرض المنتجات وبيعها وتحصيل ثمنها وتوصيلها، ويبقى كل شريك مسؤولًا عن جودة منتجاته ومطابقتها للوصف."],
+  ["قبول الشركاء والمنتجات","يُقبل الشريك بعد مراجعة طلبه والاتفاق معه وتوقيع عقد رقمي. لا يُنشر أي منتج أو سعر أو وصف أو تعديل إلا بعد مراجعة الإدارة وموافقتها، وللإدارة رفض أي منتج دون إبداء أسباب."],
+  ["المنتجات غير المسموح بها","المنتجات المقلّدة أو المنتهية الصلاحية أو مجهولة المصدر، والمنتجات التي تتطلب ترخيصًا خاصًا دون ترخيص، وكل ما يخالف الأنظمة المعمول بها في سلطنة عُمان أو الآداب العامة."],
+  ["التعامل عبر المنصة فقط","تتم كل الطلبات والمدفوعات عبر المنصة. يُمنع على الشريك التواصل مع زبائن المنصة لإتمام البيع خارجها، وتُوقف الحسابات المخالفة ويُحتجز ما يلزم لتسوية الحقوق."],
+  ["حسابات الشركاء","تُسجَّل حصة الشريك من كل بيع لحظة البيع وفق اتفاقه، وتصبح قابلة للصرف بعد فترة الضمان المتفق عليها. تُخصم المرتجعات وتكاليف الشحن المتفق عليها، وتُطبق رسوم التشغيل إن وُجدت في العقد. كل ذلك يظهر في كشف حساب الشريك برمز تحقق."],
+  ["الإيقاف وإنهاء الشراكة","يحق للإدارة إيقاف حساب الشريك عند مخالفة العقد أو تكرار الشكاوى أو عدم سداد الرسوم المتفق عليها. وعند إنهاء الشراكة تُسوّى المستحقات وتُعاد البضاعة المتبقية بسند إرجاع."],
+  ["الشكاوى","لأي زبون أو شريك تقديم شكوى من صفحة «الشكاوى والاقتراحات»، ويحصل على رقم متابعة يرى به الرد."]],
+ ecom:[["الطلب والأسعار","تظهر الأسعار بالريال العُماني، وتُوضَّح الضريبة ورسوم التوصيل قبل تأكيد الطلب. يصلك رقم للطلب، وقد نتواصل معك لتأكيده."],
+  ["الدفع","الدفع الإلكتروني (Apple Pay والبطاقات) يتم عبر بوابة دفع مرخّصة، ولا تحتفظ المنصة ببيانات بطاقتك. ويمكن الدفع عند الاستلام حيث يتاح. لا تدفع لأي جهة خارج المنصة."],
+  ["التوصيل","تظهر مناطق التوصيل ومدته المتوقعة عند الطلب. تتابع المنصة شحن الطلب حتى وصوله."],
+  ["الاسترجاع والاستبدال","المنتج المعيب أو المخالف للوصف يُستبدل أو يُسترد ثمنه بعد التحقق، وفق سياسة الاسترجاع المكتوبة في صفحة كل متجر. تواصل معنا عبر «الشكاوى والاقتراحات» خلال المدة المذكورة."],
+  ["الخصوصية وحماية البيانات","نجمع الاسم ورقم الهاتف والعنوان لتنفيذ طلبك والتواصل معك فقط. لا نبيع بياناتك، ولا نعرض رقمك على الشركاء. نحفظ البيانات بأمان ولا نطلب إلا ما يلزم للطلب."],
+  ["القانون","تلتزم المنصة بالأنظمة المعمول بها في سلطنة عُمان بشأن حماية المستهلك والمعاملات الإلكترونية وحماية البيانات الشخصية."]]};
+function polHTML(kind){const c=S.cat||{};const own=((c.pols||{})[kind]||"").trim();const nm=c.store||"المنصة";const ttl=kind==="platform"?"سياسة المنصة والشركاء":"سياسة التجارة الإلكترونية والخصوصية";
+ const body=own?own.split(/\n{2,}|\n(?=#)/).map(b=>{const L=b.trim().split("\n");const h=L[0].replace(/^#+\s*/,"");return L.length>1||/^#/.test(L[0])?`<h3>${esc(h)}</h3><p>${esc(L.slice(1).join("\n"))}</p>`:`<p>${esc(b)}</p>`}).join(""):POL_DEF[kind].map(([h,t])=>`<h3>${esc(h)}</h3><p>${esc(t.replace("{s}",nm))}</p>`).join("");
+ return`<div class="pol"><h2>${ttl}</h2>${body}<p class="pol-u">آخر تحديث: ${esc(c.polAt||new Date(c.updated||Date.now()).toLocaleDateString("ar-OM"))}</p><button class="btn primary" data-a="close" style="width:100%">تم</button></div>`}
+function howHTML(){return`<div class="pol"><h2>كيف تعمل المنصة</h2>${JP_JOURNEY.map(([t,tag,l],i)=>`<div class="how-r"><div class="jp-art">${JP_ART[i]}</div><div><h3>${t} <small>${tag}</small></h3><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`).join("")}<button class="btn primary" data-a="close" style="width:100%">تم</button></div>`}
+function jpMenu(){const c=S.cat||{};const wa=String(c.wa||"").replace(/\D/g,"");const u=new URL(location.href);const isJ=Q.get("join")==="1";u.searchParams.delete("st");const shop=new URL(u);shop.searchParams.delete("join");const join=new URL(u);join.searchParams.set("join","1");
+ const it=(a,lbl,ic,href)=>href?`<a class="mn-i" href="${esc(href)}"${/^https/.test(href)?' target="_blank" rel="noopener"':""}><span>${ic}</span>${lbl}</a>`:`<button class="mn-i" data-a="${a}"><span>${ic}</span>${lbl}</button>`;
+ const d=document.createElement("div");d.id="mn";d.innerHTML=`<div class="mn-bg" data-a="mnClose"></div><nav class="mn-p" aria-label="القائمة"><div class="mn-h"><b>${esc(c.store||"")}</b><button class="mn-x" data-a="mnClose" aria-label="إغلاق">✕</button></div>
+  ${it("","تسوّق المنتجات","🛍️",shop.toString())}${c.partner&&c.partner.merchant===false?"":it("","انضم كشريك","🤝",join.toString())}${it("howOpen","كيف تعمل المنصة","🧭")}
+  <div class="mn-s">السياسات</div>${it("polPlat","سياسة المنصة والشركاء","📜")}${it("polEcom","سياسة التجارة الإلكترونية والخصوصية","🔒")}
+  <div class="mn-s">مساعدة</div>${c.cx?it("cxOpen","الشكاوى والاقتراحات","📝")+it("cxTrack","متابعة شكوى","🔎"):""}${wa?it("","تواصل عبر واتساب","💬","https://wa.me/"+wa):""}</nav>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));const f=d.querySelector(".mn-i");if(f)f.focus()}
+function mnClose(){const d=document.getElementById("mn");if(!d)return;d.classList.remove("on");setTimeout(()=>d.remove(),220)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="jpMenu")jpMenu();else if(a==="mnClose")mnClose();else if(a==="polPlat"){mnClose();sheet(polHTML("platform"))}else if(a==="polEcom"){mnClose();sheet(polHTML("ecom"))}else if(a==="howOpen"){mnClose();sheet(howHTML())}else if((a==="cxOpen"||a==="cxTrack")&&b.closest("#mn"))mnClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")mnClose()});
+/* ☰ in the catalog / platform header too */
+{const _dm=draw;draw=function(){const r=_dm.apply(this,arguments);try{if(!Q.get("m")&&!Q.get("i")&&S.cat){const h=document.querySelector("header.top .wrap");if(h&&!h.querySelector("[data-a=jpMenu]"))h.insertAdjacentHTML("afterbegin",`<button class="hb mn-b" data-a="jpMenu" aria-label="القائمة"><span></span><span></span><span></span></button>`)}}catch(e){}return r}}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.jp-art{background:linear-gradient(180deg,#FBF4F6,#F4F1F9);border-radius:16px;margin:-4px -4px 12px;padding:10px;display:grid;place-items:center}.jp-art svg{width:100%;max-width:190px;height:auto}
+.jp-nav{display:flex;align-items:center;gap:8px}
+.jp-menu,.mn-b{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;width:46px;height:46px;padding:0 12px;border-radius:50%;border:1px solid #DCCAD3;background:rgba(255,255,255,.8);cursor:pointer}
+.jp-menu span,.mn-b span{display:block;height:2px;border-radius:2px;background:#4A2E4B}.mn-b{width:40px;height:40px;padding:0 10px;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.12)}.mn-b span{background:var(--on,#fff)}
+#mn{position:fixed;inset:0;z-index:300}#mn .mn-bg{position:absolute;inset:0;background:rgba(59,49,64,.35);opacity:0;transition:opacity .2s}
+#mn .mn-p{position:absolute;top:0;bottom:0;right:0;width:min(330px,86vw);background:#FBF9FA;box-shadow:-20px 0 50px -20px rgba(74,46,75,.4);padding:calc(16px + env(safe-area-inset-top)) 14px 20px;transform:translateX(100%);transition:transform .22s ease;overflow:auto;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+#mn.on .mn-bg{opacity:1}#mn.on .mn-p{transform:none}@media (prefers-reduced-motion:reduce){#mn .mn-p,#mn .mn-bg{transition:none}}
+.mn-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mn-h b{font-family:"El Messiri",sans-serif;font-size:20px;color:#4A2E4B}.mn-x{border:0;background:#F6E8EB;color:#4A2E4B;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:15px}
+.mn-i{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;background:none;padding:12px 10px;border-radius:14px;color:#3B3140;font:inherit;font-weight:600;font-size:15.5px;text-decoration:none;cursor:pointer;min-height:48px}.mn-i:hover,.mn-i:focus-visible{background:#F6E8EB;outline:none}.mn-i span{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(74,46,75,.1)}
+.mn-s{margin:14px 10px 4px;font-size:12.5px;color:#75697A}
+.pol h2{font-family:"El Messiri",var(--fd),sans-serif;color:#4A2E4B;margin:0 0 6px}.pol h3{font-family:"El Messiri",var(--fd),sans-serif;color:#4A2E4B;font-size:17px;margin:16px 0 4px}.pol h3 small{font-size:12px;color:#C49A7A;font-weight:600}.pol p{margin:0;color:#5E5363;line-height:1.85;white-space:pre-wrap}.pol-u{font-size:12px;color:#998;margin:16px 0 12px!important}
+.how-r{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid #ECE3E7}.how-r .jp-art{margin:0;padding:6px}.how-r ul{margin:4px 0 0;padding-inline-start:18px;color:#5E5363;font-size:14.5px;line-height:1.75}
+</style>`);
+/* smooth transitions on the catalog, platform and join page */
+const RMQ=matchMedia("(prefers-reduced-motion: reduce)");
+document.head.insertAdjacentHTML("beforeend",`<style>
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .2s ease both}::view-transition-new(root){animation:vt-in .34s cubic-bezier(.2,.75,.2,1) both}
+@keyframes vt-out{to{opacity:0}}@keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
+#app{animation:app-in .4s ease both}@keyframes app-in{from{opacity:0}}
+.scrim .sheet{animation:sh-rise .3s cubic-bezier(.2,.8,.2,1) both}@keyframes sh-rise{from{opacity:.3;transform:translateY(26px)}}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),#app,.scrim .sheet{animation:none!important}html{scroll-behavior:auto}}
+</style>`);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="st"],[data-a="cat"],[data-a="view"],[data-a="lang"],[data-a="thSet"]');if(b)S._vt=1},true);
+{const _dv=draw;draw=function(){if(S._vt&&document.startViewTransition&&!RMQ.matches){S._vt=0;const t=this,a=arguments;document.startViewTransition(()=>_dv.apply(t,a));return}S._vt=0;return _dv.apply(this,arguments)}}
 
 load();
 }

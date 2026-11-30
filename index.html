@@ -673,7 +673,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.9.3";
+const APP_VER="3.9.4";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1828,6 +1828,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.9.4","صفحة «الانضمام كشريك» الجديدة بتصميم هادئ وأنيق (لؤلؤي ووردي فاتح وبنفسجي، ونقش النجمة الثمانية بخطوط ذهبية وردية): لمن المنصة، ما تحصل عليه، «رحلتك معنا» مشروحة بالرسوم من الاشتراك إلى العرض والبيع والاستفادة مع مثال توضيحي، الاتفاق بوضوح، أسئلة شائعة، ونموذج الطلب في الصفحة نفسها. قائمة ☰ أعلى الكتالوج والمنصة وصفحة الانضمام فيها: كيف تعمل المنصة، سياسة المنصة والشركاء، سياسة التجارة الإلكترونية والخصوصية، الشكاوى، وواتساب. تحرير نصوص الصفحة والسياسات من التطبيق. انتقالات سلسة بين الصفحات في التطبيق والكتالوج تحترم إعداد تقليل الحركة."],
  ["3.9.3","«إدارة الشركاء» (قسم الشركاء): بحث وتصفية (نشط، موقوف، بلا عقد، رسوم متأخرة، مكرر، الأرشيف)، تحديد متعدد وإجراءات جماعية (تفعيل، إيقاف، أرشفة، استرجاع، تصدير، حذف نهائي)، اكتشاف الشركاء المكررين بالهاتف أو الاسم ودمجهم مع نقل كل بياناتهم، حذف طلبات الانضمام المكررة، لوحة «البيانات» لكل شريك (تحويل منتجاته لك أو حذفها، تنظيف الطلبات، تصدير، رابط جديد)، الأرشفة مع حفظ السجل المالي، والحذف النهائي بتأكيد مكتوب ونسخة تلقائية قبله."],
  ["3.9.2","مراجعة شاملة: فحص كل الشاشات (52) وأزرارها على الكمبيوتر والآيفون والأندرويد بلا أخطاء. لوحة «كود الخادم» في «إدارة البيانات والنسخ ← الخادم والتخزين»: نسخ الكود مع مفتاحك، تنزيل Code.gs، رابط مباشر للكود على موقعك، وفتح script.google.com مع الخطوات. حماية إضافية للخادم: حد لمحاولات متابعة الشكاوى وتخزين مؤقت لفحص الدفع. إصلاح ظهور كلمة غير مفهومة بدل اسم المنتج في «الأكثر مبيعًا»."],
  ["3.9.1","سعة أكبر للمنصة: صفحات الشركاء تُحفظ في ملفات Google Drive بدل مساحة الإعدادات المحدودة — من 50–100 شريك إلى آلاف الشركاء، مع نقل تلقائي للبيانات القديمة وتنظيف تلقائي للشكاوى المغلقة وجلسات الدفع القديمة. «إدارة البيانات والنسخ»: نسخ احتياطية مشفّرة AES-256 بكلمة مرور لكل الأقسام أو لقسم أو لشركة واحدة مع بصمة تكشف أي تعديل على الملف، استعادة بمعاينة ومقارنة واختيار الدمج أو الاستبدال مع نسخة تلقائية قبلها، تصدير Excel لكل الأقسام بأوراق عربية، استيراد الزبائن من Excel/CSV مع تخطي المكرر، سجل العمليات CSV، فحص سلامة نسخة Google Drive المشفّرة وسجل المزامنة، ومؤشر مساحة الخادم والإيميلات اليومية."],
@@ -5146,6 +5147,24 @@ const custThemes=()=>S.db.settings.custTheme===false?null:Object.entries(THEMES)
 {const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);const t=custThemes();if(t)c.themes=t;return c}}
 {const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);const t=custThemes();if(t)c.themes=t;return c}}
 {const _ps2=pfSettings;pfSettings=async function(){const r=await _ps2.apply(this,arguments);try{const f=$("#frm");const sub=f.querySelector(".row-end");sub.insertAdjacentHTML("beforebegin",`<label class="fld" style="display:flex;gap:8px;align-items:center;grid-column:1/-1"><input type="checkbox" id="ct_cust"${S.db.settings.custTheme===false?"":" checked"} style="width:auto"> السماح للزبون باختيار ألوان الصفحة التي تناسبه (8 ثيمات + فاتح/داكن) — في المنصة والكتالوج</label>`);const o=S.form,os=o.onSave;o.onSave=async v=>{S.db.settings.custTheme=$("#ct_cust").checked;return os(v)}}catch(e){}return r}}
+/* join landing page content — editable by the owner */
+const jpCfg=()=>pfCfg().join||{};
+function jpEdit(){const j=jpCfg();openForm({title:"صفحة الانضمام والسياسات",fields:[{type:"html",html:`<div class="muted" style="font-size:13px">هذا النص يظهر في صفحة «رابط الانضمام كشريك». اترك أي خانة فارغة لاستخدام النص الجاهز.</div>`},
+ {k:"h",label:"العنوان الرئيسي",val:j.h||"",ph:"منتجك يستحق سوقًا أكبر"},{k:"sub",label:"الوصف تحت العنوان",type:"textarea",val:j.sub||"",ph:"اعرض منتجاتك في منصتنا. نحن نستلم البضاعة ونعرضها ونبيعها ونوصلها…"},
+ {k:"who",label:"لمن المنصة (سطر واحد)",val:j.who||"",ph:"للأسر المنتجة، ولصاحبات وأصحاب المشاريع الصغيرة والمتاجر، داخل عُمان."},
+ {k:"cats",label:"أنواع المنتجات المرحَّب بها (كل نوع في سطر)",type:"textarea",val:(j.cats||[]).join("\n"),ph:"عطور وبخور\nحلويات ومأكولات منزلية\nعبايات وأزياء"},
+ {k:"terms",label:"بنود الاتفاق المختصرة (كل بند في سطر)",type:"textarea",val:(j.terms||[]).join("\n"),ph:"تختار مع الإدارة نموذج الاتفاق…"},
+ {k:"faq",label:"أسئلة شائعة (كل سطر: السؤال | الجواب)",type:"textarea",val:(j.faq||[]).map(x=>x.join(" | ")).join("\n"),ph:"هل أحتاج سجلًا تجاريًا؟ | ليس شرطًا للأسر المنتجة…"},
+ {type:"html",html:`<div class="tip" style="grid-column:1/-1">📜<span>السياسات تظهر في القائمة ☰ أعلى الكتالوج والمنصة وصفحة الانضمام. اتركها فارغة لاستخدام النص الجاهز. النص الجاهز استرشادي — يُنصح بمراجعته مع مستشار قانوني. للعناوين: سطر يبدأ بـ # ثم نص الفقرة تحته، وسطر فارغ بين الفقرات.</span></div>`},
+ {k:"polP",label:"سياسة المنصة والشركاء (اختياري)",type:"textarea",val:(pfCfg().pols||{}).platform||"",ph:"# عن المنصة\nنص الفقرة…\n\n# قبول الشركاء\n…"},
+ {k:"polE",label:"سياسة التجارة الإلكترونية والخصوصية (اختياري)",type:"textarea",val:(pfCfg().pols||{}).ecom||"",ph:"# الدفع\n…\n\n# الاسترجاع\n…"}],
+ onSave:async v=>{const L=s=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);const join={};if(v.h.trim())join.h=v.h.trim().slice(0,80);if(v.sub.trim())join.sub=v.sub.trim().slice(0,300);if(v.who.trim())join.who=v.who.trim().slice(0,160);
+  const c=L(v.cats).slice(0,16);if(c.length)join.cats=c;const t=L(v.terms).slice(0,8);if(t.length)join.terms=t;const f=L(v.faq).map(x=>{const i=x.indexOf("|");return i>0?[x.slice(0,i).trim(),x.slice(i+1).trim()]:null}).filter(Boolean).slice(0,12);if(f.length)join.faq=f;
+  S.db.settings.pf={...pfCfg(),join,pols:{platform:String(v.polP||"").trim().slice(0,12000),ecom:String(v.polE||"").trim().slice(0,12000)},polAt:new Date().toLocaleDateString("ar-OM")};S.db.settings.u=now();await save();closeModal();publishCatalog(true);if(pfCfg().publishedAt)pfPublish(true);render();toast("تم حفظ صفحة الانضمام ونشرها ✓")}})}
+{const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);c.join=jpCfg();c.pols=pfCfg().pols||{};if(pfCfg().polAt)c.polAt=pfCfg().polAt;return c}}
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);c.join=jpCfg();c.pols=pfCfg().pols||{};if(pfCfg().polAt)c.polAt=pfCfg().polAt;return c}}
+{const _v=VIEWS["s-links"];VIEWS["s-links"]=function(){let h=_v.apply(this,arguments);if(S.view==="s-plinks")h=h.replace(/(<button class="btn sm [^"]*" data-act="lnJoin">[^<]*<\/button>)/,`$1<button class="btn sm primary" data-act="jpEdit">✏️ صفحة الانضمام والسياسات</button>`);return h}}
+Object.assign(ACT2,{jpEdit:()=>jpEdit()});
 
 /* ---------- X10. Reports centre: sales, partners and finance per company — print, send, verify, approve & control ---------- */
 const RPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-6M15 17v-4"/></svg>';
@@ -5475,6 +5494,16 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pm-tools{flex-wrap:wrap;ga
 document.head.insertAdjacentHTML("beforeend",`<style>@media(max-width:640px){.tbl-w table.pm-t{min-width:0}.pm-t thead{display:none}.pm-t,.pm-t tbody{display:block}.pm-t tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}.pm-t td{border:0!important;padding:0!important}
 .pm-t td:nth-child(3),.pm-t td:nth-child(5){display:none}.pm-t td:nth-child(6){grid-column:2;font-size:12.5px;color:var(--muted)}.pm-t td:nth-child(6)::before{content:"المستحق: "}.pm-t td:nth-child(4){grid-column:3;grid-row:1}.pm-t td:last-child{grid-column:1/-1}.pm-t td:last-child .row-end{justify-content:flex-start!important}
 .pm-bulk{position:fixed;top:auto;bottom:calc(74px + env(safe-area-inset-bottom));left:10px;right:10px;z-index:40}}</style>`);
+/* smooth page transitions in the app: every navigation fades and rises gently; switching section re-tints smoothly */
+{const _g=go;go=function(v){const prev=S.view;if(v&&v!==prev&&!S.anim)S.anim="rise";const r=_g.apply(this,arguments);try{const a=isP(prev)?"p":isS(prev)?"s":"a",b=isP(S.view)?"p":isS(S.view)?"s":"a";if(a!==b){document.documentElement.classList.add("sec-sw");setTimeout(()=>document.documentElement.classList.remove("sec-sw"),450)}}catch(e){}return r}}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.anim-rise{animation:riseIn .34s cubic-bezier(.2,.75,.2,1) both}@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.anim-fade{animation:fadeRise .26s ease-out both}@keyframes fadeRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+:root.sec-sw .rail,:root.sec-sw header.top,:root.sec-sw .sb-item.on{transition:background-color .4s ease,color .4s ease,border-color .4s ease}
+#scrim .sheet{animation:sheetRise .3s cubic-bezier(.2,.8,.2,1) both}@keyframes sheetRise{from{opacity:.3;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){.anim-rise,.anim-fade,.anim-next,.anim-prev,#scrim .sheet{animation:none!important}html{scroll-behavior:auto}}
+</style>`);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
