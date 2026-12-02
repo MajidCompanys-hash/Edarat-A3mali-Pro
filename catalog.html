@@ -478,7 +478,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.9.6";
+const CAT_VER="3.9.7";
 const crHTML=()=>`<div class="mr-cr"><div>بإدارة وتصميم: م. ماجد الرميمي</div><div dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="mr-v">الإصدار <span class="num">${esc((S.cat&&S.cat.appv)||CAT_VER)}</span> · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div></div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -810,7 +810,7 @@ html.bq .tools{background:color-mix(in srgb,var(--bq-wall) 90%,transparent)}
 .grid.shelf .ph::before{content:"";position:absolute;inset-inline:22%;bottom:16px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.26),transparent);z-index:1}
 .grid.shelf .ph::after{content:"";position:absolute;inset-inline:-1px;bottom:0;height:16px;z-index:3;background:linear-gradient(var(--bq-w1),var(--bq-w2));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 14px -7px rgba(0,0,0,.35)}
 .grid.shelf .card::before{content:"";position:absolute;top:4px;inset-inline:14px;height:128px;z-index:0;pointer-events:none}
-@media(hover:hover){.grid.shelf .card:hover .ph img{transform:translateY(-7px) scale(1.04)}}
+@media(hover:hover){.grid.shelf .card:hover .ph img{transform:translateY(-4px) scale(1.02)}}
 .grid.shelf .pd-i,.grid.shelf .ft-b{z-index:4}.grid.shelf .pd-i{top:10px;inset-inline-start:14px}
 .grid.shelf .cb{background:none;padding:14px 2px 0;align-items:center;text-align:center;gap:6px}
 .grid.shelf .info{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}
@@ -869,6 +869,88 @@ html.bq-glass .grid.shelf .pr{background:color-mix(in srgb,var(--card) 80%,trans
 .bq-mini-classic i{border-radius:999px 999px 4px 4px;background:color-mix(in srgb,var(--card) 80%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent)}
 .bq-mini-rose{padding-top:14px}.bq-mini-rose::before{content:"";position:absolute;top:0;inset-inline:0;height:8px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--brand) 55%,#fff) 0 8px,color-mix(in srgb,var(--brand) 18%,#fff) 8px 16px)}.bq-mini-rose i{border-radius:50%;height:22px}.bq-mini-rose::after{border-radius:9px;background:color-mix(in srgb,var(--brand) 35%,#fff)}
 .bq-mini-glass{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 12%,var(--bg)),color-mix(in srgb,var(--brand) 4%,var(--bg)))}.bq-mini-glass::after{height:4px;background:rgba(255,255,255,.7);border-bottom:2px solid color-mix(in srgb,var(--accent) 70%,#b8862f)}
+</style>`);
+
+/* ===== shared UX guard (app + store site): only the front layer works, the page never zooms, inputs never trigger auto-zoom ===== */
+(()=>{if(window.__uxg)return;window.__uxg=1;const D=document,H=D.documentElement;
+ /* 1) front layer only: any full-screen overlay (sheet, menu, lock screen…) makes everything behind it inert and freezes its scroll */
+ let locked=null,sy=0;
+ const isOverlay=el=>{if(!(el instanceof HTMLElement)||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName)||el.hidden)return false;const cs=getComputedStyle(el);if(cs.position!=="fixed"||cs.display==="none"||cs.visibility==="hidden"||cs.pointerEvents==="none")return false;const r=el.getBoundingClientRect();return r.width>=innerWidth*.9&&r.height>=innerHeight*.85};
+ function upd(){const kids=[...D.body.children];let top=null;for(let i=kids.length-1;i>=0;i--){if(isOverlay(kids[i])){top=kids[i];break}}
+  if(top===locked)return;
+  kids.forEach(k=>{if(k.dataset.uxInert){k.inert=false;delete k.dataset.uxInert}});
+  if(top){kids.forEach(k=>{if(k!==top&&!k.inert&&!/^(SCRIPT|STYLE|LINK)$/.test(k.tagName)&&!k.classList.contains("toast")&&k.id!=="toast"&&!k.matches("[data-ux-keep]")){k.inert=true;k.dataset.uxInert=1}});
+   if(!locked){sy=scrollY;H.classList.add("ux-lock");D.body.style.top=(-sy)+"px"}}
+  else if(locked){H.classList.remove("ux-lock");D.body.style.top="";scrollTo(0,sy)}
+  locked=top}
+ let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;upd()})};
+ const start=()=>{new MutationObserver(sched).observe(D.body,{childList:true});new MutationObserver(sched).observe(D.body,{subtree:true,attributes:true,attributeFilter:["class","hidden","style"]});upd()};
+ if(D.body)start();else D.addEventListener("DOMContentLoaded",start);
+ /* 2) no zoom: double-tap (touch-action), pinch (iOS gesture events / two-finger move), trackpad pinch & ⌘/Ctrl +/- */
+ const pv=e=>{if(e.cancelable)e.preventDefault()};
+ ["gesturestart","gesturechange","gestureend"].forEach(t=>D.addEventListener(t,pv,{passive:false}));
+ D.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1||(typeof e.scale==="number"&&e.scale!==1))pv(e)},{passive:false});
+ addEventListener("wheel",e=>{if(e.ctrlKey)pv(e)},{passive:false});
+ addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","=","-","_","0"].includes(e.key))pv(e)});
+ D.head.insertAdjacentHTML("beforeend",`<style>
+ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+ html.ux-lock body{position:fixed;inset-inline:0;width:100%;overflow:hidden}
+ #scrim,.scrim{overscroll-behavior:contain}
+ #scrim .sheet,.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ button,a,[data-a],[data-act],label,summary{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+ @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}}
+ img{-webkit-user-drag:none}
+ .num{unicode-bidi:isolate}b.num,.reorder .num{white-space:nowrap}
+ </style>`)})();
+
+/* ===== cart: "empty the cart" with an inline confirmation and a 6-second undo ===== */
+const CXI={trash:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8c0-.5.4-.8.8-.8h4.4c.4 0 .8.3.8.8V7M6.5 7l.9 12.2c.1.9.8 1.6 1.7 1.6h5.8c.9 0 1.6-.7 1.7-1.6L17.5 7M10 11v6M14 11v6"/></svg>'};
+{const _ocx=openCart;openCart=function(){const r=_ocx.apply(this,arguments);try{const sh=document.querySelector("#scrim .sheet");const h=sh&&sh.querySelector("h2");if(!h||sh.querySelector(".cx-clr"))return r;const n=totals().n;
+ const row=h.parentElement;row.classList.add("cx-hd");h.insertAdjacentHTML("afterend",`<span class="cx-n num">${n}</span>`);
+ row.insertAdjacentHTML("afterend",`<div class="cx-bar"><button type="button" class="cx-clr" data-a="cartClr">${CXI.trash}<span>${LL("إفراغ السلة","Empty cart")}</span></button></div>`)}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="cartClr"){const bar=b.closest(".cx-bar");bar.classList.add("ask");bar.innerHTML=`<span class="cx-q">${LL("إزالة كل المنتجات من السلة؟","Remove everything from the cart?")}</span><button type="button" class="cx-no" data-a="cartKeep">${LL("تراجع","Keep")}</button><button type="button" class="cx-yes" data-a="cartClrY">${LL("نعم، أفرغها","Yes, empty")}</button>`;const y=bar.querySelector(".cx-yes");if(y)y.focus()}
+ else if(a==="cartKeep"){const bar=b.closest(".cx-bar");bar.classList.remove("ask");bar.innerHTML=`<button type="button" class="cx-clr" data-a="cartClr">${CXI.trash}<span>${LL("إفراغ السلة","Empty cart")}</span></button>`}
+ else if(a==="cartClrY"){const old={...S.cart};S.cart={};saveCart();closeS();draw();cxSnack(old)}
+ else if(a==="cartUndo"){const sn=document.getElementById("cx-sn");const old=sn&&sn._old;if(old){S.cart=old;saveCart();draw()}if(sn)sn.remove()}});
+function cxSnack(old){const p=document.getElementById("cx-sn");if(p)p.remove();const d=document.createElement("div");d.id="cx-sn";d.setAttribute("role","status");d.dataset.uxKeep="1";d._old=old;
+ d.innerHTML=`<span>${LL("تم إفراغ السلة","Cart emptied")}</span><button type="button" data-a="cartUndo">${LL("تراجع","Undo")}</button>`;document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));setTimeout(()=>{d.classList.remove("on");setTimeout(()=>d.remove(),300)},6000)}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.cx-hd{gap:10px}.cx-hd h2{flex:0 1 auto!important}.cx-hd .sp,.cx-hd>h2+.cx-n+*{margin-inline-start:auto}
+.cx-n{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand);font-weight:700;font-size:13px}
+.cx-bar{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:-4px;padding:0 2px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.cx-clr{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--bad,#d9534f) 35%,var(--line));background:transparent;color:var(--bad,#c0392b);border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer;transition:background .15s}
+.cx-clr:hover{background:color-mix(in srgb,var(--bad,#d9534f) 8%,transparent)}
+.cx-bar.ask{background:color-mix(in srgb,var(--bad,#d9534f) 8%,transparent);border:1px solid color-mix(in srgb,var(--bad,#d9534f) 30%,transparent);border-radius:14px;padding:8px 10px;flex-wrap:wrap;animation:cxIn .18s ease-out}
+.cx-q{flex:1 1 160px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.cx-no,.cx-yes{border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;min-height:38px}
+.cx-no{border:1px solid var(--line);background:var(--card);color:var(--ink)}.cx-yes{border:0;background:var(--bad,#c0392b);color:#fff;font-weight:600}
+#cx-sn{position:fixed;inset-inline:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;max-width:460px;margin-inline:auto;display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--ink);color:var(--card);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(24px);opacity:0;transition:transform .22s ease,opacity .22s ease}
+#cx-sn.on{transform:none;opacity:1}#cx-sn button{border:0;background:transparent;color:var(--accent,#e2a94a);font:inherit;font-weight:700;padding:6px 10px;border-radius:8px;cursor:pointer;min-height:36px}
+@keyframes cxIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#cx-sn,.cx-bar.ask{transition:none;animation:none}}
+</style>`);
+
+/* ===== product gallery in the store: photo count on the card, swipeable photos in the details sheet; images always stay inside their frame ===== */
+{const _cg=card;card=function(p){let h=_cg.apply(this,arguments);if(p&&p.gal&&p.gal.length&&p.img)h=h.replace(/(<div class="ph"[^>]*>)/,`$1<span class="gl-n">${p.gal.length+1} 📷</span>`);return h}}
+{const _pg=pdOpen;pdOpen=function(id){const r=_pg.apply(this,arguments);try{const c=S.cat||{};const p=(c.products||[]).find(x=>x.id===id);const box=document.querySelector("#scrim .pd-img");if(!p||!box||!p.gal||!p.gal.length)return r;const all=[p.img,...p.gal].filter(Boolean);
+ box.outerHTML=`<div class="gl" dir="ltr"><div class="gl-t" tabindex="0" aria-label="${LL("صور المنتج","Product photos")}">${all.map((s,i)=>`<div class="gl-s"><img src="${s}" alt="" ${i?'loading="lazy"':""}></div>`).join("")}</div>
+ <button class="gl-a gl-p" data-a="glGo" data-v="-1" aria-label="‹">‹</button><button class="gl-a gl-nx" data-a="glGo" data-v="1" aria-label="›">›</button><div class="gl-d">${all.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div>`;
+ const t=document.querySelector("#scrim .gl-t");t.addEventListener("scroll",()=>{const i=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll(".gl-d i").forEach((d,k)=>d.classList.toggle("on",k===i))},{passive:true})}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a=glGo]");if(!b)return;const t=b.parentElement.querySelector(".gl-t");t.scrollBy({left:(+b.dataset.v)*t.clientWidth,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+document.head.insertAdjacentHTML("beforeend",`<style>
+.ph{overflow:hidden}.grid:not(.shelf) .ph img{display:block;max-width:100%;max-height:100%}
+.pd-img img,.pd-img{max-width:100%}
+.gl-n{position:absolute;bottom:6px;inset-inline-end:6px;z-index:4;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;direction:ltr}
+.ph{position:relative}
+.gl{position:relative;margin:-4px -4px 2px;border-radius:14px;overflow:hidden;background:#f3f3f3}
+.gl-t{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}.gl-t::-webkit-scrollbar{display:none}
+.gl-s{position:relative;flex:0 0 100%;scroll-snap-align:center;height:min(40vh,360px);overflow:hidden}.gl-s img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.gl-a{position:absolute;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#222;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);display:none}.gl-p{left:8px}.gl-nx{right:8px}
+@media(hover:hover){.gl-a{display:block}}
+.gl-d{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}.gl-d i{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.25);transition:width .2s}.gl-d i.on{width:18px;border-radius:999px;background:var(--brand)}
 </style>`);
 
 load();

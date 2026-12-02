@@ -675,7 +675,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.9.6";
+const APP_VER="3.9.7";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1830,6 +1830,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.9.7","زر «إفراغ السلة» في صفحة السلة بتأكيد أنيق داخل الصفحة وزر «تراجع» لمدة 6 ثوانٍ، مع عدد المنتجات بجانب العنوان. الصفحة الأمامية فقط هي التي تعمل: عند فتح السلة أو القائمة أو أي نافذة تتجمد الصفحة الخلفية ولا تتحرك ولا تستجيب، وتعود لمكانها عند الإغلاق (في التطبيق والمتجر). منع التكبير والتصغير بالنقر المزدوج أو الثلاثي أو بالأصابع أو لوحة اللمس، ومنع التكبير التلقائي عند الكتابة في الخانات على الآيفون. عدة صور لكل منتج: «🖼️ صور المنتج» في نموذج المنتج (إضافة، اختيار الرئيسية، الترتيب، الحذف) والحد الأقصى تحدده أنت، ويقلّب الزبون الصور بالسحب في صفحة التفاصيل مع نقاط وأسهم. كل الصور تبقى داخل إطارها مهما كان شكلها (عريضة أو طويلة) في كل طرق العرض والبوتيك والتطبيق. أرقام الطلبات لا تنقلب داخل النص العربي.  "],
  ["3.9.6","عنوان موقع المتجر والمنصة يعمل وحده: نزّل «ملف الربط site.json» من البرنامج وارفعه مرة واحدة، فيفتح العنوان المختصر (مثل .../souq/) المنصة مباشرة. منتجات تجريبية للعرض (10 منتجات بصور مرسومة وشارة «عينة» و«للعرض فقط») تُظهرها أو تخفيها أو تحذفها بضغطة. فحص شامل للنصوص والأرقام حتى لا تخرج عن إطارها في التطبيق والمتجر والمنصة وصفحة الانضمام والشريك (عربي وإنجليزي) على الهواتف والآيباد والماك، وإصلاح زر اللغة في رأس المنصة على الشاشات الصغيرة."],
  ["3.9.5","فصل كامل بين برنامجك وموقع الزبائن والشركاء: موقع مستقل للمتجر والمنصة والانضمام في مستودع منفصل، بلا أي كود أو رابط للبرنامج، والروابط القديمة تنتقل إليه تلقائيًا، وإزالة زر «رجوع للتطبيق»، ومنع فهرسة البرنامج، وإخفاء بريدك وأرقام مبيعاتك من الكتالوج العام. البيع المباشر من الشريك مسجّلًا في المنصة برمز تسليم من 4 أرقام يحفظ حق الطرفين. نظام المنصة: فترة تجريبية بلا رسوم ولا عمولات، أو عائلية، أو تجارية، مع حفظ اتفاق كل شريك واستعادته. إعلانات مميزة للمتاجر والمنتجات. ثيم «البوتيك» بثلاثة طرز (كلاسيكي، أنثوي ناعم، زجاجي فاخر) بألوان ثيمات المتجر، يختاره الزبون أو الشريك وتتحكم فيه أنت. شعار «المرحلة التجريبية» تُظهره أو تُخفيه متى شئت. تحسين العرض على الهواتف الصغيرة والآيباد والتابلت والماك بوك."],
  ["3.9.4","صفحة «الانضمام كشريك» الجديدة بتصميم هادئ وأنيق (لؤلؤي ووردي فاتح وبنفسجي، ونقش النجمة الثمانية بخطوط ذهبية وردية): لمن المنصة، ما تحصل عليه، «رحلتك معنا» مشروحة بالرسوم من الاشتراك إلى العرض والبيع والاستفادة مع مثال توضيحي، الاتفاق بوضوح، أسئلة شائعة، ونموذج الطلب في الصفحة نفسها. قائمة ☰ أعلى الكتالوج والمنصة وصفحة الانضمام فيها: كيف تعمل المنصة، سياسة المنصة والشركاء، سياسة التجارة الإلكترونية والخصوصية، الشكاوى، وواتساب. تحرير نصوص الصفحة والسياسات من التطبيق. انتقالات سلسة بين الصفحات في التطبيق والكتالوج تحترم إعداد تقليل الحركة."],
@@ -3717,6 +3718,40 @@ impMenu=function(){const L=S.local.xlLastExp;modal(`<h2>${I.box} استيراد 
 pickImport=xlPick;
 document.head.insertAdjacentHTML("beforeend",`<style>.xlbox{flex-shrink:0;padding:14px;margin:0;border:1.5px solid var(--acc,#1f5c50)}.xlsec{flex-shrink:0;border:1px solid var(--line,#e3e7e5);border-radius:12px;padding:8px 10px;max-height:34vh;overflow:auto}.xlsec summary{cursor:pointer;font-weight:600;font-size:13.5px}.xlr{font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--line,#e3e7e5);line-height:1.5}.xlr:last-child{border:0}</style>`);
 Object.assign(ACT2,{xlExp:()=>{const c=$("#xl_img");const img=c?c.checked:true;S.local.xlNoImg=!img;saveLocal();closeModal();xlExport({img})},xlPick:()=>{closeModal();xlPick()},impTpl:()=>{closeModal();xlExport({tpl:true})},impExp:()=>{closeModal();xlExport({})},xlGo:()=>xlGo(),xlHist:()=>xlHist(),xlUndo:ds=>xlUndo(ds.id)});
+
+/* ===== shared UX guard (app + store site): only the front layer works, the page never zooms, inputs never trigger auto-zoom ===== */
+(()=>{if(window.__uxg)return;window.__uxg=1;const D=document,H=D.documentElement;
+ /* 1) front layer only: any full-screen overlay (sheet, menu, lock screen…) makes everything behind it inert and freezes its scroll */
+ let locked=null,sy=0;
+ const isOverlay=el=>{if(!(el instanceof HTMLElement)||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName)||el.hidden)return false;const cs=getComputedStyle(el);if(cs.position!=="fixed"||cs.display==="none"||cs.visibility==="hidden"||cs.pointerEvents==="none")return false;const r=el.getBoundingClientRect();return r.width>=innerWidth*.9&&r.height>=innerHeight*.85};
+ function upd(){const kids=[...D.body.children];let top=null;for(let i=kids.length-1;i>=0;i--){if(isOverlay(kids[i])){top=kids[i];break}}
+  if(top===locked)return;
+  kids.forEach(k=>{if(k.dataset.uxInert){k.inert=false;delete k.dataset.uxInert}});
+  if(top){kids.forEach(k=>{if(k!==top&&!k.inert&&!/^(SCRIPT|STYLE|LINK)$/.test(k.tagName)&&!k.classList.contains("toast")&&k.id!=="toast"&&!k.matches("[data-ux-keep]")){k.inert=true;k.dataset.uxInert=1}});
+   if(!locked){sy=scrollY;H.classList.add("ux-lock");D.body.style.top=(-sy)+"px"}}
+  else if(locked){H.classList.remove("ux-lock");D.body.style.top="";scrollTo(0,sy)}
+  locked=top}
+ let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;upd()})};
+ const start=()=>{new MutationObserver(sched).observe(D.body,{childList:true});new MutationObserver(sched).observe(D.body,{subtree:true,attributes:true,attributeFilter:["class","hidden","style"]});upd()};
+ if(D.body)start();else D.addEventListener("DOMContentLoaded",start);
+ /* 2) no zoom: double-tap (touch-action), pinch (iOS gesture events / two-finger move), trackpad pinch & ⌘/Ctrl +/- */
+ const pv=e=>{if(e.cancelable)e.preventDefault()};
+ ["gesturestart","gesturechange","gestureend"].forEach(t=>D.addEventListener(t,pv,{passive:false}));
+ D.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1||(typeof e.scale==="number"&&e.scale!==1))pv(e)},{passive:false});
+ addEventListener("wheel",e=>{if(e.ctrlKey)pv(e)},{passive:false});
+ addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","=","-","_","0"].includes(e.key))pv(e)});
+ D.head.insertAdjacentHTML("beforeend",`<style>
+ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+ html.ux-lock body{position:fixed;inset-inline:0;width:100%;overflow:hidden}
+ #scrim,.scrim{overscroll-behavior:contain}
+ #scrim .sheet,.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ button,a,[data-a],[data-act],label,summary{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+ @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}}
+ img{-webkit-user-drag:none}
+ .num{unicode-bidi:isolate}b.num,.reorder .num{white-space:nowrap}
+ </style>`)})();
 
 /* ---------- U. Appearance (themes, colour, text size, density), desktop workspace (sidebar, ⌘K, shortcuts), pro file manager, discreet Drive status ---------- */
 const UI_I={
@@ -5690,6 +5725,42 @@ Object.assign(ACT2,{dpAdd:()=>dpAdd(),dpToggle:()=>dpToggle(),dpDelete:()=>dpDel
  return h.replace('<section class="panel"><div class="row" style="gap:10px"><h3 style="margin:0;flex:1">🧪 شعار',`<section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><h3 style="margin:0;flex:1">🎁 منتجات تجريبية (للعرض)</h3>${n?`<button class="btn sm${on?" primary":""}" data-act="dpToggle">${on?"ظاهرة في المنصة":"مخفية"}</button><button class="btn sm danger" data-act="dpDelete">حذف الكل</button>`:`<button class="btn sm primary" data-act="dpAdd">+ إضافة منتجات تجريبية</button>`}</div>
  <p class="muted" style="font-size:13px;margin:8px 0 0">${n?`${n} منتجات في «متجر العرض التجريبي» بصور مرسومة وشارة «للعرض فقط» — لا يمكن طلبها. أخفها أو احذفها عندما يضيف شركاؤك منتجاتهم.`:"تضيف 10 منتجات نموذجية (عطور، بخور، حلويات، عبايات، إكسسوارات) بصور مرسومة لتظهر المنصة ممتلئة وجميلة في البداية. تظهر بشارة «للعرض فقط» ولا يمكن طلبها، وتحذفها بضغطة."}</p></section>
  <section class="panel"><div class="row" style="gap:10px"><h3 style="margin:0;flex:1">🧪 شعار`)}}
+
+/* ===== product photo gallery: several photos per product, the owner sets the maximum ===== */
+const glCfg=()=>({max:4,...(S.db.settings.gal||{})});
+const glAll=p=>[p.img,...(p.imgs||[])].filter(Boolean);
+const glUrl={};async function glSrc(id){if(glUrl[id])return glUrl[id];const b=await getBlob(id);if(!b)return"";return glUrl[id]=URL.createObjectURL(b)}
+async function glOpen(pid){const p=prodById(pid);if(!p)return;const all=glAll(p),mx=glCfg().max;const srcs=await Promise.all(all.map(glSrc));
+ modal(`<h2>🖼️ صور «${esc(p.name)}»</h2>
+ <div class="gl-top"><span class="muted">${all.length} من ${mx} صور</span><label class="gl-mx">الحد الأقصى لكل منتج <select data-act-ch="glMax" id="glMax">${[1,2,3,4,5,6,8,10].map(n=>`<option value="${n}"${n===mx?" selected":""}>${n}</option>`).join("")}</select></label></div>
+ <div class="gl-grid">${all.map((id,i)=>`<div class="gl-tile${i===0?" main":""}"><div class="gl-ph">${srcs[i]?`<img src="${srcs[i]}" alt="">`:""}${i===0?`<span class="gl-badge">الرئيسية</span>`:""}</div>
+  <div class="gl-acts">${i>0?`<button class="btn sm" data-act="glMain" data-id="${pid}" data-v="${i}" title="اجعلها الرئيسية">⭐</button>`:""}${i>1?`<button class="btn sm" data-act="glMove" data-id="${pid}" data-v="${i}" title="تقديم">→</button>`:""}<button class="btn sm danger" data-act="glDel" data-id="${pid}" data-v="${i}" title="حذف">✕</button></div></div>`).join("")}
+  ${all.length<mx?`<label class="gl-add"><input type="file" accept="image/*" multiple id="glIn" data-id="${pid}" hidden><span>＋</span><b>إضافة صور</b><small>يمكنك اختيار ${mx-all.length} ${mx-all.length===1?"صورة":"صور"}</small></label>`:""}</div>
+ <p class="muted" style="font-size:12.5px;margin:0">الصورة الأولى تظهر على بطاقة المنتج، وباقي الصور يقلّبها الزبون في صفحة تفاصيل المنتج. تُضغط الصور تلقائيًا لتبقى الصفحة سريعة.</p>
+ <div class="row-end"><button class="btn primary" data-act="close">تم</button></div>`)}
+async function glSave(p,all){const u={...p,img:all[0]||"",imgs:all.slice(1)};upsert("products",u);await save();try{if(webOn()&&wcfg().publishedAt)publishCatalog(true);if(u.merchantId&&pfCfg().publishedAt)pfPublish(true)}catch(e){}return u}
+document.addEventListener("change",async e=>{const x=e.target;if(x.id==="glIn"){const p=prodById(x.dataset.id);const room=glCfg().max-glAll(p).length;const fs=[...x.files].filter(f=>f.type.startsWith("image/")).slice(0,Math.max(0,room));if(!fs.length)return;toast("جارٍ تجهيز الصور…",2500);const st=await storeFiles(fs);await glSave(p,[...glAll(p),...st.map(s=>s.id)]);if([...x.files].length>room)toast(`أُضيفت ${room} فقط — الحد الأقصى ${glCfg().max} صور لكل منتج`,4000);glOpen(p.id)}
+ else if(x.id==="glMax"){S.db.settings.gal={...glCfg(),max:+x.value};await save();const pid=(document.querySelector("#scrim [data-act=glDel]")||document.querySelector("#glIn")||{}).dataset;toast("الحد الأقصى الآن "+x.value+" صور لكل منتج");if(pid&&pid.id)glOpen(pid.id)}});
+Object.assign(ACT2,{glOpen:ds=>glOpen(ds.id),
+ glMain:async ds=>{const p=prodById(ds.id);const a=glAll(p);const i=+ds.v;const [m]=a.splice(i,1);a.unshift(m);await glSave(p,a);glOpen(p.id)},
+ glMove:async ds=>{const p=prodById(ds.id);const a=glAll(p);const i=+ds.v;[a[i-1],a[i]]=[a[i],a[i-1]];await glSave(p,a);glOpen(p.id)},
+ glDel:async ds=>{const p=prodById(ds.id);const a=glAll(p);a.splice(+ds.v,1);await glSave(p,a);glOpen(p.id)}});
+/* product form: a button to manage the photos */
+{const _fp=formProd;formProd=function(p){const r=_fp.apply(this,arguments);try{if(p&&p.id){const f=document.querySelector('#frm input[type=file]');const host=f&&(f.closest(".fld")||f.parentElement);const n=glAll(p).length;if(host)host.insertAdjacentHTML("afterend",`<div class="fld"><button type="button" class="btn" data-act="glOpen" data-id="${p.id}">🖼️ صور المنتج (${n} من ${glCfg().max})</button></div>`)}}catch(e){}return r}}
+/* publish: extra photos as small thumbnails, with an overall size budget so the catalog stays fast */
+async function glPub(c){let budget=2500000;for(const x of (c.products||[])){const p=prodById(x.id);if(!p||!(p.imgs||[]).length)continue;const g=[];for(const id of p.imgs.slice(0,glCfg().max-1)){const t=await thumb(id);if(!t)continue;if(budget-t.length<0)break;budget-=t.length;g.push(t)}if(g.length)x.gal=g}return c}
+{const _b=buildCatalog;buildCatalog=async function(){return glPub(await _b.apply(this,arguments))}}
+{const _p=pfBuild;pfBuild=async function(){return glPub(await _p.apply(this,arguments))}}
+{const _ws=webSig;webSig=function(){return _ws.apply(this,arguments)+"|"+JSON.stringify(S.db.products.filter(p=>(p.imgs||[]).length).map(p=>[p.id,p.imgs]))}}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.gl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.gl-mx{display:flex;align-items:center;gap:8px;font-size:13.5px}.gl-mx select{width:auto}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(132px,42%),1fr));gap:10px}
+.gl-tile{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:14px;padding:6px;background:var(--surface,var(--card))}.gl-tile.main{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 22%,transparent)}
+.gl-ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--surface-2,#f3f3f3)}.gl-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.gl-badge{position:absolute;top:6px;inset-inline-start:6px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+.gl-acts{display:flex;gap:6px;justify-content:center}.gl-acts .btn{min-width:38px;justify-content:center}
+.gl-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border:2px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--muted);text-align:center;padding:8px}.gl-add span{font-size:30px;line-height:1;color:var(--brand)}.gl-add b{color:var(--ink)}.gl-add small{font-size:11.5px}
+</style>`);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
