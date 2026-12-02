@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="author" content="Eng. MAJID ALRAMIMI">
+<meta name="copyright" content="© Eng. MAJID ALRAMIMI — All rights reserved">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
@@ -675,7 +677,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.9.7";
+const APP_VER="3.9.8";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1830,6 +1832,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.9.8","إعادة تصميم صفحة الشريك: تنقّل سفلي واضح على الهاتف وجانبي على الآيباد والكمبيوتر، تحية وبطاقة «الخطوة التالية» تقترح أهم ما يفعله الشريك الآن، زر ⓘ يشرح كل بطاقة وكل قسم برسم كرتوني، وشرح مباشر عند كتابة السعر لما يصله بعد العمولة. «مستشار الشريك»: ماذا أفعل الآن، اسألني (يفهم الأسئلة بالعامية)، وتعلّم بدروس مصوّرة. دليل مصوّر من 5 شاشات أول مرة ثم جولة تعريفية تسلّط الضوء على كل جزء. 6 ثيمات احترافية (زمردي تجاري، كحلي محاسبي، بوتيك وردي، لافندر، رملي، ليلي) وتكبير الخط. شاشات إرشاد مصوّرة للزبون «كيف تطلب» ولمن يريد الانضمام «خطوات الانضمام» تظهر مرة واحدة وتبقى في القائمة ☰ (تتحكم فيها أنت). زر ✕ للإغلاق في كل نافذة منبثقة في التطبيق والمتجر. توقيع المصمم بالإنجليزية بشكل راقٍ في كل صفحات التطبيق والمتجر والمنصة وصفحة الشريك والروابط المختصرة، مع بيانات المؤلف وحقوق النشر داخل الملفات.  "],
  ["3.9.7","زر «إفراغ السلة» في صفحة السلة بتأكيد أنيق داخل الصفحة وزر «تراجع» لمدة 6 ثوانٍ، مع عدد المنتجات بجانب العنوان. الصفحة الأمامية فقط هي التي تعمل: عند فتح السلة أو القائمة أو أي نافذة تتجمد الصفحة الخلفية ولا تتحرك ولا تستجيب، وتعود لمكانها عند الإغلاق (في التطبيق والمتجر). منع التكبير والتصغير بالنقر المزدوج أو الثلاثي أو بالأصابع أو لوحة اللمس، ومنع التكبير التلقائي عند الكتابة في الخانات على الآيفون. عدة صور لكل منتج: «🖼️ صور المنتج» في نموذج المنتج (إضافة، اختيار الرئيسية، الترتيب، الحذف) والحد الأقصى تحدده أنت، ويقلّب الزبون الصور بالسحب في صفحة التفاصيل مع نقاط وأسهم. كل الصور تبقى داخل إطارها مهما كان شكلها (عريضة أو طويلة) في كل طرق العرض والبوتيك والتطبيق. أرقام الطلبات لا تنقلب داخل النص العربي.  "],
  ["3.9.6","عنوان موقع المتجر والمنصة يعمل وحده: نزّل «ملف الربط site.json» من البرنامج وارفعه مرة واحدة، فيفتح العنوان المختصر (مثل .../souq/) المنصة مباشرة. منتجات تجريبية للعرض (10 منتجات بصور مرسومة وشارة «عينة» و«للعرض فقط») تُظهرها أو تخفيها أو تحذفها بضغطة. فحص شامل للنصوص والأرقام حتى لا تخرج عن إطارها في التطبيق والمتجر والمنصة وصفحة الانضمام والشريك (عربي وإنجليزي) على الهواتف والآيباد والماك، وإصلاح زر اللغة في رأس المنصة على الشاشات الصغيرة."],
  ["3.9.5","فصل كامل بين برنامجك وموقع الزبائن والشركاء: موقع مستقل للمتجر والمنصة والانضمام في مستودع منفصل، بلا أي كود أو رابط للبرنامج، والروابط القديمة تنتقل إليه تلقائيًا، وإزالة زر «رجوع للتطبيق»، ومنع فهرسة البرنامج، وإخفاء بريدك وأرقام مبيعاتك من الكتالوج العام. البيع المباشر من الشريك مسجّلًا في المنصة برمز تسليم من 4 أرقام يحفظ حق الطرفين. نظام المنصة: فترة تجريبية بلا رسوم ولا عمولات، أو عائلية، أو تجارية، مع حفظ اتفاق كل شريك واستعادته. إعلانات مميزة للمتاجر والمنتجات. ثيم «البوتيك» بثلاثة طرز (كلاسيكي، أنثوي ناعم، زجاجي فاخر) بألوان ثيمات المتجر، يختاره الزبون أو الشريك وتتحكم فيه أنت. شعار «المرحلة التجريبية» تُظهره أو تُخفيه متى شئت. تحسين العرض على الهواتف الصغيرة والآيباد والتابلت والماك بوك."],
@@ -3724,16 +3727,20 @@ Object.assign(ACT2,{xlExp:()=>{const c=$("#xl_img");const img=c?c.checked:true;S
  /* 1) front layer only: any full-screen overlay (sheet, menu, lock screen…) makes everything behind it inert and freezes its scroll */
  let locked=null,sy=0;
  const isOverlay=el=>{if(!(el instanceof HTMLElement)||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName)||el.hidden)return false;const cs=getComputedStyle(el);if(cs.position!=="fixed"||cs.display==="none"||cs.visibility==="hidden"||cs.pointerEvents==="none")return false;const r=el.getBoundingClientRect();return r.width>=innerWidth*.9&&r.height>=innerHeight*.85};
- function upd(){const kids=[...D.body.children];let top=null;for(let i=kids.length-1;i>=0;i--){if(isOverlay(kids[i])){top=kids[i];break}}
+ let upd=function(){const kids=[...D.body.children];let top=null;for(let i=kids.length-1;i>=0;i--){if(isOverlay(kids[i])){top=kids[i];break}}
   if(top===locked)return;
   kids.forEach(k=>{if(k.dataset.uxInert){k.inert=false;delete k.dataset.uxInert}});
   if(top){kids.forEach(k=>{if(k!==top&&!k.inert&&!/^(SCRIPT|STYLE|LINK)$/.test(k.tagName)&&!k.classList.contains("toast")&&k.id!=="toast"&&!k.matches("[data-ux-keep]")){k.inert=true;k.dataset.uxInert=1}});
    if(!locked){sy=scrollY;H.classList.add("ux-lock");D.body.style.top=(-sy)+"px"}}
   else if(locked){H.classList.remove("ux-lock");D.body.style.top="";scrollTo(0,sy)}
-  locked=top}
+  locked=top};
  let q=0;const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;upd()})};
  const start=()=>{new MutationObserver(sched).observe(D.body,{childList:true});new MutationObserver(sched).observe(D.body,{subtree:true,attributes:true,attributeFilter:["class","hidden","style"]});upd()};
  if(D.body)start();else D.addEventListener("DOMContentLoaded",start);
+ /* 1b) every pop-up gets a clear ✕ close button (same behaviour as tapping outside) */
+ const addX=()=>{D.querySelectorAll("#scrim .sheet").forEach(sh=>{if(sh.querySelector(":scope > .ux-xw"))return;const w=D.createElement("div");w.className="ux-xw";w.innerHTML='<button type="button" class="ux-x" aria-label="إغلاق" title="إغلاق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';sh.prepend(w);sh.classList.add("ux-hasx")})};
+ D.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest(".ux-x");if(!x)return;e.preventDefault();e.stopPropagation();const s=x.closest("#scrim");if(s)s.dispatchEvent(new MouseEvent("click",{bubbles:true}))},true);
+ const _upd=upd;upd=function(){addX();return _upd()};
  /* 2) no zoom: double-tap (touch-action), pinch (iOS gesture events / two-finger move), trackpad pinch & ⌘/Ctrl +/- */
  const pv=e=>{if(e.cancelable)e.preventDefault()};
  ["gesturestart","gesturechange","gestureend"].forEach(t=>D.addEventListener(t,pv,{passive:false}));
@@ -3750,6 +3757,11 @@ Object.assign(ACT2,{xlExp:()=>{const c=$("#xl_img");const img=c?c.checked:true;S
  input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
  @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}}
  img{-webkit-user-drag:none}
+ .ux-xw{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:flex-end;margin:0!important;padding:0!important;pointer-events:none}
+ .ux-x{pointer-events:auto;width:38px;height:38px;margin-top:-6px;margin-inline-end:-6px;border-radius:50%;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--ink,#222);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px -6px rgba(0,0,0,.35);transition:transform .15s}
+ .ux-x:hover{transform:rotate(90deg)}.ux-x:focus-visible{outline:2px solid var(--brand,#1f6f5c);outline-offset:2px}
+ .ux-hasx>.ux-xw+:is(h2,h3,.row,.pi-h,.pg-h,.cx-hd,.pv-h,.gl-top){padding-inline-end:44px}.ux-hasx>.ux-xw+div[style*="display:flex"]{padding-inline-end:44px}
+ .ux-hasx .cx-hd>[data-a=close],.ux-hasx .pv-h>[data-act=close]{display:none}
  .num{unicode-bidi:isolate}b.num,.reorder .num{white-space:nowrap}
  </style>`)})();
 
@@ -5196,7 +5208,7 @@ const shBase=()=>(typeof siteBase==="function"&&siteBase())||location.origin+loc
 const shCfg=()=>S.db.settings.shorts||(S.db.settings.shorts={});
 const shUrl=slug=>shBase()+slug+"/";
 function shPage(target,title,desc){const T=esc(title||""),D=esc(desc||"");const u=target.replace(/"/g,"&quot;");
- return`<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${T}</title><meta property="og:title" content="${T}"><meta property="og:description" content="${D}"><meta name="description" content="${D}">\n<meta http-equiv="refresh" content="0;url=${u}">\n<scr${""}ipt>location.replace(${JSON.stringify(target)}+(location.search?"&"+location.search.slice(1):"")+location.hash)<\/script>\n<style>body{font-family:system-ui,Tahoma;text-align:center;padding:30vh 20px;color:#333}a{color:#1f6f5c}</style></head>\n<body><p>جارٍ فتح ${T}…</p><p><a href="${u}">اضغط هنا إذا لم تفتح الصفحة</a></p></body></html>\n`}
+ return`<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${T}</title><meta property="og:title" content="${T}"><meta property="og:description" content="${D}"><meta name="description" content="${D}">\n<meta http-equiv="refresh" content="0;url=${u}"><meta name="author" content="Eng. MAJID ALRAMIMI">\n<scr${""}ipt>location.replace(${JSON.stringify(target)}+(location.search?"&"+location.search.slice(1):"")+location.hash)<\/script>\n<style>body{font-family:system-ui,Tahoma;text-align:center;padding:30vh 20px;color:#333}a{color:#1f6f5c}</style></head>\n<body><p>جارٍ فتح ${T}…</p><p><a href="${u}">اضغط هنا إذا لم تفتح الصفحة</a></p><p style="font:12px Georgia,serif;letter-spacing:.06em;color:#8a6420;margin-top:40px">Managed &amp; Designed by Eng. MAJID ALRAMIMI</p></body></html>\n`}
 function shForm(key){const L=lkList();const x=L.find(y=>y.k===key);if(!x)return;const cur=shCfg()[key]||{};const sug=cur.slug||(key==="pf"?"souq":key.startsWith("cat_")?"shop":key);
  modal(`<h2>🔗 رابط قصير — ${esc(x.t)}</h2><p style="margin:0" class="muted">رابط سهل للنشر والترويج، يفتح ${esc(x.t)} مباشرة. يعمل من موقعك على GitHub نفسه، مجانًا وبدون أي خدمة خارجية.</p>
  <div class="fld"><label for="sh_slug">اسم الرابط (حروف إنجليزية صغيرة وأرقام و -)</label><input id="sh_slug" dir="ltr" value="${esc(sug)}" maxlength="30" autocomplete="off"></div>
@@ -5605,8 +5617,8 @@ const betaCfg=()=>({on:true,text:"المنصة في المرحلة التجري�
 const siteQuery=()=>{try{const l=(pfCfg().publishedAt&&typeof PFB!=="undefined")?webLinkFor(PFB):webLink();return l&&l.includes("?")?l.split("?")[1]:""}catch(e){return""}};
 function siteJsonDL(){const q=siteQuery();if(!q)return toast("انشر الكتالوج أو المنصة أولًا");bkDL("site.json",new Blob([JSON.stringify({kind:"store-site",v:APP_VER,q},null,1)],{type:"application/json"}));toast("تم تنزيل site.json — ارفعه في مستودع الموقع (souq) مكان القديم",6000)}
 const featNow=()=>{const t=today();return(pfCfg().feat||[]).filter(f=>!f.until||f.until>=t)};
-{const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);const sb=siteBase();if(sb)c.site=sb;c.btq=btqCfgA();if(betaCfg().on)c.beta={text:String(betaCfg().text||"").slice(0,140)};(c.products||[]).forEach(p=>{p.pop=Math.min(4,Math.ceil(Math.log2(1+(+p.pop||0))))});return c}}
-{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);const sb=siteBase();if(sb)c.site=sb;c.btq=btqCfgA();if(betaCfg().on)c.beta={text:String(betaCfg().text||"").slice(0,140)};c.pmode=pfMode();
+{const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);const sb=siteBase();if(sb)c.site=sb;c.btq=btqCfgA();if(S.db.settings.guide===false)c.guide=false;if(betaCfg().on)c.beta={text:String(betaCfg().text||"").slice(0,140)};(c.products||[]).forEach(p=>{p.pop=Math.min(4,Math.ceil(Math.log2(1+(+p.pop||0))))});return c}}
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);const sb=siteBase();if(sb)c.site=sb;c.btq=btqCfgA();if(S.db.settings.guide===false)c.guide=false;if(betaCfg().on)c.beta={text:String(betaCfg().text||"").slice(0,140)};c.pmode=pfMode();
  (c.stores||[]).forEach(s=>{const m=mById(s.id);if(m&&m.direct)s.direct=true});
  const f=featNow();if(f.length)c.featured={stores:f.filter(x=>x.kind==="store").map(x=>x.id),products:f.filter(x=>x.kind==="product").map(x=>x.id)};return c}}
 /* terms reflect direct selling and the trial / family exemption */
@@ -5660,6 +5672,8 @@ VIEWS["s-psite"]=function(){const sb=siteBase(),pf=pfCfg(),md=pfMode(),d=pf.out|
  ${md==="family"?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><span class="muted">رسوم من هم خارج العائلة:</span><button class="btn sm" data-act="spOut">عمولة ${+d.rate||0}% · رسوم شهرية ${money(+d.fee||0)}</button></div>`:""}
  <div class="tbl-w" style="margin-top:12px"><table class="tbl"><thead><tr><th>الشريك</th><th>من العائلة</th><th>بيع مباشر</th><th>الحالة</th></tr></thead><tbody>${ms.map(m=>`<tr><td>${esc(mkName(m))}</td><td><button class="btn sm${m.fam?" primary":""}" data-act="spFam" data-id="${m.id}">${m.fam?"نعم":"لا"}</button></td><td><button class="btn sm${m.direct?" primary":""}" data-act="spDir" data-id="${m.id}">${m.direct?"مسموح":"عبر المنصة فقط"}</button></td><td class="muted">${isExempt(m)?"معفى":`عمولة ${+m.rate||0}%${+m.fee?" · "+money(+m.fee)+" شهريًا":""}`}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">لا يوجد شركاء بعد</td></tr>`}</tbody></table></div>
  <p class="muted" style="font-size:12.5px">البيع المباشر: يختار الزبون «مباشرة من المتجر» فيصله رمز من 4 أرقام، ويُغلق الطلب عندما يدخل الشريك الرمز عند التسليم. الطلب مسجّل عندك دائمًا لحفظ حق الطرفين.</p></section>
+ <section class="panel"><div class="row" style="gap:10px"><h3 style="margin:0;flex:1">🎓 شاشات الإرشاد المصوّرة</h3><button class="btn sm${S.db.settings.guide!==false?" primary":""}" data-act="guideTg">${S.db.settings.guide!==false?"مفعّلة":"متوقفة"}</button></div>
+ <p class="muted" style="font-size:13px;margin:8px 0 0">نوافذ قصيرة بالرسوم تظهر مرة واحدة: «كيف تطلب» للزبون، و«خطوات الانضمام» لمن يريد التسجيل. تبقى متاحة دائمًا من القائمة ☰. دليل الشريك وجولته يظهران دائمًا في بوابة الشريك.</p></section>
  <section class="panel"><div class="row" style="gap:10px"><h3 style="margin:0;flex:1">🧪 شعار «المرحلة التجريبية»</h3><button class="btn sm${be.on?" primary":""}" data-act="betaTg">${be.on?"ظاهر للزبائن والشركاء":"مخفي"}</button></div>
  <p class="muted" style="font-size:13px;margin:8px 0">يظهر شريط صغير أعلى المتجر والمنصة وصفحة الانضمام وصفحة الشريك، ويفتح عند الضغط شرحًا مختصرًا. تُخفيه أو تُظهره متى شئت.</p>
  <div class="row" style="gap:8px;flex-wrap:wrap"><input id="betaTxt" maxlength="140" value="${esc(be.text)}" style="flex:1;min-width:220px"><button class="btn" data-act="betaSave">حفظ النص</button></div></section>
@@ -5680,6 +5694,7 @@ Object.assign(ACT2,{
  spFam:async ds=>{const bf=signedSet();const m=mById(ds.id);upsert("merchants",{...m,fam:!m.fam});applyMode(bf);await save();mkPortalSync(true);render()},
  spDir:async ds=>{const m=mById(ds.id);const u={...m,direct:!m.direct};if(mkSigned(m)&&u.direct)u.accepted={...m.accepted,ver:mkVer(u),auto:true,autoAt:now()};upsert("merchants",u);await save();mkPortalSync(true);if(pfCfg().publishedAt)pfPublish(true);render();toast(u.direct?"يستطيع زبائن هذا المتجر الآن اختيار الاستلام المباشر":"عاد البيع عبر المنصة فقط")},
  spFeat:()=>featForm(),
+ guideTg:async()=>{S.db.settings.guide=S.db.settings.guide===false;await save();publishCatalog(true);if(pfCfg().publishedAt)pfPublish(true);render();toast(S.db.settings.guide!==false?"شاشات الإرشاد مفعّلة ✓":"تم إيقاف شاشات الإرشاد للزبائن")},
  betaTg:async()=>{const b=betaCfg();S.db.settings.beta={...b,on:!b.on};await save();publishCatalog(true);if(pfCfg().publishedAt)pfPublish(true);render();toast(!b.on?"تم إظهار شعار المرحلة التجريبية ✓":"تم إخفاء الشعار ✓")},
  betaSave:async()=>{const v=($("#betaTxt").value||"").trim();if(!v)return toast("اكتب نص الشعار");S.db.settings.beta={...betaCfg(),text:v.slice(0,140)};await save();publishCatalog(true);if(pfCfg().publishedAt)pfPublish(true);toast("تم حفظ النص ونشره ✓")},
  bqSet:async ds=>{const b=btqCfgA();S.db.settings.btq={...b,[ds.v]:!b[ds.v]};await save();publishCatalog(true);if(pfCfg().publishedAt)pfPublish(true);render();toast("تم الحفظ ونُشر التحديث ✓")},
@@ -5760,6 +5775,18 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .gl-badge{position:absolute;top:6px;inset-inline-start:6px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
 .gl-acts{display:flex;gap:6px;justify-content:center}.gl-acts .btn{min-width:38px;justify-content:center}
 .gl-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border:2px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--muted);text-align:center;padding:8px}.gl-add span{font-size:30px;line-height:1;color:var(--brand)}.gl-add b{color:var(--ink)}.gl-add small{font-size:11.5px}
+</style>`);
+
+/* ===== designer signature on every screen of the app (elegant, English first) ===== */
+const SIG_HTML=()=>`<footer class="app-sig" dir="ltr"><span class="sig-m" aria-hidden="true">MA</span><span class="sig-t"><small>Managed &amp; Designed by</small><b>Eng. MAJID ALRAMIMI</b></span><span class="sig-v">© ${new Date().getFullYear()} · v${esc(APP_VER)}</span></footer>`;
+{const _rs=render;render=function(){const r=_rs.apply(this,arguments);try{const m=document.getElementById("main");if(m&&!m.querySelector(":scope > .app-sig"))m.insertAdjacentHTML("beforeend",SIG_HTML())}catch(e){}return r}}
+try{console.log("%c إدارة أعمالي %c Managed & Designed by Eng. MAJID ALRAMIMI — © "+new Date().getFullYear()+" All rights reserved ","background:#1f6f5c;color:#fff;padding:4px 8px;border-radius:6px 0 0 6px","background:#c9a24a;color:#1b1b1b;padding:4px 8px;border-radius:0 6px 6px 0")}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.app-sig{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:34px auto 8px;padding:10px 16px;width:fit-content;max-width:100%;border-radius:999px;border:1px solid color-mix(in srgb,#c9a24a 40%,var(--line));background:color-mix(in srgb,var(--surface,var(--card)) 70%,transparent);color:var(--muted)}
+.app-sig .sig-m{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 Georgia,"Times New Roman",serif;color:#fff;background:radial-gradient(circle at 30% 30%,#e6c77a,#b8862f 60%,#8a6420);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.app-sig .sig-t{display:flex;flex-direction:column;line-height:1.2;text-align:left}.app-sig small{font-size:10px;letter-spacing:.06em}.app-sig b{font:600 13px/1.3 Georgia,"Times New Roman",serif;letter-spacing:.06em;color:var(--ink)}
+.app-sig .sig-v{font-size:11px;opacity:.8}
+@media print{.app-sig{display:none}}
 </style>`);
 
 /* ========== events ========== */
