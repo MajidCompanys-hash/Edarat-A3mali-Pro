@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1e4b41">
@@ -108,13 +109,13 @@ async function load(){if(!API){$("#app").innerHTML=`<div class="empty" style="pa
  try{const r=await fetch(API+(API.includes("?")?"&":"?")+"action=catalog"+(BZ?"&b="+BZ:"")+"&t="+Date.now());const j=await r.json();if(j.ok&&j.catalog&&j.catalog.products){S.cat=j.catalog;store.set("cat",S.cat);draw()}else if(!cached)throw 0}
  catch(e){if(!S.cat)$("#app").innerHTML=`<div class="empty" style="padding-top:30vh">${t("loadErr")}<br><br><button class="btn" onclick="location.reload()">${t("retry")}</button></div>`}}
 function draw(){const c=S.cat;document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="en"?"ltr":"rtl";document.title=sname()||"Catalog";
- const view=S.view||c.view||"grid";const prods=c.products.filter(p=>!(p.out&&c.showOut==="hide"));const cats=[...new Set(prods.map(p=>p.cat).filter(Boolean))];
+ const view=btqView(S.view||c.view||"grid");const prods=c.products.filter(p=>!(p.out&&c.showOut==="hide"));const cats=[...new Set(prods.map(p=>p.cat).filter(Boolean))];
  const q=S.q.trim().toLowerCase();let list=prods.filter(p=>(!S.c||p.cat===S.c)&&(!q||(p.name+" "+(p.nameEn||"")+" "+(p.cat||"")+" "+(p.catEn||"")).toLowerCase().includes(q)));
  list.sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.pop||0)-(a.pop||0)||pname(a).localeCompare(pname(b),S.lang));
  const tt=totals();const pays=(c.pay||["cash"]);
  $("#app").innerHTML=`<header class="top"><div class="wrap"><div class="logo">${esc((sname()||"?").trim()[0])}</div><div style="min-width:0"><div class="sname">${esc(sname())}</div><div class="ssub">${esc(S.lang==="en"&&c.welcomeEn?c.welcomeEn:(c.welcome||""))}</div></div><span class="sp"></span><button class="hb" data-a="lang">${t("lang")}</button></div></header>
  <div class="strip"><div class="wrap">${c.deliveryNote?`<span>${I.truck}${esc(S.lang==="en"&&c.deliveryNoteEn?c.deliveryNoteEn:c.deliveryNote)}</span>`:""}${+c.minOrder?`<span>${t("min")}: ${money(c.minOrder)}</span>`:""}<span>${c.vatInc!==false?t("vatInc"):t("vatEx")}</span></div></div>
- <div class="tools"><div class="wrap"><div class="srch"><input id="q" type="search" placeholder="${t("search")}" value="${esc(S.q)}" aria-label="${t("search")}"><div class="vt" role="group" aria-label="view">${["grid","list","small","large"].map(v=>`<button data-a="view" data-v="${v}" class="${view===v?"on":""}" aria-label="${v}">${I[v]}</button>`).join("")}</div></div>
+ <div class="tools"><div class="wrap"><div class="srch"><input id="q" type="search" placeholder="${t("search")}" value="${esc(S.q)}" aria-label="${t("search")}"><div class="vt" role="group" aria-label="view">${btqViews().map(v=>`<button data-a="view" data-v="${v}" class="${view===v?"on":""}" aria-label="${v}">${I[v]}</button>`).join("")}</div></div>
  ${cats.length>1?`<div class="chips"><button class="chip${!S.c?" on":""}" data-a="cat" data-v="">${t("all")}</button>${cats.map(x=>`<button class="chip${S.c===x?" on":""}" data-a="cat" data-v="${esc(x)}">${esc(cname(x))}</button>`).join("")}</div>`:""}</div></div>
  <main class="wrap">${S.last&&!tt.n?`<div class="reorder"><span class="sp">${t("last")}: <b class="num">${esc(S.last.number)}</b> · ${money(S.last.total)}</span><button class="hb" style="color:var(--ink);border-color:var(--accent)" data-a="repeat">${t("repeat")}</button><button class="hb" style="color:var(--ink)" data-a="myorders">${t("myOrders")}</button></div>`:""}
  ${list.length?`<div class="grid ${view}" style="margin-top:14px">${list.map(card).join("")}</div>`:`<div class="empty">${t("empty")}</div>`}
@@ -149,10 +150,10 @@ async function send(){readMe();const tt=totals();const msg=$("#msg");msg.innerHT
  saveMe();const b=$("[data-a=send]");b.disabled=true;b.textContent=t("sending");const sig=JSON.stringify([S.cart,S.me]);let pend=store.get("pend",null);if(!pend||pend.sig!==sig){pend={sig,cid:Date.now().toString(36)+Math.random().toString(36).slice(2,10)};store.set("pend",pend)}
  const order={shop:S.me.shop,name:S.me.name,phone:S.me.phone,area:S.me.area||"",address:S.me.address,notes:S.me.notes,pay:S.me.pay||(S.cat.pay||["cash"])[0],lang:S.lang,cid:pend.cid,items:tt.l.map(x=>({id:x.id,mode:x.mode,qty:x.qty}))};
  const local={...order,items:tt.l.map(x=>({name:pname(x.p),unit:x.unit,qty:x.qty,price:x.price})),subtotal:tt.sub,fee:tt.fee,total:tt.total};
- try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"order",order:{...order,biz:BZ||(S.cat&&S.cat.biz)||""}})});const j=await r.json();
+ try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"order",order:{...order,biz:BZ||(S.cat&&S.cat.biz)||"",ful:S.ful||""}})});const j=await r.json();S._ordRes=j;
   if(!j.ok){if(j.error==="items"){store.set("pend",null);await load(true);openCart();const m=$("#msg");if(m)m.innerHTML=`<div class="err">${t("allOut")}</div>`;else sheet(`<p class="center">${t("allOut")}</p><button class="btn sec" data-a="close">OK</button>`);return}const e=j.error==="min"?t("minErr"):j.error==="area"?t("areaErr"):j.error==="contact"?t("req"):t("fail");b.disabled=false;b.innerHTML=`${t("send")} · ${money(tt.total)}`;msg.innerHTML=`<div class="err">${e}</div>`;return}
   const done={...local,number:j.number,subtotal:j.subtotal,fee:j.fee,total:j.total,items:j.items.map(i=>({name:(S.lang==="en"&&(S.cat.products.find(p=>p.id===i.id)||{}).nameEn)||i.name,unit:i.unit,qty:i.qty,price:i.price}))};
-  S.last={number:j.number,total:j.total,cart:{...S.cart}};store.set("last",S.last);{const rec={...done,ts:j.ts||Date.now(),lang:S.lang,store:sname(),wa:S.cat.wa||"",vatInc:S.cat.vatInc!==false,areaName:(S.cat.areas||[]).find(a=>a.name===done.area)};const h=store.get("hist",[]).filter(x=>x.number!==rec.number);h.unshift(rec);store.set("hist",h.slice(0,15))}store.set("pend",null);S.cart={};saveCart();const skip=(j.skipped||[]).length?`<div class="err">${t("skipped")}: ${esc(j.skipped.map(n=>{const p=S.cat.products.find(x=>x.name===n);return p?pname(p):n}).join("، "))}</div>`:"";
+  S.last={number:j.number,total:j.total,cart:{...S.cart}};store.set("last",S.last);{const rec={...done,dcode:j.dcode||"",ful:j.ful||"",ts:j.ts||Date.now(),lang:S.lang,store:sname(),wa:S.cat.wa||"",vatInc:S.cat.vatInc!==false,areaName:(S.cat.areas||[]).find(a=>a.name===done.area)};const h=store.get("hist",[]).filter(x=>x.number!==rec.number);h.unshift(rec);store.set("hist",h.slice(0,15))}store.set("pend",null);S.cart={};saveCart();const skip=(j.skipped||[]).length?`<div class="err">${t("skipped")}: ${esc(j.skipped.map(n=>{const p=S.cat.products.find(x=>x.name===n);return p?pname(p):n}).join("، "))}</div>`:"";
   sheet(`<div class="ok-ico">${I.ok}</div><h2 class="center">${t("done")}</h2><p class="center note" style="margin:0">${t("doneSub")}</p><div class="center"><div class="note">${t("num")}</div><div class="num" style="font-family:var(--fd);font-size:24px;font-weight:700">${esc(j.number)}</div><div>${money(j.total)}</div></div>${skip}<button class="btn" data-a="inv" data-n="${esc(j.number)}">${t("invSave")}</button>${S.cat.wa?`<a class="btn wa center" style="text-decoration:none" href="${waLink(done)}" target="_blank" rel="noopener">${t("waCopy")}</a>`:""}<button class="btn sec" data-a="close">${t("newOrder")}</button>`)}
  catch(e){b.disabled=false;b.innerHTML=`${t("send")} · ${money(tt.total)}`;msg.innerHTML=`<div class="err">${t("fail")}</div><div class="note">${t("failSub")}</div>${S.cat.wa?`<a class="btn wa center" style="text-decoration:none;display:block;margin-top:8px" href="${waLink(local)}" target="_blank" rel="noopener">${t("waOnly")}</a>`:""}`}}
 function sheet(h){closeS();const s=document.createElement("div");s.className="scrim";s.id="scrim";s.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${h}</div>`;s.addEventListener("click",e=>{if(e.target===s){readMe();closeS();draw()}});document.body.appendChild(s)}
@@ -190,12 +191,7 @@ async function saveInv(r,btn){const old=btn.innerHTML;btn.disabled=true;btn.text
 document.addEventListener("input",e=>{const x=e.target;if(x.id==="q"){S.q=x.value;const pos=x.selectionStart;draw();const n=$("#q");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}});
 document.addEventListener("change",e=>{const x=e.target;if(x.classList.contains("qin")){S.cart[x.dataset.k]=Math.max(0,Math.floor(+x.value||0));saveCart();refresh()}else if(x.id==="f_area"){S.me.area=x.value;$("#tot").innerHTML=totHTML();const b=$("[data-a=send]");if(b)b.innerHTML=`${t("send")} · ${money(totals().total)}`}});
 document.addEventListener("gesturestart",e=>e.preventDefault());
-/* owner (not customers): back to the app */
-(()=>{let own=false;try{own=new URLSearchParams(location.search).get("owner")==="1"||localStorage.getItem("idarat_owner")==="1"}catch(e){}if(!own||window.parent!==window)return;
- const b=document.createElement("div");b.id="ownbar";b.innerHTML='<button type="button" id="ownBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>رجوع للتطبيق</span></button><span>معاينة: هذا ما يراه الزبون</span>';
- const st=document.createElement("style");st.textContent="#ownbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#16231f;color:#fff;font-size:13px;direction:rtl}#ownbar button{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#16231f;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer;touch-action:manipulation}";
- document.head.appendChild(st);document.body.prepend(b);
- document.getElementById("ownBack").onclick=()=>{const app=location.pathname.replace(/catalog\.html$/,"");if(history.length>1&&document.referrer&&document.referrer.indexOf(location.origin)===0)history.back();else location.href=app};})();
+/* (3.9.5) no owner bar, no link back to the admin app */
 (()=>{let last=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-last<320&&!e.target.closest("input,textarea,select,button,a,label,[data-a]"))e.preventDefault();last=n},{passive:false});document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})})();
 /* phone back closes the open sheet instead of leaving the catalog */
 (()=>{let mh=false;const _s=sheet,_c=closeS;let inS=0,skip=0;sheet=function(h){inS=1;let r;try{r=_s(h)}finally{inS=0}if(!mh&&!skip){try{history.pushState({sh:1},"");mh=true}catch(e){}}return r};closeS=function(){const had=!!document.getElementById("scrim");_c();if(inS)return;if(had&&mh&&!closeS.pop){mh=false;skip=1;try{history.back()}catch(e){skip=0}}};
@@ -482,7 +478,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.9.4";
+const CAT_VER="3.9.5";
 const crHTML=()=>`<div class="mr-cr"><div>بإدارة وتصميم: م. ماجد الرميمي</div><div dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="mr-v">الإصدار <span class="num">${esc((S.cat&&S.cat.appv)||CAT_VER)}</span> · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div></div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -713,6 +709,160 @@ html{scroll-behavior:smooth}
 </style>`);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="st"],[data-a="cat"],[data-a="view"],[data-a="lang"],[data-a="thSet"]');if(b)S._vt=1},true);
 {const _dv=draw;draw=function(){if(S._vt&&document.startViewTransition&&!RMQ.matches){S._vt=0;const t=this,a=arguments;document.startViewTransition(()=>_dv.apply(t,a));return}S._vt=0;return _dv.apply(this,arguments)}}
+
+/* ===== store/platform site separation, direct sales (recorded on the platform), featured ads, trial notice ===== */
+/* 1) old links on the app's site move to the separate store site automatically */
+{let _sd=0;const _dsite=draw;draw=function(){try{const c=S.cat;if(!_sd&&c&&c.site&&/catalog\.html$/.test(location.pathname)){const site=String(c.site).replace(/\/?$/,"/");if(!location.href.startsWith(site)){_sd=1;location.replace(site+location.search+location.hash);return}}}catch(e){}return _dsite.apply(this,arguments)}}
+/* 2) delivery choice in the cart: through the platform, or directly from the store (still ordered & recorded here) */
+const dirStoreOfCart=()=>{const c=S.cat||{};if(c.kind!=="platform")return null;let l=[];try{l=totals().l}catch(e){return null}if(!l.length)return null;const ms=[...new Set(l.map(x=>{const p=(c.products||[]).find(y=>y.id===x.id);return p&&p.m}))];if(ms.length!==1||!ms[0])return null;const st=(c.stores||[]).find(s=>s.id===ms[0]);return st&&st.direct?st:null};
+{const _oc2=openCart;openCart=function(){const r=_oc2.apply(this,arguments);try{const st=dirStoreOfCart();if(!st){S.ful="";return r}const P=document.querySelector(".pays");if(!P||document.querySelector(".ful-box"))return r;
+ const on=S.ful==="direct";P.insertAdjacentHTML("beforebegin",`<div class="ful-box"><div class="ful-h">طريقة الاستلام</div>
+ <label class="ful-o${on?"":" on"}"><input type="radio" name="ful" value=""${on?"":" checked"}><span><b>عبر المنصة</b><small>نستلم من المتجر ونوصّل لك، والضمان والاسترجاع علينا.</small></span></label>
+ <label class="ful-o${on?" on":""}"><input type="radio" name="ful" value="direct"${on?" checked":""}><span><b>مباشرة من ${esc(st.name)}</b><small>يتواصل معك المتجر ويسلّمك بنفسه. يبقى الطلب مسجّلًا في المنصة، ويصلك رمز تسليم تعطيه للمتجر عند الاستلام فقط.</small></span></label></div>`)}catch(e){}return r}}
+document.addEventListener("change",e=>{if(e.target&&e.target.name==="ful"){S.ful=e.target.value;document.querySelectorAll(".ful-o").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked))}});
+{const _s2=send;send=async function(){S._ordRes=null;if(!dirStoreOfCart())S.ful="";const r=await _s2.apply(this,arguments);try{const j=S._ordRes;if(j&&j.ok&&j.dcode){const box=`<div class="dc-box"><div>رمز التسليم لطلبك المباشر</div><b class="num" dir="ltr">${esc(j.dcode)}</b><p>سيتواصل معك المتجر لترتيب التسليم. أعطه هذا الرمز <u>عند استلام الطلب فقط</u> — فهو إثبات التسليم الذي يحفظ حقك وحقه. احتفظ بصورة لهذه الشاشة.</p></div>`;const sh=document.querySelector("#scrim .sheet");if(sh)sh.insertAdjacentHTML("afterbegin",box);const d=store.get("dcodes",{});d[j.number]=j.dcode;store.set("dcodes",d)}S.ful=""}catch(e){}return r}}
+/* 3) partner page: "direct orders" tab with receipt-code confirmation */
+const DPAY={cash:"نقدًا عند الاستلام — تحصّله أنت",card:"بطاقة عند الاستلام — تحصّله أنت",transfer:"تحويل لك",online:"مدفوع إلكترونيًا للمنصة — لا تحصّل شيئًا",credit:"آجل"};
+function ptDir(){const l=(PT.m.dord||[]);const pm=v=>(+v||0).toFixed(3)+" ر.ع";
+ if(!l.length)return`<div class="pt-form"><p class="note" style="margin:0">لا توجد طلبات مباشرة بعد. عندما يختار الزبون «مباشرة من متجرك» يظهر طلبه هنا مع بياناته لتتواصل معه وتسلّمه بنفسك.</p></div>`;
+ return`<div class="pt-list">${l.map(o=>`<div class="pt-form dir-o${o.s==="done"?" done":""}"><div class="row" style="justify-content:space-between;gap:8px"><b class="num">${esc(o.no)}</b><span class="pill ${o.s==="done"?"ok":"warn"}">${o.s==="done"?"تم التسليم ✓":"بانتظار التسليم"}</span></div>
+  <div class="dir-c"><b>${esc(o.shop||o.name)}</b>${o.shop?` <span class="note">(${esc(o.name)})</span>`:""}<div class="note">${esc([o.area,o.address].filter(Boolean).join(" — "))}</div></div>
+  ${o.s!=="done"?`<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn" href="tel:${esc(o.phone)}">📞 اتصال</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(String(o.phone).replace(/\D/g,"").replace(/^(?=[79]\d{7}$)/,"968"))}?text=${encodeURIComponent("مرحبًا، بخصوص طلبك "+o.no+" من المنصة")}">💬 واتساب</a></div>`:""}
+  <ul class="dir-i">${(o.items||[]).map(i=>`<li>${esc(i.n)} × ${i.q} ${esc(i.u||"")} <span class="num">${pm(i.q*i.p)}</span></li>`).join("")}${+o.fee?`<li>التوصيل <span class="num">${pm(o.fee)}</span></li>`:""}</ul>
+  <div class="row" style="justify-content:space-between"><span>الإجمالي</span><b class="num">${pm(o.total)}</b></div><div class="note">${esc(DPAY[o.pay]||o.pay||"")}</div>${o.notes?`<div class="note">📝 ${esc(o.notes)}</div>`:""}
+  ${o.s==="done"?`<div class="note">سُلِّم ${o.at?new Date(o.at).toLocaleString("ar-OM",{dateStyle:"medium",timeStyle:"short"}):""}</div>`:`<div class="dir-cf"><label class="pf"><span>رمز التسليم من الزبون (4 أرقام)</span><input inputmode="numeric" maxlength="4" dir="ltr" id="dc_${esc(o.no)}" autocomplete="one-time-code"></label><button class="btn primary" data-a="ptDeliv" data-v="${esc(o.no)}">تأكيد التسليم</button><div id="dm_${esc(o.no)}"></div></div>`}</div>`).join("")}</div>`}
+if(typeof ptDraw==="function"){const _pdd=ptDraw;ptDraw=function(){const isDir=PT.tab==="dir";if(isDir)PT.tab="items";let r;try{r=_pdd.apply(this,arguments)}finally{if(isDir)PT.tab="dir"}
+ try{const m=PT.m||{};if(m.susp||!m.acc)return r;const tabs=document.querySelector(".pt-tabs");if(tabs&&(m.direct||(m.dord||[]).length)&&!tabs.querySelector('[data-v="dir"]')){const n=(m.dord||[]).filter(o=>o.s!=="done").length;tabs.querySelector('[data-v="items"]').insertAdjacentHTML("afterend",`<button class="pt-tab${isDir?" on":""}" data-a="ptTab" data-v="dir">الطلبات المباشرة${n?` <span class="pill warn">${n}</span>`:""}</button>`);if(isDir){tabs.querySelectorAll(".pt-tab").forEach(b=>b.classList.toggle("on",b.dataset.v==="dir"));let x=tabs.nextElementSibling;while(x){const nx=x.nextElementSibling;x.remove();x=nx}tabs.insertAdjacentHTML("afterend",ptDir())}}
+  if(m.trial){const w=document.querySelector(".pt-tabs");if(w&&!document.querySelector(".tr-note"))w.insertAdjacentHTML("beforebegin",`<div class="note tr-note">🌿 المنصة في فترة تجريبية: بلا رسوم ولا عمولات — قيمة مبيعاتك كاملة لك.</div>`)}}catch(e){}return r}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a=ptDeliv]");if(!b)return;const no=b.dataset.v;const inp=document.getElementById("dc_"+no),msg=document.getElementById("dm_"+no);const code=(inp.value||"").replace(/\D/g,"");
+ if(code.length!==4){msg.innerHTML=`<div class="err">اكتب الرمز المكوّن من 4 أرقام كما أعطاك الزبون.</div>`;inp.focus();return}b.disabled=true;b.textContent="جارٍ التأكيد…";
+ try{const j=await apiP({action:"mdeliv",token:MT,no,code});if(!j.ok)throw j.error;const o=(PT.m.dord||[]).find(x=>x.no===no);if(o){o.s="done";o.at=Date.now()}PT.tab="dir";ptDraw()}
+ catch(err){b.disabled=false;b.textContent="تأكيد التسليم";msg.innerHTML=`<div class="err">${err==="code"?"الرمز غير صحيح — اطلبه من الزبون عند التسليم.":err==="rate"?"محاولات كثيرة، حاول لاحقًا.":"تعذر التأكيد. تحقق من الاتصال."}</div>`}});
+/* 3b) "trial stage" strip — shown/hidden by the owner from the app */
+function betaMark(){const pm=(typeof PT!=="undefined"&&PT&&PT.m&&PT.m.beta)?{beta:{text:PT.m.beta}}:null;const c=(S.cat&&S.cat.beta)?S.cat:pm;const has=document.getElementById("beta-s");if(!c||!c.beta){if(has)has.remove();return}if(has)return;
+ document.body.insertAdjacentHTML("afterbegin",`<button type="button" id="beta-s" data-a="betaInfo"><span class="beta-d"></span><b>${LL("تجريبي","Beta")}</b><span class="beta-t">${esc(S.lang==="en"?"This platform is in its trial stage — we're improving it with you":c.beta.text)}</span></button>`)}
+{const _db=draw;draw=function(){const r=_db.apply(this,arguments);try{betaMark()}catch(e){}return r}}
+if(typeof ptDraw==="function"){const _pb=ptDraw;ptDraw=function(){const r=_pb.apply(this,arguments);try{betaMark()}catch(e){}return r}}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-a=betaInfo]")){const c=(S.cat&&S.cat.beta)?S.cat:{beta:{text:(PT&&PT.m&&PT.m.beta)||""}};sheet(`<h2>🧪 ${LL("المرحلة التجريبية","Trial stage")}</h2><p style="line-height:1.9;margin:0">${esc(c.beta?c.beta.text:"")}</p><ul style="line-height:1.9;margin:0;padding-inline-start:20px"><li>${LL("الطلبات والمدفوعات تعمل فعليًا ومسجّلة لحفظ حقوقك.","Orders and payments are real and recorded.")}</li><li>${LL("قد نحسّن الشكل والخدمات خلال هذه الفترة.","Design and services may improve during this period.")}</li>${c.pmode==="trial"?`<li>${LL("بلا رسوم ولا عمولات على الشركاء حاليًا.","No fees or commissions for partners for now.")}</li>`:""}<li>${LL("لملاحظاتك: استخدم «الشكاوى والاقتراحات» أسفل الصفحة.","Feedback: use Complaints & suggestions at the bottom.")}</li></ul><button class="btn primary" data-a="close" style="width:100%">${LL("حسنًا","OK")}</button>`)}});
+/* 4) featured ads on the platform home + trial notice on the join page */
+{let _fs=0;const _dft=draw;draw=function(){const c=S.cat;if(c&&!_fs&&c.featured){_fs=1;const fp=new Set(c.featured.products||[]),fsd=new Set(c.featured.stores||[]);c.products=(c.products||[]).slice().sort((a,b)=>(fp.has(b.id)||fsd.has(b.m))-(fp.has(a.id)||fsd.has(a.m)));c.stores=(c.stores||[]).slice().sort((a,b)=>fsd.has(b.id)-fsd.has(a.id))}
+ const r=_dft.apply(this,arguments);ftMark();return r}}
+function ftMark(){const c=S.cat;try{if(c&&c.featured&&!Q.get("m")&&!Q.get("i")){const fp=new Set(c.featured.products||[]),fsd=new Set(c.featured.stores||[]);document.querySelectorAll(".card[data-pid]").forEach(el=>{const p=(c.products||[]).find(x=>x.id===el.dataset.pid);if(p&&(fp.has(p.id)||fsd.has(p.m))&&!el.querySelector(".ft-b")){el.classList.add("ft");const ph=el.querySelector(".ph");if(ph)ph.insertAdjacentHTML("afterbegin",'<span class="ft-b">مميز</span>')}});
+  document.querySelectorAll('#pfs [data-a="st"][data-v]').forEach(el=>{if(fsd.has(el.dataset.v)&&!el.querySelector(".ft-b")){el.classList.add("ft");el.insertAdjacentHTML("afterbegin",'<span class="ft-b">مميز</span>')}})}}catch(e){}}
+{const _jpp=jpPage;jpPage=function(){let h=_jpp.apply(this,arguments);const c=S.cat||{};if(c.pmode==="trial")h=h.replace('<p class="jp-sub">',`<p class="jp-trial">🌿 فترة تجريبية: الانضمام والبيع بلا رسوم ولا عمولات</p><p class="jp-sub">`);return h}}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.ful-box{display:flex;flex-direction:column;gap:8px}.ful-h{font-weight:700;font-size:14px}.ful-o{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer}.ful-o.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 7%,transparent)}.ful-o input{width:20px!important;height:20px;margin:2px 0 0;flex:0 0 auto}.ful-o span{display:flex;flex-direction:column;gap:2px}.ful-o small{color:var(--muted);font-size:12.5px;line-height:1.6}
+.dc-box{text-align:center;border:2px dashed var(--brand);border-radius:16px;padding:14px;background:color-mix(in srgb,var(--brand) 6%,transparent)}.dc-box b{display:block;font-size:40px;letter-spacing:.3em;color:var(--brand);margin:4px 0}.dc-box p{margin:0;font-size:13px;color:var(--muted);line-height:1.7}
+.dir-o{gap:8px}.dir-o.done{opacity:.75}.dir-c b{font-size:16px}.dir-i{margin:0;padding:0;list-style:none;border-block:1px solid var(--line)}.dir-i li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px}.dir-cf{display:flex;flex-direction:column;gap:8px}.dir-cf input{font-size:24px!important;letter-spacing:.4em;text-align:center}
+.ft-b{position:absolute;top:8px;inset-inline-end:8px;z-index:2;background:linear-gradient(135deg,#C49A7A,#E2C19F);color:#3B2A1E;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.15)}#pfs .ft{position:relative}#pfs .ft .ft-b{top:-6px}.card.ft{box-shadow:0 0 0 2px #E2C19F}
+#beta-s{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;margin:0;padding:6px 14px calc(6px);padding-top:max(6px,env(safe-area-inset-top));background:linear-gradient(90deg,color-mix(in srgb,var(--accent,#c49a7a) 22%,var(--card,#fff)),color-mix(in srgb,var(--brand,#4a2e4b) 14%,var(--card,#fff)));color:var(--ink,#2a2a2a);font:inherit;font-size:12.5px;cursor:pointer;position:relative;z-index:30;text-align:center}#beta-s b{background:var(--brand,#4a2e4b);color:var(--on,#fff);border-radius:999px;padding:1px 9px;font-size:11.5px;flex:0 0 auto}#beta-s .beta-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.beta-d{width:7px;height:7px;border-radius:50%;background:var(--ok,#5bc189);box-shadow:0 0 0 0 var(--ok,#5bc189);animation:betaP 2.4s infinite;flex:0 0 auto}@keyframes betaP{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}@media(prefers-reduced-motion:reduce){.beta-d{animation:none}}
+.jp-trial{display:inline-block;background:#EEF3EF;color:#4F6F5F;border:1px solid #D5E2DA;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;margin:14px 0 0}.pt-tabs .pt-tab{flex:0 0 auto}.pt-tabs{padding-bottom:2px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.pt-tab{scroll-snap-align:start}.tr-note{background:#EEF3EF;border-radius:12px;padding:8px 12px;margin-bottom:8px}
+</style>`);
+
+/* ===== Boutique shelves (owner turns it on/off; customers & partners choose a style or the normal view on their own device).
+   Colours always come from the store theme the visitor picked (same colours as the app themes). ===== */
+I.shelf='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9.5h18M3 19h18"/><rect x="5" y="4" width="4" height="5.5" rx="1"/><rect x="11" y="5.5" width="3" height="4" rx="1"/><path d="M16.5 9.5V4.5l2.5 1v4"/><rect x="5.5" y="13" width="5" height="6" rx="1.2"/><circle cx="15.5" cy="16" r="3"/></svg>';
+const BQ_ST={classic:["كلاسيكي","Classic","أقواس عرض ورفوف خشبية بحواف ذهبية"],rose:["أنثوي ناعم","Soft & feminine","مظلّة مزخرفة ورفوف وردية ناعمة"],glass:["زجاجي فاخر","Glass luxe","رفوف زجاجية بإضاءة معرض"]};
+const bqCfg=()=>{const b=(S.cat&&S.cat.btq)||{};return{on:!!b.on,def:!!b.def,style:BQ_ST[b.style]?b.style:"classic",lock:!!b.lock}};
+function btqView(v){const b=bqCfg();if(v==="shelf"&&!b.on)return"grid";if(!S.view&&b.on&&b.def)return"shelf";return v}
+function btqViews(){return["grid","list","small","large",...(bqCfg().on?["shelf"]:[])]}
+const bqStyle=()=>{const b=bqCfg();const p=store.get("btqs","");return !b.lock&&BQ_ST[p]?p:b.style};
+let _bqFont=0;
+function bqApply(on){const r=document.documentElement;r.classList.toggle("bq",!!on);Object.keys(BQ_ST).forEach(k=>r.classList.toggle("bq-"+k,!!on&&bqStyle()===k));if(!on)return;
+ if(!_bqFont){_bqFont=1;const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Aref+Ruqaa:wght@700&display=swap";document.head.appendChild(l)}}
+function bqPost(){try{ftMark()}catch(e){}try{const G=document.querySelector(".grid.shelf:not([data-bq])")||document.querySelector(".grid.shelf");bqApply(!!G);
+ if(G&&!G.dataset.bq){G.dataset.bq=1;const c=S.cat||{};const by=new Map();[...G.children].forEach(el=>{const p=(c.products||[]).find(x=>x.id===el.dataset.pid);const k=(p&&(S.lang==="en"&&p.catEn?p.catEn:p.cat))||LL("مختارات","Selection");if(!by.has(k))by.set(k,[]);by.get(k).push(el)});
+  if(!S.c&&by.size>1&&!S.q){const fr=document.createDocumentFragment();for(const[k,els]of by){const sec=document.createElement("section");sec.className="bq-sec";sec.innerHTML=`<div class="bq-sign"><span>${esc(k)}</span></div>`;const g=document.createElement("div");g.className="grid shelf";g.dataset.bq=1;els.forEach(e=>g.appendChild(e));sec.appendChild(g);fr.appendChild(sec)}G.replaceWith(fr)}
+  else G.insertAdjacentHTML("beforebegin",`<div class="bq-sign bq-sign1"><span>${esc(S.c||(S.q?LL("نتائج البحث","Search results"):[...by.keys()][0]||""))}</span></div>`)}
+ const vt=document.querySelector(".vt");if(vt&&bqCfg().on&&!vt.querySelector('[data-v="shelf"]'))vt.insertAdjacentHTML("beforeend",`<button data-a="view" data-v="shelf" aria-label="${LL("بوتيك","Boutique")}" title="${LL("بوتيك","Boutique")}">${I.shelf}</button>`);
+ if(vt){const cur=btqView(S.view||(S.cat&&S.cat.view)||"grid");vt.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===cur))}}catch(e){}}
+/* draw may be applied inside a view transition (async), so finish the shelf layout whenever the list is (re)painted */
+{const _dq=draw;draw=function(){const r=_dq.apply(this,arguments);bqPost();return r}}
+{let _bqR=0;new MutationObserver(()=>{if(_bqR)return;_bqR=requestAnimationFrame(()=>{_bqR=0;if((S.cat&&S.cat.featured&&document.querySelector(".card[data-pid]:not(.ft)")&&!document.querySelector(".ft-b"))||document.querySelector(".grid.shelf:not([data-bq])")||(document.documentElement.classList.contains("bq")!==!!document.querySelector(".grid.shelf"))||(bqCfg().on&&document.querySelector(".vt")&&!document.querySelector('.vt [data-v="shelf"]')))bqPost()})}).observe(document.body,{childList:true,subtree:true})}
+/* style picker inside the existing colours sheet: 3 boutique styles + the normal view */
+{const _tp=thPick;thPick=function(){const r=_tp.apply(this,arguments);try{const b=bqCfg();if(!b.on)return r;const sh=document.querySelector("#scrim .sheet");if(!sh)return r;const on=btqView(S.view||(S.cat&&S.cat.view)||"grid")==="shelf";const cur=on?bqStyle():"normal";
+ const card=(k,t,d)=>`<button class="bq-o${cur===k?" on":""}" data-a="bqSt" data-v="${k}"${b.lock&&k!=="normal"&&k!==b.style?" disabled":""}><span class="bq-mini bq-mini-${k}"><i></i><i></i><i></i></span><b>${t}</b><small>${d}</small></button>`;
+ sh.querySelector(".th-m").insertAdjacentHTML("afterend",`<div class="bq-pick"><b>🛍️ ${LL("طريقة العرض","Display style")}</b><p class="note" style="margin:0">${LL("الألوان تتبع ثيم الألوان الذي اخترته في الأعلى.","Colours follow the theme you picked above.")}</p>
+ <div class="bq-g">${card("normal",LL("العرض العادي","Normal view"),LL("بطاقات بسيطة","Simple cards"))}${Object.entries(BQ_ST).map(([k,v])=>card(k,LL(v[0],v[1]),LL(v[2],""))).join("")}</div></div>`)}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a=bqSt]");if(!b||b.disabled)return;const v=b.dataset.v;
+ if(v==="normal"){S.view="grid"}else{S.view="shelf";if(!bqCfg().lock)store.set("btqs",v)}store.set("view",S.view);draw();thPick()});
+document.head.insertAdjacentHTML("beforeend",`<style>
+html.bq{--bq-wall:color-mix(in srgb,var(--brand) 5%,var(--bg));--bq-wall2:color-mix(in srgb,var(--brand) 11%,var(--bg));--bq-acc:var(--brand);--bq-gold:color-mix(in srgb,var(--accent) 80%,#b8862f);--bq-tag:var(--card);--bq-ink:var(--ink);--bq-txt:var(--ink);--bq-mut:var(--muted);
+ --bq-w1:color-mix(in srgb,var(--accent) 35%,#b08257);--bq-w2:color-mix(in srgb,var(--accent) 20%,#6e4a2c)}
+html.bq body{background:var(--bq-wall);color:var(--bq-txt)}
+html.bq-classic body{background-image:repeating-linear-gradient(90deg,transparent 0 44px,color-mix(in srgb,var(--bq-wall2) 75%,transparent) 44px 46px,transparent 46px 50px,color-mix(in srgb,var(--bq-wall2) 45%,transparent) 50px 51px)}
+html.bq-rose body{background-image:radial-gradient(circle at 10px 10px,color-mix(in srgb,var(--brand) 14%,transparent) 1.6px,transparent 2.2px);background-size:26px 26px}
+html.bq-glass body{background-image:linear-gradient(180deg,color-mix(in srgb,var(--brand) 9%,var(--bg)),var(--bq-wall) 420px)}
+html.bq .tools{background:color-mix(in srgb,var(--bq-wall) 90%,transparent)}
+.bq-sec{position:relative;margin:26px 0 6px;padding:0 0 18px}
+.grid.shelf{grid-template-columns:repeat(2,1fr);column-gap:0;row-gap:34px;padding:0 4px;margin-top:8px!important}
+.grid.shelf .card{background:none;border:0;border-radius:0;overflow:visible;position:relative;padding:0 8px;box-shadow:none!important}
+.grid.shelf .ph{position:relative;box-sizing:border-box!important;display:block!important;height:150px;aspect-ratio:auto;background:none;overflow:visible;margin:0 -8px;max-width:none;width:auto;font-family:"El Messiri",var(--fd);font-size:46px;color:var(--bq-acc)}
+.grid.shelf .ph:not(:has(img)){display:grid!important;place-items:center;padding-bottom:20px}
+.grid.shelf .ph img{position:absolute!important;top:16px;bottom:18px;inset-inline:16px;width:calc(100% - 32px)!important;height:calc(100% - 34px)!important;max-width:none;object-fit:contain!important;object-position:50% 100%;border-radius:8px;z-index:2;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.grid.shelf .ph::before{content:"";position:absolute;inset-inline:22%;bottom:16px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.26),transparent);z-index:1}
+.grid.shelf .ph::after{content:"";position:absolute;inset-inline:-1px;bottom:0;height:16px;z-index:3;background:linear-gradient(var(--bq-w1),var(--bq-w2));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 14px -7px rgba(0,0,0,.35)}
+.grid.shelf .card::before{content:"";position:absolute;top:4px;inset-inline:14px;height:128px;z-index:0;pointer-events:none}
+@media(hover:hover){.grid.shelf .card:hover .ph img{transform:translateY(-7px) scale(1.04)}}
+.grid.shelf .pd-i,.grid.shelf .ft-b{z-index:4}.grid.shelf .pd-i{top:10px;inset-inline-start:14px}
+.grid.shelf .cb{background:none;padding:14px 2px 0;align-items:center;text-align:center;gap:6px}
+.grid.shelf .info{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}
+.grid.shelf .pn{font-family:"El Messiri",var(--fd);font-weight:600;font-size:15.5px;line-height:1.35;color:var(--bq-txt);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.grid.shelf .pu{color:var(--bq-mut);font-size:12px}
+.grid.shelf .pr{order:-1;position:relative;display:inline-flex;align-items:center;margin:-4px 0 4px;padding:5px 12px 5px 16px;background:var(--bq-tag);color:var(--bq-ink);font-weight:700;font-size:14.5px;border:1px solid color-mix(in srgb,var(--bq-gold) 45%,transparent);border-radius:8px 3px 3px 8px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.grid.shelf .pr::before{content:"";position:absolute;inset-inline-end:8px;top:-12px;width:1px;height:14px;background:color-mix(in srgb,var(--bq-gold) 70%,transparent)}
+.grid.shelf .pr::after{content:"";position:absolute;inset-inline-end:6px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--bq-wall2);box-shadow:inset 0 1px 1px rgba(0,0,0,.25)}
+.grid.shelf .act{width:100%}.grid.shelf .add{width:100%;background:var(--bq-acc);color:var(--on,#fff);border:0;border-radius:999px;min-height:42px;font-weight:600;box-shadow:0 6px 14px -8px var(--bq-acc)}
+.grid.shelf .step{border-color:color-mix(in srgb,var(--bq-acc) 40%,transparent)}.grid.shelf .step button{color:var(--bq-acc)}
+.grid.shelf .mode button.on{background:var(--bq-acc);color:var(--on,#fff)}
+.grid.shelf .card.dis .ph img{filter:grayscale(.7);opacity:.6}
+.bq-sign{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 14px}
+.bq-sign span{position:relative;font-family:"El Messiri",var(--fd);font-weight:700;font-size:18px;color:var(--bq-ink)}
+/* —— classic: arched display niches, carved plaque, wood with a gold lip —— */
+html.bq-classic .grid.shelf .card::before{border-radius:999px 999px 6px 6px;background:radial-gradient(ellipse 70% 60% at 50% 30%,color-mix(in srgb,var(--card) 92%,#fff),color-mix(in srgb,var(--brand) 7%,var(--card)));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bq-gold) 35%,transparent),inset 0 10px 24px -14px rgba(0,0,0,.25)}
+html.bq-classic .grid.shelf .ph::after{border-top:2px solid var(--bq-gold)}
+html.bq-classic .bq-sec{border:1px solid color-mix(in srgb,var(--bq-gold) 35%,transparent);border-radius:22px 22px 10px 10px;padding:22px 8px 22px;background:color-mix(in srgb,var(--card) 35%,transparent);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--bq-wall) 90%,transparent),inset 0 0 0 6px color-mix(in srgb,var(--bq-gold) 22%,transparent)}
+html.bq-classic .bq-sign{margin-top:-38px}
+html.bq-classic .bq-sign span{background:linear-gradient(180deg,color-mix(in srgb,var(--bq-gold) 30%,var(--card)),color-mix(in srgb,var(--bq-gold) 55%,var(--card)));padding:6px 34px;border-radius:8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--bq-gold) 60%,transparent),0 0 0 4px var(--bq-wall),0 0 0 5px color-mix(in srgb,var(--bq-gold) 40%,transparent),0 6px 14px rgba(0,0,0,.14)}
+html.bq-classic .bq-sign span::before,html.bq-classic .bq-sign span::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:color-mix(in srgb,var(--bq-ink) 40%,var(--bq-gold))}
+html.bq-classic .bq-sign span::before{inset-inline-start:11px}html.bq-classic .bq-sign span::after{inset-inline-end:11px}
+/* —— soft & feminine: scalloped awning, rounded blush shelves, ribbon sign —— */
+html.bq-rose{--bq-w1:color-mix(in srgb,var(--brand) 26%,#fff);--bq-w2:color-mix(in srgb,var(--brand) 42%,#f3dfe3)}
+html.bq-rose .bq-sec{padding-top:44px;border-radius:26px;background:color-mix(in srgb,var(--card) 55%,transparent);box-shadow:0 10px 30px -18px color-mix(in srgb,var(--brand) 60%,transparent)}
+html.bq-rose .bq-sec::before{content:"";position:absolute;top:0;inset-inline:0;height:30px;border-radius:26px 26px 0 0;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--brand) 55%,#fff) 0 22px,color-mix(in srgb,var(--brand) 18%,#fff) 22px 44px)}
+html.bq-rose .bq-sec::after{content:"";position:absolute;top:30px;inset-inline:0;height:12px;background:radial-gradient(circle at 11px 0,color-mix(in srgb,var(--brand) 55%,#fff) 10.5px,transparent 11px) 0 0/44px 12px repeat-x,radial-gradient(circle at 33px 0,color-mix(in srgb,var(--brand) 18%,#fff) 10.5px,transparent 11px) 0 0/44px 12px repeat-x}
+html.bq-rose .bq-sign{margin-top:-6px}
+html.bq-rose .bq-sign span{background:var(--bq-acc);color:var(--on,#fff);padding:6px 30px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%);font-size:17px}
+html.bq-rose .bq-sign::before,html.bq-rose .bq-sign::after{content:"✿";color:color-mix(in srgb,var(--brand) 60%,transparent);font-size:16px}
+html.bq-rose .grid.shelf .ph::after{height:13px;border-radius:999px;inset-inline:6px;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 8px 12px -7px color-mix(in srgb,var(--brand) 70%,transparent)}
+html.bq-rose .grid.shelf .card::before{border-radius:46% 46% 40% 40%/38% 38% 30% 30%;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,#fff 70%,var(--brand)),color-mix(in srgb,var(--brand) 10%,var(--card)) 70%)}
+html.bq-rose .grid.shelf .pr{border-radius:999px;padding:5px 16px;border-color:color-mix(in srgb,var(--brand) 35%,transparent)}html.bq-rose .grid.shelf .pr::after{display:none}
+html.bq-rose .grid.shelf .pn{font-family:"El Messiri",var(--fd)}
+/* —— glass luxe: gallery spotlights, clear glass shelves, brass edge —— */
+html.bq-glass{--bq-w1:color-mix(in srgb,#fff 55%,transparent);--bq-w2:color-mix(in srgb,var(--brand) 14%,transparent)}
+html.bq-glass .bq-sec{padding-top:10px}
+html.bq-glass .bq-sign{gap:14px}html.bq-glass .bq-sign::before,html.bq-glass .bq-sign::after{content:"";height:1px;flex:0 1 90px;background:linear-gradient(90deg,transparent,var(--bq-gold))}html.bq-glass .bq-sign::after{transform:scaleX(-1)}
+html.bq-glass .bq-sign span{letter-spacing:.02em;font-size:19px}
+html.bq-glass .grid.shelf .card::before{top:-6px;height:140px;background:conic-gradient(from 160deg at 50% -10%,transparent 0deg,color-mix(in srgb,#fff 38%,transparent) 20deg,transparent 40deg);filter:blur(2px)}
+html.bq-glass .grid.shelf .ph::after{height:9px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-top:1px solid rgba(255,255,255,.8);border-bottom:2px solid var(--bq-gold);box-shadow:0 12px 18px -10px rgba(0,0,0,.35)}
+html.bq-glass .grid.shelf .pr{background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media(min-width:600px){.grid.shelf{grid-template-columns:repeat(auto-fit,184px);justify-content:center}.grid.shelf .ph{height:176px}.grid.shelf .card::before{height:150px}}
+@media(min-width:1024px){.grid.shelf{grid-template-columns:repeat(auto-fit,204px)}.grid.shelf .ph{height:198px}.grid.shelf .card::before{height:172px}.bq-sec{margin-inline:auto;max-width:1180px}}
+@media(max-width:360px){.grid.shelf .ph{height:132px}.grid.shelf .card::before{height:110px}.grid.shelf .pn{font-size:14px}.grid.shelf .card{padding:0 6px}}
+@media(prefers-reduced-motion:reduce){.grid.shelf .ph img{transition:none}}
+@media(max-width:430px){.srch{flex-wrap:wrap}.srch #q{flex:1 1 100%;min-width:0}.vt{flex:1 1 100%;justify-content:space-between}.vt button{flex:1;min-height:42px}}
+@media(max-width:380px){header.top .wrap{gap:6px;padding-inline:10px}header.top .wrap [data-a=lang]{padding-inline:9px;font-size:12.5px}header.top h1,header.top .nm{font-size:17px}}
+.bq-pick{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.bq-g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.bq-o{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);border-radius:14px;padding:8px 8px 10px;background:var(--card);color:inherit;font:inherit;cursor:pointer;text-align:center}.bq-o small{color:var(--muted);font-size:11.5px;line-height:1.4}.bq-o.on{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 30%,transparent)}.bq-o:disabled{opacity:.45}
+.bq-mini{position:relative;display:flex;justify-content:center;gap:6px;width:100%;height:50px;border-radius:10px;padding:8px 8px 0;box-sizing:border-box;background:color-mix(in srgb,var(--brand) 7%,var(--bg));overflow:hidden}
+.bq-mini i{width:22px;height:26px;border-radius:5px;background:color-mix(in srgb,var(--brand) 35%,var(--card))}
+.bq-mini::after{content:"";position:absolute;inset-inline:6px;bottom:8px;height:6px;background:linear-gradient(color-mix(in srgb,var(--accent) 35%,#b08257),color-mix(in srgb,var(--accent) 20%,#6e4a2c))}
+.bq-mini-normal i{height:30px;border:1px solid var(--line);background:var(--card)}.bq-mini-normal::after{display:none}
+.bq-mini-classic i{border-radius:999px 999px 4px 4px;background:color-mix(in srgb,var(--card) 80%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent)}
+.bq-mini-rose{padding-top:14px}.bq-mini-rose::before{content:"";position:absolute;top:0;inset-inline:0;height:8px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--brand) 55%,#fff) 0 8px,color-mix(in srgb,var(--brand) 18%,#fff) 8px 16px)}.bq-mini-rose i{border-radius:50%;height:22px}.bq-mini-rose::after{border-radius:9px;background:color-mix(in srgb,var(--brand) 35%,#fff)}
+.bq-mini-glass{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 12%,var(--bg)),color-mix(in srgb,var(--brand) 4%,var(--bg)))}.bq-mini-glass::after{height:4px;background:rgba(255,255,255,.7);border-bottom:2px solid color-mix(in srgb,var(--accent) 70%,#b8862f)}
+</style>`);
 
 load();
 }
