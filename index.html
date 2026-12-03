@@ -677,11 +677,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.11.0";
+const APP_VER="3.11.1";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.11.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.11.1</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1832,6 +1832,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.11.1","إصلاح تحديث الخادم: التطبيق كان يحفظ رقم إصدار الخادم مرة واحدة فيبقى يطلب «التحديث» حتى بعد تحديث كود Google. الآن يفحص الخادم تلقائيًا عند فتح التطبيق وعند الرجوع إليه، ويتعرّف على التحديث وحده. زر «🔄 فحص الخادم الآن» في صفحات الميزات و«الخادم والتخزين» يشخّص السبب بدقة: الكود حُفظ ولم يُنشر (New version)، أو نُشر في نشر آخر (يعرض آخر أرقام النشر الصحيح لتطابقه)، أو المفتاح لا يطابق، أو تعذّر الوصول — مع الخطوات المناسبة. رقم الإصدار مكتوب الآن في أعلى كود الخادم لتتأكد منه في Google."],
  ["3.11.0","FamilySouq Online — المرحلة ب: كوبونات خصم بنسبة أو مبلغ ثابت مع حد أدنى وتاريخ انتهاء وعدد استخدامات (سرية لا تظهر في الكتالوج)، ونقاط ولاء يكسبها الزبون مع كل طلب ويستخدمها خصمًا. حساب الزبون برقم الهاتف ورمز سري من 4 أرقام: عناوينه وطلباته السابقة وتقييمها، واسترجاع الرمز برمز يرسله المالك عبر واتساب. التقييمات بالنجوم من المشترين فقط، تظهر بعد موافقة المالك على البطاقة وصفحة المنتج. مستويات الشركاء (برونزي، فضي، ذهبي، مميز) بشارة على صفحتهم، ورفع الوثائق (PDF أو صورة) وطلبات تحويل المستحقات من صفحة الشريك إلى «وثائق وتحويلات الشركاء». المندوب من العائلة: رابط خاص على موقع المتجر يعرض الطلبات المسندة إليه فقط، ويؤكد التسليم برمز يعطيه الزبون، ويصل التأكيد للبرنامج تلقائيًا. خصم الكوبون والنقاط يُسجَّل في فاتورة البيع وتتحمله المنصة دون المساس بحصة الشريك. يتطلب خادم الإصدار 11."],
  ["3.10.0","FamilySouq Online — المرحلة أ: هوية «فاميلي سوق أونلاين» وشعار «كل العائلة.. سوق واحد» بثيم الأسود الفاخر والذهبي والكريمي. 13 قسمًا ثابتًا (النساء، الرجال، الأطفال، المواليد، العطور، الجمال، الإكسسوارات، الأحذية، المنزل، الإلكترونيات، الهدايا، الرياضة، العروض) بأيقونات وصفحة لكل قسم. أرفف مرقّمة لكل شريك (001 للنساء، 101 للرجال…) مع إنشاء ونقل وإيقاف وحذف من «الأقسام والأرفف». سعر العرض بجانب السعر الأصلي المشطوب ونسبة الخصم، والمقاسات والألوان يختارها الزبون قبل الإضافة وتصل مع الطلب. تصفية بالسعر والمقاس واللون والشريك والعروض. المفضلة ♡. الصفحة الرئيسية: بانر العروض، عروض اليوم، شريك الأسبوع، الأكثر مبيعًا، وصل حديثًا. نموذج إضافة منتج الشريك يشمل القسم والمقاسات والألوان. خادم الإصدار 10 يحفظ المقاس واللون في سطر الطلب.  "],
  ["3.9.10","أسفل كل صفحة سطر واحد رسمي فقط: «© السنة MAJID ALRAMIMI · All rights reserved · رقم الإصدار» — بدون إطار أو زحمة كتابة، والسنة ورقم الإصدار يتحدثان تلقائيًا.  "],
@@ -1886,7 +1887,7 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 11 (Server v11)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
@@ -6209,7 +6210,39 @@ Object.assign(ACT2,{
 document.addEventListener("change",async e=>{const s=e.target;if(s&&s.dataset&&s.dataset.tier){const m=mById(s.dataset.tier);const bf=signedSet();upsert("merchants",{...m,tier:s.value});fsKeepSigs(bf);await fbPub();mkPortalSync(true);toast("تم تحديد الدرجة ✓")}});
 try{Object.assign(RC_L,{coupons:"الكوبونات",drivers:"المندوبون",mdocs:"وثائق الشركاء",mpayreq:"طلبات تحويل الأرباح"})}catch(e){}
 /* phase B needs server v11: a clear note on its pages until the server is updated */
-["s-coupon","s-reviews","s-cxacc","s-drivers","s-preqpay"].forEach(k=>{const _v=VIEWS[k];VIEWS[k]=function(){let h=_v.apply(this,arguments);const sv=+(wcfg().sv||0);if(webOn()&&sv&&sv<11){const n=`<div class="demo-note" style="border-style:solid">⚙️<span class="sp">هذه الميزة تحتاج تحديث خادم الطلبات إلى <b>الإصدار 11</b> (مرة واحدة). خادمك الآن على الإصدار <b class="num">${sv}</b>.</span><button class="btn sm" onclick="bkF().tab='server';go('bk')">تحديث الخادم</button></div>`;h=n+h}return h}});
+["s-coupon","s-reviews","s-cxacc","s-drivers","s-preqpay"].forEach(k=>{const _v=VIEWS[k];VIEWS[k]=function(){let h=_v.apply(this,arguments);const sv=+(wcfg().sv||0);if(webOn()&&sv&&sv<11){const n=`<div class="demo-note" style="border-style:solid;flex-wrap:wrap">⚙️<span class="sp" style="flex:1 1 220px">هذه الميزة تحتاج تحديث خادم الطلبات إلى <b>الإصدار 11</b> (مرة واحدة). خادمك الآن على الإصدار <b class="num">${sv}</b>.</span><button class="btn sm" data-act="srvCheckNow">🔄 فحص الآن</button><button class="btn sm" data-act="srvHow">طريقة التحديث</button></div>`;h=n+h}return h}});
+
+/* ===== server version: checked live, never trusted from an old saved value =====
+   Before: the app remembered the server version once and kept saying «needs update» even after the owner
+   updated the Google code. Now it re-checks on open, on return to the app, and on demand, with a clear diagnosis. */
+const srvDep=()=>{const m=String(wcfg().url||"").match(/\/macros\/s\/([^/]+)\/exec/);return m?m[1]:""};
+async function srvCheck(manual){
+ if(!webOn()){if(manual)toast("أكمل إعداد الكتالوج أولًا (المبيعات ← طلبات الكتالوج)");return 0}
+ const w=wcfg(),before=+(w.sv||0);S._srvChk={at:Date.now(),busy:1};if(manual)toast("جارٍ فحص الخادم…",1500);
+ let j=null,err="";try{j=await wGet({action:"ping",key:w.key})}catch(e){err=String(e&&e.message||e)}
+ S._srvChk={at:Date.now(),j,err};
+ if(j&&j.ok){const v=+j.v||1;if(S.db.settings.web)S.db.settings.web.sv=v;if(v!==before)await save();
+  if(before&&v>before)toast(`تم التعرف على تحديث الخادم ✓ — الإصدار ${v}`,4500);
+  if(v!==before&&!manual)try{render()}catch(_){}}
+ if(manual){try{render()}catch(_){}srvDiag()}
+ return j&&j.ok?+j.v||1:0}
+function srvDiag(){const c=S._srvChk||{},j=c.j,v=j&&j.ok?+j.v||1:0,dep=srvDep(),tail=dep?dep.slice(-6):"";
+ const steps=`<ol class="steps"><li>في <b dir="ltr">script.google.com</b> افتح المشروع ← تأكد أن أعلى <b dir="ltr">Code.gs</b> مكتوب فيه «الإصدار ${SRV_LATEST}» ثم <b dir="ltr">Save</b> 💾.</li><li><b dir="ltr">Deploy ← Manage deployments</b>.</li><li>اختر النشر الذي ينتهي رقمه (Deployment ID) بـ <b dir="ltr" class="num">…${esc(tail||"؟")}</b> ← ✏️ <b dir="ltr">Edit</b>.</li><li><b dir="ltr">Version ← New version</b> ← <b dir="ltr">Deploy</b>. (لا تختر New deployment — يغيّر الرابط.)</li><li>ارجع هنا واضغط «🔄 فحص الخادم الآن».</li></ol>`;
+ let h;
+ if(!j)h=`<h2>⚠️ تعذّر الوصول إلى الخادم</h2><p>تحقق من الإنترنت، ومن أن رابط الخادم في «إعدادات الكتالوج» صحيح، وأن النشر في Google مضبوط على <b dir="ltr">Who has access: Anyone</b>.</p>${c.err?`<p class="muted" dir="ltr" style="font-size:12px">${esc(c.err).slice(0,160)}</p>`:""}`;
+ else if(j.auth===false)h=`<h2>🔑 الخادم يعمل لكن المفتاح لا يطابق</h2><p>خادمك على الإصدار <b class="num">${v}</b>، لكن مفتاحه يختلف عن مفتاح التطبيق — غالبًا لُصق الكود من ملف بدون مفتاحك.</p><p>الحل: اضغط «📋 نسخ كود الخادم الجديد» من هنا (يُنسخ ومعه مفتاحك)، والصقه مكان الكود كله، ثم انشر نسخة جديدة:</p>${steps}`;
+ else if(v<SRV_LATEST)h=`<h2>⏳ الخادم ما زال يرد بالإصدار <span class="num">${v}</span></h2><p>هذا يعني أن الكود الجديد <b>حُفظ لكن لم يُنشر</b>، أو نُشر في نشر آخر غير الذي يستخدمه التطبيق. Google لا يشغّل الكود الجديد إلا بعد «New version» على نفس النشر:</p>${steps}`;
+ else h=`<h2>✅ الخادم محدَّث</h2><p>خادمك على الإصدار <b class="num">${v}</b> والمفتاح مطابق. كل الميزات تعمل.</p>`;
+ modal(`<div class="srv-diag">${h}<div class="row-end" style="flex-wrap:wrap"><span class="sp"></span>${v>=SRV_LATEST&&j&&j.auth!==false?"":`<button class="btn" data-act="lvCode">📋 نسخ كود الخادم الجديد</button><a class="btn" href="https://script.google.com/home" target="_blank" rel="noopener">فتح script.google.com</a>`}<button class="btn primary" data-act="srvCheckNow">🔄 فحص الخادم الآن</button></div></div>`)}
+Object.assign(ACT2,{srvCheckNow:()=>{closeModal();srvCheck(true)},srvHow:()=>srvDiag()});
+/* automatic checks: on open, on return to the app (after 2 min), and when a page that depends on the server is shown */
+setTimeout(()=>{if(webOn())srvCheck(false)},3500);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&webOn()&&Date.now()-((S._srvChk||{}).at||0)>120000)srvCheck(false)});
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const sv=+(wcfg().sv||0);if(webOn()&&sv&&sv<SRV_LATEST&&Date.now()-((S._srvChk||{}).at||0)>60000)setTimeout(()=>srvCheck(false),50)}catch(_){}return r}}
+/* the copy button reminds the owner of the last step */
+{const _c=ACT2.lvCode;ACT2.lvCode=function(){const r=_c.apply(this,arguments);setTimeout(()=>toast("بعد اللصق والنشر (New version) ارجع واضغط «🔄 فحص الخادم الآن»",5000),2600);return r}}
+/* a check button in the server-code panel */
+{const _p=srvCodePanel;srvCodePanel=function(v){return _p.apply(this,arguments).replace('<button class="btn" data-act="bkCodeDl">','<button class="btn" data-act="srvCheckNow">🔄 فحص الخادم الآن</button><button class="btn" data-act="bkCodeDl">')}}
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
