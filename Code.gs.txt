@@ -341,7 +341,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
-    if (p.action === "ping") return _json({ ok: true, v: 9, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "ping") return _json({ ok: true, v: 10, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -366,7 +366,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 9 });
+      return _json({ ok: true, at: Date.now(), v: 10 });
     }
     if (b.action === "hb") return _hb(b);
     if (b.action === "gc") return _gcApi(b);
@@ -401,7 +401,8 @@ function _order(o) {
       if (q < 1 || q > 100000) return;
       if (!p || p.out) { skipped.push(_clean(p ? p.name : it.id, 80)); return; }
       const piece = it.mode === "piece" && +p.piecePrice > 0;
-      items.push({ id: p.id, name: p.name, unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
+      const vv = _clean(it.v, 60);
+      items.push({ v: vv, id: p.id, name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
     });
     if (!items.length) return _json({ ok: false, error: "items", skipped: skipped });
     const sub = _r3(items.reduce(function (a, i) { return a + i.qty * i.price; }, 0));

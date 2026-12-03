@@ -677,11 +677,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.9.10";
+const APP_VER="3.10.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.9.10</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.10.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1832,6 +1832,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.10.0","FamilySouq Online — المرحلة أ: هوية «فاميلي سوق أونلاين» وشعار «كل العائلة.. سوق واحد» بثيم الأسود الفاخر والذهبي والكريمي. 13 قسمًا ثابتًا (النساء، الرجال، الأطفال، المواليد، العطور، الجمال، الإكسسوارات، الأحذية، المنزل، الإلكترونيات، الهدايا، الرياضة، العروض) بأيقونات وصفحة لكل قسم. أرفف مرقّمة لكل شريك (001 للنساء، 101 للرجال…) مع إنشاء ونقل وإيقاف وحذف من «الأقسام والأرفف». سعر العرض بجانب السعر الأصلي المشطوب ونسبة الخصم، والمقاسات والألوان يختارها الزبون قبل الإضافة وتصل مع الطلب. تصفية بالسعر والمقاس واللون والشريك والعروض. المفضلة ♡. الصفحة الرئيسية: بانر العروض، عروض اليوم، شريك الأسبوع، الأكثر مبيعًا، وصل حديثًا. نموذج إضافة منتج الشريك يشمل القسم والمقاسات والألوان. خادم الإصدار 10 يحفظ المقاس واللون في سطر الطلب.  "],
  ["3.9.10","أسفل كل صفحة سطر واحد رسمي فقط: «© السنة MAJID ALRAMIMI · All rights reserved · رقم الإصدار» — بدون إطار أو زحمة كتابة، والسنة ورقم الإصدار يتحدثان تلقائيًا.  "],
  ["3.9.9","توقيع المصمم رسمي كلاسيكي بلا إطار: «بإدارة وتصميم: م. ماجد الرميمي» و«Managed & Designed by: Eng. MAJID ALRAMIMI» وتحته «© 2026 MAJID ALRAMIMI · All rights reserved» مع رقم الإصدار، في كل الصفحات وصفحة «عن التطبيق». صفحة «تعديل وحذف السجلات»: إضافة ✏️ تعديل ⧉ نسخ 🗑 حذف لأي سجل في البرنامج (الأعضاء والشركاء والزبائن والطلبات والدفعات والشكاوى وغيرها) مع بحث وتحديد متعدد. «سلة المحذوفات»: كل ما يُحذف يُسترجع خلال 60 يومًا، ونسخة احتياطية تلقائية قبل أي حذف كبير، وتبويب «الحماية والنسخ». صفحة الانضمام: تنظيف الطلبات (المعالجة، الأقدم من 30 يومًا، المكررة، الكل)، تعديل وحذف أي طلب، ومسح تعديلات نصوص صفحة الانضمام. إصلاح تكرار الإشعارات: كل حدث يُعلن مرة واحدة فقط. رسالة «السوق العائلي» الواضحة في أعلى المتجر والمنصة وصفحة الانضمام وصفحة الشريك وأول شاشة إرشاد، تتحكم في ظهورها ونصها.  "],
  ["3.9.8","إعادة تصميم صفحة الشريك: تنقّل سفلي واضح على الهاتف وجانبي على الآيباد والكمبيوتر، تحية وبطاقة «الخطوة التالية» تقترح أهم ما يفعله الشريك الآن، زر ⓘ يشرح كل بطاقة وكل قسم برسم كرتوني، وشرح مباشر عند كتابة السعر لما يصله بعد العمولة. «مستشار الشريك»: ماذا أفعل الآن، اسألني (يفهم الأسئلة بالعامية)، وتعلّم بدروس مصوّرة. دليل مصوّر من 5 شاشات أول مرة ثم جولة تعريفية تسلّط الضوء على كل جزء. 6 ثيمات احترافية (زمردي تجاري، كحلي محاسبي، بوتيك وردي، لافندر، رملي، ليلي) وتكبير الخط. شاشات إرشاد مصوّرة للزبون «كيف تطلب» ولمن يريد الانضمام «خطوات الانضمام» تظهر مرة واحدة وتبقى في القائمة ☰ (تتحكم فيها أنت). زر ✕ للإغلاق في كل نافذة منبثقة في التطبيق والمتجر. توقيع المصمم بالإنجليزية بشكل راقٍ في كل صفحات التطبيق والمتجر والمنصة وصفحة الشريك والروابط المختصرة، مع بيانات المؤلف وحقوق النشر داخل الملفات.  "],
@@ -2226,7 +2227,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
-    if (p.action === "ping") return _json({ ok: true, v: 9, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "ping") return _json({ ok: true, v: 10, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -2251,7 +2252,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 9 });
+      return _json({ ok: true, at: Date.now(), v: 10 });
     }
     if (b.action === "hb") return _hb(b);
     if (b.action === "gc") return _gcApi(b);
@@ -2286,7 +2287,8 @@ function _order(o) {
       if (q < 1 || q > 100000) return;
       if (!p || p.out) { skipped.push(_clean(p ? p.name : it.id, 80)); return; }
       const piece = it.mode === "piece" && +p.piecePrice > 0;
-      items.push({ id: p.id, name: p.name, unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
+      const vv = _clean(it.v, 60);
+      items.push({ v: vv, id: p.id, name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
     });
     if (!items.length) return _json({ ok: false, error: "items", skipped: skipped });
     const sub = _r3(items.reduce(function (a, i) { return a + i.qty * i.price; }, 0));
@@ -5458,7 +5460,7 @@ VIEWS.bk=()=>{const f=bkF();const tab=f.tab;const tabs=[["ov","نظرة عامة
  return head};
 async function bkSnapsFill(){const box=$("#bk_sl");if(!box)return;const l=await snapList();box.innerHTML=l.length?l.map(x=>`<div class="item" style="cursor:default"><span class="ico">🕘</span><span class="main"><span class="t">${new Date(x.at).toLocaleString("ar-OM")}</span><div class="s">${x.n} منتج · ${x.s} بيع · ${fmtB(x.sz)}</div></span><span class="mini"><div class="row-end" style="flex-wrap:nowrap"><button class="btn sm" data-act="snapRestore" data-k="${x.k}">استرجاع</button><button class="btn sm ghost" data-act="bkSnapDl" data-k="${x.k}">تنزيل</button></div></span></div>`).join(""):`<div class="empty">لا توجد نسخ بعد.</div>`}
 async function bkSrvFill(force){const box=$("#bk_srv");if(!box||!webOn())return;const j=await bkUsage(force);if(!$("#bk_srv"))return;
- if(!j||j.err){box.innerHTML=`<h2>🗄️ خادم الطلبات والمنصة</h2>${j&&j.err==="auth"?`<div class="empty">مفتاح الخادم غير صحيح.</div>`:srvUpdHTML("تحديث الخادم إلى الإصدار 9 ينقل صفحات الشركاء إلى ملفات Google Drive (آلاف الشركاء بدل 50–100)، ويضيف التنظيف التلقائي ومؤشر الاستهلاك هذا.")}`;return}
+ if(!j||j.err){box.innerHTML=`<h2>🗄️ خادم الطلبات والمنصة</h2>${j&&j.err==="auth"?`<div class="empty">مفتاح الخادم غير صحيح.</div>`:srvUpdHTML("تحديث الخادم إلى الإصدار 10 ينقل صفحات الشركاء إلى ملفات Google Drive (آلاف الشركاء بدل 50–100)، ويضيف التنظيف التلقائي ومؤشر الاستهلاك هذا.")}`;return}
  const c=j.cnt;box.innerHTML=`<h2>🗄️ خادم الطلبات والمنصة <span class="pill ok">الإصدار ${j.v}</span></h2>
  ${meter("مساحة إعدادات الخادم",j.bytes,j.limit,fmtB)}${meter("إيميلات الإشعار المرسلة اليوم (حد Gmail المجاني 100)",j.mail<0?0:Math.max(0,100-j.mail),100,v=>String(v),90)}${meter("خلايا جدول الطلبات",j.cells,j.cellLimit,v=>v.toLocaleString("en"))}
  <div class="grid g4" style="margin-top:10px"><div class="stat"><span class="lbl">صفحات الشركاء (ملفات Drive)</span><span class="val num">${c.partners}</span></div><div class="stat"><span class="lbl">الطلبات المحفوظة</span><span class="val num">${j.orders.toLocaleString("en")}</span></div><div class="stat"><span class="lbl">متابعات الشكاوى</span><span class="val num">${c.complaints}</span></div><div class="stat"><span class="lbl">جلسات الدفع</span><span class="val num">${c.payments}</span></div></div>
@@ -5477,7 +5479,7 @@ Object.assign(ACT2,{bkTab:ds=>{bkF().tab=ds.v;if(S.view!=="bk")go("bk");else ren
  bkXl:()=>{const g=[...document.querySelectorAll(".bkxl:checked")].map(x=>x.value);if(!g.length)return toast("اختر قسمًا");bkExcel(g,$("#bkxl_co").value)},
  bkCustGo:async()=>{const l=S._bkCust||[];l.forEach(c=>upsert("customers",c));await save();closeModal();render();toast(`تم استيراد ${l.length} زبون ✓`);S.local.bkLog=[{at:Date.now(),k:"excel",co:"استيراد زبائن "+l.length},...(S.local.bkLog||[])].slice(0,40);saveLocal()},
  bkLogCsv:()=>{const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const R=[["الوقت","الجهاز","العملية","القسم","السجل"],...(S.db.log||[]).slice().reverse().map(x=>[new Date(x.at).toLocaleString("en-GB"),x.dev,x.act,LBL[x.coll]||x.coll,x.name])];bkDL(`سجل-العمليات-${today()}.csv`,new Blob(["﻿"+R.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}))},
- bkGc:async()=>{toast("جارٍ التنظيف…");try{const j=await wPost({action:"gc",key:wcfg().key,force:true});if(!j.ok)throw j.error;toast(`تم ✓ — حُذف ${j.removed} عنصر قديم، ونُقل ${j.migrated} إلى Drive`,5000);mkPortalSync(true);bkSrvFill(true)}catch(e){toast("تعذر التنظيف — حدّث الخادم إلى الإصدار 9",5000)}},
+ bkGc:async()=>{toast("جارٍ التنظيف…");try{const j=await wPost({action:"gc",key:wcfg().key,force:true});if(!j.ok)throw j.error;toast(`تم ✓ — حُذف ${j.removed} عنصر قديم، ونُقل ${j.migrated} إلى Drive`,5000);mkPortalSync(true);bkSrvFill(true)}catch(e){toast("تعذر التنظيف — حدّث الخادم إلى الإصدار 10",5000)}},
  bkSrvR:()=>bkSrvFill(true)});
 /* entry points: settings, admin "more", data check */
 {const _p=VIEWS.prefs;VIEWS.prefs=function(){return _p.apply(this,arguments).replace('<section class="panel"><h2>النسخ الاحتياطي</h2>',`<section class="panel"><h2>النسخ الاحتياطي</h2><button class="webcard" data-go="bk" style="margin-bottom:10px"><span class="ico">${BKI}</span><span class="main"><b>إدارة البيانات والنسخ</b><span>نسخ مشفّرة، استعادة بمعاينة، Excel، مزامنة محكمة، ومساحة الخادم</span></span><span class="go">فتح ←</span></button>`)}}
@@ -5489,14 +5491,14 @@ document.head.insertAdjacentHTML("beforeend",`<style>.bk-tabs .chip{font-weight:
 .bk-modes{display:flex;flex-direction:column;gap:8px}.bk-m{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.bk-m:has(input:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,transparent)}.bk-m input{margin-top:3px;width:18px;height:18px;flex:0 0 auto}.bk-m span{display:flex;flex-direction:column}.bk-m small{color:var(--muted);font-size:12.5px}
 .bk-drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--line);border-radius:16px;padding:28px 12px;cursor:pointer;text-align:center;margin-bottom:10px}.bk-drop.on,.bk-drop:hover{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 5%,transparent)}.bk-drop span{color:var(--muted);font-size:13px}
 .bk-mt{margin:8px 0}.bk-mt span{font-size:13px}.bk-bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.bk-bar i{display:block;height:100%;border-radius:9px}.bk-bar i.ok{background:var(--ok)}.bk-bar i.warn{background:var(--warn)}.bk-bar i.bad{background:var(--bad)}.bk-w.bad{color:var(--bad)}</style>`);
-{const _v=VIEWS["s-mk"];VIEWS["s-mk"]=function(){const h=_v.apply(this,arguments);const sv=+(wcfg().sv||0);if(!webOn()||sv<5||sv>=9||S.view!=="s-pov")return h;const i=h.indexOf('<div class="chips mk-tabs">');const up=`<section class="panel mk-up">${srvUpdHTML("تحديث الخادم إلى الإصدار 9 (مرة واحدة): يرفع سعة المنصة من 50–100 شريك إلى آلاف الشركاء، وينظّف البيانات القديمة تلقائيًا.")}<div class="row-end"><button class="btn" data-act="mcRetry2">${I.refresh} فحص</button><button class="btn primary" data-act="lvCode">نسخ كود الخادم الجديد</button></div></section>`;return i>0?h.slice(0,i)+up+h.slice(i):up+h}}
-{const _v=VIEWS.bk;VIEWS.bk=function(){let h=_v.apply(this,arguments);const sv=+(wcfg().sv||0);if(bkF().tab==="ov"&&webOn()&&sv&&sv<9)h=h.replace('<div class="grid g4">',`<div class="demo-note bk-w" style="border-style:solid">⚠️<span class="sp">خادم الطلبات بالإصدار ${sv} — حدّثه إلى الإصدار 9 لرفع سعة المنصة (الخطوات في «الخادم والتخزين»).</span><button class="btn sm" data-act="bkTab" data-v="server">عرض</button></div><div class="grid g4">`);return h}}
+{const _v=VIEWS["s-mk"];VIEWS["s-mk"]=function(){const h=_v.apply(this,arguments);const sv=+(wcfg().sv||0);if(!webOn()||sv<5||sv>=10||S.view!=="s-pov")return h;const i=h.indexOf('<div class="chips mk-tabs">');const up=`<section class="panel mk-up">${srvUpdHTML("تحديث الخادم إلى الإصدار 10 (مرة واحدة): يرفع سعة المنصة من 50–100 شريك إلى آلاف الشركاء، وينظّف البيانات القديمة تلقائيًا.")}<div class="row-end"><button class="btn" data-act="mcRetry2">${I.refresh} فحص</button><button class="btn primary" data-act="lvCode">نسخ كود الخادم الجديد</button></div></section>`;return i>0?h.slice(0,i)+up+h.slice(i):up+h}}
+{const _v=VIEWS.bk;VIEWS.bk=function(){let h=_v.apply(this,arguments);const sv=+(wcfg().sv||0);if(bkF().tab==="ov"&&webOn()&&sv&&sv<10)h=h.replace('<div class="grid g4">',`<div class="demo-note bk-w" style="border-style:solid">⚠️<span class="sp">خادم الطلبات بالإصدار ${sv} — حدّثه إلى الإصدار 10 لرفع سعة المنصة (الخطوات في «الخادم والتخزين»).</span><button class="btn sm" data-act="bkTab" data-v="server">عرض</button></div><div class="grid g4">`);return h}}
 /* data hygiene: every sale/return/purchase line keeps its product name (reports never show «undefined») */
 const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.name){const p=prodById(i.productId||i.id);i.name=p?p.name:"منتج محذوف"}});return r};
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=9;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=10;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -5888,6 +5890,89 @@ Object.assign(ACT2,{preqClean:()=>preqClean(),preqEdit:()=>{closeModal();RC.c="p
 document.head.insertAdjacentHTML("beforeend",`<style>
 .rc-tabs{display:flex;gap:4px;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:4px;border-radius:14px;margin-bottom:12px;flex-wrap:wrap}.rc-tabs button{flex:1 1 auto;border:0;background:none;border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;min-height:40px}.rc-tabs button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}.rc-tabs em{font-style:normal;background:var(--bad,#c0392b);color:#fff;border-radius:999px;padding:0 7px;font-size:11.5px}
 .rc-addb{flex:0 0 auto}
+</style>`);
+
+/* ===== FamilySouq Online — phase A: identity, 13 departments, numbered shelves, offer price, sizes & colours, storefront rows ===== */
+const FS_DEPTS=[["women","النساء","Women",1],["men","الرجال","Men",101],["kids","الأطفال","Kids",201],["baby","المواليد","Baby",301],["perfume","العطور والبخور","Perfumes",401],["beauty","الجمال والعناية","Beauty",501],["acc","الحقائب والإكسسوارات","Accessories",601],["shoes","الأحذية","Shoes",701],["home","المنزل والمطبخ","Home & Kitchen",801],["elec","الإلكترونيات","Electronics",901],["gifts","الهدايا والمناسبات","Gifts",1001],["sports","الرياضة والترفيه","Sports",1101]];
+const FS_DN=k=>(FS_DEPTS.find(d=>d[0]===k)||[,"—"])[1];
+if(typeof THEMES==="object"&&!THEMES.fsq)THEMES.fsq={n:"FamilySouq",d:"أسود فاخر وذهبي على كريمي",
+ L:{bg:"#F5EFE5",surface:"#FFFFFF",s2:"#EFE6D6",ink:"#171717",muted:"#6B6255",line:"#E3D8C5",brand:"#171717",bi:"#FFFFFF",accent:"#B58B43",b2:"#8C6A2E",a2:"#B58B43"},
+ D:{bg:"#121110",surface:"#1C1A17",s2:"#25221D",ink:"#F5EFE5",muted:"#B9AE9C",line:"#2F2B24",brand:"#B58B43",bi:"#171717",accent:"#D4AE68",b2:"#D4AE68",b2i:"#171717",a2:"#D4AE68"}};
+if(!COLL.includes("shelves"))COLL.push("shelves");
+const shelvesL=()=>S.db.shelves||(S.db.shelves=[]);
+const fsCfg=()=>({nameAr:"فاميلي سوق أونلاين",name:"FamilySouq Online",slogan:"كل العائلة.. سوق واحد",sloganEn:"One Family – One Marketplace",rows:{offers:true,best:true,newest:true},banner:{on:false,t:"",s:"",to:"offers",img:""},pow:"auto",...(S.db.settings.fsq||{})});
+const shNo=n=>String(n).padStart(3,"0");
+function shelfNext(dept){const d=FS_DEPTS.find(x=>x[0]===dept)||FS_DEPTS[0];const used=new Set(shelvesL().map(s=>+s.no));for(let n=d[3];n<d[3]+99;n++)if(!used.has(n))return n;return d[3]+99}
+const shelfOf=mid=>shelvesL().find(s=>s.mid===mid&&s.active!==false)||shelvesL().find(s=>s.mid===mid);
+/* product extras: department, offer price, sizes, colours */
+const fsList=v=>String(v||"").split(/[,،\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,20);
+function fsProd(x,p){if(!p)return x;const inf=p.info||{};const dept=p.dept||inf.dept||((shelfOf(p.merchantId)||{}).dept)||"";if(dept)x.dept=dept;
+ const off=+p.offer||0;if(off>0&&off<+x.price){x.was=+x.price;x.price=off}
+ const sz=fsList(p.sizes||inf.sizes),cl=fsList(p.colors||inf.colors);if(sz.length)x.sizes=sz;if(cl.length)x.colors=cl;
+ const cr=p.created||p.addedAt;if(cr&&Date.now()-new Date(cr).getTime()<21*864e5)x.isNew=1;return x}
+{const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);(c.products||[]).forEach(x=>fsProd(x,prodById(x.id)));return c}}
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);const f=fsCfg();(c.products||[]).forEach(x=>fsProd(x,prodById(x.id)));
+ const live=new Set((c.stores||[]).map(s=>s.id));c.shelves=shelvesL().filter(s=>s.active!==false&&live.has(s.mid)).map(s=>({no:shNo(s.no),dept:s.dept,mid:s.mid}));
+ (c.stores||[]).forEach(s=>{const sh=c.shelves.find(x=>x.mid===s.id);if(sh){s.shelf=sh.no;s.dept=sh.dept}});
+ let pow=f.pow;if(pow==="auto"){const by={};(c.products||[]).forEach(p=>{if(p.m)by[p.m]=(by[p.m]||0)+(+p.pop||0)});pow=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||""}
+ c.fsq={name:f.name,nameAr:f.nameAr,slogan:f.slogan,sloganEn:f.sloganEn,rows:f.rows,banner:f.banner&&f.banner.on?{t:f.banner.t,s:f.banner.s,to:f.banner.to,img:f.banner.img||""}:null,pow:live.has(pow)?pow:""};return c}}
+{const _ws=webSig;webSig=function(){return _ws.apply(this,arguments)+"|"+JSON.stringify([S.db.settings.fsq||{},shelvesL().map(s=>[s.no,s.dept,s.mid,s.active]),S.db.products.filter(p=>p.offer||p.sizes||p.colors||p.dept).map(p=>[p.id,p.offer,p.sizes,p.colors,p.dept])])}}
+/* product form: department, offer price, sizes and colours */
+{const _fp=formProd;formProd=function(p){const r=_fp.apply(this,arguments);try{p=p||{};const re=document.querySelector("#frm .row-end");if(re&&!document.getElementById("f_dept")){
+ re.insertAdjacentHTML("beforebegin",`<fieldset class="fs-x"><legend>FamilySouq — العرض في المنصة</legend>
+ <label class="fld"><span>القسم في المنصة</span><select id="f_dept"><option value="">— حسب رف الشريك —</option>${FS_DEPTS.map(d=>`<option value="${d[0]}"${p.dept===d[0]?" selected":""}>${d[1]}</option>`).join("")}</select></label>
+ <label class="fld"><span>سعر العرض (اختياري — أقل من سعر البيع)</span><input id="f_offer" type="number" step="0.001" inputmode="decimal" value="${p.offer?esc(p.offer):""}"></label>
+ <label class="fld"><span>المقاسات (افصل بفاصلة)</span><input id="f_sizes" placeholder="S, M, L, XL" value="${esc(p.sizes||"")}"></label>
+ <label class="fld"><span>الألوان (افصل بفاصلة)</span><input id="f_colors" placeholder="أسود، أبيض، بيج" value="${esc(p.colors||"")}"></label></fieldset>`);
+ const o=S.form.onSave;S.form.onSave=async v=>{v.dept=$("#f_dept").value;const off=r3(+$("#f_offer").value||0);v.offer=off>0?off:0;v.sizes=fsList($("#f_sizes").value).join(", ");v.colors=fsList($("#f_colors").value).join(", ");if(!p.id)v.created=v.created||today();
+  if(v.offer&&+v.price&&v.offer>=+v.price)return toast("سعر العرض يجب أن يكون أقل من سعر البيع");return o(v)}}}catch(e){console.warn(e)}return r}}
+/* views: storefront identity + shelves & departments */
+const FSI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18M3 15h18M5 4v16M19 4v16"/></svg>';
+const FSI2='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 12 4l8 6v10H4z"/><path d="M9 20v-6h6v6"/></svg>';
+PRAIL.splice(2,0,["s-front","واجهة FamilySouq",FSI2],["s-shelf","الأقسام والأرفف",FSI]);SRAIL.push(PRAIL[2],PRAIL[3]);PSET.add("s-front");PSET.add("s-shelf");try{SB_P[0][1].unshift("s-front","s-shelf")}catch(e){}
+VIEWS["s-front"]=function(){const f=fsCfg(),pf=pfCfg();const ms=(S.db.merchants||[]).filter(m=>!m.archived&&m.active!==false);const isFs=(pf.theme&&pf.theme.id)==="fsq"&&pf.name===f.name;
+ return`<div class="page-h"><div><h1>واجهة FamilySouq</h1><div class="sub">الهوية، بانر العروض، شريك الأسبوع، وصفوف الصفحة الرئيسية للمنصة</div></div></div>
+ <section class="panel fs-hero"><div class="fs-brand"><div class="fs-mark">FS</div><div><b>${esc(f.name)}</b><span>${esc(f.nameAr)}</span><em>${esc(f.slogan)} · ${esc(f.sloganEn)}</em></div></div>
+ <div class="fs-pal">${[["#171717","أسود فاخر"],["#B58B43","ذهبي"],["#F5EFE5","كريمي"],["#FFFFFF","أبيض"]].map(([c,n])=>`<span><i style="background:${c}"></i>${n} <code dir="ltr">${c}</code></span>`).join("")}</div>
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${isFs?`<span class="pill ok">الهوية مطبّقة على المنصة ✓</span>`:`<button class="btn primary" data-act="fsApply">تطبيق هوية FamilySouq على المنصة</button>`}<button class="btn" data-act="fsName">✏️ الاسم والشعار</button></div></section>
+ <section class="panel"><div class="row"><h3 style="margin:0;flex:1">🏷️ بانر العروض</h3><button class="btn sm${f.banner.on?" primary":""}" data-act="fsBanTg">${f.banner.on?"ظاهر":"مخفي"}</button><button class="btn sm" data-act="fsBan">✏️ تعديل</button></div>
+ ${f.banner.on||f.banner.t?`<div class="fs-ban-p"${f.banner.img?` style="background-image:url(${f.banner.img})"`:""}><b>${esc(f.banner.t||"عنوان البانر")}</b><span>${esc(f.banner.s||"")}</span></div>`:`<p class="muted" style="font-size:13px">بانر أعلى الصفحة الرئيسية للمنصة: عنوان وجملة وصورة، ويأخذ الزبون إلى العروض أو قسم تختاره.</p>`}</section>
+ <section class="panel"><h3 style="margin-top:0">⭐ شريك الأسبوع</h3><div class="row" style="gap:8px;flex-wrap:wrap"><select id="fsPow" style="flex:1;min-width:200px"><option value="auto"${f.pow==="auto"?" selected":""}>تلقائي — الأكثر مبيعًا</option><option value=""${!f.pow?" selected":""}>بدون</option>${ms.map(m=>`<option value="${m.id}"${f.pow===m.id?" selected":""}>${esc(mkName(m))}</option>`).join("")}</select></div></section>
+ <section class="panel"><h3 style="margin-top:0">صفوف الصفحة الرئيسية</h3><div class="list">${[["offers","🔥 عروض اليوم","المنتجات التي لها سعر عرض"],["best","🏆 الأكثر مبيعًا","حسب المبيعات الفعلية"],["newest","✨ وصل حديثًا","المنتجات المضافة خلال 21 يومًا"]].map(([k,t,d])=>`<div class="item"><span class="main"><span class="t">${t}</span><div class="s">${d}</div></span><button class="btn sm${f.rows[k]!==false?" primary":""}" data-act="fsRow" data-v="${k}">${f.rows[k]!==false?"ظاهر":"مخفي"}</button></div>`).join("")}</div></section>`};
+VIEWS["s-shelf"]=function(){const L=shelvesL();const ms=(S.db.merchants||[]).filter(m=>!m.archived);const noShelf=ms.filter(m=>m.active!==false&&!L.some(s=>s.mid===m.id));
+ const cnt=d=>S.db.products.filter(p=>p.active!==false&&(p.dept===d||(!p.dept&&(shelfOf(p.merchantId)||{}).dept===d))).length;
+ return`<div class="page-h"><div><h1>الأقسام والأرفف</h1><div class="sub">لكل شريك رف برقم فريد داخل قسم — أنشئ الأرفف وانقلها وأوقفها أو احذفها</div></div></div>
+ <section class="panel"><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="shAdd">➕ رف جديد</button>${noShelf.length?`<button class="btn" data-act="shAuto">إنشاء رف لكل شريك بلا رف (${noShelf.length})</button>`:""}<span class="sp"></span><span class="muted">${L.length} رف · ${L.filter(s=>s.active!==false).length} نشط</span></div></section>
+ ${FS_DEPTS.map(d=>{const sh=L.filter(s=>s.dept===d[0]).sort((a,b)=>a.no-b.no);return`<section class="panel fs-dep"><div class="row"><h3 style="margin:0;flex:1">${d[1]} <span class="muted" style="font-weight:400;font-size:13px">${d[2]} · الأرفف من ${shNo(d[3])} · ${cnt(d[0])} منتج</span></h3><button class="btn sm" data-act="shAdd" data-v="${d[0]}">＋ رف</button></div>
+  ${sh.length?`<div class="list">${sh.map(s=>{const m=mById(s.mid);return`<div class="item fs-sh${s.active===false?" off":""}"><span class="fs-no">${shNo(s.no)}</span><span class="main"><span class="t">${esc(m?mkName(m):"— شريك محذوف —")}</span><div class="s">${s.active===false?"متوقف":"نشط"}${m&&m.active===false?" · الشريك موقوف":""}</div></span><button class="btn sm" data-act="shEdit" data-id="${s.id}">✏️ تعديل/نقل</button><button class="btn sm" data-act="shTg" data-id="${s.id}">${s.active===false?"تفعيل":"إيقاف"}</button><button class="btn sm danger" data-act="shDel" data-id="${s.id}">🗑</button></div>`}).join("")}</div>`:`<p class="muted" style="margin:6px 0 0;font-size:13px">لا أرفف في هذا القسم بعد.</p>`}</section>`}).join("")}`};
+/* renaming the platform is cosmetic: partners keep their signature */
+function fsKeepSigs(bf){(S.db.merchants||[]).forEach(m=>{if(bf.has(m.id)&&!mkSigned(m))upsert("merchants",{...m,accepted:{...m.accepted,ver:mkVer(m),auto:true,autoAt:now()}})})}
+async function fsPub(){await save();try{if(pfCfg().publishedAt)await pfPublish(true)}catch(e){}render()}
+function shelfForm(s,dept){s=s||{};const ms=(S.db.merchants||[]).filter(m=>!m.archived);const d0=s.dept||dept||"women";
+ openForm({title:s.id?"تعديل الرف "+shNo(s.no):"رف جديد",fields:[{k:"mid",label:"الشريك",type:"select",options:ms.map(m=>[m.id,mkName(m)]),val:s.mid||""},{k:"dept",label:"القسم",type:"select",options:FS_DEPTS.map(d=>[d[0],d[1]]),val:d0},{k:"no",label:"رقم الرف (اتركه فارغًا ليُحدد تلقائيًا)",type:"number",val:s.no||""}],
+  onSave:async v=>{if(!v.mid)return toast("اختر الشريك");let no=+v.no||0;const moved=s.id&&v.dept!==s.dept;if(!no||(moved&&+v.no===+s.no))no=shelfNext(v.dept);if(shelvesL().some(x=>+x.no===no&&x.id!==s.id))return toast("رقم الرف "+shNo(no)+" مستخدم — اختر رقمًا آخر");
+   upsert("shelves",{active:true,...s,id:s.id||uid(),mid:v.mid,dept:v.dept,no});closeModal();await fsPub();toast((s.id?"تم حفظ الرف ":"تم إنشاء الرف ")+shNo(no)+" ✓")}})}
+Object.assign(ACT2,{
+ fsApply:async()=>{const bf=signedSet();const f=fsCfg();const pf=pfCfg();S.db.settings.fsq={...f};S.db.settings.pf={...pf,name:f.name,theme:{...(pf.theme||{}),id:"fsq"}};fsKeepSigs(bf);await fsPub();toast("طُبّقت هوية FamilySouq Online على المنصة ✓",4000)},
+ fsName:()=>{const f=fsCfg();openForm({title:"الاسم والشعار",fields:[{k:"name",label:"الاسم (إنجليزي)",val:f.name},{k:"nameAr",label:"الاسم (عربي)",val:f.nameAr},{k:"slogan",label:"الشعار (عربي)",val:f.slogan},{k:"sloganEn",label:"الشعار (إنجليزي)",val:f.sloganEn}],onSave:async v=>{const bf=signedSet();S.db.settings.fsq={...f,...v};const pf=pfCfg();if(pf.name===f.name)S.db.settings.pf={...pf,name:v.name};fsKeepSigs(bf);closeModal();await fsPub();toast("تم الحفظ ✓")}})},
+ fsBanTg:async()=>{const f=fsCfg();S.db.settings.fsq={...f,banner:{...f.banner,on:!f.banner.on}};await fsPub()},
+ fsBan:()=>{const f=fsCfg(),b=f.banner;openForm({title:"بانر العروض",fields:[{k:"t",label:"العنوان",val:b.t||"عروض نهاية الأسبوع"},{k:"s",label:"جملة قصيرة",val:b.s||"خصومات من رفوف العائلة"},{k:"to",label:"عند الضغط يذهب إلى",type:"select",options:[["offers","العروض"],...FS_DEPTS.map(d=>[d[0],"قسم "+d[1]])],val:b.to||"offers"},{k:"img",label:"صورة البانر (اختياري)",type:"files"}],
+  onSave:async v=>{let img=b.img||"";const im=(S.pending||[]).find(x=>x.type.startsWith("image/"));if(im){const[m]=await storeFiles([im]);img=await imgData(m.id,1200,.8)}S.db.settings.fsq={...f,banner:{...b,on:true,t:v.t,s:v.s,to:v.to,img}};closeModal();await fsPub();toast("تم حفظ البانر ✓")}})},
+ fsRow:async ds=>{const f=fsCfg();S.db.settings.fsq={...f,rows:{...f.rows,[ds.v]:f.rows[ds.v]===false}};await fsPub()},
+ shAdd:ds=>shelfForm(null,ds.v),shEdit:ds=>shelfForm(shelvesL().find(s=>s.id===ds.id)),
+ shTg:async ds=>{const s=shelvesL().find(x=>x.id===ds.id);upsert("shelves",{...s,active:s.active===false});await fsPub()},
+ shDel:ds=>{const s=shelvesL().find(x=>x.id===ds.id);ask(`حذف الرف ${shNo(s.no)}؟ منتجات الشريك لا تُحذف، ويُنقل الرف إلى سلة المحذوفات.`,async()=>{try{closeModal()}catch(e){}remove("shelves",s.id);await fsPub();toast("تم حذف الرف")},"حذف الرف")},
+ shAuto:async()=>{const ms=(S.db.merchants||[]).filter(m=>!m.archived&&m.active!==false&&!shelvesL().some(s=>s.mid===m.id));ms.forEach(m=>{const dept=FS_DEPTS.some(d=>d[0]===m.dept)?m.dept:"women";upsert("shelves",{id:uid(),mid:m.id,dept,no:shelfNext(dept),active:true})});await fsPub();toast(`أُنشئ ${ms.length} رف — انقل كل رف لقسمه الصحيح من «تعديل/نقل»`,5000)}});
+document.addEventListener("change",async e=>{if(e.target&&e.target.id==="fsPow"){S.db.settings.fsq={...fsCfg(),pow:e.target.value};await fsPub();toast("تم تحديد شريك الأسبوع ✓")}});
+try{RC_L.shelves="الأرفف"}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.fs-x{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}.fs-x legend{font-weight:700;font-size:13px;padding:0 6px;color:var(--accent)}.fs-x .fld{display:flex;flex-direction:column;gap:4px}.fs-x .fld span{font-size:12.5px;color:var(--muted)}
+.fs-hero{background:linear-gradient(135deg,#171717,#2a2621);color:#F5EFE5;border:0}.fs-hero .btn:not(.primary){background:#F5EFE5;color:#171717;border-color:#F5EFE5}.fs-hero .btn.primary{background:#B58B43;color:#171717;border-color:#B58B43}.fs-hero .muted{color:#cfc4b2}
+.fs-brand{display:flex;align-items:center;gap:14px}.fs-mark{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font:700 20px/1 Georgia,serif;letter-spacing:.04em;color:#171717;background:linear-gradient(135deg,#D4AE68,#B58B43)}
+.fs-brand b{display:block;font:600 22px/1.2 Georgia,serif;letter-spacing:.03em;color:#F5EFE5}.fs-brand span{display:block;font-size:14px;color:#E9DFC9}.fs-brand em{display:block;font-style:normal;font-size:13px;color:#D4AE68;margin-top:2px}
+.fs-pal{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12.5px;color:#E9DFC9}.fs-pal i{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-inline-end:6px;border:1px solid rgba(255,255,255,.3)}.fs-pal code{opacity:.7}
+.fs-ban-p{margin-top:10px;border-radius:16px;padding:22px 18px;background:#171717 center/cover;color:#F5EFE5;display:flex;flex-direction:column;gap:4px;box-shadow:inset 0 0 0 999px rgba(0,0,0,.35)}.fs-ban-p b{font-size:20px;color:#fff}.fs-ban-p span{color:#E9DFC9}
+.fs-sh{gap:10px;flex-wrap:wrap}.fs-sh.off{opacity:.55}.fs-no{font:700 15px/1 Georgia,serif;letter-spacing:.04em;min-width:52px;text-align:center;padding:8px 6px;border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
 </style>`);
 
 /* ========== events ========== */

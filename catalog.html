@@ -151,7 +151,7 @@ async function send(){readMe();const tt=totals();const msg=$("#msg");msg.innerHT
  if(!S.me.name||S.me.phone.replace(/\D/g,"").length<7){msg.innerHTML=`<div class="err">${t("req")}</div>`;return}
  if((S.cat.areas||[]).length&&!S.me.area){msg.innerHTML=`<div class="err">${t("reqArea")}</div>`;return}
  saveMe();const b=$("[data-a=send]");b.disabled=true;b.textContent=t("sending");const sig=JSON.stringify([S.cart,S.me]);let pend=store.get("pend",null);if(!pend||pend.sig!==sig){pend={sig,cid:Date.now().toString(36)+Math.random().toString(36).slice(2,10)};store.set("pend",pend)}
- const order={shop:S.me.shop,name:S.me.name,phone:S.me.phone,area:S.me.area||"",address:S.me.address,notes:S.me.notes,pay:S.me.pay||(S.cat.pay||["cash"])[0],lang:S.lang,cid:pend.cid,items:tt.l.map(x=>({id:x.id,mode:x.mode,qty:x.qty}))};
+ const order={shop:S.me.shop,name:S.me.name,phone:S.me.phone,area:S.me.area||"",address:S.me.address,notes:S.me.notes,pay:S.me.pay||(S.cat.pay||["cash"])[0],lang:S.lang,cid:pend.cid,items:tt.l.map(x=>({id:x.id,mode:x.mode,qty:x.qty,v:x.v||""}))};if(tt.l.some(x=>x.v))order.notes=((order.notes||"")+"\n"+tt.l.filter(x=>x.v).map(x=>pname(x.p)+": "+x.v+" ×"+x.qty).join(" | ")).trim();
  const local={...order,items:tt.l.map(x=>({name:pname(x.p),unit:x.unit,qty:x.qty,price:x.price})),subtotal:tt.sub,fee:tt.fee,total:tt.total};
  try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"order",order:{...order,biz:BZ||(S.cat&&S.cat.biz)||"",ful:S.ful||""}})});const j=await r.json();S._ordRes=j;
   if(!j.ok){if(j.error==="items"){store.set("pend",null);await load(true);openCart();const m=$("#msg");if(m)m.innerHTML=`<div class="err">${t("allOut")}</div>`;else sheet(`<p class="center">${t("allOut")}</p><button class="btn sec" data-a="close">OK</button>`);return}const e=j.error==="min"?t("minErr"):j.error==="area"?t("areaErr"):j.error==="contact"?t("req"):t("fail");b.disabled=false;b.innerHTML=`${t("send")} · ${money(tt.total)}`;msg.innerHTML=`<div class="err">${e}</div>`;return}
@@ -481,7 +481,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.9.10";
+const CAT_VER="3.10.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -1216,6 +1216,136 @@ html.ux-lock .pt-fab,html.ux-lock .ptn-bot{visibility:hidden}
 if(Q.get("m"))ptApply();
 /* on the partner page there is no catalog: closing a sheet must not try to redraw the store */
 {const _dg=draw;draw=function(){if(Q.get("m")&&!S.cat)return;return _dg.apply(this,arguments)}}
+
+/* ===== FamilySouq storefront: departments, numbered shelves, offers, sizes & colours, filters, favourites, home rows ===== */
+const FSD=[["women","النساء","Women",'<path d="M9 3h6l-1 4 3 3-2 11H9L7 10l3-3z"/>'],["men","الرجال","Men",'<path d="M8 3 5 5l1 5 2-1v12h8V9l2 1 1-5-3-2-2 2h-2z"/>'],["kids","الأطفال","Kids",'<circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 21h6"/>'],["baby","المواليد","Baby",'<path d="M10 3h4v3l2 2v12H8V8l2-2z"/><path d="M8 12h8"/>'],["perfume","العطور والبخور","Perfumes",'<rect x="7" y="9" width="10" height="12" rx="3"/><path d="M10 9V6h4v3M12 6V3"/>'],["beauty","الجمال والعناية","Beauty",'<path d="M10 21V11h4v10zM10 11l1-6h2l1 6"/>'],["acc","الحقائب والإكسسوارات","Accessories",'<rect x="4" y="9" width="16" height="11" rx="3"/><path d="M8 9a4 4 0 0 1 8 0"/>'],["shoes","الأحذية","Shoes",'<path d="M3 16h18v3H3zM3 16l2-7 5 3 5 1 6 1"/>'],["home","المنزل والمطبخ","Home & Kitchen",'<path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM3 10h18M9 6c0-2 6-2 6 0"/>'],["elec","الإلكترونيات","Electronics",'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'],["gifts","الهدايا والمناسبات","Gifts",'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M4 13h16M12 9v11M12 9c-3 0-5-4-2-5 2 0 2 5 2 5s0-5 2-5c3 1 1 5-2 5"/>'],["sports","الرياضة والترفيه","Sports",'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>'],["offers","العروض والتخفيضات","Offers",'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>']];
+const fsIc=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(FSD.find(d=>d[0]===k)||FSD[0])[3]}</svg>`;
+const fsDN=k=>{const d=FSD.find(x=>x[0]===k);return d?LL(d[1],d[2]):""};
+const fsOn=()=>{const c=S.cat;return!!(c&&c.kind==="platform"&&c.fsq&&!Q.get("m"))};
+S.fsF=S.fsF||{min:"",max:"",sizes:[],colors:[],m:[],offer:false};
+const fsFn=()=>{const f=S.fsF;return(f.min!==""?1:0)+(f.max!==""?1:0)+f.sizes.length+f.colors.length+f.m.length+(f.offer?1:0)};
+const favL=()=>store.get("fav",[]);
+const shelfNoOf=mid=>{const s=((S.cat&&S.cat.shelves)||[]).find(x=>x.mid===mid);return s?s.no:""};
+const fsDeptOf=p=>p.dept||(((S.cat&&S.cat.shelves)||[]).find(x=>x.mid===p.m)||{}).dept||"";
+/* cards: offer price, heart, options picker */
+{const _cf=card;card=function(p){let h=_cf.apply(this,arguments);if(!p||!h)return h;
+ if(+p.was>+p.price)h=h.replace('<div class="pr">',`<div class="fs-ow"><s class="fs-was">${money(p.was)}</s><span class="fs-pct">−${Math.round((1-p.price/p.was)*100)}%</span></div><div class="pr fs-off">`);
+ const fav=favL().includes(p.id);h=h.replace(/(<div class="ph"[^>]*>)/,`$1<button class="fs-fav${fav?" on":""}" data-a="fsFav" data-id="${esc(p.id)}" aria-label="${LL("المفضلة","Favourite")}" aria-pressed="${fav}">${fav?"♥":"♡"}</button>`);
+ if(p.isNew)h=h.replace(/(<div class="ph"[^>]*>)/,`$1<span class="fs-new">${LL("جديد","New")}</span>`);
+ if((p.sizes&&p.sizes.length||p.colors&&p.colors.length)&&!p.out&&!p.demo){const q=Object.entries(S.cart).filter(([k])=>k.startsWith(p.id+"|")).reduce((a,[,v])=>a+v,0);
+  h=h.replace(/<div class="act">[\s\S]*$/,`<div class="act"><button class="add fs-pick" data-a="fsPick" data-id="${esc(p.id)}">${q?`<span class="fs-q">${q}</span>`:""}${LL("اختر المقاس واللون","Choose options")}</button></div></div></div>`)}
+ return h}}
+function fsPick(id,sel){const p=(S.cat.products||[]).find(x=>x.id===id);if(!p)return;sel=sel||{s:"",c:"",q:1};
+ const chips=(l,k)=>`<div class="fs-chips">${l.map(v=>`<button class="fs-chip${sel[k]===v?" on":""}" data-a="fsSel" data-k="${k}" data-v="${esc(v)}" aria-pressed="${sel[k]===v}">${esc(v)}</button>`).join("")}</div>`;
+ sheet(`<div class="fs-pk">${p.img?`<img src="${p.img}" alt="">`:""}<div><b>${esc(pname(p))}</b><div class="fs-pkp">${+p.was>+p.price?`<s>${money(p.was)}</s> `:""}${money(p.price)}</div></div></div>
+ ${p.sizes&&p.sizes.length?`<div class="fs-lb">${LL("المقاس","Size")}</div>${chips(p.sizes,"s")}`:""}${p.colors&&p.colors.length?`<div class="fs-lb">${LL("اللون","Colour")}</div>${chips(p.colors,"c")}`:""}
+ <div class="fs-lb">${LL("الكمية","Quantity")}</div><div class="step fs-st"><button data-a="fsQ" data-v="-1">−</button><b class="num">${sel.q}</b><button data-a="fsQ" data-v="1">+</button></div>
+ <div id="fs-msg"></div><button class="btn primary" data-a="fsAdd" style="width:100%">${LL("أضف إلى السلة","Add to cart")}</button>`);S._pk={id,sel}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="fsFav"){e.stopPropagation();e.preventDefault();const id=b.dataset.id;let l=favL();l=l.includes(id)?l.filter(x=>x!==id):[id,...l].slice(0,200);store.set("fav",l);const on=l.includes(id);document.querySelectorAll(`.fs-fav[data-id="${CSS.escape(id)}"]`).forEach(x=>{x.classList.toggle("on",on);x.textContent=on?"♥":"♡";x.setAttribute("aria-pressed",on)});fsFavCount();return}
+ if(a==="fsPick"){e.stopPropagation();fsPick(b.dataset.id);return}
+ if(a==="fsSel"){const k=S._pk;k.sel[b.dataset.k]=k.sel[b.dataset.k]===b.dataset.v?"":b.dataset.v;fsPick(k.id,k.sel);return}
+ if(a==="fsQ"){const k=S._pk;k.sel.q=Math.max(1,Math.min(99,k.sel.q+ +b.dataset.v));fsPick(k.id,k.sel);return}
+ if(a==="fsAdd"){const k=S._pk,p=S.cat.products.find(x=>x.id===k.id);const need=[p.sizes&&p.sizes.length&&!k.sel.s?LL("المقاس","size"):"",p.colors&&p.colors.length&&!k.sel.c?LL("اللون","colour"):""].filter(Boolean);
+  if(need.length){$("#fs-msg").innerHTML=`<div class="err">${LL("اختر ","Choose ")}${need.join(LL(" و"," and "))}</div>`;return}
+  const v=[k.sel.s,k.sel.c].filter(Boolean).join(" / ");const key=k.id+"|pack|"+v;S.cart[key]=(+S.cart[key]||0)+k.sel.q;saveCart();closeS();draw();return}
+ if(a==="fsDept"){S.dept=b.dataset.v==="all"?"":b.dataset.v;S.c="";S.q="";try{closeS()}catch(_){}draw();scrollTo({top:0,behavior:"auto"});return}
+ if(a==="fsBan"){const to=b.dataset.v;S.dept=to;draw();scrollTo({top:0});return}
+ if(a==="fsFlt"){fsFltOpen();return}
+ if(a==="fsFavs"){fsFavOpen();return}
+ if(a==="fsTog"){const f=S.fsF,k=b.dataset.k,v=b.dataset.v;if(k==="offer")f.offer=!f.offer;else{f[k]=f[k].includes(v)?f[k].filter(x=>x!==v):[...f[k],v]}fsFltOpen();return}
+ if(a==="fsFltGo"){const f=S.fsF;const mn=$("#fs_min"),mx=$("#fs_max");f.min=mn&&mn.value!==""?+mn.value:"";f.max=mx&&mx.value!==""?+mx.value:"";closeS();draw();return}
+ if(a==="fsFltX"){S.fsF={min:"",max:"",sizes:[],colors:[],m:[],offer:false};closeS();draw();return}},true);
+/* lines keep the chosen size/colour; it is shown in the cart and sent with the order */
+{const _ln=lines;lines=function(){return _ln.apply(this,arguments).map(x=>{const v=String(x.k).split("|")[2];if(v)x.v=v;return x})}}
+{const _oc=openCart;openCart=function(){const r=_oc.apply(this,arguments);try{document.querySelectorAll("#scrim .line").forEach(l=>{const k=(l.querySelector("[data-k]")||{}).dataset;const v=k&&String(k.k).split("|")[2];if(v&&!l.querySelector(".fs-v"))l.querySelector(".t b").insertAdjacentHTML("afterend",`<span class="fs-v">${esc(v)}</span>`)})}catch(e){}return r}}
+/* filters */
+function fsFltOpen(){const c=S.cat||{};const ps=(c.products||[]).filter(p=>!S.dept||S.dept==="offers"||fsDeptOf(p)===S.dept);const f=S.fsF;
+ const sz=[...new Set(ps.flatMap(p=>p.sizes||[]))].slice(0,30),cl=[...new Set(ps.flatMap(p=>p.colors||[]))].slice(0,30);const st=(c.stores||[]).filter(s=>ps.some(p=>p.m===s.id));
+ const ch=(k,l,lab)=>l.length?`<div class="fs-lb">${lab}</div><div class="fs-chips">${l.map(([v,t])=>`<button class="fs-chip${f[k].includes(v)?" on":""}" data-a="fsTog" data-k="${k}" data-v="${esc(v)}">${esc(t)}</button>`).join("")}</div>`:"";
+ sheet(`<h2>${LL("تصفية","Filters")}</h2><div class="fs-lb">${LL("السعر (ر.ع)","Price (OMR)")}</div><div class="fs-pr"><input id="fs_min" type="number" inputmode="decimal" placeholder="${LL("من","From")}" value="${f.min}"><span>—</span><input id="fs_max" type="number" inputmode="decimal" placeholder="${LL("إلى","To")}" value="${f.max}"></div>
+ <button class="fs-chip${f.offer?" on":""}" data-a="fsTog" data-k="offer" style="align-self:flex-start">🔥 ${LL("العروض فقط","Offers only")}</button>
+ ${ch("sizes",sz.map(x=>[x,x]),LL("المقاس","Size"))}${ch("colors",cl.map(x=>[x,x]),LL("اللون","Colour"))}${ch("m",st.map(s=>[s.id,(s.shelf?LL("رف ","Shelf ")+s.shelf+" · ":"")+s.name]),LL("الشريك / الرف","Partner / shelf"))}
+ <div class="fs-fa"><button class="btn" data-a="fsFltX">${LL("مسح الكل","Clear all")}</button><button class="btn primary" data-a="fsFltGo">${LL("عرض النتائج","Show results")}</button></div>`)}
+function fsMatch(p){const f=S.fsF;if(S.dept==="offers"&&!(+p.was>+p.price))return false;if(S.dept&&S.dept!=="offers"&&fsDeptOf(p)!==S.dept)return false;if(f.offer&&!(+p.was>+p.price))return false;
+ if(f.min!==""&&+p.price<+f.min)return false;if(f.max!==""&&+p.price>+f.max)return false;if(f.sizes.length&&!(p.sizes||[]).some(x=>f.sizes.includes(x)))return false;if(f.colors.length&&!(p.colors||[]).some(x=>f.colors.includes(x)))return false;if(f.m.length&&!f.m.includes(p.m))return false;return true}
+/* home: departments, banner, rows, partner of the week; department pages with their numbered shelves */
+function fsHome(){const c=S.cat,f=c.fsq;const P=c.products||[];const row=(id,t,l)=>l.length?`<section class="fs-sec"><div class="fs-h"><h2>${t}</h2>${id==="offers"?`<button class="lnk" data-a="fsDept" data-v="offers">${LL("عرض الكل","See all")}</button>`:""}</div><div class="fs-row">${l.slice(0,12).map(p=>card(p)).join("")}</div></section>`:"";
+ const st=(c.stores||[]).find(s=>s.id===f.pow);const rw=f.rows||{};
+ return`<div id="fs-home">
+ ${f.banner&&0?`<button class="fs-ban" data-a="fsBan" data-v="${esc(f.banner.to||"offers")}"${f.banner.img?` style="background-image:url(${f.banner.img})"`:""}><span class="fs-ban-t">${esc(f.banner.t||"")}</span><span class="fs-ban-s">${esc(f.banner.s||"")}</span><span class="fs-ban-go">${LL("تسوّق الآن","Shop now")} ←</span></button>`:""}
+ ${rw.offers!==false?row("offers","🔥 "+LL("عروض اليوم","Today's offers"),P.filter(p=>+p.was>+p.price&&!p.out)):""}
+ ${st?`<section class="fs-sec"><div class="fs-h"><h2>⭐ ${LL("شريك الأسبوع","Partner of the week")}</h2></div><button class="fs-pow" data-a="st" data-v="${esc(st.id)}">${st.logo?`<img src="${st.logo}" alt="">`:`<span class="fs-pow-l">${esc((st.name||"؟")[0])}</span>`}<span class="fs-pow-t"><b>${esc(st.name)}</b>${st.shelf?`<em>${LL("رف","Shelf")} ${esc(st.shelf)} · ${esc(fsDN(st.dept))}</em>`:""}${st.about?`<span>${esc(st.about)}</span>`:""}</span><span class="fs-pow-go">${LL("زر الرف","Visit shelf")} ←</span></button></section>`:""}
+ ${rw.best!==false?row("best","🏆 "+LL("الأكثر مبيعًا","Best sellers"),P.filter(p=>+p.pop>0&&!p.out).sort((a,b)=>b.pop-a.pop)):""}
+ ${rw.newest!==false?row("new","✨ "+LL("وصل حديثًا","New arrivals"),P.filter(p=>p.isNew&&!p.out)):""}</div>`}
+function fsTop(home){const f=S.cat.fsq;return`<div id="fs-top">${fsStrip()}${home&&f.banner?`<div class="fs-tw"><button class="fs-ban" data-a="fsBan" data-v="${esc(f.banner.to||"offers")}"${f.banner.img?` style="background-image:url(${f.banner.img})"`:""}><span class="fs-ban-t">${esc(f.banner.t||"")}</span><span class="fs-ban-s">${esc(f.banner.s||"")}</span><span class="fs-ban-go">${LL("تسوّق الآن","Shop now")} ←</span></button></div>`:""}</div>`}
+function fsStrip(){const c=S.cat;const has=new Set((c.products||[]).map(fsDeptOf));const offers=(c.products||[]).some(p=>+p.was>+p.price);
+ return`<nav class="fs-strip" aria-label="${LL("الأقسام","Departments")}"><button class="fs-d${!S.dept?" on":""}" data-a="fsDept" data-v="all"><span class="fs-di"><b>☰</b></span><span>${LL("الكل","All")}</span></button>${FSD.filter(d=>d[0]==="offers"?offers:true).map(d=>`<button class="fs-d${S.dept===d[0]?" on":""}${d[0]!=="offers"&&!has.has(d[0])?" dim":""}" data-a="fsDept" data-v="${d[0]}"><span class="fs-di">${fsIc(d[0])}</span><span>${LL(d[1],d[2])}</span></button>`).join("")}</nav>`}
+function fsDeptHead(){const c=S.cat;const withP=new Set((c.products||[]).filter(p=>S.dept==="offers"?+p.was>+p.price:fsDeptOf(p)===S.dept).map(p=>p.m));const sh=(c.shelves||[]).filter(s=>s.dept===S.dept||withP.has(s.mid)).sort((a,b)=>a.no.localeCompare(b.no));
+ return`<div id="fs-home"><section class="fs-dh"><span class="fs-dhi">${fsIc(S.dept)}</span><div><h1>${fsDN(S.dept)}</h1><p>${S.dept==="offers"?LL("كل المنتجات المخفّضة من رفوف العائلة","All discounted products from the family shelves"):sh.length?LL(`${sh.length} رف في هذا القسم`,`${sh.length} shelves in this department`):LL("لا أرفف بعد في هذا القسم","No shelves here yet")}</p></div></section>
+ ${sh.length?`<div class="fs-shs">${sh.map(s=>{const st=(c.stores||[]).find(x=>x.id===s.mid)||{};return`<button class="fs-shc" data-a="st" data-v="${esc(s.mid)}"><span class="fs-shn">${esc(s.no)}</span>${st.logo?`<img src="${st.logo}" alt="">`:""}<b>${esc(st.name||"")}</b></button>`}).join("")}</div>`:""}</div>`}
+function fsPost(){if(!fsOn())return;const c=S.cat;const main=document.querySelector("#app main.wrap");if(!main)return;
+ const hdr=document.querySelector("header.top .ssub");if(hdr&&c.fsq.slogan&&!hdr.dataset.fs){hdr.dataset.fs=1;hdr.textContent=LL(c.fsq.slogan,c.fsq.sloganEn||c.fsq.slogan)}
+ const hw=document.querySelector("header.top .wrap");if(hw&&!hw.querySelector(".fs-favb")){const th=hw.querySelector("[data-a=thOpen]");const html=`<button class="hb fs-favb" data-a="fsFavs" aria-label="${LL("المفضلة","Favourites")}">♡<span class="fs-fc"></span></button>`;if(th)th.insertAdjacentHTML("beforebegin",html);else hw.insertAdjacentHTML("beforeend",html);fsFavCount()}
+ const srch=document.querySelector(".srch");if(srch&&!srch.querySelector(".fs-fb")){const q=srch.querySelector("#q");if(q)q.insertAdjacentHTML("afterend",`<button class="fs-fb" data-a="fsFlt" aria-label="${LL("تصفية","Filters")}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${fsFn()?`<em>${fsFn()}</em>`:""}</button>`)}
+ const isStore=!!Q.get("st");const home=!isStore&&!S.dept&&!S.q&&!S.c;
+ if(!isStore&&!document.getElementById("fs-top")){const hd=document.querySelector("#app header.top");if(hd)hd.insertAdjacentHTML("afterend",fsTop(home))}
+ if(!isStore&&!document.getElementById("fs-home")){const anchor=document.getElementById("pfs")||main;anchor.insertAdjacentHTML("beforebegin",home?fsHome():fsDeptHead())}
+ const lb=document.querySelector("header.top [data-a=lang]");if(lb&&innerWidth<=430&&!lb.dataset.fs){lb.dataset.fs=1;lb.setAttribute("aria-label",lb.textContent.trim());lb.textContent=S.lang==="ar"?"EN":"ع"}
+ const lg=document.querySelector("header.top .logo");if(lg&&!lg.querySelector("img")&&!lg.dataset.fs){lg.dataset.fs=1;lg.textContent="FS";lg.classList.add("fs-logo")}
+ const pfs=document.getElementById("pfs");if(pfs&&!isStore)pfs.style.display=S.dept?"none":"";
+ document.querySelectorAll("#pfs .st-c[data-v]").forEach(t=>{const n=shelfNoOf(t.dataset.v);if(n&&!t.querySelector(".fs-sb"))t.insertAdjacentHTML("afterbegin",`<span class="fs-sb">${LL("رف","Shelf")} ${esc(n)}</span>`)});
+ if(isStore){const h=document.querySelector("#pfs .st-i b");const n=shelfNoOf(Q.get("st"));if(h&&n&&!h.parentElement.querySelector(".fs-sb2")){const s=(c.shelves||[]).find(x=>x.mid===Q.get("st"));h.insertAdjacentHTML("afterend",`<span class="fs-sb2">${LL("رف","Shelf")} ${esc(n)}${s?" · "+esc(fsDN(s.dept)):""}</span>`)}}
+ let shown=0,all=0;document.querySelectorAll("main.wrap .card[data-pid]").forEach(el=>{if(el.closest(".fs-row"))return;all++;const p=(c.products||[]).find(x=>x.id===el.dataset.pid);const ok=!p||fsMatch(p);el.hidden=!ok;if(ok)shown++});
+ document.querySelectorAll("main.wrap .bq-sec").forEach(s=>{s.hidden=![...s.querySelectorAll(".card[data-pid]")].some(x=>!x.hidden)});
+ const em=document.getElementById("fs-empty");if(all&&!shown){if(!em)main.insertAdjacentHTML("afterbegin",`<div id="fs-empty" class="empty">${LL("لا توجد منتجات مطابقة.","No matching products.")} <button class="lnk" data-a="fsFltX">${LL("مسح التصفية","Clear filters")}</button></div>`)}else if(em)em.remove()}
+function fsFavCount(){const n=favL().filter(id=>((S.cat&&S.cat.products)||[]).some(p=>p.id===id)).length;document.querySelectorAll(".fs-fc").forEach(x=>x.textContent=n||"")}
+function fsFavOpen(){const ps=favL().map(id=>(S.cat.products||[]).find(p=>p.id===id)).filter(Boolean);sheet(`<h2>♥ ${LL("المفضلة","Favourites")}</h2>${ps.length?`<div class="grid small fs-fg">${ps.map(p=>card(p)).join("")}</div>`:`<p class="note">${LL("اضغط ♡ على أي منتج ليُحفظ هنا.","Tap ♡ on any product to save it here.")}</p>`}`)}
+{const _dfs=draw;draw=function(){const r=_dfs.apply(this,arguments);try{fsPost()}catch(e){console.warn(e)}return r}}
+{let _fr=0;new MutationObserver(()=>{if(_fr||!fsOn())return;_fr=requestAnimationFrame(()=>{_fr=0;const need=(document.querySelector("#app main.wrap")&&(!document.getElementById("fs-home")||!document.getElementById("fs-top"))&&!Q.get("st"))||(document.querySelector(".srch")&&!document.querySelector(".fs-fb"));if(need)fsPost()})}).observe(document.body,{childList:true,subtree:true})}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.fs-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 6px;scroll-snap-type:x proximity;max-width:1100px;margin:0 auto}.fs-strip::-webkit-scrollbar{display:none}
+.fs-d{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:78px;border:0;background:none;color:var(--ink);font:inherit;font-size:11.5px;line-height:1.3;cursor:pointer;scroll-snap-align:start;text-align:center}
+.fs-di{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));color:var(--brand);transition:transform .15s}
+.fs-d.on .fs-di{background:var(--brand);color:var(--on);border-color:var(--brand)}.fs-d.on{font-weight:700}.fs-d.dim{opacity:.55}.fs-di b{font-size:22px;line-height:1}
+#fs-home{max-width:1100px;margin:0 auto;padding:0 12px}
+.fs-ban{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin:10px 0 4px;border:0;border-radius:20px;padding:26px 22px;min-height:132px;background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 70%,var(--accent))) center/cover;color:#fff;text-align:start;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 999px rgba(0,0,0,.22)}
+.fs-ban-t{font-family:var(--fd);font-size:24px;font-weight:700;line-height:1.3}.fs-ban-s{opacity:.9;font-size:14.5px}.fs-ban-go{margin-top:8px;background:var(--accent);color:#171717;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13.5px}
+.fs-sec{margin-top:18px}.fs-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.fs-h h2{margin:0 0 8px;font-family:var(--fd);font-size:19px}
+.fs-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,170px);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;scrollbar-width:thin}.fs-row .card{scroll-snap-align:start}
+.fs-pow{display:flex;align-items:center;gap:14px;width:100%;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--accent) 10%,var(--card)));border-radius:18px;padding:14px;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.fs-pow img,.fs-pow-l{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:0 0 auto;display:grid;place-items:center;background:var(--brand);color:var(--on);font-size:26px;font-weight:700}
+.fs-pow-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.fs-pow-t b{font-size:17px}.fs-pow-t em{font-style:normal;color:var(--accent);font-weight:600;font-size:13px}.fs-pow-t span{color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fs-pow-go{color:var(--brand);font-weight:700;font-size:13px;flex:0 0 auto}
+.fs-dh{display:flex;align-items:center;gap:14px;margin:12px 0}.fs-dhi{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--on);flex:0 0 auto}.fs-dh h1{margin:0;font-family:var(--fd);font-size:24px}.fs-dh p{margin:2px 0 0;color:var(--muted)}
+.fs-shs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:8px}
+.fs-shc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px 10px 12px;color:var(--ink);font:inherit;cursor:pointer}.fs-shc img{width:52px;height:52px;border-radius:14px;object-fit:cover}.fs-shc b{font-size:14px;text-align:center}
+.fs-shn,.fs-sb{position:absolute;top:8px;inset-inline-start:8px;font:700 11.5px/1 Georgia,serif;letter-spacing:.05em;background:var(--brand);color:var(--on);border-radius:6px;padding:4px 7px}
+.st-c{position:relative}.fs-sb{top:6px;inset-inline-start:6px;z-index:2}.fs-sb2{display:inline-block;margin-inline-start:8px;font:600 12px/1.4 Georgia,serif;color:var(--accent);letter-spacing:.03em}
+.fs-fav{position:absolute;top:6px;inset-inline-end:6px;z-index:5;width:34px;height:34px;border-radius:50%;border:0;background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--muted);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.12)}.fs-fav.on{color:#C0392B}
+.fs-ow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fs-pct{background:#C0392B;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;line-height:1.5}
+.fs-new{position:absolute;top:8px;inset-inline-start:8px;z-index:4;background:var(--accent);color:#171717;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.fs-off{color:#C0392B!important}.fs-was{color:var(--muted);font-weight:400;font-size:12.5px}
+.fs-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%}.fs-q{background:var(--accent);color:#171717;border-radius:999px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
+.fs-pk{display:flex;gap:12px;align-items:center}.fs-pk img{width:72px;height:72px;border-radius:14px;object-fit:cover}.fs-pk b{font-size:17px}.fs-pkp{color:var(--brand);font-weight:700;margin-top:4px}.fs-pkp s{color:var(--muted);font-weight:400}
+.fs-lb{font-weight:700;font-size:14px;margin-top:4px}.fs-chips{display:flex;flex-wrap:wrap;gap:8px}
+.fs-chip{min-width:44px;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}.fs-chip.on{border-color:var(--brand);background:var(--brand);color:var(--on);font-weight:700}
+.fs-st{align-self:flex-start}.fs-st b{min-width:40px;text-align:center}
+.fs-v{display:block;font-size:12.5px;color:var(--accent);font-weight:600}
+.fs-fb{position:relative;flex:0 0 auto;width:44px;min-height:42px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;display:grid;place-items:center;cursor:pointer}.fs-fb em{position:absolute;top:-6px;inset-inline-end:-6px;font-style:normal;background:var(--brand);color:var(--on);border-radius:999px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center}
+.fs-pr{display:flex;align-items:center;gap:8px}.fs-pr input{flex:1;min-width:0}.fs-fa{display:flex;gap:8px}.fs-fa .btn{flex:1}
+.fs-favb{position:relative;font-size:18px!important;width:40px;height:40px;padding:0!important;display:grid!important;place-items:center}.fs-fc{position:absolute;top:-4px;inset-inline-end:-4px;background:var(--accent);color:#171717;border-radius:999px;font-size:10.5px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}.fs-fc:empty{display:none}
+.fs-fg{margin:0!important}
+#fs-top{background:var(--bg)}.fs-tw{max-width:1100px;margin:0 auto;padding:0 12px}
+header.top .fs-logo{font:700 15px/1 Georgia,serif!important;letter-spacing:.04em;color:#171717!important;background:linear-gradient(135deg,#D4AE68,#B58B43)!important}
+header.top .sname{overflow-wrap:break-word!important;word-break:normal!important}
+@media(max-width:430px){header.top .sname{font-size:16px;line-height:1.2;-webkit-line-clamp:3!important}header.top [data-a=lang]{min-width:40px;padding-inline:10px!important}}
+@media(max-width:380px){.fs-d{width:68px}.fs-di{width:50px;height:50px}.fs-row{grid-auto-columns:minmax(140px,150px)}}
+</style>`);
+/* partner "add product": department, sizes and colours travel with the request and are applied when the owner approves it */
+if(typeof ptDraw==="function"){const _pfs=ptDraw;ptDraw=function(){const r=_pfs.apply(this,arguments);try{const cat=document.getElementById("pp_cat");if(cat&&!document.getElementById("pp_dept")){const host=cat.closest("label")||cat.parentElement;
+ host.insertAdjacentHTML("afterend",`<label class="pf"><span>القسم في المنصة</span><select id="pp_dept"><option value="">— اختر —</option>${FSD.filter(d=>d[0]!=="offers").map(d=>`<option value="${d[0]}">${d[1]}</option>`).join("")}</select></label>
+ <label class="pf"><span>المقاسات (اختياري — افصل بفاصلة)</span><input id="pp_sizes" placeholder="S, M, L, XL"></label><label class="pf"><span>الألوان (اختياري — افصل بفاصلة)</span><input id="pp_colors" placeholder="أسود، أبيض، بيج"></label>`)}}catch(e){}return r}}
+{const _ap=apiP;apiP=function(b){try{if(b&&b.action==="msub"&&b.prod&&(b.prod.kind||"prod")==="prod"){const g=id=>{const x=document.getElementById(id);return x?String(x.value||"").trim():""};const d=g("pp_dept"),sz=g("pp_sizes"),cl=g("pp_colors");if(d||sz||cl)b.prod.info={...(b.prod.info||{}),...(d?{dept:d}:{}),...(sz?{sizes:sz}:{}),...(cl?{colors:cl}:{})}}}catch(e){}return _ap.apply(this,arguments)}}
 
 load();
 }
