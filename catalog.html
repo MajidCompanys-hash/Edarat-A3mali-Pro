@@ -237,7 +237,7 @@ const pm=n=>`<span class="num">${(+n||0).toFixed(3)}</span> ${S.lang==="en"?"OMR
 /* ---- owner's catalog: three doors ---- */
 function ptnCTA(){const c=S.cat&&S.cat.partner;if(!c||!c.on||document.getElementById("ptn"))return;const f=document.querySelector("#app footer");const pf=S.cat.kind==="platform";
  const h=`<section id="ptn" class="wrap"><div class="ptn-box"><div class="ptn-t"><b>${esc(pf?LL("هل لديك منتجات تريد بيعها؟","Have products to sell?"):LL("هل تريد أن تصبح شريكًا؟","Want to become a partner?"))}</b><span>${esc(pf?LL("انضم إلى المنصة: نعرض منتجاتك في صفحة متجرك، ونستلمها ونوصلها للزبائن، وتستلم أرباحك بكشف حساب واضح.","Join the platform: we list your products on your own store page, deliver them, and pay you with a clear statement."):LL("تسوّق من متاجر شركائنا، أو اعرض منتجاتك عندنا، أو استثمر معنا وشاركنا الأرباح.","Shop our partners' stores, sell your products with us, or invest and share the profits."))}</span></div>
- <div class="ptn-b">${!pf&&c.pf?`<a class="pb" href="${esc(c.pf)}">🏬 ${LL("تسوّق من شركائنا","Shop our partners")}</a>`:""}${c.merchant!==false?`<button class="pb" data-a="ptnOpen" data-v="merchant">🛍️ ${LL("انضم كشريك","Join as a partner")}</button>`:""}${!pf&&c.investor!==false?`<button class="pb" data-a="${(c.opps||[]).length?"ptnOpps":"ptnOpen"}" data-v="investor">💼 ${LL("استثمر معنا","Invest with us")}</button>`:""}</div></div></section>`;
+ <div class="ptn-b">${!pf&&c.pf?`<a class="pb" href="${esc(c.pf)}">🏬 ${LL("تسوّق من شركائنا","Shop our partners")}</a>`:""}${c.merchant!==false?`<button class="pb" data-a="ptnOpen" data-v="merchant">🛍️ ${LL("اصنع متجرك وكن شريكًا معنا","Create your store & partner with us")}</button>`:""}${!pf&&c.investor!==false?`<button class="pb" data-a="${(c.opps||[]).length?"ptnOpps":"ptnOpen"}" data-v="investor">💼 ${LL("استثمر معنا","Invest with us")}</button>`:""}</div></div></section>`;
  if(f)f.insertAdjacentHTML("beforebegin",h);else document.getElementById("app").insertAdjacentHTML("beforeend",h)}
 function ptnOpps(){const os=(S.cat.partner.opps||[]);sheet(`<h2>💼 ${LL("فرص الاستثمار","Investment opportunities")}</h2><p class="note" style="margin:0 0 6px">${LL("فرص منشورة من الإدارة، مع الهدف والمحقق حتى الآن. اختر فرصة وقدّم طلبك، وسنتواصل معك لتوقيع الاتفاق.","Opportunities published by the management. Choose one and apply — we'll contact you to sign the agreement.")}</p>
  <div class="opps">${os.map(o=>{const pc=o.target?Math.min(100,Math.round((o.raised||0)/o.target*100)):0;return`<div class="opp"><b>${esc(o.title)}</b>${o.desc?`<span>${esc(o.desc)}</span>`:""}
@@ -245,7 +245,7 @@ function ptnOpps(){const os=(S.cat.partner.opps||[]);sheet(`<h2>💼 ${LL("فر�
   ${o.target?`<div class="opp-p"><div><i style="width:${pc}%"></i></div><span>${o.showRaised!==false?`${pm(o.raised||0)} ${LL("من","of")} `:""}${pm(o.target)} · <b class="num">${pc}%</b></span></div>`:""}
   ${o.status==="closed"?`<div class="note">${LL("اكتمل التمويل","Fully funded")}</div>`:`<button class="btn primary" data-a="ptnOpen" data-v="investor" data-o="${esc(o.id)}" style="width:100%">${LL("قدّم طلب استثمار","Apply to invest")}</button>`}</div>`}).join("")}</div>`)}
 function ptnForm(type,opp){const inv=type==="investor";const me=S.me||{};const o=opp&&(S.cat.partner.opps||[]).find(x=>x.id===opp);const fld=(id,l,v,t,ph)=>`<label class="pf"><span>${l}</span>${t==="ta"?`<textarea id="${id}" rows="3" placeholder="${esc(ph||"")}">${esc(v||"")}</textarea>`:`<input id="${id}" type="${t||"text"}" value="${esc(v||"")}" placeholder="${esc(ph||"")}"${t==="tel"?' inputmode="tel" dir="ltr"':t==="number"?' inputmode="decimal" dir="ltr"':""}>`}</label>`;
- sheet(`<h2>${inv?LL("طلب استثمار","Investment request"):LL("انضم كشريك","Join as a partner")}</h2>${o?`<div class="opp-sel">💼 ${esc(o.title)}</div>`:""}<p class="note" style="margin:0 0 6px">${inv?LL("اترك بياناتك وسنتواصل معك لشرح التفاصيل وتوقيع الاتفاق.","Leave your details and we'll contact you with the details and agreement."):LL("أرسل بياناتك وعنوانك ونوع منتجاتك. بعد الموافقة يصلك رابط بوابتك: تدير منها صفحة متجرك ومنتجاتك وتتابع مبيعاتك وأرباحك.","Send your details, address and what you sell. Once approved you'll get your portal link to manage your store page and products and follow your earnings.")}</p>
+ sheet(`<h2>${inv?LL("طلب استثمار","Investment request"):LL("اصنع متجرك وكن شريكًا معنا","Create your store & partner with us")}</h2>${o?`<div class="opp-sel">💼 ${esc(o.title)}</div>`:""}<p class="note" style="margin:0 0 6px">${inv?LL("اترك بياناتك وسنتواصل معك لشرح التفاصيل وتوقيع الاتفاق.","Leave your details and we'll contact you with the details and agreement."):LL("أرسل بياناتك وعنوانك ونوع منتجاتك. بعد الموافقة يصلك رابط بوابتك: تدير منها صفحة متجرك ومنتجاتك وتتابع مبيعاتك وأرباحك.","Send your details, address and what you sell. Once approved you'll get your portal link to manage your store page and products and follow your earnings.")}</p>
  <div class="pfs">${fld("pt_name",LL("الاسم *","Name *"),me.name)}${fld("pt_phone",LL("رقم الهاتف / واتساب *","Phone / WhatsApp *"),me.phone,"tel","9XXXXXXX")}${fld("pt_city",inv?LL("المدينة","City"):LL("المدينة والعنوان (لاستلام البضاعة)","City & address (for pick-up)"),me.area)}${fld("pt_email",LL("البريد (اختياري)","Email (optional)"),"","email")}
  ${inv?fld("pt_amount",LL("المبلغ المقترح (ر.ع)","Proposed amount (OMR)"),o&&o.min?o.min:"","number"):fld("pt_brand",LL("اسم المتجر أو العلامة","Shop / brand name"),me.shop)+fld("pt_cat",LL("نوع المنتجات","What do you sell?"),"","text",LL("مثال: عطور، ملابس، أكلات منزلية","e.g. perfumes, clothes, home food"))+fld("pt_link",LL("حساب إنستغرام أو رابط (اختياري)","Instagram or link (optional)"))}
  ${fld("pt_about",LL("نبذة","About"),"","ta",inv?LL("مثال: أرغب في الاستثمار لمدة سنة","e.g. one year"):LL("عدد المنتجات، الأسعار التقريبية…","Number of products, approx. prices…"))}</div>
@@ -430,7 +430,7 @@ if(typeof ptDraw==="function"){const _pd=ptDraw;ptDraw=function(){const m=PT.m||
  const r=_pd.apply(this,arguments);try{const f=m.fee;if(f&&f.a){const box=document.querySelector(".pt-cards");if(box&&!document.querySelector(".pt-fee"))box.insertAdjacentHTML("beforebegin",f.n?`<div class="err pt-fee">⚠️ رسوم تشغيل صفحتك متأخرة: <b>${(+f.due).toFixed(3)} ر.ع</b> (${f.n} ${f.n===1?"شهر":"أشهر"}). سدّدها لتجنب إيقاف الرابط.</div>`:`<div class="note pt-fee">💳 رسوم التشغيل: ${(+f.a).toFixed(3)} ر.ع شهريًا (يوم ${f.day}) — مدفوعة حتى ${esc(f.to||"—")}</div>`)}}catch(e){}return r}}
 /* platform paused / joining closed */
 {const _dr=draw;draw=function(){const c=S.cat;if(c&&c.closed&&!Q.get("m")&&!Q.get("i")){document.getElementById("app").innerHTML=`<div class="empty" style="padding-top:26vh;line-height:1.9"><div style="font-size:44px">🛠️</div><b>${esc(c.store||"")}</b><br>${esc(c.closed)}</div>`;return}return _dr.apply(this,arguments)}}
-if(typeof ptnForm==="function"){const _pf=ptnForm;ptnForm=function(type){const c=S.cat||{};if(type==="merchant"&&((c.partner&&c.partner.merchant===false)||c.joinOff)){sheet(`<h2>🤝 ${LL("الانضمام كشريك","Join as a partner")}</h2><div class="note">${LL("التسجيل مغلق حاليًا. تابعنا — سنعلن عند فتحه.","Registration is currently closed.")}</div><button class="btn" data-a="close" style="width:100%">${LL("إغلاق","Close")}</button>`);return}return _pf.apply(this,arguments)}}
+if(typeof ptnForm==="function"){const _pf=ptnForm;ptnForm=function(type){const c=S.cat||{};if(type==="merchant"&&((c.partner&&c.partner.merchant===false)||c.joinOff)){sheet(`<h2>🤝 ${LL("اصنع متجرك وكن شريكًا معنا","Create your store & partner with us")}</h2><div class="note">${LL("التسجيل مغلق حاليًا. تابعنا — سنعلن عند فتحه.","Registration is currently closed.")}</div><button class="btn" data-a="close" style="width:100%">${LL("إغلاق","Close")}</button>`);return}return _pf.apply(this,arguments)}}
 document.head.insertAdjacentHTML("beforeend",`<style>a.btn{text-decoration:none}</style>`);
 /* ===== rich descriptions: partner portal fields, product details sheet, store policies ===== */
 const PDL={short:["وصف مختصر","Summary"],feats:["المميزات","Highlights"],specs:["المواصفات","Specifications"],material:["الخامة / المكونات","Material"],origin:["بلد المنشأ","Origin"],warranty:["الضمان","Warranty"],care:["الاستخدام والعناية","Use & care"],prep:["مدة التجهيز","Preparation"],ret:["الاسترجاع والاستبدال","Returns"],ship:["التوصيل","Delivery"],hours:["أوقات العمل","Hours"]};
@@ -481,7 +481,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.13.0";
+const CAT_VER="3.14.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -537,7 +537,7 @@ function jpPage(){const c=S.cat||{};const j={...JP_DEF,...(c.join||{})};const ca
  <header class="jp-hero">${jpLattice()}<div class="jp-w">
   <nav class="jp-top"><span class="jp-brand">${c.logo?`<img src="${c.logo}" alt="">`:`<b>${esc((c.store||"؟").trim()[0])}</b>`}<span>${esc(c.store||"")}</span></span><a class="jp-ghost" href="${esc(back)}">تصفّح المنصة</a></nav>
   <h1>${esc(j.h)}</h1><p class="jp-sub">${esc(j.sub)}</p>
-  <div class="jp-cta">${closed?`<span class="jp-closed">التسجيل مغلق حاليًا — تابعنا، نعلن عند فتحه.</span>`:`<a class="jp-btn" href="#jp-form">قدّم طلب الانضمام</a>`}${wa?`<a class="jp-ghost" href="https://wa.me/${wa}?text=${encodeURIComponent("مرحبًا، عندي استفسار عن الانضمام كشريك في "+(c.store||"المنصة"))}" target="_blank" rel="noopener">اسألنا على واتساب</a>`:""}</div>
+  <div class="jp-cta">${closed?`<span class="jp-closed">التسجيل مغلق حاليًا — تابعنا، نعلن عند فتحه.</span>`:`<a class="jp-btn" href="#jp-form">اصنع متجرك الآن</a>`}${wa?`<a class="jp-ghost" href="https://wa.me/${wa}?text=${encodeURIComponent("مرحبًا، عندي استفسار عن الانضمام كشريك في "+(c.store||"المنصة"))}" target="_blank" rel="noopener">اسألنا على واتساب</a>`:""}</div>
   ${facts.length?`<p class="jp-facts">${facts.map(f=>`<span><b class="num">${f[0]}</b> ${f[1]}</span>`).join("")}</p>`:""}
  </div></header>
  <main>
@@ -549,7 +549,7 @@ function jpPage(){const c=S.cat||{};const j={...JP_DEF,...(c.join||{})};const ca
  <section class="jp-sec"><div class="jp-w jp-split"><div><h2>الاتفاق بوضوح</h2><p class="jp-lead">لا مفاجآت: هذا ما نتفق عليه، وكله مكتوب في عقدك.</p></div><ul class="jp-terms">${terms.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></section>
  <section class="jp-sec jp-alt"><div class="jp-w"><h2>أسئلة شائعة</h2><div class="jp-faq">${faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>
  <section class="jp-sec" id="jp-form"><div class="jp-w"><div class="jp-card">${closed?`<h2>التسجيل مغلق حاليًا</h2><p>نفتح باب الانضمام قريبًا. ${wa?`تواصل معنا على <a href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a> لنبلغك عند الفتح.`:""}</p>`:`
-  <h2>قدّم طلب الانضمام</h2><p class="jp-lead">نراجع الطلب ونتصل بك على رقمك خلال أيام العمل.</p>
+  <h2>اصنع متجرك وكن شريكًا معنا</h2><p class="jp-lead">نراجع الطلب ونتصل بك على رقمك خلال أيام العمل.</p>
   <form id="jp_frm" novalidate><div class="jp-grid">${fld("pt_name","الاسم","text","",1)}${fld("pt_phone","رقم الهاتف أو واتساب","tel","9XXXXXXX",1)}${fld("pt_brand","اسم المتجر أو العلامة","text","مثال: بخور ليالي")}${fld("pt_cat","نوع منتجاتك","text","مثال: عطور، حلويات، عبايات")}${fld("pt_city","المدينة والعنوان","text","لنعرف من أين نستلم البضاعة")}${fld("pt_link","حساب إنستغرام أو متجرك الحالي (اختياري)","text","")}</div>
   ${fld("pt_about","نبذة قصيرة عنك وعن منتجاتك (اختياري)","ta","")}
   <div id="pt_msg" role="alert"></div><button class="jp-btn jp-send" type="submit">إرسال الطلب</button>
@@ -565,7 +565,7 @@ async function jpSend(btn){const g=id=>{const e=document.getElementById(id);retu
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="jp_frm"){e.preventDefault();jpSend(e.target.querySelector(".jp-send"))}});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('#jp a[href="#jp-form"]');if(a){e.preventDefault();const f=document.getElementById("jp-form");f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});setTimeout(()=>{const n=document.getElementById("pt_name");if(n)n.focus({preventScroll:true})},500)}});
 if(Q.get("join")==="1"&&!Q.get("m")&&!Q.get("i")){const fl=document.createElement("link");fl.rel="stylesheet";fl.href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&display=swap";document.head.appendChild(fl);
- const _dj=draw;draw=function(){if(!S.cat)return _dj.apply(this,arguments);document.title="انضم شريكًا — "+(S.cat.store||"");const app=document.getElementById("app");app.innerHTML=jpPage();document.documentElement.classList.add("jp-on");try{applyTh()}catch(e){}window.scrollTo(0,0)}}
+ const _dj=draw;draw=function(){if(!S.cat)return _dj.apply(this,arguments);document.title="اصنع متجرك وكن شريكًا معنا — "+(S.cat.store||"");const app=document.getElementById("app");app.innerHTML=jpPage();document.documentElement.classList.add("jp-on");try{applyTh()}catch(e){}window.scrollTo(0,0)}}
 document.head.insertAdjacentHTML("beforeend",`<style>
 :root.jp-on{--jp-pearl:#FBF9FA;--jp-blush:#F6E8EB;--jp-mist:#EEEBF5;--jp-plum:#4A2E4B;--jp-plum2:#6B4A6C;--jp-rg:#C49A7A;--jp-sage:#7E9F8E;--jp-ink:#3B3140;--jp-mut:#75697A;--jp-line:#ECE3E7;background:var(--jp-pearl)}
 #jp{color:var(--jp-ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.8;background:var(--jp-pearl)}:root.jp-on body{background:var(--jp-pearl)}
@@ -675,7 +675,7 @@ function howHTML(){return`<div class="pol"><h2>كيف تعمل المنصة</h2>
 function jpMenu(){const c=S.cat||{};const wa=String(c.wa||"").replace(/\D/g,"");const u=new URL(location.href);const isJ=Q.get("join")==="1";u.searchParams.delete("st");const shop=new URL(u);shop.searchParams.delete("join");const join=new URL(u);join.searchParams.set("join","1");
  const it=(a,lbl,ic,href)=>href?`<a class="mn-i" href="${esc(href)}"${/^https/.test(href)?' target="_blank" rel="noopener"':""}><span>${ic}</span>${lbl}</a>`:`<button class="mn-i" data-a="${a}"><span>${ic}</span>${lbl}</button>`;
  const d=document.createElement("div");d.id="mn";d.innerHTML=`<div class="mn-bg" data-a="mnClose"></div><nav class="mn-p" aria-label="القائمة"><div class="mn-h"><b>${esc(c.store||"")}</b><button class="mn-x" data-a="mnClose" aria-label="إغلاق">✕</button></div>
-  ${it("","تسوّق المنتجات","🛍️",shop.toString())}${c.partner&&c.partner.merchant===false?"":it("","انضم كشريك","🤝",join.toString())}${it("howOpen","كيف تعمل المنصة","🧭")}
+  ${it("","تسوّق المنتجات","🛍️",shop.toString())}${c.partner&&c.partner.merchant===false?"":it("","اصنع متجرك","🏪",join.toString())}${it("howOpen","كيف تعمل المنصة","🧭")}
   <div class="mn-s">السياسات</div>${it("polPlat","سياسة المنصة والشركاء","📜")}${it("polEcom","سياسة التجارة الإلكترونية والخصوصية","🔒")}
   <div class="mn-s">مساعدة</div>${c.cx?it("cxOpen","الشكاوى والاقتراحات","📝")+it("cxTrack","متابعة شكوى","🔎"):""}${wa?it("","تواصل عبر واتساب","💬","https://wa.me/"+wa):""}</nav>`;
  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));const f=d.querySelector(".mn-i");if(f)f.focus()}
@@ -921,7 +921,8 @@ html.bq-glass .grid.shelf .pr{background:color-mix(in srgb,var(--card) 80%,trans
 (()=>{if(window.__mq)return;window.__mq=1;const D=document;
  const st=D.createElement("style");st.textContent=`.mq-on{text-overflow:clip!important}
 .mq-in{display:inline-block;white-space:nowrap;vertical-align:top;animation:mqmv var(--mqd,6s) ease-in-out 1.4s infinite alternate;animation-play-state:paused}
-.mq-on.mq-vis>.mq-in{animation-play-state:running}
+.mq-on.mq-vis>.mq-in{animation-play-state:running}html.is-scr .mq-on>.mq-in{animation-play-state:paused}
+header.top{-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translate3d(0,0,0)}
 @keyframes mqmv{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mqx,0))}}
 @media (prefers-reduced-motion:reduce){.mq-in{animation:none!important}}
 @media (max-width:420px){header.top .top-in{column-gap:6px!important}header.top .top-in>.brand{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header.top .top-in>.sp{flex:0 0 0!important;min-width:0}header.top .top-in>button{flex-shrink:0}}
@@ -945,8 +946,31 @@ html.bq-glass .grid.shelf .pr{background:color-mix(in srgb,var(--card) 80%,trans
  let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>(window.requestIdleCallback||setTimeout)(scan),260)};
  const go=()=>{mo=new MutationObserver(()=>{if(!busy)later()});mo.observe(D.body,{childList:true,subtree:true,characterData:true});later()};
  if(D.body)go();else D.addEventListener("DOMContentLoaded",go);
+ {let st=0;addEventListener("scroll",()=>{D.documentElement.classList.add("is-scr");clearTimeout(st);st=setTimeout(()=>D.documentElement.classList.remove("is-scr"),180)},{passive:true})}
  addEventListener("resize",()=>{for(const el of D.querySelectorAll(".mq-on"))unwrap(el);later()});
  window.mqScan=scan;
+})();
+
+/* ===== a missing field is never a dead end: show the error AT the field, glide to it (even inside a step, a closed section or a scrolling sheet), highlight it, focus it ===== */
+(()=>{if(window.fixField)return;const D=document;
+ const st=D.createElement("style");st.textContent=`.fx-miss{border-radius:12px;box-shadow:0 0 0 3px rgba(200,40,40,.55)!important;animation:fxShake .42s ease}.fx-miss input,.fx-miss select,.fx-miss textarea,input.fx-miss,select.fx-miss,textarea.fx-miss{border-color:#c62828!important}
+.fx-msg{color:#c62828;font-size:13px;font-weight:600;margin:6px 2px 0;display:flex;gap:6px;align-items:center}.fx-msg::before{content:"⚠️"}
+@keyframes fxShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.fx-miss{animation:none}}`;D.head.appendChild(st);
+ const lab=el=>{const w=el.closest(".fld,.jp-f,label,.pf");const l=w&&(w.querySelector("label,span")||w);let t=(l&&l.textContent||el.getAttribute("aria-label")||el.placeholder||"").replace(/[*:]/g,"").trim();return t.slice(0,40)};
+ window.fixField=(el,msg)=>{if(!el)return;
+  const p=el.closest(".wz-p");if(p&&!p.classList.contains("on")){let r=p.parentElement;while(r&&!r._wzGo)r=r.parentElement;if(r)r._wzGo(+p.dataset.i,true)}
+  let d=el.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}
+  const w=el.closest(".fld,.jp-f,.pf")||el;D.querySelectorAll(".fx-msg").forEach(x=>x.remove());D.querySelectorAll(".fx-miss").forEach(x=>x.classList.remove("fx-miss"));
+  void w.offsetWidth;w.classList.add("fx-miss");el.setAttribute("aria-invalid","true");
+  const m=msg||("أكمل هذه الخانة"+(lab(el)?": "+lab(el):""));w.insertAdjacentHTML("beforeend",`<div class="fx-msg" role="alert">${String(m).replace(/[<>&]/g,"")}</div>`);
+  setTimeout(()=>{el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});setTimeout(()=>{try{el.focus({preventScroll:true})}catch(_){}},380)},p?340:20);
+  const clr=()=>{w.classList.remove("fx-miss");el.removeAttribute("aria-invalid");const x=w.querySelector(".fx-msg");if(x)x.remove();el.removeEventListener("input",clr);el.removeEventListener("change",clr)};el.addEventListener("input",clr);el.addEventListener("change",clr)};
+ const empty=el=>{if(el.disabled||el.type==="hidden"||el.type==="radio"||el.type==="checkbox")return false;if(!el.offsetParent&&!el.closest(".wz-p,details"))return false;const v=String(el.value||"").trim();if(el.required&&!v)return true;const mn=+el.dataset.mind||0;return !!(mn&&v.replace(/\D/g,"").length<mn)};
+ window.firstMissing=root=>[...(root||D).querySelectorAll("input,select,textarea")].find(empty);
+ const guard=(root,e)=>{const el=firstMissing(root);if(!el)return false;e.preventDefault();e.stopImmediatePropagation();fixField(el,+el.dataset.mind&&String(el.value||"").trim()?"اكتب رقمًا صحيحًا":"");return true};
+ D.addEventListener("submit",e=>{const f=e.target;if(f&&f.tagName==="FORM")guard(f,e)},true);
+ D.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="send"],[data-a="ptnSend"],.jp-send,button[type="submit"]');if(!b||b.disabled)return;const root=b.closest("form")||b.closest(".sheet")||b.closest(".wz-p");if(root&&b.closest("form")&&b.type==="submit")return guard(b.closest("form"),e);if(root)guard(b.closest(".sheet")||root,e)},true);
 })();
 
 /* ===== cart: "empty the cart" with an inline confirmation and a 6-second undo ===== */
@@ -1038,7 +1062,7 @@ function obShow(key,slides,opt){opt=opt||{};document.querySelectorAll("#ob").for
  paint();document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"))}
 const OB={
  cust:[{a:"browse",t:"تصفّح واختر",d:"تنقّل بين الأقسام أو ابحث عن المنتج، واضغط صورة أي منتج لترى تفاصيله وصوره."},{a:"cart",t:"أضِف إلى السلة وأرسل",d:"اضغط «أضف» ثم افتح السلة، اكتب اسمك ورقمك وعنوانك، واختر طريقة الدفع، ثم أرسل الطلب."},{a:"receive",t:"استلم بثقة",d:"يصلك رقم الطلب فورًا، ويُسجَّل طلبك في المنصة لحفظ حقك حتى يصلك. تابعه من «طلباتي السابقة»."}],
- join:[{a:"welcome",t:"انضم كشريك في دقائق",d:"اعرض منتجاتك في المنصة، ونحن نبيع ونستلم ونوصّل للزبائن."},{a:"form",t:"١. املأ طلب الانضمام",d:"اسمك ورقمك واسم متجرك ونوع منتجاتك — في نفس الصفحة بالأسفل."},{a:"sign",t:"٢. وقّع الاتفاق",d:"يصلك رابط بوابتك الخاصة؛ تقرأ البنود بوضوح وتوقّع باسمك."},{a:"add",t:"٣. أضف منتجاتك وابدأ البيع",d:"من بوابتك تضيف المنتجات بالصور والأسعار، وتتابع مبيعاتك وأرباحك لحظة بلحظة."}],
+ join:[{a:"welcome",t:"اصنع متجرك وكن شريكًا معنا",d:"اعرض منتجاتك في المنصة، ونحن نبيع ونستلم ونوصّل للزبائن."},{a:"form",t:"١. املأ طلب الانضمام",d:"اسمك ورقمك واسم متجرك ونوع منتجاتك — في نفس الصفحة بالأسفل."},{a:"sign",t:"٢. وقّع الاتفاق",d:"يصلك رابط بوابتك الخاصة؛ تقرأ البنود بوضوح وتوقّع باسمك."},{a:"add",t:"٣. أضف منتجاتك وابدأ البيع",d:"من بوابتك تضيف المنتجات بالصور والأسعار، وتتابع مبيعاتك وأرباحك لحظة بلحظة."}],
  partner:[{a:"welcome",t:"مرحبًا بك في بوابتك",d:"من هنا تدير منتجاتك ومبيعاتك وأموالك مع المنصة، بخطوات بسيطة."},{a:"add",t:"أضف منتجاتك",d:"«إضافة منتج»: صورة واضحة، اسم دقيق، وسعر مناسب. تراجعه الإدارة ثم يظهر للزبائن."},{a:"deliver",t:"سلّم الكمية للمنصة",d:"تسلّم البضاعة بسند استلام تؤكده من «الاستلامات». تبقى ملكك حتى تُباع."},{a:"sell",t:"نبيع ونوصّل",d:"الزبائن يطلبون، والمنصة تبيع وتوصّل. ويمكن أن يطلب الزبون الاستلام منك مباشرة برمز تسليم."},{a:"money",t:"أرباحك بوضوح",d:"نصيبك من كل بيع يمر بفترة ضمان قصيرة ثم يصبح «قابلًا للصرف». كل دفعة مسجّلة في «الحساب»."}]};
 /* customers: first visit + "how to order" in the ☰ menu */
 {const _do=draw;let _obT=0;draw=function(){const r=_do.apply(this,arguments);try{const c=S.cat;if(!_obT&&c&&c.guide!==false&&!Q.get("m")&&!Q.get("i")&&!document.getElementById("ob")){const j=Q.get("join")==="1";const k=j?"join":"cust";if(!store.get("ob_"+k,0)&&document.querySelector(j?"#jp":".grid,.card")){_obT=1;setTimeout(()=>{if(!document.getElementById("scrim"))obShow(k,OB[k],{label:j?"خطوات الانضمام":"كيف تطلب",done:j?"املأ الطلب":"ابدأ التسوق",onDone:j?()=>{const f=document.getElementById("jp-form");if(f)f.scrollIntoView({behavior:"smooth"})}:null})},700)}}}catch(e){}return r}}
@@ -1558,7 +1582,7 @@ document.addEventListener("touchstart",e=>{const b=document.getElementById("tk-b
 
 /* ===== store/platform 2.0: family wording, products only inside stores, modern browsing, «عن المنصة» ===== */
 const proCat=()=>(typeof S!=="undefined"&&S.cat)?S.cat:null;
-const proTerm=()=>{const c=proCat();if(c&&c.term)return c.term;if(typeof PT!=="undefined"&&PT&&PT.m&&PT.m.term)return PT.m.term;return null};
+const proTerm=()=>{const c=proCat();if(c&&c.term)return c.term;if(typeof PT!=="undefined"&&PT&&PT.m&&PT.m.term)return PT.m.term;if(window._pfc&&window._pfc.term)return window._pfc.term;return null};
 /* 1) "partners" → the family word chosen by the owner (legal contract/policy text keeps its original wording) */
 {const AR="؀-ۿ";let RX=null,KEY="";
  const build=t=>{const one=t.one.replace(/^ال/,""),many=t.many.replace(/^ال/,"");const fix=(w,suf)=>suf&&/ة$/.test(w)?w.slice(0,-1)+"ت"+suf:w+(suf||"");
@@ -1591,11 +1615,10 @@ function proNoProd(){const c=proCat();const on=!!(c&&c.stores&&c.stores.length&&
       floating buttons step aside while scrolling, soft page transitions, gentle reveal of cards, back-to-top */
 const proFx=()=>{const c=proCat();return !(c&&c.fx===false)&&!matchMedia("(prefers-reduced-motion:reduce)").matches};
 {const st=document.createElement("style");st.textContent=`
-header.top{position:sticky;top:0;z-index:40;transition:transform .34s cubic-bezier(.2,.8,.2,1),box-shadow .3s;view-transition-name:hdr}
-html.px-on.px-hide header.top{transform:translateY(-105%)}
+header.top{position:sticky;top:0;z-index:40;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;view-transition-name:hdr;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translate3d(0,0,0)}
+html.px-on.px-hide header.top{transform:translate3d(0,-105%,0)}
 html.px-on.px-mini header.top{box-shadow:0 6px 24px rgba(0,0,0,.18)}
-@media (max-width:640px){html.px-on.px-mini header.top .wrap>.hb:not(.mn-b),html.px-on.px-mini header.top .wrap>.sp,html.px-on.px-mini header.top .ssub{display:none!important}html.px-on.px-mini header.top .wrap{padding-block:8px!important}html.px-on.px-mini header.top .logo{width:38px;height:38px}}
-html.px-on.px-mini .tools{position:relative!important;top:auto!important;box-shadow:none!important}
+html.px-on .tools{position:relative!important;top:auto!important}
 .px-fl{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s!important}html.px-on.px-scroll .px-fl{transform:translateY(160%)!important;opacity:0!important;pointer-events:none}
 .px-rv{opacity:0;transform:translateY(18px)}.px-rv.px-in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
 #px-top{position:fixed;inset-inline-start:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:45;width:44px;height:44px;border-radius:50%;border:0;background:var(--brand,#1f4d45);color:var(--on,#fff);font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:scale(.6);pointer-events:none;transition:all .25s}
@@ -1604,11 +1627,15 @@ img.px-im{opacity:0;transition:opacity .4s ease}img.px-im.px-ok{opacity:1}
 ::view-transition-group(hdr){animation-duration:0s}`;document.head.appendChild(st)}
 {let y0=scrollY,acc=0,tm=0;const H=document.documentElement;
  const fl=()=>{for(const el of document.querySelectorAll("body *")){if(el.classList.contains("px-fl")||el.id==="px-top"||el.closest("#scrim,#mn,.scrim,[role=dialog],header"))continue;const cs=getComputedStyle(el);if(cs.position==="fixed"&&cs.bottom!=="auto"&&parseFloat(cs.bottom)<160&&el.offsetHeight<130&&el.offsetWidth<innerWidth*.9)el.classList.add("px-fl")}};
- addEventListener("scroll",()=>{if(!proFx()){H.classList.remove("px-on","px-hide","px-mini","px-scroll");return}H.classList.add("px-on");const y=scrollY,d=y-y0;y0=y;
-  if(document.body.classList.contains("ux-lock"))return;H.classList.toggle("px-mini",y>90);
-  if(d>0){acc=Math.max(0,acc)+d;if(acc>14&&y>160)H.classList.add("px-hide")}else{acc=Math.min(0,acc)+d;if(acc<-10||y<120)H.classList.remove("px-hide")}
+ let tick=false,lastT=0;const onS=()=>{tick=false;if(!proFx()){H.classList.remove("px-on","px-hide","px-mini","px-scroll");return}H.classList.add("px-on");
+  const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);const y=Math.min(Math.max(0,scrollY),max),d=y-y0;y0=y;
+  if(document.body.classList.contains("ux-lock")||document.querySelector("#scrim .sheet"))return;
+  const hh=(document.querySelector("header.top")||{}).offsetHeight||60;H.classList.toggle("px-mini",y>hh);
+  if(Math.abs(d)>innerHeight*.8){acc=0}else if(d>0){acc=Math.max(0,acc)+d;if(acc>28&&y>hh+40)H.classList.add("px-hide")}else if(d<0){acc=Math.min(0,acc)+d;if(acc<-36||y<=hh)H.classList.remove("px-hide")}
+  if(y>=max-2&&max>0)H.classList.remove("px-hide");
   H.classList.add("px-scroll");clearTimeout(tm);tm=setTimeout(()=>H.classList.remove("px-scroll"),650);
-  let b=document.getElementById("px-top");if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="px-top" type="button" aria-label="${LL("للأعلى","Back to top")}">↑</button>`);b=document.getElementById("px-top")}b.classList.toggle("on",y>innerHeight*1.6&&d<0)},{passive:true});
+  let b=document.getElementById("px-top");if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="px-top" type="button" aria-label="${LL("للأعلى","Back to top")}">↑</button>`);b=document.getElementById("px-top")}b.classList.toggle("on",y>innerHeight*1.6&&!H.classList.contains("px-hide"))};
+ addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(onS)}},{passive:true});
  document.addEventListener("click",e=>{const v=e.target.closest&&e.target.closest('[data-a="view"],[data-a="pfAll"]');if(v){S._all=1;if(v.dataset.a==="pfAll"){S._vt=1;try{draw()}catch(_){}}}},true);
 document.addEventListener("focusin",e=>{if(e.target.closest&&e.target.closest("header.top"))H.classList.remove("px-hide")});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#px-top")){scrollTo({top:0,behavior:"smooth"})}
@@ -1654,6 +1681,130 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  navigator.geolocation.getCurrentPosition(p=>{const n=document.getElementById("f_notes");const u=`📍 https://maps.google.com/?q=${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`;if(n&&!n.value.includes("maps.google.com"))n.value=(n.value?n.value+"\n":"")+u;b.textContent="✓ "+LL("أُرفق موقعك","Location attached")},
   ()=>{b.disabled=false;b.textContent="📍 "+LL("تعذّر تحديد الموقع — اسمح بالوصول للموقع ثم أعد المحاولة","Couldn't get location — allow access and retry")},{enableHighAccuracy:true,timeout:12000})});
 {let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{try{geoLocBtn()}catch(e){}},150)}).observe(document.body,{childList:true,subtree:true})}
+
+/* ===== install name & icon per page: platform «السوق العائلي», store «المتجر العائلي», member page «لوحة العضو» =====
+   The installed app opens the exact page it was installed from (not the bare address). */
+/* member/driver pages: read the platform's public settings (icon, wording) without any server change */
+function appPfc(){window._pfcT=1;fetch(apiU("action=catalog&b=souq")).then(r=>r.json()).then(j=>{if(j&&j.catalog){window._pfc=j.catalog;appMeta._k="";appMeta();try{proTermApply()}catch(e){}}}).catch(()=>{})}
+function appMeta(){if(typeof S==="undefined")return;const isM=!!Q.get("m"),isD=!!Q.get("d");const c=S.cat||null;
+ let a=null,kind;if(isM||isD){kind="mem";a=(typeof PT!=="undefined"&&PT&&PT.m&&PT.m.app)||(window._pfc&&window._pfc.memApp)||null;if(!a&&!window._pfcT)appPfc()}else{if(!c)return;kind=(c.stores&&c.stores.length)||Q.get("b")==="souq"?"pf":"store";a=c.app||null}
+ const DEF={pf:["السوق العائلي","السوق العائلي","#143630"],store:["المتجر العائلي","المتجر العائلي","#F5EFE5"],mem:["لوحة العضو — السوق العائلي","لوحة العضو","#171717"]}[kind];
+ const name=(a&&a.name)||DEF[0],short=(a&&a.short)||DEF[1];const base=new URL("./",location.href).href;const abs=p=>new URL(p,base).href;
+ const u=new URL(location.href);["owner","t","_"].forEach(k=>u.searchParams.delete(k));const start=u.href;
+ const key=kind+"|"+name+"|"+short+"|"+start+"|"+((a&&a.icon)||"").length;if(appMeta._k===key)return;appMeta._k=key;
+ const icons=[...(a&&a.icon?[{src:a.icon,sizes:"384x384",type:"image/jpeg",purpose:"any"}]:[]),{src:abs(`icons/${kind}-192.png`),sizes:"192x192",type:"image/png"},{src:abs(`icons/${kind}-512.png`),sizes:"512x512",type:"image/png"},{src:abs(`icons/${kind}-maskable-512.png`),sizes:"512x512",type:"image/png",purpose:"maskable"}];
+ const man={name,short_name:short,id:start,start_url:start,scope:base,display:"standalone",dir:"rtl",lang:"ar",background_color:DEF[2],theme_color:DEF[2],icons};
+ const set=(sel,mk)=>{let l=document.querySelector(sel);if(!l){l=mk();document.head.appendChild(l)}return l};
+ set('link[rel="manifest"]',()=>Object.assign(document.createElement("link"),{rel:"manifest"})).href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(man));
+ set('link[rel="apple-touch-icon"]',()=>Object.assign(document.createElement("link"),{rel:"apple-touch-icon"})).href=(a&&a.icon)||abs(`icons/${kind}-apple.png`);
+ set('link[rel="icon"]',()=>Object.assign(document.createElement("link"),{rel:"icon"})).href=(a&&a.icon)||abs(`icons/${kind}-192.png`);
+ const mt=(n,v)=>{let m=document.querySelector(`meta[name="${n}"]`);if(!m){m=document.createElement("meta");m.name=n;document.head.appendChild(m)}m.content=v};
+ mt("apple-mobile-web-app-title",short);mt("application-name",short);mt("apple-mobile-web-app-capable","yes");document.documentElement.dataset.app=kind}
+if(Q.get("m")||Q.get("d"))setTimeout(()=>{if(!window._pfcT)appPfc()},400);
+{let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{try{appMeta()}catch(e){}},200)}).observe(document.body,{childList:true,subtree:true})}
+
+/* ===== step-by-step forms (checkout and join), buttons that take you to their section, clear "under review" screen ===== */
+{const st=document.createElement("style");st.textContent=`
+.wz-bar{display:flex;gap:6px;align-items:center;margin:4px 0 14px}.wz-bar .wz-s{flex:1;display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;opacity:.55;text-align:center;cursor:default}
+.wz-bar .wz-s i{display:block;height:4px;border-radius:4px;background:var(--line,#ddd);transition:background .3s}.wz-bar .wz-s.on{opacity:1}.wz-bar .wz-s.on i{background:var(--brand,#1f4d45)}.wz-bar .wz-s.done i{background:var(--brand,#1f4d45);opacity:.55}
+.wz-p{display:none}.wz-p.on{display:block;animation:wzIn .32s cubic-bezier(.2,.8,.2,1)}.wz-p.on.back{animation-name:wzBack}
+@keyframes wzIn{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}@keyframes wzBack{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+[dir=ltr] .wz-p.on{animation-name:wzBack}[dir=ltr] .wz-p.on.back{animation-name:wzIn}
+.wz-nav{display:flex;gap:8px;margin-top:14px}.wz-nav button{flex:1;min-height:46px;border-radius:14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--line,#ddd);background:transparent;color:inherit}
+.wz-nav .wz-n{flex:2;border:0;background:var(--brand,#1f4d45);color:var(--on,#fff)}.wz-h{margin:0 0 4px;font-size:17px}.wz-sub{margin:0 0 12px;font-size:13px;opacity:.7}
+.wz-rev{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;background:var(--soft,rgba(0,0,0,.04));border-radius:14px;padding:12px;margin:8px 0}.wz-rev span{opacity:.65}
+@media (prefers-reduced-motion:reduce){.wz-p.on{animation:none}}
+.rv-box{border-radius:18px;padding:16px;background:var(--soft,rgba(0,0,0,.04));display:grid;gap:10px}.rv-steps{display:grid;gap:8px;margin:4px 0}.rv-steps div{display:flex;gap:10px;align-items:center;font-size:14px}
+.rv-steps b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex-shrink:0;background:var(--line,#ddd)}.rv-steps .ok b{background:#2e7d32;color:#fff}.rv-steps .now b{background:#e0a100;color:#fff;animation:rvP 1.6s ease-in-out infinite}
+@keyframes rvP{50%{transform:scale(1.15)}}.rv-st{font-size:12.5px;opacity:.75;text-align:center}`;document.head.appendChild(st)}
+/* generic stepper: wraps groups of existing nodes into pages; the original fields and actions stay as they are */
+function wzMake(root,steps,key,onStep){if(!root||root.querySelector(".wz-p"))return;const groups=steps.map(s=>s.nodes().filter(Boolean));if(groups.some(g=>!g.length))return;
+ const bar=document.createElement("div");bar.className="wz-bar";bar.innerHTML=steps.map((s,i)=>`<div class="wz-s" data-i="${i}"><i></i>${i+1}. ${s.t}</div>`).join("");groups[0][0].before(bar);
+ const pages=groups.map((g,i)=>{const p=document.createElement("div");p.className="wz-p";p.dataset.i=i;g[0].before(p);
+  p.insertAdjacentHTML("afterbegin",`<h3 class="wz-h">${steps[i].h||steps[i].t}</h3>${steps[i].sub?`<p class="wz-sub">${steps[i].sub}</p>`:""}`);g.forEach(n=>p.appendChild(n));
+  if(i<groups.length-1)p.insertAdjacentHTML("beforeend",`<div class="wz-nav">${i?`<button type="button" class="wz-b">${LL("رجوع","Back")}</button>`:""}<button type="button" class="wz-n">${LL("التالي","Next")}: ${steps[i+1].t}</button></div>`);
+  else if(i)p.insertAdjacentHTML("beforeend",`<div class="wz-nav"><button type="button" class="wz-b">${LL("رجوع","Back")}</button></div>`);return p});
+ const go=(i,back)=>{i=Math.max(0,Math.min(pages.length-1,i));S["_wz_"+key]=i;pages.forEach((p,k)=>{p.classList.toggle("on",k===i);p.classList.toggle("back",!!back)});
+  bar.querySelectorAll(".wz-s").forEach((s,k)=>{s.classList.toggle("on",k===i);s.classList.toggle("done",k<i)});if(onStep)onStep(i,pages[i]);
+  const sc=root.closest(".sheet")||null;if(sc)sc.scrollTo({top:0,behavior:"smooth"});else bar.scrollIntoView({behavior:"smooth",block:"start"});
+  const f=pages[i].querySelector("input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,textarea");if(f&&matchMedia("(pointer:fine)").matches)setTimeout(()=>f.focus({preventScroll:true}),320)};
+ root.addEventListener("click",e=>{const n=e.target.closest(".wz-n"),b=e.target.closest(".wz-b");if(!n&&!b)return;e.preventDefault();const cur=S["_wz_"+key]||0;
+  if(n){const err=steps[cur].check&&steps[cur].check();if(err){if(err.el&&window.fixField)fixField(err.el,err.msg);else{wzErr(pages[cur],err.msg);if(err.el)err.el.focus()}return}wzErr(pages[cur],"");go(cur+1)}else go(cur-1,true)});
+ root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input")){const p=e.target.closest(".wz-p");if(p&&+p.dataset.i<pages.length-1){e.preventDefault();p.querySelector(".wz-n").click()}}});
+ root._wzGo=(i,back)=>go(i,back);go(Math.min(S["_wz_"+key]||0,pages.length-1))}
+function wzErr(p,m){let e=p.querySelector(".wz-err");if(!m){if(e)e.remove();return}if(!e){p.querySelector(".wz-nav").insertAdjacentHTML("beforebegin",`<div class="wz-err err" role="alert" style="margin-top:8px"></div>`);e=p.querySelector(".wz-err")}e.textContent=m}
+/* 1) checkout: the cart → your details → delivery & payment */
+function wzReq(){const n=document.getElementById("f_name"),p=document.getElementById("f_phone"),ar=document.getElementById("f_area");if(n)n.required=true;if(p){p.required=true;p.dataset.mind="7"}if(ar)ar.required=true;const pn=document.getElementById("pt_name"),pp=document.getElementById("pt_phone");if(pp)pp.dataset.mind="7"}
+function wzCart(){const sh=document.querySelector("#scrim .sheet");if(!sh||!sh.querySelector("#f_name")||!sh.querySelector('[data-a="send"]')||sh.querySelector(".wz-p"))return;
+ const kids=[...sh.children];const h3=kids.find(n=>n.tagName==="H3");const two=sh.querySelector("#f_name").closest(".two")||sh.querySelector("#f_name").closest(".fld");const shop=sh.querySelector("#f_shop")&&sh.querySelector("#f_shop").closest(".fld");
+ if(!h3||!two)return;const i0=1,iH=kids.indexOf(h3),iTwo=kids.indexOf(two);if(iH<1||iTwo<iH)return;
+ const step1=kids.slice(i0,iH),step2=kids.slice(iH+1,iTwo+1),step3=kids.slice(iTwo+1);h3.remove();
+ wzMake(sh,[{t:LL("السلة","Cart"),h:LL("راجع سلتك","Review your cart"),nodes:()=>step1},
+  {t:LL("بياناتك","Your details"),sub:LL("لنعرف لمن نوصل الطلب ونتواصل معك.","So we know who the order is for."),nodes:()=>step2,check:()=>{readMe();const n=document.getElementById("f_name"),p=document.getElementById("f_phone");if(!n.value.trim())return{msg:LL("اكتب اسمك.","Enter your name."),el:n};if(p.value.replace(/\D/g,"").length<7)return{msg:LL("اكتب رقم هاتف صحيحًا.","Enter a valid phone number."),el:p}}},
+  {t:LL("التوصيل والدفع","Delivery & payment"),sub:LL("اختر المنطقة وطريقة الدفع ثم أرسل الطلب.","Pick your area and payment, then send."),nodes:()=>step3}],"cart",(i,p)=>{if(i===2){const tot=document.getElementById("tot");if(tot)try{tot.innerHTML=totHTML()}catch(e){}}})}
+/* 2) join form: about you → your store → a short note & send */
+function wzJoin(){const f=document.getElementById("jp_frm");if(!f||f.querySelector(".wz-p"))return;const L=id=>{const e=document.getElementById(id);return e&&e.closest(".jp-f")};const grid=f.querySelector(".jp-grid");
+ const s1=[L("pt_name"),L("pt_phone")],s2=[L("pt_brand"),L("pt_cat"),L("pt_city"),L("pt_link")],s3=[L("pt_about"),document.getElementById("pt_msg"),f.querySelector(".jp-send"),f.querySelector(".jp-small")];
+ if(s1.some(x=>!x))return;const holder=document.createElement("div");grid.before(holder);[...s1,...s2.filter(Boolean),...s3.filter(Boolean)].forEach(n=>holder.appendChild(n));grid.remove();
+ const rev=document.createElement("div");rev.className="wz-rev";s3.unshift(rev);holder.insertBefore(rev,L("pt_about")||holder.lastChild);
+ wzMake(f,[{t:"عنك",h:"عرّفنا بك",sub:"اسمك ورقمك لنتواصل معك بعد مراجعة الطلب.",nodes:()=>s1,check:()=>{const n=document.getElementById("pt_name"),p=document.getElementById("pt_phone");if(!n.value.trim())return{msg:"اكتب اسمك.",el:n};if(p.value.replace(/\D/g,"").length<7)return{msg:"اكتب رقم هاتف صحيحًا لنتواصل معك.",el:p}}},
+  {t:"متجرك",h:"حدّثنا عن متجرك",sub:"كلها اختيارية، لكنها تسرّع مراجعة طلبك.",nodes:()=>s2.filter(Boolean)},
+  {t:"الإرسال",h:"راجع وأرسل",sub:"تأكد من بياناتك، ثم اضغط «إرسال الطلب».",nodes:()=>s3.filter(Boolean)}],"join",(i)=>{if(i===2){const g=id=>(document.getElementById(id)||{}).value||"—";rev.innerHTML=`<span>الاسم</span><b>${esc(g("pt_name"))}</b><span>الهاتف</span><b dir="ltr" style="text-align:right">${esc(g("pt_phone"))}</b><span>المتجر</span><b>${esc(g("pt_brand"))}</b><span>المنتجات</span><b>${esc(g("pt_cat"))}</b>`}})}
+/* after sending the join request: say clearly what happens next */
+{const _js=jpSend;jpSend=async function(){const r=await _js.apply(this,arguments);const d=document.querySelector("#jp .jp-done");if(d&&!d.querySelector(".rv-box"))d.insertAdjacentHTML("beforeend",`<div class="rv-box" style="margin-top:14px;text-align:start"><div class="rv-steps"><div class="ok"><b>✓</b>وصل طلبك</div><div class="now"><b>2</b>نتحقق من الطلب ونراجعه</div><div><b>3</b>نتواصل معك برابط صفحتك الخاصة</div></div><div class="rv-st">نرد عليك في أسرع وقت — عادةً خلال أيام العمل. لا حاجة لإرسال الطلب مرة أخرى.</div></div>`);return r}}
+/* 3) the «انضم» button takes you straight to the form */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="ptnOpen"][data-v="merchant"]:not([data-o])');if(!b)return;try{sessionStorage.setItem("jp_to","form")}catch(_){}},true);
+function jpToForm(){let to="";try{to=sessionStorage.getItem("jp_to")||""}catch(_){}if(Q.get("to")==="form")to="form";const f=document.getElementById("jp-form");if(!to||!f)return;try{sessionStorage.removeItem("jp_to")}catch(_){}
+ setTimeout(()=>{f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const n=document.getElementById("pt_name");if(n)n.focus({preventScroll:true})},600)},350)}
+/* every in-page link (#section) glides to its section, below the header */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.closest("#jp")&&a.getAttribute("href")==="#jp-form")return;const id=a.getAttribute("href").slice(1);const t=id&&document.getElementById(id);if(!t)return;e.preventDefault();
+ const hh=(document.querySelector("header.top")||{}).offsetHeight||0;scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-hh-10),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})});
+/* 4) member waiting for activation: a real check button, auto re-check, and a clear message */
+async function ptCheck(btn,auto){const st=document.querySelector(".rv-st");if(btn){btn.disabled=true;btn.textContent="جارٍ التحقق…"}
+ try{const j=await(await fetch(apiU("action=mme&m="+MT))).json();if(j.ok&&j.m){if(j.m.acc){PT.m=j.m;ptDraw();return}}
+  if(st)st.textContent=`آخر تحقق: ${new Date().toLocaleTimeString("ar-OM",{hour:"2-digit",minute:"2-digit"})} — ما زال الطلب قيد المراجعة. نتحقق تلقائيًا كل دقيقة.`}
+ catch(e){if(st&&!auto)st.textContent="تعذّر التحقق الآن — تأكد من الإنترنت وحاول مرة أخرى."}
+ finally{if(btn){btn.disabled=false;btn.textContent="🔄 تحقق من حالة التفعيل"}}}
+{const _pd=ptDraw;ptDraw=function(){const r=_pd.apply(this,arguments);try{const box=document.querySelector("#app .pt-form .ok-box");const btn=box&&box.nextElementSibling;if(box&&btn&&btn.tagName==="BUTTON"&&!document.querySelector(".rv-box")){
+  btn.outerHTML=`<div class="rv-box"><div class="rv-steps"><div class="ok"><b>✓</b>وقّعت العقد ووصل توقيعك</div><div class="now"><b>2</b>تتحقق الإدارة من المعاملة</div><div><b>3</b>تُفعَّل بوابتك وتضيف منتجاتك</div></div>
+  <p style="margin:0;font-size:14px;line-height:1.7">سيتم التحقق من معاملتك والرد عليك في أسرع وقت. هذه الصفحة تتحقق وحدها كل دقيقة، وتنتقل تلقائيًا إلى بوابتك فور التفعيل.</p>
+  <button class="btn primary" data-a="ptChk" style="width:100%">🔄 تحقق من حالة التفعيل</button><div class="rv-st">نتحقق تلقائيًا كل دقيقة.</div></div>`;
+  clearInterval(window._ptT);window._ptT=setInterval(()=>{if(!document.hidden&&document.querySelector(".rv-box [data-a=ptChk]"))ptCheck(null,true);else if(!document.querySelector(".rv-box"))clearInterval(window._ptT)},60000)}}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="ptChk"]');if(b)ptCheck(b)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.querySelector(".rv-box [data-a=ptChk]"))ptCheck(null,true)});
+{let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{try{wzReq();wzCart()}catch(e){}try{wzJoin()}catch(e){}try{if(!window._jpTo&&document.getElementById("jp-form")){window._jpTo=1;jpToForm()}}catch(e){}},60)}).observe(document.body,{childList:true,subtree:true})}
+/* clear a step's error as soon as the person types */
+document.addEventListener("input",e=>{const p=e.target.closest&&e.target.closest(".wz-p");if(p)wzErr(p,"")});
+/* 5) «انضم كعضو» invitation where everyone sees it: right under the stores title (dismissible for a week) */
+{const st=document.createElement("style");st.textContent=`#jn-inv{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:18px;background:linear-gradient(120deg,#1f4d45,#2a6a5e);color:#F5EFE5;box-shadow:0 8px 22px rgba(20,54,48,.22)}
+#jn-inv .ji-i{font-size:28px;flex-shrink:0}#jn-inv .ji-t{flex:1;min-width:0;line-height:1.5}#jn-inv .ji-t b{display:block;font-size:15px}#jn-inv .ji-t span{font-size:12.5px;opacity:.85}
+#jn-inv .ji-go{flex-shrink:0;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;font-size:13.5px;background:#D4AE68;color:#171717;cursor:pointer}
+#jn-inv .ji-x{flex-shrink:0;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:inherit;font-size:15px;cursor:pointer}
+@media (max-width:420px){#jn-inv{flex-wrap:wrap}#jn-inv .ji-t{flex-basis:calc(100% - 90px)}#jn-inv .ji-go{flex:1;order:5}}`;document.head.appendChild(st)}
+function jnInv(){const ex=document.getElementById("jn-inv");const src=document.querySelector('#ptn [data-a="ptnOpen"][data-v="merchant"]');const ttl=document.querySelector("#pfs .st-ttl");let off=0;try{off=+localStorage.getItem("jn_off")||0}catch(_){}
+ const show=src&&ttl&&!S.st&&!Q.get("m")&&!Q.get("d")&&Date.now()-off>7*864e5;if(!show){if(ex)ex.remove();return}if(ex&&ex.previousElementSibling===ttl)return;if(ex)ex.remove();
+ const t=(typeof proTerm==="function"&&proTerm())||null;const one=t?t.one:"عضو";
+ ttl.insertAdjacentHTML("afterend",`<div id="jn-inv" role="region" aria-label="${LL("انضم","Join")}"><span class="ji-i">🏡</span><div class="ji-t"><b>${LL("اصنع متجرك وكن شريكًا معنا","Create your store & partner with us")}</b><span>${LL("عندك منتج تبيعه؟ اعرضه في السوق العائلي بدون تكاليف متجر","Got something to sell? Show it in the family market — no setup costs")}</span></div><button type="button" class="ji-go" data-a="jnGo">${LL("اصنع متجرك","Create your store")}</button><button type="button" class="ji-x" data-a="jnX" aria-label="${LL("إخفاء","Hide")}">✕</button></div>`)}
+document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest('[data-a="jnGo"]'),x=e.target.closest&&e.target.closest('[data-a="jnX"]');
+ if(g){const b=document.querySelector('#ptn [data-a="ptnOpen"][data-v="merchant"]');if(b)b.click()}
+ if(x){try{localStorage.setItem("jn_off",String(Date.now()))}catch(_){}const el=document.getElementById("jn-inv");if(el){el.style.transition="opacity .3s,transform .3s";el.style.opacity="0";el.style.transform="scale(.97)";setTimeout(()=>el.remove(),300)}}});
+{let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{try{jnInv()}catch(e){}},120)}).observe(document.body,{childList:true,subtree:true})}
+/* 6) member's first visit: the contract in three short steps — welcome → the agreement → sign */
+function wzAcc(){const f=document.querySelector("#app .pt-form");if(!f||!f.querySelector("#ac_name")||f.querySelector(".wz-p"))return;
+ const h2=f.querySelector("h2"),note=f.querySelector(":scope>.note");const terms=[...f.querySelectorAll(":scope>details,:scope>ol.terms,:scope>.terms")];const sign=[f.querySelector("#ac_name")&&f.querySelector("#ac_name").closest("label,.pf"),f.querySelector("#ac_ok")&&f.querySelector("#ac_ok").closest("label"),f.querySelector("#ac_msg"),f.querySelector('[data-a="ptAcc"]')].filter(Boolean);
+ if(!h2||!terms.length||sign.length<3)return;const nm=((f.querySelector("#ac_name")||{}).value||"").split(" ")[0];
+ const w=document.createElement("div");w.className="ac-w";w.innerHTML=`<div style="font-size:42px;text-align:center">🎉</div><p style="font-size:16px;line-height:1.8;margin:6px 0">أهلًا ${esc(nm)}! تمت الموافقة على طلبك، ومتجرك في المنصة جاهز.</p><div class="rv-steps"><div class="now"><b>1</b>اقرأ الاتفاق (دقيقة واحدة)</div><div><b>2</b>وقّع باسمك</div><div><b>3</b>أضف منتجاتك ونراجعها ثم تظهر للزبائن</div></div>`;
+ (note||h2).after(w);
+ wzMake(f,[{t:"مرحبًا",h:" ",nodes:()=>[w]},{t:"الاتفاق",h:"اقرأ الاتفاق",sub:"البنود واضحة ومختصرة — ولا يتغير شيء عليك إلا بموافقتك.",nodes:()=>terms},
+  {t:"التوقيع",h:"وقّع باسمك",sub:"اكتب اسمك الكامل وأكّد الموافقة — يصل توقيعك للإدارة فورًا.",nodes:()=>sign}],"acc_"+(typeof MT!=="undefined"?MT:""))}
+/* first visit after activation: a short celebration and the obvious next step */
+function actCele(){if(typeof MT==="undefined"||!MT)return;const m=document.querySelector("#app main.pt");if(!m||document.querySelector("#app .pt-form #ac_name")||document.querySelector(".rv-box")||document.getElementById("act-c"))return;
+ let seen=false;try{seen=!!localStorage.getItem("actc_"+MT)}catch(_){}if(seen)return;try{localStorage.setItem("actc_"+MT,"1")}catch(_){}
+ m.insertAdjacentHTML("afterbegin",`<div id="act-c" class="act-box" style="margin:12px 0;border-radius:18px;padding:16px;display:grid;gap:10px;background:linear-gradient(120deg,rgba(46,125,50,.12),rgba(212,174,104,.14))"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:30px">🎉</span><div style="flex:1"><b style="font-size:16px">مبروك! تم تفعيل متجرك</b><div style="font-size:13px;opacity:.8">الخطوة التالية: أضف أول منتج — صورة وسعر فقط.</div></div></div><button class="btn primary" data-a="ptTab" data-v="add" style="width:100%">＋ أضف أول منتج</button></div>`)}
+{let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{try{wzAcc()}catch(e){}try{actCele()}catch(e){}},80)}).observe(document.body,{childList:true,subtree:true})}
+/* after the join request: follow-up on WhatsApp with the request already written */
+{const _js2=jpSend;jpSend=async function(){const r=await _js2.apply(this,arguments);try{const d=document.querySelector("#jp .jp-done");const wa=String((S.cat&&(S.cat.wa||S.cat.whatsapp))||"").replace(/\D/g,"");const n=(document.querySelector(".jp-done b")||{}).textContent||"";
+ if(d&&wa&&!d.querySelector(".jd-wa"))d.insertAdjacentHTML("beforeend",`<a class="jp-ghost jd-wa" style="display:block;margin-top:12px;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${wa.length===8?"968"+wa:wa}?text=${encodeURIComponent("مرحبًا، قدّمت طلبًا لصنع متجري في "+((S.cat&&S.cat.store)||"المنصة")+" وأود متابعته 🌷")}">💬 تابع طلبك عبر واتساب</a>`)}catch(e){}return r}}
 
 load();
 }
