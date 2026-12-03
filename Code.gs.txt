@@ -132,7 +132,7 @@ function _mreg(b) {
     const t = _clean(m.token, 40); if (t.length < 16) return; now.push(t);
     const meta = _jmeta("M_", t); const prev = (!meta || meta.p) ? (_mget(t) || {}) : {};
     const o = { name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
-      direct: !!m.direct, trial: m.trial ? String(m.trial).slice(0, 10) : "", mid: _clean(m.mid, 40), beta: _clean(m.beta, 140),
+      direct: !!m.direct, trial: m.trial ? String(m.trial).slice(0, 10) : "", mid: _clean(m.mid, 40), beta: _clean(m.beta, 140), famMsg: _clean(m.famMsg, 220),
       acc: !!m.acc, ver: _clean(m.ver, 20), accAt: _clean(m.accAt, 30), accBy: _clean(m.accBy, 80), link: _clean(m.link, 300),
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
@@ -341,7 +341,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
-    if (p.action === "ping") return _json({ ok: true, v: 8, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "ping") return _json({ ok: true, v: 9, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -366,7 +366,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 8 });
+      return _json({ ok: true, at: Date.now(), v: 9 });
     }
     if (b.action === "hb") return _hb(b);
     if (b.action === "gc") return _gcApi(b);
