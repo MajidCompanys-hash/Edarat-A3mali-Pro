@@ -677,11 +677,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.11.2";
+const APP_VER="3.13.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.11.2</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.13.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1832,6 +1832,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.13.0","تصفّح احترافي للمتجر والمنصة مثل أشهر تطبيقات التسوق: رأس الصفحة يختفي عند النزول ويرجع مختصرًا عند الصعود، الأزرار العائمة وأدوات العرض تبتعد أثناء التمرير وترجع عند الحاجة، انتقالات ناعمة بين الصفحات والمتاجر مع بقاء الرأس ثابتًا، ظهور تدريجي للبطاقات والصور، وزر «للأعلى». الصفحة الرئيسية للمنصة تعرض المتاجر فقط بشكل مرتب، والمنتجات تظهر داخل كل متجر (والبحث يبقى يعمل)، مع خيار من البرنامج لإظهارها في الرئيسية. كلمة «شريك» صارت «عضو» و«شركاؤنا» صارت «شركاء المتجر» في كل صفحات الزبائن والأعضاء، وتغيّرها متى شئت من «واجهة FamilySouq» (مع اختيارات جاهزة). رسالة «سوق عائلي» صارت داخل الشريط المتحرك بدل المربع الثابت. صفحة «عن المنصة» في قائمة المتجر: لماذا صُمّمت، وكيف يتسوّق الزبون، وكيف يبيع الأعضاء، والثقة والأمان — ونص «لماذا صُمّمت» تكتبه أنت. تنبيه «ادفع عبر المنصة فقط — الضمان والاسترجاع للطلبات عبر المنصة، ويمكنك الشراء مباشرة من العضو لكن بدون ضمانات» صار داخل الشريط المتحرك. صفحة «المناطق والمسافات» الجديدة: ولاية كل عضو (ورابط موقعه من خرائط Google إن شئت)، والتصفية بالمحافظة، والمسافة بين العضو والزبون وتكلفة النقل لكل طلب (أجرة ثابتة + سعر الكيلو تحددهما أنت)، وحاسبة سريعة. في المنصة يظهر على كل متجر ولايته، ويختار الزبون منطقته فتُرتَّب المتاجر الأقرب أولًا مع المسافة، ويمكنه إرفاق موقعه عند الطلب. الموقع الدقيق للعضو لا يُنشر أبدًا. شاشة ترحيب عند فتح المتجر والمنصة: «لحظات من فضلك… نجهّز لك متعة التسوق العائلي بين يديك» مع توضيح أن الفتح يستغرق بضع ثوانٍ، وسطر الحقوق ورقم الإصدار في أسفلها."],
+ ["3.12.0","معاينة قبل الإرسال والنشر: كل رسالة واتساب تظهر أولًا في معاينة تعدّل نصها ثم ترسلها، وكل فاتورة أو كشف أو تقرير PDF تراه صفحاتٍ قبل المشاركة (مع تنزيل وفتح)، وقبل نشر الكتالوج أو المنصة ترى ما سيتغيّر عند الزبائن: المنتجات الجديدة، وتغيّر الأسعار، وما سيختفي. تُوقف أو تُفعّل من «الإعدادات». «الشريط المتحرك والترويج» في قسم الشركاء: شريط رسائل يتحرك أعلى المتجر والمنصة (تختار الرسائل والسرعة واللون ومكان الظهور، ويتوقف عند لمسه)، وعبارات عائلية طريفة تتبدّل فوق رفوف البوتيك، وزر «ادعُ أهلك» يرسل رابط المتجر عبر واتساب، وقائمة بطرق الترويج والاستثمار الموجودة. إصلاح رقم إصدار الخادم في «الخادم والتخزين»: كان يقرأ رقم عدّاد التخزين (7) بدل رقم الخادم الحقيقي، فصار يعرض الإصدار الفعلي ويُثبَّت، وكود الخادم صار يعلن رقمًا واحدًا في كل ردوده."],
  ["3.11.2","واجهة الهاتف أنظف: في المتجر والمنصة وصفحة الشريك صار اسم المتجر على سطر كامل بخط أوضح، وتحته صف واحد مرتب من الأزرار بأسمائها: حسابي، المفضلة، الألوان، واللغة (English/العربية). أي كتابة أطول من مكانها في التطبيق كله — الأسماء والعناوين والوسوم وشريط «تجريبي» — تتحرك ببطء لتظهر كاملة بدل أن تُقطع، وتتوقف عند خروجها من الشاشة (وتبقى ثابتة لمن فعّل «تقليل الحركة»). إصلاح انزياح الشاشة جانبيًا عندما يكون اسم الشركة طويلًا جدًا، وترتيب أزرار الشريط العلوي للبرنامج في صف واحد على الهواتف الصغيرة، وتوحيد حجم أزرار الرأس على الآيباد."],
  ["3.11.1","إصلاح تحديث الخادم: التطبيق كان يحفظ رقم إصدار الخادم مرة واحدة فيبقى يطلب «التحديث» حتى بعد تحديث كود Google. الآن يفحص الخادم تلقائيًا عند فتح التطبيق وعند الرجوع إليه، ويتعرّف على التحديث وحده. زر «🔄 فحص الخادم الآن» في صفحات الميزات و«الخادم والتخزين» يشخّص السبب بدقة: الكود حُفظ ولم يُنشر (New version)، أو نُشر في نشر آخر (يعرض آخر أرقام النشر الصحيح لتطابقه)، أو المفتاح لا يطابق، أو تعذّر الوصول — مع الخطوات المناسبة. رقم الإصدار مكتوب الآن في أعلى كود الخادم لتتأكد منه في Google."],
  ["3.11.0","FamilySouq Online — المرحلة ب: كوبونات خصم بنسبة أو مبلغ ثابت مع حد أدنى وتاريخ انتهاء وعدد استخدامات (سرية لا تظهر في الكتالوج)، ونقاط ولاء يكسبها الزبون مع كل طلب ويستخدمها خصمًا. حساب الزبون برقم الهاتف ورمز سري من 4 أرقام: عناوينه وطلباته السابقة وتقييمها، واسترجاع الرمز برمز يرسله المالك عبر واتساب. التقييمات بالنجوم من المشترين فقط، تظهر بعد موافقة المالك على البطاقة وصفحة المنتج. مستويات الشركاء (برونزي، فضي، ذهبي، مميز) بشارة على صفحتهم، ورفع الوثائق (PDF أو صورة) وطلبات تحويل المستحقات من صفحة الشريك إلى «وثائق وتحويلات الشركاء». المندوب من العائلة: رابط خاص على موقع المتجر يعرض الطلبات المسندة إليه فقط، ويؤكد التسليم برمز يعطيه الزبون، ويصل التأكيد للبرنامج تلقائيًا. خصم الكوبون والنقاط يُسجَّل في فاتورة البيع وتتحمله المنصة دون المساس بحصة الشريك. يتطلب خادم الإصدار 11."],
@@ -1894,6 +1896,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
+const SRV_V = 11; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -1981,7 +1984,7 @@ function _live(p) {
   Object.keys(live).forEach(function (k) { const x = live[k]; if (now - x.at <= 75000 && (!one || x.biz === one)) { x.sid = k.slice(-6); out.push(x); } });
   out.sort(function (a, b) { return (b.items > 0) - (a.items > 0) || a.start - b.start; });
   const days = []; for (let i = 6; i >= 0; i--) { const d = _day(now - i * 864e5); const s = _statsFor(bizs, d); days.push({ d: d, u: s.u || 0, s: s.s || 0, o: s.o || 0, ov: s.ov || 0, c: s.c || 0, p: s.p || 0 }); }
-  return _json({ ok: true, v: 3, now: now, live: out, today: _statsFor(bizs, _day(now)), days: days });
+  return _json({ ok: true, v: SRV_V, now: now, live: out, today: _statsFor(bizs, _day(now)), days: days });
 }
 
 /* ---------- منصة الشركاء: طلبات الانضمام، بوابة التاجر، منتجات التجار (الإصدار 4 من الخادم) ---------- */
@@ -2173,7 +2176,7 @@ function _usage(p) {
     else if (k.indexOf("st_") === 0) cnt.stats++; else if (k.indexOf("M_") === 0 || k.indexOf("I_") === 0) cnt.legacy++; else cnt.other++; });
   let mail = -1; try { mail = MailApp.getRemainingDailyQuota(); } catch (e) {}
   let orders = 0; try { orders = Math.max(0, _sheet().getLastRow() - 1); } catch (e) {}
-  return _json({ ok: true, v: 7, bytes: bytes, limit: 500 * 1024, cnt: cnt, mail: mail, orders: orders, cells: orders * 15, cellLimit: 20000000, at: Date.now() });
+  return _json({ ok: true, v: SRV_V, bytes: bytes, limit: 500 * 1024, cnt: cnt, mail: mail, orders: orders, cells: orders * 15, cellLimit: 20000000, at: Date.now() });
 }
 function _gcApi(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let migrated = 0;
   _props().getKeys().forEach(function (k) { if (/^M_/.test(k)) { _jget("M_", k.slice(2)); migrated++; } else if (/^I_/.test(k)) { _jget("I_", k.slice(2)); migrated++; } });
@@ -2357,7 +2360,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
-    if (p.action === "ping") return _json({ ok: true, v: 11, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -2382,7 +2385,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 11 });
+      return _json({ ok: true, at: Date.now(), v: SRV_V });
     }
     if (b.action === "hb") return _hb(b);
     if (b.action === "gc") return _gcApi(b);
@@ -4993,7 +4996,7 @@ async function paySave(off){if(!webOn())return toast("أكمل إعداد الك
  catch(e){toast(e==="badkey"?"المفتاح غير صحيح — تأكد منه في لوحة ثواني":e==="net"?"تعذر الاتصال بثواني":"تعذر الحفظ: "+e,5000)}}
 const withOnline=c=>{const po=S.db.settings.payOn;if(po){let l=(c.pay||[]).filter(x=>x!=="online");if(po.cod!==false&&!l.includes("cash")&&!l.includes("card"))l=["cash",...l];if(po.cod===false)l=l.filter(x=>x!=="cash"&&x!=="card");c.pay=po.def==="cod"&&l.length?[...l,"online"]:["online",...l];c.payNow=1}return c};
 {const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);withOnline(c);if(+(wcfg().sv||0)>=6)c.cx=true;return c}}
-{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);withOnline(c);c.cx=true;c.notify=wcfg().notify!==false;c.notifyTo=wcfg().notifyTo||"";c.trust=pfCfg().trust||"ادفع عبر المنصة فقط — الضمان والاسترجاع للطلبات عبر المنصة";
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);withOnline(c);c.cx=true;c.notify=wcfg().notify!==false;c.notifyTo=wcfg().notifyTo||"";c.trust=pfCfg().trust||"ادفع عبر المنصة فقط — الضمان والاسترجاع للطلبات عبر المنصة. ويمكنك الشراء مباشرة من العضو، لكن بدون ضمانات.";
  c.stores.forEach(s=>{const m=mById(s.id);if(!m||!m.showLinks)s.links=""});return c}}
 /* ---- watermark on partners' product photos ---- */
 function wmark(dataUrl){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);const t=(pfCfg().name||wcfg().storeAr||"").trim();if(!t||pfCfg().wm===false)return res(dataUrl);
@@ -5635,9 +5638,9 @@ VIEWS.bk=()=>{const f=bkF();const tab=f.tab;const tabs=[["ov","نظرة عامة
  if(tab==="server")return head+`<section class="panel" id="bk_srv"><h2>🗄️ خادم الطلبات والمنصة</h2>${webOn()?`<div class="empty">جارٍ القراءة…</div>`:`<div class="empty">أكمل إعداد الكتالوج أولًا.</div>`}</section>`;
  return head};
 async function bkSnapsFill(){const box=$("#bk_sl");if(!box)return;const l=await snapList();box.innerHTML=l.length?l.map(x=>`<div class="item" style="cursor:default"><span class="ico">🕘</span><span class="main"><span class="t">${new Date(x.at).toLocaleString("ar-OM")}</span><div class="s">${x.n} منتج · ${x.s} بيع · ${fmtB(x.sz)}</div></span><span class="mini"><div class="row-end" style="flex-wrap:nowrap"><button class="btn sm" data-act="snapRestore" data-k="${x.k}">استرجاع</button><button class="btn sm ghost" data-act="bkSnapDl" data-k="${x.k}">تنزيل</button></div></span></div>`).join(""):`<div class="empty">لا توجد نسخ بعد.</div>`}
-async function bkSrvFill(force){const box=$("#bk_srv");if(!box||!webOn())return;const j=await bkUsage(force);if(!$("#bk_srv"))return;
+async function bkSrvFill(force){const box=$("#bk_srv");if(!box||!webOn())return;await srvCheck(false,true);const j=await bkUsage(force);if(!$("#bk_srv"))return;
  if(!j||j.err){box.innerHTML=`<h2>🗄️ خادم الطلبات والمنصة</h2>${j&&j.err==="auth"?`<div class="empty">مفتاح الخادم غير صحيح.</div>`:srvUpdHTML("تحديث الخادم إلى الإصدار 10 ينقل صفحات الشركاء إلى ملفات Google Drive (آلاف الشركاء بدل 50–100)، ويضيف التنظيف التلقائي ومؤشر الاستهلاك هذا.")}`;return}
- const c=j.cnt;box.innerHTML=`<h2>🗄️ خادم الطلبات والمنصة <span class="pill ok">الإصدار ${j.v}</span></h2>
+ const c=j.cnt;box.innerHTML=`<h2>🗄️ خادم الطلبات والمنصة <span class="pill ${+(wcfg().sv||0)<SRV_LATEST?"warn":"ok"}">الإصدار ${+(wcfg().sv||0)||"—"}</span></h2>
  ${meter("مساحة إعدادات الخادم",j.bytes,j.limit,fmtB)}${meter("إيميلات الإشعار المرسلة اليوم (حد Gmail المجاني 100)",j.mail<0?0:Math.max(0,100-j.mail),100,v=>String(v),90)}${meter("خلايا جدول الطلبات",j.cells,j.cellLimit,v=>v.toLocaleString("en"))}
  <div class="grid g4" style="margin-top:10px"><div class="stat"><span class="lbl">صفحات الشركاء (ملفات Drive)</span><span class="val num">${c.partners}</span></div><div class="stat"><span class="lbl">الطلبات المحفوظة</span><span class="val num">${j.orders.toLocaleString("en")}</span></div><div class="stat"><span class="lbl">متابعات الشكاوى</span><span class="val num">${c.complaints}</span></div><div class="stat"><span class="lbl">جلسات الدفع</span><span class="val num">${c.payments}</span></div></div>
  ${c.legacy?`<div class="demo-note" style="border-style:solid">⚠️<span class="sp">${c.legacy} صفحة بالتخزين القديم — اضغط «تنظيف ونقل» لنقلها إلى Drive.</span></div>`:""}
@@ -5681,7 +5684,7 @@ function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  <div class="row-end" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button class="btn primary" data-act="lvCode">📋 نسخ كود الخادم الجديد (مع مفتاحك)</button><button class="btn" data-act="bkCodeDl">⬇️ تنزيل ملف Code.gs</button><a class="btn" href="https://script.google.com/home" target="_blank" rel="noopener">فتح script.google.com</a></div>
  <div class="fld" style="margin-top:10px"><label>رابط ملف الكود على موقعك (بدون مفتاحك — آمن للمشاركة)</label><div class="row" style="flex-wrap:nowrap"><input readonly dir="ltr" value="${esc(codeURL())}" onclick="this.select()"><button class="btn sm" data-act="bkCodeLink">نسخ</button><a class="btn sm ghost" href="${esc(codeURL())}" target="_blank" rel="noopener">فتح</a></div></div>
  <ol class="steps"><li>اضغط «نسخ كود الخادم الجديد» — يُنسخ ومعه مفتاحك جاهزًا.</li><li>من الكمبيوتر افتح <b dir="ltr">script.google.com</b> ← مشروع «خادم طلبات الكتالوج» ← امسح الكود في <b dir="ltr">Code.gs</b> والصق الجديد ← <b dir="ltr">Save</b>.</li><li><b dir="ltr">Deploy ← Manage deployments ← ✏️ Edit ← Version: New version ← Deploy</b> (لا تختر New deployment).</li><li>إذا طلب Google صلاحية: <b dir="ltr">Review permissions ← Advanced ← Go to … ← Allow</b>.</li><li>ارجع هنا واضغط «تحديث» — يجب أن يظهر «الإصدار ${SRV_LATEST}»، ثم «تنظيف ونقل الآن».</li></ol></section>`}
-{const _f=bkSrvFill;bkSrvFill=async function(force){await _f.apply(this,arguments);const box=$("#bk_srv");if(!box)return;const old=document.querySelector(".bk-code");if(old)old.remove();const v=S._bkU&&S._bkU.j&&S._bkU.j.v;if(v)S.db.settings.web&&(S.db.settings.web.sv=v);box.insertAdjacentHTML("beforebegin",srvCodePanel(v))}}
+{const _f=bkSrvFill;bkSrvFill=async function(force){await _f.apply(this,arguments);const box=$("#bk_srv");if(!box)return;const old=document.querySelector(".bk-code");if(old)old.remove();const v=+(wcfg().sv||0);box.insertAdjacentHTML("beforebegin",srvCodePanel(v))}}
 {const _v=VIEWS.bk;VIEWS.bk=function(){let h=_v.apply(this,arguments);if(bkF().tab==="server"&&!webOn())h+=srvCodePanel(0);return h}}
 Object.assign(ACT2,{bkCodeDl:()=>{if(!webOn())return toast("أكمل إعداد الكتالوج أولًا ليُضاف مفتاحك للكود");bkDL("Code.gs",new Blob([CODE_GS.replace("__KEY__",wcfg().key)],{type:"text/plain"}));toast("تم تنزيل Code.gs — يحتوي مفتاحك، لا ترسله لأحد",5000)},bkCodeLink:()=>copyText(codeURL())});
 
@@ -6249,17 +6252,17 @@ try{Object.assign(RC_L,{coupons:"الكوبونات",drivers:"المندوبون
    Before: the app remembered the server version once and kept saying «needs update» even after the owner
    updated the Google code. Now it re-checks on open, on return to the app, and on demand, with a clear diagnosis. */
 const srvDep=()=>{const m=String(wcfg().url||"").match(/\/macros\/s\/([^/]+)\/exec/);return m?m[1]:""};
-async function srvCheck(manual){
+async function srvCheck(manual,quiet){
  if(!webOn()){if(manual)toast("أكمل إعداد الكتالوج أولًا (المبيعات ← طلبات الكتالوج)");return 0}
- const w=wcfg(),before=+(w.sv||0);S._srvChk={at:Date.now(),busy:1};if(manual)toast("جارٍ فحص الخادم…",1500);
+ const w=wcfg(),before=+(w.sv||0);S._srvChk={...(S._srvChk||{}),at:Date.now()};if(manual)toast("جارٍ فحص الخادم…",1500);
  let j=null,err="";try{j=await wGet({action:"ping",key:w.key})}catch(e){err=String(e&&e.message||e)}
- S._srvChk={at:Date.now(),j,err};
+ const res={at:Date.now(),j,err};S._srvChk=res;
  if(j&&j.ok){const v=+j.v||1;if(S.db.settings.web)S.db.settings.web.sv=v;if(v!==before)await save();
   if(before&&v>before)toast(`تم التعرف على تحديث الخادم ✓ — الإصدار ${v}`,4500);
-  if(v!==before&&!manual)try{render()}catch(_){}}
- if(manual){try{render()}catch(_){}srvDiag()}
+  if(v!==before&&!manual&&!quiet)try{render()}catch(_){}}
+ if(manual){try{render()}catch(_){}srvDiag(res)}
  return j&&j.ok?+j.v||1:0}
-function srvDiag(){const c=S._srvChk||{},j=c.j,v=j&&j.ok?+j.v||1:0,dep=srvDep(),tail=dep?dep.slice(-6):"";
+function srvDiag(r){const c=r||S._srvChk||{},j=c.j,v=j&&j.ok?+j.v||1:0,dep=srvDep(),tail=dep?dep.slice(-6):"";
  const steps=`<ol class="steps"><li>في <b dir="ltr">script.google.com</b> افتح المشروع ← تأكد أن أعلى <b dir="ltr">Code.gs</b> مكتوب فيه «الإصدار ${SRV_LATEST}» ثم <b dir="ltr">Save</b> 💾.</li><li><b dir="ltr">Deploy ← Manage deployments</b>.</li><li>اختر النشر الذي ينتهي رقمه (Deployment ID) بـ <b dir="ltr" class="num">…${esc(tail||"؟")}</b> ← ✏️ <b dir="ltr">Edit</b>.</li><li><b dir="ltr">Version ← New version</b> ← <b dir="ltr">Deploy</b>. (لا تختر New deployment — يغيّر الرابط.)</li><li>ارجع هنا واضغط «🔄 فحص الخادم الآن».</li></ol>`;
  let h;
  if(!j)h=`<h2>⚠️ تعذّر الوصول إلى الخادم</h2><p>تحقق من الإنترنت، ومن أن رابط الخادم في «إعدادات الكتالوج» صحيح، وأن النشر في Google مضبوط على <b dir="ltr">Who has access: Anyone</b>.</p>${c.err?`<p class="muted" dir="ltr" style="font-size:12px">${esc(c.err).slice(0,160)}</p>`:""}`;
@@ -6276,6 +6279,186 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&webOn()&&
 {const _c=ACT2.lvCode;ACT2.lvCode=function(){const r=_c.apply(this,arguments);setTimeout(()=>toast("بعد اللصق والنشر (New version) ارجع واضغط «🔄 فحص الخادم الآن»",5000),2600);return r}}
 /* a check button in the server-code panel */
 {const _p=srvCodePanel;srvCodePanel=function(v){return _p.apply(this,arguments).replace('<button class="btn" data-act="bkCodeDl">','<button class="btn" data-act="srvCheckNow">🔄 فحص الخادم الآن</button><button class="btn" data-act="bkCodeDl">')}}
+
+/* ===== preview before sending or publishing: WhatsApp messages, shared files (invoices, PDFs, images), catalog/platform publishing ===== */
+const pvOn=()=>S.db.settings.preview!==false;
+{const st=document.createElement("style");st.textContent=`.pv h2{margin:0 0 6px}.pv-to{font-size:13px;color:var(--muted);margin-bottom:10px}
+.pv-bubble{background:#e7fbe0;border-radius:14px 14px 4px 14px;padding:8px;box-shadow:0 1px 0 rgba(0,0,0,.06)}html.dark .pv-bubble{background:#1f3a2b}
+.pv-bubble textarea{width:100%;min-height:160px;border:0;background:transparent;font:inherit;font-size:15px;line-height:1.6;resize:vertical;color:inherit;outline:none}
+.pv-files{display:grid;gap:10px;margin:8px 0}.pv-pdf{max-height:66vh;overflow:auto;background:var(--surface-2);border-radius:12px;padding:8px}.pv-pg{width:100%;height:auto;display:block;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.12);margin-bottom:8px}.pv-files iframe{width:100%;height:min(62vh,640px);border:1px solid var(--line);border-radius:12px;background:#fff}
+.pv-files img{max-width:100%;max-height:58vh;border-radius:12px;border:1px solid var(--line);display:block;margin:auto;object-fit:contain}
+.pv-file{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.pv-diff{display:grid;gap:8px;margin:8px 0}.pv-diff .g{border:1px solid var(--line);border-radius:12px;padding:10px}.pv-diff b.n{font-size:20px}
+.pv-diff ul{margin:6px 0 0;padding-inline-start:18px;font-size:13px;color:var(--muted)}`;document.head.appendChild(st)}
+const pvPhone=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length===8)d="968"+d;return d};
+const pvKeep=()=>`<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:8px"><input type="checkbox" id="pvOff"> لا تعرض المعاينة بعد الآن (يمكن إعادتها من «الإعدادات»)</label>`;
+const pvOffSave=()=>{const c=$("#pvOff");if(c&&c.checked){S.db.settings={...S.db.settings,preview:false,u:now()};save();toast("أُوقفت المعاينة — يمكنك إعادتها من الإعدادات",3500)}};
+/* 1) WhatsApp messages */
+{const _wa=waOpen;waOpen=function(phone,msg){if(!pvOn()||S._pvGo)return _wa.apply(this,arguments);S._pvWa={phone,fn:_wa};const d=pvPhone(phone);msg=String(msg||"");
+ modal(`<div class="pv"><h2>👁️ معاينة الرسالة قبل الإرسال</h2><div class="pv-to">إلى: <b class="num" dir="ltr">${d?"+"+esc(d):"تختار المستلم في واتساب"}</b> · عبر واتساب</div>
+ <div class="pv-bubble"><textarea id="pvTxt" dir="auto">${esc(msg)}</textarea></div>
+ <div class="muted" style="font-size:12px;margin-top:6px">✏️ يمكنك تعديل النص هنا قبل الإرسال · <span id="pvN" class="num">${msg.length}</span> حرف</div>${pvKeep()}
+ <div class="row-end" style="flex-wrap:wrap"><span class="sp"></span><button class="btn" data-act="close">إلغاء</button><button class="btn" data-act="pvCopy">📋 نسخ النص</button><button class="btn primary" data-act="pvWaGo">📤 إرسال عبر واتساب</button></div></div>`);
+ const t=$("#pvTxt");if(t)t.addEventListener("input",()=>{const n=$("#pvN");if(n)n.textContent=t.value.length})}}
+/* 2) shared files: invoices, statements, reports, images */
+{const _sh=share;share=async function(o){o=o||{};if(!pvOn()||S._pvGo)return _sh.apply(this,arguments);const files=(o.files||[]).filter(f=>f&&f.size!==undefined);
+ if(S._pvSh)(S._pvSh.urls||[]).forEach(u=>URL.revokeObjectURL(u));const urls=files.map(f=>URL.createObjectURL(f));S._pvSh={o,fn:_sh,urls};
+ const sz=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
+ const fv=files.map((f,i)=>{const t=f.type||"";return`<div>${t.startsWith("image/")?`<img src="${urls[i]}" alt="">`:t==="application/pdf"?`<div class="pv-pdf" data-i="${i}"><div class="muted" style="font-size:13px;padding:20px;text-align:center">جارٍ تجهيز معاينة الصفحات…</div></div>`:""}<div class="pv-file"><span>${t==="application/pdf"?"📄":t.startsWith("image/")?"🖼️":"📎"}</span><span class="sp" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name||"ملف")}</span><span class="muted num" style="font-size:12px">${sz(f.size)}</span><a class="btn sm" href="${urls[i]}" target="_blank" rel="noopener">فتح</a></div></div>`}).join("");
+ modal(`<div class="pv"><h2>👁️ معاينة قبل الإرسال</h2>${o.title?`<div class="pv-to">${esc(o.title)}</div>`:""}<div class="pv-files">${fv||""}</div>
+ ${o.text||!files.length?`<div class="pv-bubble"><textarea id="pvTxt" dir="auto" style="min-height:90px">${esc(o.text||"")}</textarea></div><div class="muted" style="font-size:12px;margin-top:6px">✏️ يمكنك تعديل النص المرافق قبل الإرسال</div>`:""}${pvKeep()}
+ <div class="row-end" style="flex-wrap:wrap"><span class="sp"></span><button class="btn" data-act="close">إلغاء</button>${files.length?`<button class="btn" data-act="pvDl">⬇️ تنزيل</button>`:""}<button class="btn primary" data-act="pvShGo">📤 إرسال / مشاركة</button></div></div>`);
+ files.forEach((f,i)=>{if(f.type==="application/pdf")pvPdf(f,urls[i],document.querySelector(`.pv-pdf[data-i="${i}"]`))})}}
+/* PDF pages drawn as pictures — the same on iPhone, Android and computers; falls back to the browser viewer */
+async function pvPdf(f,url,box){if(!box)return;try{const lib=await pdfLib();const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const n=doc.numPages,W=Math.min(box.clientWidth||600,900);box.innerHTML="";
+ for(let pn=1;pn<=Math.min(n,6);pn++){const pg=await doc.getPage(pn);const v0=pg.getViewport({scale:1});const sc=W/v0.width*Math.min(2,devicePixelRatio||1);const vp=pg.getViewport({scale:sc});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;cv.className="pv-pg";await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;box.appendChild(cv)}
+ if(n>6)box.insertAdjacentHTML("beforeend",`<div class="muted" style="font-size:12.5px;text-align:center">و${n-6} صفحات أخرى — اضغط «فتح» لرؤيتها كاملة</div>`);box.insertAdjacentHTML("afterbegin",`<div class="muted num" style="font-size:12px;margin-bottom:6px">${n} ${n===1?"صفحة":"صفحات"}</div>`)}
+ catch(e){box.innerHTML=`<iframe src="${url}#toolbar=0&view=FitH" title="${esc(f.name||"PDF")}"></iframe>`}}
+/* 3) publishing: what will change for customers, before it goes live */
+async function pvPub(kind){const go=()=>{S._pvGo=1;try{return kind==="pf"?pfPublish(false):publishCatalog(false)}finally{S._pvGo=0}};
+ if(!pvOn()||!webOn())return go();toast("جارٍ تجهيز المعاينة…",2500);let nw,old=null;
+ try{nw=kind==="pf"?await pfBuild():await buildCatalog()}catch(e){return go()}
+ try{const j=await wGet(kind==="pf"?{action:"catalog",b:PFB}:{action:"catalog"});old=j&&j.ok!==false&&j.catalog&&j.catalog.products?j.catalog:null}catch(e){}
+ const P=nw.products||[],O=old?old.products||[]:[],om=new Map(O.map(p=>[p.id,p])),nm=new Map(P.map(p=>[p.id,p]));
+ const add=P.filter(p=>!om.has(p.id)),rem=O.filter(p=>!nm.has(p.id)),chg=P.filter(p=>{const o=om.get(p.id);return o&&(+o.price!==+p.price||o.name!==p.name||(+o.was||0)!==(+p.was||0))});
+ const li=(a,f)=>a.length?`<ul>${a.slice(0,8).map(f).join("")}${a.length>8?`<li>و${a.length-8} غيرها…</li>`:""}</ul>`:"";
+ const link=kind==="pf"?pfLink():webLink();S._pvPub=kind;
+ modal(`<div class="pv"><h2>👁️ معاينة النشر — ${kind==="pf"?"المنصة":"الكتالوج"}</h2><div class="pv-to">هذا ما سيتغيّر عند الزبائن فور الضغط على «نشر الآن»</div>
+ <div class="pv-diff"><div class="g"><b class="n num">${P.length}</b> منتج سيظهر${kind==="pf"&&nw.stores?` من <b class="num">${nw.stores.length}</b> متجر`:""}${old?"":` <span class="pill">أول نشر</span>`}</div>
+ ${old?`<div class="g">➕ جديد: <b class="num">${add.length}</b>${li(add,p=>`<li>${esc(p.name)} — <span class="num">${money(+p.price)}</span></li>`)}</div>
+ <div class="g">✏️ تغيّر السعر أو الاسم: <b class="num">${chg.length}</b>${li(chg,p=>{const o=om.get(p.id);return`<li>${esc(p.name)}: <span class="num">${money(+o.price)} ← ${money(+p.price)}</span></li>`})}</div>
+ <div class="g">➖ سيختفي: <b class="num">${rem.length}</b>${li(rem,p=>`<li>${esc(p.name)}</li>`)}</div>`:""}</div>
+ ${link&&old?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">فتح الصفحة الحالية قبل التغيير</a>`:""}${pvKeep()}
+ <div class="row-end" style="flex-wrap:wrap"><span class="sp"></span><button class="btn" data-act="close">إلغاء</button><button class="btn primary" data-act="pvPubGo">🚀 نشر الآن</button></div></div>`)}
+Object.assign(ACT2,{
+ pvWaGo:()=>{const w=S._pvWa;if(!w)return;const t=$("#pvTxt");const m=t?t.value:"";pvOffSave();closeModal();S._pvGo=1;try{w.fn(w.phone,m)}finally{S._pvGo=0}},
+ pvCopy:()=>{const t=$("#pvTxt");copyRaw(t?t.value:"","تم نسخ النص")},
+ pvShGo:async()=>{const s=S._pvSh;if(!s)return;const t=$("#pvTxt");const o={...s.o};if(t)o.text=t.value;pvOffSave();closeModal();S._pvGo=1;try{await s.fn(o)}finally{S._pvGo=0}},
+ pvDl:()=>{const s=S._pvSh;if(!s)return;(s.o.files||[]).forEach((f,i)=>{const a=document.createElement("a");a.href=s.urls[i];a.download=f.name||"file";document.body.appendChild(a);a.click();a.remove()})},
+ pvPubGo:()=>{const k=S._pvPub;pvOffSave();closeModal();S._pvGo=1;try{k==="pf"?pfPublish(false):publishCatalog(false)}finally{S._pvGo=0}},
+ pvTg:()=>{S.db.settings={...S.db.settings,preview:!pvOn(),u:now()};save();render();toast(pvOn()?"المعاينة قبل الإرسال والنشر مفعّلة ✓":"أُوقفت المعاينة")}});
+{const _w=ACT2.webPublish;ACT2.webPublish=function(){return pvOn()?pvPub("web"):_w.apply(this,arguments)}}
+{const _p=ACT2.pfPub;if(_p)ACT2.pfPub=function(){return pvOn()?pvPub("pf"):_p.apply(this,arguments)}}
+/* switch in Settings */
+{const _p=VIEWS.prefs;VIEWS.prefs=function(){const h=_p.apply(this,arguments);return`<section class="panel"><div class="row" style="gap:10px"><h2 style="margin:0;flex:1">👁️ المعاينة قبل الإرسال والنشر</h2><button class="btn sm${pvOn()?" primary":""}" data-act="pvTg">${pvOn()?"مفعّلة":"متوقفة"}</button></div><p class="muted" style="font-size:13px;margin:8px 0 0">قبل أي رسالة واتساب أو فاتورة أو ملف تشاركه، وقبل نشر الكتالوج أو المنصة، تظهر لك معاينة تعدّل فيها النص وترى ما سيتغيّر عند الزبائن.</p></section>`+h}}
+
+/* ===== promotion: moving news ticker, boutique family phrases, "invite your family" button — all managed from the app ===== */
+const TK_DEF=["🏡 هنا السوق عائلي: البائع قريبك، والزبون قريبك، والجودة بنت عمّك!","✨ اشترِ من أهلك… فالربح يبقى في البيت","🎁 عروض اليوم من رفوف العائلة — لا تفوّتها","🤝 كل بائع هنا تعرفه بالاسم… والثقة مضمونة بالقرابة"];
+const BQ_DEF=["هنا ما في غريب: صاحبة الرف ممكن تكون خالتك، والزبون ممكن يكون ولد عمّك 😄 تسوّق براحتك.","السوق اللي يعرف فيه الكل الكل… حتى الأسعار تستحي تكون غالية! 😉","كل رف هنا وراه قصة عائلية — اشترِ وادعم أهلك.","قبل لا تسأل «منو البائع؟»… أكيد تعرفه! 🤭"];
+const INV_DEF="تعال شوف سوق العائلة 🏡 كل البائعين من أهلنا، والطلب سهل ومضمون:\n{link}";
+const tkCfg=()=>({on:true,where:"both",speed:"normal",style:"gold",items:TK_DEF,bqOn:true,bq:BQ_DEF,invOn:true,inv:INV_DEF,...(S.db.settings.promo||{})});
+const tkSet=o=>{S.db.settings={...S.db.settings,promo:{...tkCfg(),...o},u:now()};save()};
+const tkPub=(c,kind)=>{const t=tkCfg();if(t.on&&(t.where==="both"||t.where===kind)){const it=(t.items||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,12).map(x=>x.slice(0,160));if(it.length)c.tk={items:it,speed:t.speed,style:t.style}}
+ if(t.bqOn){const l=(t.bq||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,10).map(x=>x.slice(0,200));if(l.length)c.bq=l}
+ if(t.invOn)c.inv={text:String(t.inv||INV_DEF).slice(0,300)};return c};
+{const _b=buildCatalog;buildCatalog=async function(){return tkPub(await _b.apply(this,arguments),"store")}}
+{const _p=pfBuild;pfBuild=async function(){return tkPub(await _p.apply(this,arguments),"pf")}}
+/* the same ticker look as on the store, for the live preview here */
+{const st=document.createElement("style");st.textContent=`.tk{overflow:hidden;white-space:nowrap;font-size:14px;font-weight:600;padding:9px 0;border-radius:12px;position:relative}
+.tk-t{display:inline-flex;gap:0;animation:tkmv var(--tkd,30s) linear infinite}.tk:hover .tk-t,.tk:active .tk-t{animation-play-state:paused}
+.tk-t span{padding-inline:22px}.tk-t span+span::before{content:"✦";margin-inline-end:22px;opacity:.6}
+@keyframes tkmv{from{transform:translateX(0)}to{transform:translateX(var(--tkx,50%))}}
+.tk-gold{background:linear-gradient(90deg,#B58B43,#D4AE68,#B58B43);color:#171717}.tk-brand{background:var(--brand,#1f4d45);color:#fff}.tk-dark{background:#171717;color:#F5EFE5}.tk-rose{background:linear-gradient(90deg,#c9798d,#e7a9b8);color:#3a1520}
+@media (prefers-reduced-motion:reduce){.tk-t{animation:none}.tk{overflow-x:auto}}`;document.head.appendChild(st)}
+const tkHTML=(t,rtl=true)=>{const it=(t.items||[]).filter(Boolean);if(!it.length)return"";const len=it.join("").length;const f={slow:.42,normal:.3,fast:.19}[t.speed]||.3;
+ const row=it.map(x=>`<span>${esc(x)}</span>`).join("");return`<div class="tk tk-${esc(t.style||"gold")}" dir="${rtl?"rtl":"ltr"}"><div class="tk-t" style="--tkd:${Math.max(12,Math.round(len*f))}s;--tkx:${rtl?"50%":"-50%"}">${row}${row.replace(/<span>/g,'<span aria-hidden="true">')}</div></div>`};
+const TKI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`;
+{const v=["s-promo","الشريط المتحرك والترويج",TKI];const i=PRAIL.findIndex(x=>x[0]==="s-front");PRAIL.splice(i>=0?i+1:4,0,v);SRAIL.push(v);PSET.add(v[0]);try{SB_P[0][1].push(v[0])}catch(e){}}
+VIEWS["s-promo"]=function(){const t=tkCfg();const sel=(k,o)=>`<select data-tk="${k}">${o.map(([v,l])=>`<option value="${v}"${t[k]===v?" selected":""}>${l}</option>`).join("")}</select>`;
+ return`<div class="page-h"><div><h1>الشريط المتحرك والترويج</h1><div class="sub">رسائل تتحرك أعلى المتجر والمنصة، وعبارات عائلية طريفة في البوتيك، وزر «ادعُ أهلك»</div></div><button class="btn primary" data-act="tkPub">🚀 حفظ ونشر</button></div>
+ <section class="panel"><div class="row" style="gap:10px"><h2 style="margin:0;flex:1">📣 الشريط المتحرك</h2><button class="btn sm${t.on?" primary":""}" data-act="tkTg" data-k="on">${t.on?"ظاهر":"مخفي"}</button></div>
+ <div style="margin:12px 0">${tkHTML({...t,items:t.items})}</div>
+ <div class="fld"><label>الرسائل — كل سطر رسالة (حتى 12)</label><textarea id="tkItems" rows="5" dir="auto">${esc((t.items||[]).join("\n"))}</textarea></div>
+ <div class="grid g3" style="gap:10px"><div class="fld"><label>يظهر في</label>${sel("where",[["both","المتجر والمنصة"],["store","المتجر فقط"],["pf","المنصة فقط"]])}</div><div class="fld"><label>السرعة</label>${sel("speed",[["slow","هادئة"],["normal","عادية"],["fast","سريعة"]])}</div><div class="fld"><label>اللون</label>${sel("style",[["gold","ذهبي"],["brand","لون المتجر"],["dark","أسود فاخر"],["rose","وردي"]])}</div></div>
+ <p class="muted" style="font-size:12.5px;margin:6px 0 0">يتوقف الشريط عند لمسه ليقرأه الزبون براحته.</p></section>
+ <section class="panel"><div class="row" style="gap:10px"><h2 style="margin:0;flex:1">🛍️ عبارات البوتيك العائلية</h2><button class="btn sm${t.bqOn?" primary":""}" data-act="tkTg" data-k="bqOn">${t.bqOn?"ظاهرة":"مخفية"}</button></div>
+ <p class="muted" style="font-size:13px;margin:6px 0">تظهر فوق رفوف البوتيك وتتبدّل كل بضع ثوانٍ، لتذكّر الزبائن والمروّجين بأن الكل هنا من العائلة.</p>
+ <div class="fld"><label>العبارات — كل سطر عبارة</label><textarea id="tkBq" rows="5" dir="auto">${esc((t.bq||[]).join("\n"))}</textarea></div></section>
+ <section class="panel"><div class="row" style="gap:10px"><h2 style="margin:0;flex:1">💌 زر «ادعُ أهلك»</h2><button class="btn sm${t.invOn?" primary":""}" data-act="tkTg" data-k="invOn">${t.invOn?"ظاهر":"مخفي"}</button></div>
+ <p class="muted" style="font-size:13px;margin:6px 0">زر في البوتيك يرسل رابط المتجر لأهل الزبون عبر واتساب. <b dir="ltr">{link}</b> يُستبدل برابط الصفحة.</p>
+ <div class="fld"><label>نص الدعوة</label><textarea id="tkInv" rows="3" dir="auto">${esc(t.inv||"")}</textarea></div></section>
+ <section class="panel"><h2>💡 طرق أخرى للترويج والاستثمار في برنامجك</h2><div class="list">
+ ${[["s-coupon","🏷️ كوبون خاص بالمناسبات (العيد، رمضان، أول طلب)","الكوبونات والولاء"],["s-front","⭐ شريك الأسبوع وبانر العروض وعروض اليوم","واجهة FamilySouq"],["s-pmer","📌 الإعلانات المميزة للشركاء (دخل إضافي للمنصة)","الشركاء ومتاجرهم"],["s-plinks","🔗 رابط وQR لكل شريك يطبعه ويضعه في محله","روابط الشركاء"],["investors","💼 بوابة المستثمر: نصيب كل مستثمر وأرباحه بشفافية","المستثمرون"],["s-reviews","⭐ اعرض التقييمات الإيجابية — أقوى دعاية مجانية","التقييمات"]].filter(x=>VIEWS[x[0]]).map(([v,a,b])=>`<button class="item" data-go="${v}" style="text-align:start"><span class="main"><span class="t">${a}</span><div class="s">${b}</div></span><span class="mini">‹</span></button>`).join("")}</div></section>`};
+const tkRead=()=>{const lines=id=>{const e=$(id);return e?e.value.split("\n").map(x=>x.trim()).filter(Boolean):undefined};const o={};const a=lines("#tkItems"),b=lines("#tkBq"),c=$("#tkInv");if(a)o.items=a;if(b)o.bq=b;if(c)o.inv=c.value;document.querySelectorAll("[data-tk]").forEach(s=>o[s.dataset.tk]=s.value);return o};
+Object.assign(ACT2,{
+ tkTg:d=>{const o=tkRead();o[d.k]=!tkCfg()[d.k];tkSet(o);render()},
+ tkPub:async()=>{tkSet(tkRead());render();if(!webOn())return toast("حُفظ ✓ — أكمل إعداد الكتالوج لينشر");toast("جارٍ النشر…",3000);const a=await publishCatalog(true);let b=true;if(pfCfg().publishedAt)b=await pfPublish(true);toast(a!==false&&b!==false?"نُشر ✓ — يظهر للزبائن الآن":"حُفظ، لكن تعذّر النشر. تحقق من الاتصال.",4000)}});
+document.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("[data-tk]");if(s){tkSet(tkRead());render()}});
+
+/* ===== family wording, "products only inside each store", about page — managed from «واجهة FamilySouq» ===== */
+const FT_PRE=[["عضو","أعضاء"],["أسرة","أسر"],["بيت","بيوت"],["قريب","أقارب"],["حبيب","أحباب"],["أهل","أهل"]];
+const famTerm=()=>({on:true,one:"عضو",many:"أعضاء",stTitle:"شركاء المتجر",...((S.db.settings.pf||{}).term||{})});
+const pfX=()=>({pOut:false,fx:true,why:"",...((S.db.settings.pf||{}).x||{})});
+const ABOUT_WHY="صُمّمت هذه المنصة لتجمع أفراد العائلة في سوق واحد: من تصنع العطور في بيتها، ومن تخبز الحلويات، ومن يبيع الملابس والهدايا — كلهم في مكان واحد يعرف فيه البائع الزبون، والزبون يعرف البائع. الهدف أن يبقى الخير والربح داخل العائلة، وأن يجد كل فرد منصة سهلة ومضمونة يعرض فيها منتجاته دون تكاليف متجر أو تطبيق خاص.";
+const pfSetX=o=>{S.db.settings={...S.db.settings,pf:{...pfCfg(),x:{...pfX(),...o}},u:now()};save()};
+const famPub=(c,pf)=>{const t=famTerm();if(t.on&&t.one&&t.many)c.term={one:String(t.one).trim().slice(0,20),many:String(t.many).trim().slice(0,20)};if(t.stTitle)c.stTitle=String(t.stTitle).trim().slice(0,40);const x=pfX();if(pf&&x.pOut)c.pOut=true;if(x.fx===false)c.fx=false;c.about={why:String(x.why||ABOUT_WHY).slice(0,900)};return c};
+{const _p=pfBuild;pfBuild=async function(){return famPub(await _p.apply(this,arguments),true)}}
+{const _b=buildCatalog;buildCatalog=async function(){return famPub(await _b.apply(this,arguments),false)}}
+{const _st=mkStatement;mkStatement=function(m){const r=_st.apply(this,arguments);const t=famTerm();if(t.on)r.term={one:t.one,many:t.many};return r}}
+const famPanel=()=>{const t=famTerm(),x=pfX();const al=w=>/^ال/.test(w)?w:"ال"+w;
+ return`<section class="panel fam-p"><div class="row" style="gap:10px"><h2 style="margin:0;flex:1">🏷️ اسم البائعين في صفحات الزبائن</h2><button class="btn sm${t.on?" primary":""}" data-act="ftTg">${t.on?"مفعّل":"«الشركاء» كما هي"}</button></div>
+ <p class="muted" style="font-size:13px;margin:6px 0 10px">بدل كلمة «الشركاء/شريك» في المتجر والمنصة وصفحات البائعين — لأن كل من هنا من العائلة. اختر كلمة أو اكتب كلمتك:</p>
+ <div class="chips" style="margin-bottom:10px">${FT_PRE.map(([o,m])=>`<button class="pill${t.one===o&&t.many===m?" ok":""}" data-act="ftPre" data-o="${o}" data-m="${m}" style="cursor:pointer">${m} / ${o}</button>`).join("")}</div>
+ <div class="grid g2" style="gap:10px"><div class="fld"><label>المفرد (بدل «شريك»)</label><input id="ftOne" value="${esc(t.one)}" maxlength="20"></div><div class="fld"><label>الجمع (بدل «شركاء»)</label><input id="ftMany" value="${esc(t.many)}" maxlength="20"></div></div>
+ <div class="fld" style="margin-top:8px"><label>عنوان قائمة المتاجر في الصفحة الرئيسية (بدل «شركاؤنا»)</label><input id="ftTtl" value="${esc(t.stTitle||"")}" maxlength="40" placeholder="شركاء المتجر"></div>
+ <div class="demo-note" style="border-style:solid;margin-top:8px">👀<span class="sp">سيظهر هكذا: «انضم ك${esc(t.one)}» · «${esc(al(t.many))}» · «بوابة ${esc(al(t.one))}»</span></div>
+ <div class="row-end"><span class="sp"></span><button class="btn primary" data-act="ftSave">حفظ ونشر</button></div></section>
+ <section class="panel"><div class="row" style="gap:10px"><h2 style="margin:0;flex:1">🛍️ منتجات المتاجر في الصفحة الرئيسية</h2><button class="btn sm${x.pOut?" primary":""}" data-act="fxTg" data-k="pOut">${x.pOut?"تظهر في الرئيسية":"داخل كل متجر فقط"}</button></div>
+ <p class="muted" style="font-size:13px;margin:6px 0 0">${x.pOut?"الرئيسية تعرض المتاجر وكل المنتجات معًا.":"الرئيسية تعرض المتاجر فقط بشكل مرتب، والمنتجات تظهر عند الدخول إلى المتجر (والبحث يبقى يعمل في كل المنتجات)."}</p></section>
+ <section class="panel"><div class="row" style="gap:10px"><h2 style="margin:0;flex:1">✨ التصفح الحديث</h2><button class="btn sm${x.fx!==false?" primary":""}" data-act="fxTg" data-k="fx">${x.fx!==false?"مفعّل":"متوقف"}</button></div>
+ <p class="muted" style="font-size:13px;margin:6px 0 0">رأس الصفحة يختفي عند النزول ويرجع عند الصعود، والأزرار العائمة تختفي أثناء التمرير، وانتقالات ناعمة بين الصفحات، وظهور تدريجي للمنتجات، وزر «للأعلى».</p></section>
+ <section class="panel"><h2>ℹ️ صفحة «عن المنصة»</h2><p class="muted" style="font-size:13px;margin:0 0 8px">تظهر في قائمة المتجر ☰: لماذا صُمّمت المنصة وكيف تعمل للزبون وللبائع. اكتب «لماذا صُمّمت» بأسلوبك:</p>
+ <div class="fld"><textarea id="abWhy" rows="4" dir="auto">${esc(x.why||ABOUT_WHY)}</textarea></div><div class="row-end"><span class="sp"></span><button class="btn" data-act="abSave">حفظ ونشر</button></div></section>`};
+{const _v=VIEWS["s-front"];VIEWS["s-front"]=function(){const h=_v.apply(this,arguments);const i=h.indexOf("<section");return i>0?h.slice(0,i)+famPanel()+h.slice(i):h+famPanel()}}
+const famRepub=async()=>{if(!webOn())return toast("حُفظ ✓");toast("جارٍ النشر…",2500);let a=true;if(pfCfg().publishedAt)a=await pfPublish(true);const b=await publishCatalog(true);try{await mkPortalSync(true)}catch(e){}toast(a!==false&&b!==false?"نُشر ✓":"حُفظ، وتعذّر النشر الآن",3500)};
+Object.assign(ACT2,{
+ ftPre:d=>{const e1=$("#ftOne"),e2=$("#ftMany");if(e1)e1.value=d.o;if(e2)e2.value=d.m},
+ ftTg:()=>{const t=famTerm();S.db.settings={...S.db.settings,pf:{...pfCfg(),term:{...t,on:!t.on}},u:now()};save();render()},
+ ftSave:async()=>{const one=($("#ftOne")||{}).value||"",many=($("#ftMany")||{}).value||"";if(!one.trim()||!many.trim())return toast("اكتب المفرد والجمع");S.db.settings={...S.db.settings,pf:{...pfCfg(),term:{on:true,one:one.trim(),many:many.trim(),stTitle:(($("#ftTtl")||{}).value||"شركاء المتجر").trim()}},u:now()};await save();render();famRepub()},
+ fxTg:async d=>{pfSetX({[d.k]:d.k==="fx"?pfX().fx===false:!pfX()[d.k]});render();famRepub()},
+ abSave:async()=>{pfSetX({why:($("#abWhy")||{}).value||""});render();famRepub()}});
+
+/* ===== regions & distances: where each member is, filter by region, distance member → customer and transport cost ===== */
+const OM_W=[["مسقط","مسقط",23.614,58.593],["مسقط","مطرح",23.617,58.567],["مسقط","بوشر",23.57,58.41],["مسقط","السيب",23.67,58.19],["مسقط","العامرات",23.52,58.5],["مسقط","قريات",23.26,58.92],
+ ["شمال الباطنة","صحار",24.347,56.709],["شمال الباطنة","شناص",24.74,56.47],["شمال الباطنة","لوى",24.51,56.56],["شمال الباطنة","صحم",24.17,56.89],["شمال الباطنة","الخابورة",23.97,57.09],["شمال الباطنة","السويق",23.85,57.44],
+ ["جنوب الباطنة","الرستاق",23.39,57.42],["جنوب الباطنة","العوابي",23.3,57.53],["جنوب الباطنة","نخل",23.39,57.83],["جنوب الباطنة","وادي المعاول",23.45,57.78],["جنوب الباطنة","بركاء",23.68,57.89],["جنوب الباطنة","المصنعة",23.75,57.63],
+ ["الداخلية","نزوى",22.93,57.53],["الداخلية","بهلا",22.97,57.3],["الداخلية","منح",22.8,57.6],["الداخلية","الحمراء",23.11,57.29],["الداخلية","أدم",22.38,57.53],["الداخلية","إزكي",22.93,57.77],["الداخلية","سمائل",23.3,57.97],["الداخلية","بدبد",23.4,58.13],
+ ["شمال الشرقية","إبراء",22.69,58.53],["شمال الشرقية","المضيبي",22.57,58.12],["شمال الشرقية","بدية",22.45,58.8],["شمال الشرقية","القابل",22.57,58.69],["شمال الشرقية","وادي بني خالد",22.6,59.1],["شمال الشرقية","دماء والطائيين",22.98,58.67],
+ ["جنوب الشرقية","صور",22.57,59.53],["جنوب الشرقية","جعلان بني بو علي",22.03,59.33],["جنوب الشرقية","جعلان بني بو حسن",22.07,59.28],["جنوب الشرقية","الكامل والوافي",22.22,59.2],["جنوب الشرقية","مصيرة",20.68,58.87],
+ ["الظاهرة","عبري",23.23,56.52],["الظاهرة","ينقل",23.59,56.54],["الظاهرة","ضنك",23.55,56.27],["البريمي","البريمي",24.25,55.79],["البريمي","محضة",24.4,55.97],
+ ["الوسطى","هيماء",19.96,56.28],["الوسطى","الدقم",19.66,57.7],["ظفار","صلالة",17.02,54.09],["ظفار","طاقة",17.04,54.4],["ظفار","مرباط",16.99,54.69],["ظفار","ثمريت",17.6,54.02],
+ ["مسندم","خصب",26.18,56.25],["مسندم","دبا",25.62,56.26],["مسندم","بخا",26.14,56.15]];
+const geoCfg=()=>({base:1,perKm:.1,road:1.25,...(S.db.settings.geo||{})});
+const geoW=n=>OM_W.find(w=>w[1]===n);
+const geoFind=t=>{t=String(t||"");if(!t)return null;const hit=OM_W.filter(w=>t.includes(w[1])).sort((a,b)=>b[1].length-a[1].length)[0];return hit||null};
+const geoLink=t=>{const m=String(t||"").match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/)||String(t||"").match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/)||String(t||"").match(/[?&]q=(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);return m?[+m[1],+m[2]]:null};
+const geoPt=m=>{const l=geoLink(m.loc);if(l)return{lat:l[0],lng:l[1],exact:true};const w=geoW(m.reg);return w?{lat:w[2],lng:w[3],exact:false}:null};
+const geoKm=(a,b)=>{if(!a||!b)return null;const R=6371,r=x=>x*Math.PI/180;const dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))*geoCfg().road};
+const geoCost=km=>km==null?null:r3(geoCfg().base+km*geoCfg().perKm);
+const geoCust=o=>{const l=geoLink(o.notes)||geoLink(o.loc);if(l)return{lat:l[0],lng:l[1],exact:true,name:"📍 موقع الزبون"};const w=geoFind(o.area)||geoFind(o.notes);return w?{lat:w[2],lng:w[3],exact:false,name:w[1]}:null};
+const geoOrdMs=o=>[...new Set((o.items||[]).map(i=>{const p=prodById(i.id);return p&&p.merchantId}).filter(Boolean))].map(mById).filter(Boolean);
+/* publish each member's wilayat (never the exact location) so customers can find the nearest stores */
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);(c.stores||[]).forEach(s=>{const m=mById(s.id);const w=m&&geoW(m.reg);if(w){s.reg=w[1];s.gov=w[0];s.ll=[w[2],w[3]]}});c.wil=OM_W.map(w=>[w[0],w[1],w[2],w[3]]);return c}}
+const GEO_I=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+{const v=["s-geo","المناطق والمسافات",GEO_I];const i=PRAIL.findIndex(x=>x[0]==="s-drivers");PRAIL.splice(i>=0?i+1:6,0,v);SRAIL.push(v);PSET.add(v[0]);try{SB_P[0][1].push(v[0])}catch(e){}}
+VIEWS["s-geo"]=function(){const g=geoCfg(),F=S.f.geo||(S.f.geo={gov:"",w:""});const ms=(S.db.merchants||[]).filter(m=>!m.archived);
+ const govs=[...new Set(OM_W.map(w=>w[0]))];const inF=m=>{const w=geoW(m.reg);if(F.w)return w&&w[1]===F.w;if(F.gov)return w&&w[0]===F.gov;return true};
+ const cnt={};ms.forEach(m=>{const w=geoW(m.reg);const k=w?w[0]:"—";cnt[k]=(cnt[k]||0)+1});
+ const ords=(S.db.orders||[]).filter(o=>o.status!=="cancelled").slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40).map(o=>{const c=geoCust(o);const legs=geoOrdMs(o).map(m=>{const km=geoKm(geoPt(m),c);return{m,km,cost:geoCost(km)}});return{o,c,legs}}).filter(x=>x.legs.length&&(!F.gov&&!F.w||x.legs.some(l=>inF(l.m))));
+ const wopt=(sel)=>`<option value="">— اختر الولاية —</option>${govs.map(gv=>`<optgroup label="${gv}">${OM_W.filter(w=>w[0]===gv).map(w=>`<option${sel===w[1]?" selected":""}>${w[1]}</option>`).join("")}</optgroup>`).join("")}`;
+ return`<div class="page-h"><div><h1>المناطق والمسافات</h1><div class="sub">منطقة كل عضو، والتصفية بالمنطقة، والمسافة بين العضو والزبون وتكلفة النقل التقديرية</div></div></div>
+ <section class="panel"><h2>⚙️ حساب تكلفة النقل</h2><div class="grid g3" style="gap:10px"><div class="fld"><label>أجرة ثابتة لكل توصيلة (ر.ع)</label><input type="number" step="0.1" min="0" data-geo="base" value="${g.base}"></div><div class="fld"><label>لكل كيلومتر (ر.ع)</label><input type="number" step="0.01" min="0" data-geo="perKm" value="${g.perKm}"></div><div class="fld"><label>معامل الطريق (المسافة الفعلية ÷ الخط المستقيم)</label><input type="number" step="0.05" min="1" max="2" data-geo="road" value="${g.road}"></div></div>
+ <p class="muted" style="font-size:12.5px;margin:6px 0 0">التكلفة = الأجرة الثابتة + (الكيلومترات × سعر الكيلو). المسافة تقديرية من مركز الولاية، وتصبح دقيقة عندما تضيف رابط موقع العضو من خرائط Google، أو يرسل الزبون موقعه.</p></section>
+ <section class="panel"><h2>🗺️ التصفية بالمنطقة</h2><div class="chips"><button class="pill${!F.gov&&!F.w?" ok":""}" data-act="geoF" data-g="" style="cursor:pointer">الكل (${ms.length})</button>${govs.filter(gv=>cnt[gv]).map(gv=>`<button class="pill${F.gov===gv&&!F.w?" ok":""}" data-act="geoF" data-g="${gv}" style="cursor:pointer">${gv} (${cnt[gv]})</button>`).join("")}${cnt["—"]?`<span class="pill warn">بدون منطقة: ${cnt["—"]}</span>`:""}</div></section>
+ <section class="panel"><h2>👥 الأعضاء ومناطقهم</h2><div class="list">${ms.filter(inF).map(m=>{const p=geoPt(m);return`<div class="item" style="flex-wrap:wrap;gap:8px"><span class="main" style="min-width:160px"><span class="t">${esc(mkName(m))}</span><div class="s">${p?(p.exact?"📍 موقع دقيق":"📍 مركز الولاية"):"لم تُحدَّد المنطقة"}</div></span><select data-geom="${m.id}" style="max-width:190px">${wopt(m.reg)}</select><input data-geol="${m.id}" placeholder="رابط الموقع من خرائط Google (اختياري)" value="${esc(m.loc||"")}" dir="ltr" style="flex:1;min-width:180px"></div>`}).join("")||`<div class="empty">لا يوجد أعضاء في هذه المنطقة.</div>`}</div></section>
+ <section class="panel"><h2>🚚 الطلبات: المسافة وتكلفة النقل</h2>${ords.length?`<div class="list">${ords.map(({o,c,legs})=>`<div class="item" style="cursor:default"><span class="main"><span class="t">${esc(o.number||o.no||"")} · ${esc(o.name||"")}</span><div class="s">الزبون: ${c?esc(c.name)+(c.exact?"":" (تقريبي)"):"المنطقة غير معروفة — "+esc(o.area||"")}</div>${legs.map(l=>`<div class="s">${esc(mkName(l.m))}${l.m.reg?" — "+esc(l.m.reg):""}: ${l.km==null?"حدّد منطقة العضو والزبون":`<b class="num">${l.km.toFixed(1)} كم</b> · تكلفة النقل ≈ <b class="num">${money(l.cost)}</b>`}</div>`).join("")}</span>${legs.some(l=>l.km!=null)?`<span class="mini"><b class="num">${money(legs.reduce((a,l)=>a+(l.cost||0),0))}</b></span>`:""}</div>`).join("")}</div>`:`<div class="empty">لا توجد طلبات من أعضاء ${F.gov?"في هذه المنطقة":""} بعد.</div>`}</section>
+ <section class="panel"><h2>📏 حاسبة سريعة</h2><div class="row" style="gap:8px;flex-wrap:wrap"><select id="gcM" style="max-width:220px"><option value="">— العضو —</option>${ms.map(m=>`<option value="${m.id}">${esc(mkName(m))}</option>`).join("")}</select><select id="gcW" style="max-width:220px">${wopt("")}</select><button class="btn" data-act="geoCalc">احسب</button></div><div id="gcR" class="muted" style="margin-top:8px"></div></section>`};
+Object.assign(ACT2,{
+ geoF:d=>{S.f.geo={gov:d.g||"",w:""};render()},
+ geoCalc:()=>{const m=mById(($("#gcM")||{}).value),w=geoW(($("#gcW")||{}).value);const r=$("#gcR");if(!r)return;if(!m||!w)return r.textContent="اختر العضو والولاية";const km=geoKm(geoPt(m),{lat:w[2],lng:w[3]});r.innerHTML=km==null?"حدّد منطقة العضو أولًا":`المسافة ≈ <b class="num">${km.toFixed(1)} كم</b> · تكلفة النقل ≈ <b class="num">${money(geoCost(km))}</b>`}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest)return;
+ if(t.dataset.geo){S.db.settings={...S.db.settings,geo:{...geoCfg(),[t.dataset.geo]:Math.max(0,+t.value||0)},u:now()};save();render()}
+ else if(t.dataset.geom||t.dataset.geol){const id=t.dataset.geom||t.dataset.geol;const m=mById(id);if(!m)return;const k=t.dataset.geom?"reg":"loc";if(k==="loc"&&t.value&&!geoLink(t.value))toast("لم أجد إحداثيات في الرابط — انسخ الرابط من «مشاركة» في خرائط Google",4500);upsert("merchants",{...m,[k]:t.value.trim()});save();render();try{pfAuto()}catch(_){}}});
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){

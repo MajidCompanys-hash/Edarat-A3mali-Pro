@@ -1,5 +1,5 @@
 // إدارة أعمالي — يجعل التطبيق يفتح بدون إنترنت
-const CACHE = "idarat-a3mali-v41";
+const CACHE = "idarat-a3mali-v43";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

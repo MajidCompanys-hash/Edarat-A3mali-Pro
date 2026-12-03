@@ -5,6 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
+const SRV_V = 11; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -92,7 +93,7 @@ function _live(p) {
   Object.keys(live).forEach(function (k) { const x = live[k]; if (now - x.at <= 75000 && (!one || x.biz === one)) { x.sid = k.slice(-6); out.push(x); } });
   out.sort(function (a, b) { return (b.items > 0) - (a.items > 0) || a.start - b.start; });
   const days = []; for (let i = 6; i >= 0; i--) { const d = _day(now - i * 864e5); const s = _statsFor(bizs, d); days.push({ d: d, u: s.u || 0, s: s.s || 0, o: s.o || 0, ov: s.ov || 0, c: s.c || 0, p: s.p || 0 }); }
-  return _json({ ok: true, v: 3, now: now, live: out, today: _statsFor(bizs, _day(now)), days: days });
+  return _json({ ok: true, v: SRV_V, now: now, live: out, today: _statsFor(bizs, _day(now)), days: days });
 }
 
 /* ---------- منصة الشركاء: طلبات الانضمام، بوابة التاجر، منتجات التجار (الإصدار 4 من الخادم) ---------- */
@@ -284,7 +285,7 @@ function _usage(p) {
     else if (k.indexOf("st_") === 0) cnt.stats++; else if (k.indexOf("M_") === 0 || k.indexOf("I_") === 0) cnt.legacy++; else cnt.other++; });
   let mail = -1; try { mail = MailApp.getRemainingDailyQuota(); } catch (e) {}
   let orders = 0; try { orders = Math.max(0, _sheet().getLastRow() - 1); } catch (e) {}
-  return _json({ ok: true, v: 7, bytes: bytes, limit: 500 * 1024, cnt: cnt, mail: mail, orders: orders, cells: orders * 15, cellLimit: 20000000, at: Date.now() });
+  return _json({ ok: true, v: SRV_V, bytes: bytes, limit: 500 * 1024, cnt: cnt, mail: mail, orders: orders, cells: orders * 15, cellLimit: 20000000, at: Date.now() });
 }
 function _gcApi(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let migrated = 0;
   _props().getKeys().forEach(function (k) { if (/^M_/.test(k)) { _jget("M_", k.slice(2)); migrated++; } else if (/^I_/.test(k)) { _jget("I_", k.slice(2)); migrated++; } });
@@ -468,7 +469,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
-    if (p.action === "ping") return _json({ ok: true, v: 11, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -493,7 +494,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 11 });
+      return _json({ ok: true, at: Date.now(), v: SRV_V });
     }
     if (b.action === "hb") return _hb(b);
     if (b.action === "gc") return _gcApi(b);
