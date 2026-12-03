@@ -132,7 +132,7 @@ function _mreg(b) {
     const t = _clean(m.token, 40); if (t.length < 16) return; now.push(t);
     const meta = _jmeta("M_", t); const prev = (!meta || meta.p) ? (_mget(t) || {}) : {};
     const o = { name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
-      direct: !!m.direct, trial: m.trial ? String(m.trial).slice(0, 10) : "", mid: _clean(m.mid, 40), beta: _clean(m.beta, 140), famMsg: _clean(m.famMsg, 220),
+      direct: !!m.direct, trial: m.trial ? String(m.trial).slice(0, 10) : "", mid: _clean(m.mid, 40), beta: _clean(m.beta, 140), famMsg: _clean(m.famMsg, 220), tier: _clean(m.tier, 20), payreq: (Array.isArray(m.payreq) ? m.payreq : []).slice(0, 5).map(function (x) { return { a: +x.a || 0, s: _clean(x.s, 10), ts: +x.ts || 0 }; }),
       acc: !!m.acc, ver: _clean(m.ver, 20), accAt: _clean(m.accAt, 30), accBy: _clean(m.accBy, 80), link: _clean(m.link, 300),
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
@@ -147,10 +147,10 @@ function _mreg(b) {
 function _msub(b) {
   const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
   if (!_rate("ms_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
-  const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf"].indexOf(p.kind) >= 0 ? p.kind : "prod";
+  const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf", "doc", "payout"].indexOf(p.kind) >= 0 ? p.kind : "prod";
   const name = _clean(p.name, 100); if (!name && (kind === "prod" || kind === "accept")) return _json({ ok: false, error: "name" });
   const img = String(p.img || ""); let imgId = "";
-  if (img) { if (img.length > 420000 || img.indexOf("data:image/") !== 0) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); }
+  if (img) { if (img.length > 1400000 || !(img.indexOf("data:image/") === 0 || (kind === "doc" && img.indexOf("data:application/pdf") === 0))) return _json({ ok: false, error: "img" }); if (kind !== "doc" && img.length > 420000) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); }
   const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, kind: kind, pid: _clean(p.pid, 60), ver: _clean(p.ver, 20), about: _clean(p.about, 800), city: _clean(p.city, 60), links: _clean(p.links, 300), biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
     unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId };
   _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
@@ -321,8 +321,130 @@ function _dstat(p) {
 /* the public catalog never carries owner-only fields (e-mail for notifications, internal ids) */
 function _pubCat(c) {
   if (!c) return c; const o = JSON.parse(JSON.stringify(c));
-  ["notifyTo", "key", "co", "payKey", "sec", "owner", "email"].forEach(function (k) { delete o[k]; });
+  ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons"].forEach(function (k) { delete o[k]; });
+  if (o.coupons0) delete o.coupons0;
+  try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
   return o;
+}
+/* ---------- FamilySouq phase B: coupons, loyalty points, customer accounts, reviews, family drivers ---------- */
+function _ph8(p) { return String(p || "").replace(/\D/g, "").slice(-8); }
+function _hpin(phone, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "fsq|" + OWNER_KEY.slice(0, 8) + "|" + phone + "|" + pin)); }
+function _now() { return Date.now(); }
+/* coupons live in the published catalog but never leave the server (see _pubCat) */
+function _cpFind(cat, code) {
+  code = String(code || "").trim().toUpperCase(); if (!code) return null;
+  const c = (cat.coupons || []).filter(function (x) { return String(x.code).toUpperCase() === code && x.on !== false; })[0]; if (!c) return null;
+  if (c.until && new Date(c.until + "T23:59:59").getTime() < _now()) return null;
+  if (+c.max && (+_props().getProperty("CU_" + code) || 0) >= +c.max) return null; return c;
+}
+function _cpDisc(c, items, byId) {
+  let base = 0; items.forEach(function (i) { const p = byId[i.id] || {}; if (!c.m || p.m === c.m) base += i.qty * i.price; });
+  base = _r3(base); if (!base || (+c.min && base < +c.min)) return 0;
+  let d = c.kind === "fixed" ? Math.min(+c.val || 0, base) : _r3(base * Math.min(100, +c.val || 0) / 100); if (+c.cap) d = Math.min(d, +c.cap); return _r3(d);
+}
+function _coupon(p) {
+  if (!_rate("cp_" + (p.code || ""), 60, 600)) return _json({ ok: false, error: "rate" });
+  const cat = _catalog(_clean(p.b, 40)) || {}; const c = _cpFind(cat, p.code); if (!c) return _json({ ok: false, error: "code" });
+  return _json({ ok: true, code: String(c.code).toUpperCase(), kind: c.kind || "pct", val: +c.val || 0, min: +c.min || 0, m: c.m || "", cap: +c.cap || 0 });
+}
+/* accounts: phone + PIN; session tokens; saved addresses; points; order list */
+function _acGet(ph) { return _jget("A_", ph); }
+function _acSess(s) { const v = _props().getProperty("CS_" + _clean(s, 40)); if (!v) return null; const a = v.split("|"); if (+a[1] < _now()) return null; return a[0]; }
+function _acNewSess(ph) { const t = Utilities.getUuid().replace(/-/g, "").slice(0, 32); _props().setProperty("CS_" + t, ph + "|" + (_now() + 180 * 864e5)); return t; }
+function _acPub(a, sess) { return { ok: true, s: sess, name: a.name || "", phone: a.phone, addr: a.addr || [], pts: +a.pts || 0, orders: (a.orders || []).slice(0, 40), since: a.ts }; }
+function _acreg(b) {
+  const ph = _ph8(b.phone), pin = String(b.pin || "").replace(/\D/g, ""); if (ph.length < 8) return _json({ ok: false, error: "phone" }); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" });
+  if (!_rate("ar_" + ph, 6, 3600)) return _json({ ok: false, error: "rate" });
+  if (_acGet(ph)) return _json({ ok: false, error: "exists" });
+  const a = { phone: ph, name: _clean(b.name, 60), pin: _hpin(ph, pin), ts: _now(), addr: [], pts: 0, orders: [] }; _jput("A_", ph, a);
+  return _json(_acPub(a, _acNewSess(ph)));
+}
+function _aclogin(b) {
+  const ph = _ph8(b.phone), pin = String(b.pin || "").replace(/\D/g, ""); if (!_rate("al_" + ph, 8, 3600)) return _json({ ok: false, error: "rate" });
+  const a = _acGet(ph); if (!a || a.pin !== _hpin(ph, pin)) return _json({ ok: false, error: "login" });
+  return _json(_acPub(a, _acNewSess(ph)));
+}
+function _acme(p) { const ph = _acSess(p.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph); if (!a) return _json({ ok: false, error: "session" }); return _json(_acPub(a, p.s)); }
+function _acsave(b) {
+  const ph = _acSess(b.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph); if (!a) return _json({ ok: false, error: "session" });
+  if (b.name !== undefined) a.name = _clean(b.name, 60);
+  if (Array.isArray(b.addr)) a.addr = b.addr.slice(0, 5).map(function (x) { return { t: _clean(x.t, 30), area: _clean(x.area, 60), address: _clean(x.address, 200) }; });
+  if (b.pin) { const pin = String(b.pin).replace(/\D/g, ""); if (pin.length >= 4 && pin.length <= 6) a.pin = _hpin(ph, pin); }
+  _jput("A_", ph, a); return _json(_acPub(a, b.s));
+}
+function _acout(b) { const t = _clean(b.s, 40); if (t) _props().deleteProperty("CS_" + t); return _json({ ok: true }); }
+/* forgotten PIN: the owner's app sends a one-time code by WhatsApp (free, the owner presses send) */
+function _acforgot(b) {
+  const ph = _ph8(b.phone); if (!_rate("af_" + ph, 3, 3600)) return _json({ ok: false, error: "rate" }); const a = _acGet(ph); if (!a) return _json({ ok: true });
+  const L = JSON.parse(_props().getProperty("ACREQ") || "[]").filter(function (x) { return x.ph !== ph && _now() - x.ts < 2 * 864e5; }); L.unshift({ ph: ph, name: a.name || "", ts: _now() }); _props().setProperty("ACREQ", JSON.stringify(L.slice(0, 50)));
+  return _json({ ok: true });
+}
+function _acreqs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, l: JSON.parse(_props().getProperty("ACREQ") || "[]") }); }
+function _accode(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const ph = _ph8(b.phone); if (!_acGet(ph)) return _json({ ok: false, error: "phone" });
+  const code = String(Math.floor(100000 + Math.random() * 900000)); _props().setProperty("AR_" + ph, code + "|" + (_now() + 30 * 60000));
+  _props().setProperty("ACREQ", JSON.stringify(JSON.parse(_props().getProperty("ACREQ") || "[]").filter(function (x) { return x.ph !== ph; })));
+  return _json({ ok: true, code: code });
+}
+function _acreset(b) {
+  const ph = _ph8(b.phone), pin = String(b.pin || "").replace(/\D/g, ""); if (!_rate("ax_" + ph, 6, 3600)) return _json({ ok: false, error: "rate" });
+  const v = String(_props().getProperty("AR_" + ph) || "").split("|"); if (!v[0] || +v[1] < _now() || v[0] !== String(b.code || "").replace(/\D/g, "")) return _json({ ok: false, error: "code" });
+  if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" });
+  const a = _acGet(ph); a.pin = _hpin(ph, pin); _jput("A_", ph, a); _props().deleteProperty("AR_" + ph); return _json(_acPub(a, _acNewSess(ph)));
+}
+/* discounts on an order: coupon + points; applied inside _order */
+function _pre(o, cat, items, sub, byId) {
+  const r = { disc: 0, code: "", pts: 0, ptsDisc: 0, ph: "" }; const L = cat.loyalty || {};
+  const c = _cpFind(cat, o.coupon); if (c) { r.disc = _cpDisc(c, items, byId); if (r.disc > 0) r.code = String(c.code).toUpperCase(); }
+  const ph = o.acct ? _acSess(o.acct) : null; if (ph) r.ph = ph;
+  if (ph && L.on && +o.pts > 0) { const a = _acGet(ph) || {}; const per = +L.per || 100; const use = Math.min(Math.floor(+o.pts), +a.pts || 0); const room = Math.max(0, sub - r.disc);
+    let d = _r3(Math.floor(use / per)); d = Math.min(d, Math.floor(room)); if (d > 0) { r.pts = d * per; r.ptsDisc = d; } }
+  return r;
+}
+function _post(ord, r, cat) {
+  const pr = _props(); if (r.code) pr.setProperty("CU_" + r.code, String((+pr.getProperty("CU_" + r.code) || 0) + 1));
+  if (r.ph) { const a = _acGet(r.ph); if (a) { const L = cat.loyalty || {}; a.pts = Math.max(0, (+a.pts || 0) - r.pts); const earn = L.on ? Math.floor((ord.subtotal - ord.disc) * (+L.earn || 1)) : 0; a.pts += earn; ord.ptsEarned = earn;
+    a.orders = [{ no: ord.number, ts: ord.ts, total: ord.total, n: ord.items.length, it: ord.items.slice(0, 12).map(function (i) { return { id: i.id, n: i.name }; }) }].concat(a.orders || []).slice(0, 60); _jput("A_", r.ph, a); } }
+}
+/* reviews: only buyers (order number + phone), owner approves; approved ones are merged into the public catalog */
+function _rvadd(b) {
+  const no = _clean(b.no, 30), ph = _ph8(b.phone); if (!_rate("rv_" + ph, 10, 3600)) return _json({ ok: false, error: "rate" });
+  const f = _findOrder(no); if (!f || _ph8(f.o.phone) !== ph) return _json({ ok: false, error: "order" });
+  const pid = _clean(b.pid, 60); if (!(f.o.items || []).some(function (i) { return i.id === pid; })) return _json({ ok: false, error: "item" });
+  const st = Math.max(1, Math.min(5, Math.round(+b.stars || 0))); const P = _jget("R_", "pend") || { l: [] };
+  if (P.l.some(function (x) { return x.no === no && x.pid === pid; })) return _json({ ok: true, dup: true });
+  P.l.unshift({ id: Utilities.getUuid(), no: no, pid: pid, stars: st, text: _clean(b.text, 400), name: _clean(String(f.o.name || "").split(" ")[0], 30), ts: _now() }); P.l = P.l.slice(0, 300); _jput("R_", "pend", P);
+  return _json({ ok: true });
+}
+function _rvlist(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, pend: (_jget("R_", "pend") || { l: [] }).l, ok2: (_jget("R_", "ok") || { l: [] }).l.slice(0, 300) }); }
+function _rvmod(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const P = _jget("R_", "pend") || { l: [] }; const O = _jget("R_", "ok") || { l: [] };
+  const id = _clean(b.id, 60); const r = P.l.filter(function (x) { return x.id === id; })[0] || O.l.filter(function (x) { return x.id === id; })[0]; if (!r) return _json({ ok: false, error: "id" });
+  P.l = P.l.filter(function (x) { return x.id !== id; }); O.l = O.l.filter(function (x) { return x.id !== id; });
+  if (b.ok === true) { if (b.text !== undefined) r.text = _clean(b.text, 400); O.l.unshift(r); O.l = O.l.slice(0, 2000); }
+  _jput("R_", "pend", P); _jput("R_", "ok", O); CacheService.getScriptCache().remove("RVAGG"); return _json({ ok: true });
+}
+function _rvAgg() {
+  const c = CacheService.getScriptCache(); const k = c.get("RVAGG"); if (k) return JSON.parse(k);
+  const O = (_jget("R_", "ok") || { l: [] }).l; const m = {}; O.forEach(function (r) { const x = m[r.pid] || (m[r.pid] = { n: 0, s: 0, l: [] }); x.n++; x.s += r.stars; if (x.l.length < 5) x.l.push({ st: r.stars, t: r.text, n: r.name, ts: r.ts }); });
+  const out = {}; Object.keys(m).forEach(function (pid) { out[pid] = { avg: Math.round(m[pid].s / m[pid].n * 10) / 10, n: m[pid].n, l: m[pid].l }; });
+  try { c.put("RVAGG", JSON.stringify(out), 600); } catch (e) {} return out;
+}
+/* family drivers: the owner assigns orders; the driver confirms delivery with the customer's code */
+function _dreg(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let n = 0;
+  (b.drivers || []).slice(0, 50).forEach(function (d) { const t = _clean(d.token, 40); if (t.length < 16) return; const prev = _jget("D_", t) || {};
+    const done = (prev.orders || []).filter(function (o) { return o.s === "done"; });
+    _jput("D_", t, { name: _clean(d.name, 60), active: d.active !== false, ts: _now(), orders: (d.orders || []).slice(0, 60).map(function (o) { const p = done.filter(function (x) { return x.no === o.no; })[0];
+      return { no: _clean(o.no, 30), name: _clean(o.name, 80), phone: _clean(o.phone, 20), area: _clean(o.area, 60), address: _clean(o.address, 200), total: +o.total || 0, pay: _clean(o.pay, 20), items: _clean(o.items, 400), notes: _clean(o.notes, 300), s: p ? "done" : "new", at: p ? p.at : 0 }; }) }); n++; });
+  return _json({ ok: true, n: n });
+}
+function _dme(p) { const d = _jget("D_", _clean(p.d, 40)); if (!d || d.active === false) return _json({ ok: false, error: "token" }); return _json({ ok: true, name: d.name, orders: d.orders || [] }); }
+function _ddeliv(b) {
+  const t = _clean(b.token, 40); const d = _jget("D_", t); if (!d || d.active === false) return _json({ ok: false, error: "token" }); if (!_rate("dd_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
+  const no = _clean(b.no, 30); const o = (d.orders || []).filter(function (x) { return x.no === no; })[0]; if (!o) return _json({ ok: false, error: "order" }); if (o.s === "done") return _json({ ok: true, already: true });
+  const v = String(_props().getProperty("DC_" + no) || "").split("|"); if (!v[0] || v[0] !== String(b.code || "").replace(/\D/g, "")) return _json({ ok: false, error: "code" });
+  o.s = "done"; o.at = _now(); _jput("D_", t, d); _props().setProperty("DD_" + no, String(_now())); return _json({ ok: true });
 }
 
 function doGet(e) {
@@ -332,6 +454,11 @@ function doGet(e) {
     if (p.action === "live") return _live(p);
     if (p.action === "usage") return _usage(p);
     if (p.action === "dstat") return _dstat(p);
+    if (p.action === "coupon") return _coupon(p);
+    if (p.action === "acme") return _acme(p);
+    if (p.action === "acreqs") return _acreqs(p);
+    if (p.action === "rvlist") return _rvlist(p);
+    if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
     if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); return _json({ ok: true, m: m }); }
@@ -341,7 +468,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
-    if (p.action === "ping") return _json({ ok: true, v: 10, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "ping") return _json({ ok: true, v: 11, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -366,11 +493,22 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 10 });
+      return _json({ ok: true, at: Date.now(), v: 11 });
     }
     if (b.action === "hb") return _hb(b);
     if (b.action === "gc") return _gcApi(b);
     if (b.action === "mdeliv") return _mdeliv(b);
+    if (b.action === "acreg") return _acreg(b);
+    if (b.action === "aclogin") return _aclogin(b);
+    if (b.action === "acsave") return _acsave(b);
+    if (b.action === "acout") return _acout(b);
+    if (b.action === "acforgot") return _acforgot(b);
+    if (b.action === "accode") return _accode(b);
+    if (b.action === "acreset") return _acreset(b);
+    if (b.action === "rvadd") return _rvadd(b);
+    if (b.action === "rvmod") return _rvmod(b);
+    if (b.action === "dreg") return _dreg(b);
+    if (b.action === "ddeliv") return _ddeliv(b);
     if (b.action === "apply") return _apply(b.app || {});
     if (b.action === "msub") return _msub(b);
     if (b.action === "mreg") return _mreg(b);
@@ -413,17 +551,20 @@ function _order(o) {
       if (!a && cat.areasOnly) return _json({ ok: false, error: "area" });
       if (a) { fee = +a.fee || 0; if (+a.freeOver && sub >= +a.freeOver) fee = 0; }
     }
+    const _pr = _pre(o, cat, items, sub, byId);
     const pays = cat.pay && cat.pay.length ? cat.pay : ["cash"];
     const pay = pays.indexOf(o.pay) >= 0 ? o.pay : pays[0];
     const now = new Date(); const day = Utilities.formatDate(now, cat.tz || "Asia/Muscat", "yyMMdd");
     const pr = _props(); const cnt = (+pr.getProperty("C_" + day) || 0) + 1; pr.setProperty("C_" + day, String(cnt));
     const ord = { id: Utilities.getUuid(), number: "ORD-" + day + "-" + ("00" + cnt).slice(-3), ts: now.getTime(), biz: cat.biz || "",
       shop: _clean(o.shop, 80), name: name, phone: phone, area: area, address: _clean(o.address, 200), notes: _clean(o.notes, 500), pay: pay,
-      items: items, skipped: skipped, subtotal: sub, fee: _r3(fee), total: _r3(sub + fee), lang: o.lang === "en" ? "en" : "ar" };
+      items: items, skipped: skipped, subtotal: sub, fee: _r3(fee), disc: _r3(_pr.disc + _pr.ptsDisc), coupon: _pr.code, ptsUsed: _pr.pts, acct: _pr.ph ? 1 : 0, total: _r3(Math.max(0, sub - _pr.disc - _pr.ptsDisc) + fee), lang: o.lang === "en" ? "en" : "ar" };
     _ordDirect(o, ord, cat, byId);
+    if (!ord.dcode) { ord.dcode = String(Math.floor(1000 + Math.random() * 9000)); pr.setProperty("DC_" + ord.number, ord.dcode + "||" + ord.ts); }
+    _post(ord, _pr, cat);
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
       items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
-    const res = JSON.stringify({ ok: true, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
+    const res = JSON.stringify({ ok: true, disc: ord.disc || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
     if (cid) cache.put("cid_" + cid, res, 21600);
     try { _statBump(ord.biz, "o", ord.total); } catch (x) {}
     if (cat.notify) _notify(cat, ord);

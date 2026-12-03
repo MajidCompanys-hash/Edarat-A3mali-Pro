@@ -677,11 +677,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.10.0";
+const APP_VER="3.11.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.10.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.11.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1832,6 +1832,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.11.0","FamilySouq Online — المرحلة ب: كوبونات خصم بنسبة أو مبلغ ثابت مع حد أدنى وتاريخ انتهاء وعدد استخدامات (سرية لا تظهر في الكتالوج)، ونقاط ولاء يكسبها الزبون مع كل طلب ويستخدمها خصمًا. حساب الزبون برقم الهاتف ورمز سري من 4 أرقام: عناوينه وطلباته السابقة وتقييمها، واسترجاع الرمز برمز يرسله المالك عبر واتساب. التقييمات بالنجوم من المشترين فقط، تظهر بعد موافقة المالك على البطاقة وصفحة المنتج. مستويات الشركاء (برونزي، فضي، ذهبي، مميز) بشارة على صفحتهم، ورفع الوثائق (PDF أو صورة) وطلبات تحويل المستحقات من صفحة الشريك إلى «وثائق وتحويلات الشركاء». المندوب من العائلة: رابط خاص على موقع المتجر يعرض الطلبات المسندة إليه فقط، ويؤكد التسليم برمز يعطيه الزبون، ويصل التأكيد للبرنامج تلقائيًا. خصم الكوبون والنقاط يُسجَّل في فاتورة البيع وتتحمله المنصة دون المساس بحصة الشريك. يتطلب خادم الإصدار 11."],
  ["3.10.0","FamilySouq Online — المرحلة أ: هوية «فاميلي سوق أونلاين» وشعار «كل العائلة.. سوق واحد» بثيم الأسود الفاخر والذهبي والكريمي. 13 قسمًا ثابتًا (النساء، الرجال، الأطفال، المواليد، العطور، الجمال، الإكسسوارات، الأحذية، المنزل، الإلكترونيات، الهدايا، الرياضة، العروض) بأيقونات وصفحة لكل قسم. أرفف مرقّمة لكل شريك (001 للنساء، 101 للرجال…) مع إنشاء ونقل وإيقاف وحذف من «الأقسام والأرفف». سعر العرض بجانب السعر الأصلي المشطوب ونسبة الخصم، والمقاسات والألوان يختارها الزبون قبل الإضافة وتصل مع الطلب. تصفية بالسعر والمقاس واللون والشريك والعروض. المفضلة ♡. الصفحة الرئيسية: بانر العروض، عروض اليوم، شريك الأسبوع، الأكثر مبيعًا، وصل حديثًا. نموذج إضافة منتج الشريك يشمل القسم والمقاسات والألوان. خادم الإصدار 10 يحفظ المقاس واللون في سطر الطلب.  "],
  ["3.9.10","أسفل كل صفحة سطر واحد رسمي فقط: «© السنة MAJID ALRAMIMI · All rights reserved · رقم الإصدار» — بدون إطار أو زحمة كتابة، والسنة ورقم الإصدار يتحدثان تلقائيًا.  "],
  ["3.9.9","توقيع المصمم رسمي كلاسيكي بلا إطار: «بإدارة وتصميم: م. ماجد الرميمي» و«Managed & Designed by: Eng. MAJID ALRAMIMI» وتحته «© 2026 MAJID ALRAMIMI · All rights reserved» مع رقم الإصدار، في كل الصفحات وصفحة «عن التطبيق». صفحة «تعديل وحذف السجلات»: إضافة ✏️ تعديل ⧉ نسخ 🗑 حذف لأي سجل في البرنامج (الأعضاء والشركاء والزبائن والطلبات والدفعات والشكاوى وغيرها) مع بحث وتحديد متعدد. «سلة المحذوفات»: كل ما يُحذف يُسترجع خلال 60 يومًا، ونسخة احتياطية تلقائية قبل أي حذف كبير، وتبويب «الحماية والنسخ». صفحة الانضمام: تنظيف الطلبات (المعالجة، الأقدم من 30 يومًا، المكررة، الكل)، تعديل وحذف أي طلب، ومسح تعديلات نصوص صفحة الانضمام. إصلاح تكرار الإشعارات: كل حدث يُعلن مرة واحدة فقط. رسالة «السوق العائلي» الواضحة في أعلى المتجر والمنصة وصفحة الانضمام وصفحة الشريك وأول شاشة إرشاد، تتحكم في ظهورها ونصها.  "],
@@ -2018,7 +2019,7 @@ function _mreg(b) {
     const t = _clean(m.token, 40); if (t.length < 16) return; now.push(t);
     const meta = _jmeta("M_", t); const prev = (!meta || meta.p) ? (_mget(t) || {}) : {};
     const o = { name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
-      direct: !!m.direct, trial: m.trial ? String(m.trial).slice(0, 10) : "", mid: _clean(m.mid, 40), beta: _clean(m.beta, 140), famMsg: _clean(m.famMsg, 220),
+      direct: !!m.direct, trial: m.trial ? String(m.trial).slice(0, 10) : "", mid: _clean(m.mid, 40), beta: _clean(m.beta, 140), famMsg: _clean(m.famMsg, 220), tier: _clean(m.tier, 20), payreq: (Array.isArray(m.payreq) ? m.payreq : []).slice(0, 5).map(function (x) { return { a: +x.a || 0, s: _clean(x.s, 10), ts: +x.ts || 0 }; }),
       acc: !!m.acc, ver: _clean(m.ver, 20), accAt: _clean(m.accAt, 30), accBy: _clean(m.accBy, 80), link: _clean(m.link, 300),
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
@@ -2033,10 +2034,10 @@ function _mreg(b) {
 function _msub(b) {
   const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
   if (!_rate("ms_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
-  const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf"].indexOf(p.kind) >= 0 ? p.kind : "prod";
+  const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf", "doc", "payout"].indexOf(p.kind) >= 0 ? p.kind : "prod";
   const name = _clean(p.name, 100); if (!name && (kind === "prod" || kind === "accept")) return _json({ ok: false, error: "name" });
   const img = String(p.img || ""); let imgId = "";
-  if (img) { if (img.length > 420000 || img.indexOf("data:image/") !== 0) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); }
+  if (img) { if (img.length > 1400000 || !(img.indexOf("data:image/") === 0 || (kind === "doc" && img.indexOf("data:application/pdf") === 0))) return _json({ ok: false, error: "img" }); if (kind !== "doc" && img.length > 420000) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); }
   const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, kind: kind, pid: _clean(p.pid, 60), ver: _clean(p.ver, 20), about: _clean(p.about, 800), city: _clean(p.city, 60), links: _clean(p.links, 300), biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
     unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId };
   _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
@@ -2207,8 +2208,130 @@ function _dstat(p) {
 /* the public catalog never carries owner-only fields (e-mail for notifications, internal ids) */
 function _pubCat(c) {
   if (!c) return c; const o = JSON.parse(JSON.stringify(c));
-  ["notifyTo", "key", "co", "payKey", "sec", "owner", "email"].forEach(function (k) { delete o[k]; });
+  ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons"].forEach(function (k) { delete o[k]; });
+  if (o.coupons0) delete o.coupons0;
+  try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
   return o;
+}
+/* ---------- FamilySouq phase B: coupons, loyalty points, customer accounts, reviews, family drivers ---------- */
+function _ph8(p) { return String(p || "").replace(/\D/g, "").slice(-8); }
+function _hpin(phone, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "fsq|" + OWNER_KEY.slice(0, 8) + "|" + phone + "|" + pin)); }
+function _now() { return Date.now(); }
+/* coupons live in the published catalog but never leave the server (see _pubCat) */
+function _cpFind(cat, code) {
+  code = String(code || "").trim().toUpperCase(); if (!code) return null;
+  const c = (cat.coupons || []).filter(function (x) { return String(x.code).toUpperCase() === code && x.on !== false; })[0]; if (!c) return null;
+  if (c.until && new Date(c.until + "T23:59:59").getTime() < _now()) return null;
+  if (+c.max && (+_props().getProperty("CU_" + code) || 0) >= +c.max) return null; return c;
+}
+function _cpDisc(c, items, byId) {
+  let base = 0; items.forEach(function (i) { const p = byId[i.id] || {}; if (!c.m || p.m === c.m) base += i.qty * i.price; });
+  base = _r3(base); if (!base || (+c.min && base < +c.min)) return 0;
+  let d = c.kind === "fixed" ? Math.min(+c.val || 0, base) : _r3(base * Math.min(100, +c.val || 0) / 100); if (+c.cap) d = Math.min(d, +c.cap); return _r3(d);
+}
+function _coupon(p) {
+  if (!_rate("cp_" + (p.code || ""), 60, 600)) return _json({ ok: false, error: "rate" });
+  const cat = _catalog(_clean(p.b, 40)) || {}; const c = _cpFind(cat, p.code); if (!c) return _json({ ok: false, error: "code" });
+  return _json({ ok: true, code: String(c.code).toUpperCase(), kind: c.kind || "pct", val: +c.val || 0, min: +c.min || 0, m: c.m || "", cap: +c.cap || 0 });
+}
+/* accounts: phone + PIN; session tokens; saved addresses; points; order list */
+function _acGet(ph) { return _jget("A_", ph); }
+function _acSess(s) { const v = _props().getProperty("CS_" + _clean(s, 40)); if (!v) return null; const a = v.split("|"); if (+a[1] < _now()) return null; return a[0]; }
+function _acNewSess(ph) { const t = Utilities.getUuid().replace(/-/g, "").slice(0, 32); _props().setProperty("CS_" + t, ph + "|" + (_now() + 180 * 864e5)); return t; }
+function _acPub(a, sess) { return { ok: true, s: sess, name: a.name || "", phone: a.phone, addr: a.addr || [], pts: +a.pts || 0, orders: (a.orders || []).slice(0, 40), since: a.ts }; }
+function _acreg(b) {
+  const ph = _ph8(b.phone), pin = String(b.pin || "").replace(/\D/g, ""); if (ph.length < 8) return _json({ ok: false, error: "phone" }); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" });
+  if (!_rate("ar_" + ph, 6, 3600)) return _json({ ok: false, error: "rate" });
+  if (_acGet(ph)) return _json({ ok: false, error: "exists" });
+  const a = { phone: ph, name: _clean(b.name, 60), pin: _hpin(ph, pin), ts: _now(), addr: [], pts: 0, orders: [] }; _jput("A_", ph, a);
+  return _json(_acPub(a, _acNewSess(ph)));
+}
+function _aclogin(b) {
+  const ph = _ph8(b.phone), pin = String(b.pin || "").replace(/\D/g, ""); if (!_rate("al_" + ph, 8, 3600)) return _json({ ok: false, error: "rate" });
+  const a = _acGet(ph); if (!a || a.pin !== _hpin(ph, pin)) return _json({ ok: false, error: "login" });
+  return _json(_acPub(a, _acNewSess(ph)));
+}
+function _acme(p) { const ph = _acSess(p.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph); if (!a) return _json({ ok: false, error: "session" }); return _json(_acPub(a, p.s)); }
+function _acsave(b) {
+  const ph = _acSess(b.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph); if (!a) return _json({ ok: false, error: "session" });
+  if (b.name !== undefined) a.name = _clean(b.name, 60);
+  if (Array.isArray(b.addr)) a.addr = b.addr.slice(0, 5).map(function (x) { return { t: _clean(x.t, 30), area: _clean(x.area, 60), address: _clean(x.address, 200) }; });
+  if (b.pin) { const pin = String(b.pin).replace(/\D/g, ""); if (pin.length >= 4 && pin.length <= 6) a.pin = _hpin(ph, pin); }
+  _jput("A_", ph, a); return _json(_acPub(a, b.s));
+}
+function _acout(b) { const t = _clean(b.s, 40); if (t) _props().deleteProperty("CS_" + t); return _json({ ok: true }); }
+/* forgotten PIN: the owner's app sends a one-time code by WhatsApp (free, the owner presses send) */
+function _acforgot(b) {
+  const ph = _ph8(b.phone); if (!_rate("af_" + ph, 3, 3600)) return _json({ ok: false, error: "rate" }); const a = _acGet(ph); if (!a) return _json({ ok: true });
+  const L = JSON.parse(_props().getProperty("ACREQ") || "[]").filter(function (x) { return x.ph !== ph && _now() - x.ts < 2 * 864e5; }); L.unshift({ ph: ph, name: a.name || "", ts: _now() }); _props().setProperty("ACREQ", JSON.stringify(L.slice(0, 50)));
+  return _json({ ok: true });
+}
+function _acreqs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, l: JSON.parse(_props().getProperty("ACREQ") || "[]") }); }
+function _accode(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const ph = _ph8(b.phone); if (!_acGet(ph)) return _json({ ok: false, error: "phone" });
+  const code = String(Math.floor(100000 + Math.random() * 900000)); _props().setProperty("AR_" + ph, code + "|" + (_now() + 30 * 60000));
+  _props().setProperty("ACREQ", JSON.stringify(JSON.parse(_props().getProperty("ACREQ") || "[]").filter(function (x) { return x.ph !== ph; })));
+  return _json({ ok: true, code: code });
+}
+function _acreset(b) {
+  const ph = _ph8(b.phone), pin = String(b.pin || "").replace(/\D/g, ""); if (!_rate("ax_" + ph, 6, 3600)) return _json({ ok: false, error: "rate" });
+  const v = String(_props().getProperty("AR_" + ph) || "").split("|"); if (!v[0] || +v[1] < _now() || v[0] !== String(b.code || "").replace(/\D/g, "")) return _json({ ok: false, error: "code" });
+  if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" });
+  const a = _acGet(ph); a.pin = _hpin(ph, pin); _jput("A_", ph, a); _props().deleteProperty("AR_" + ph); return _json(_acPub(a, _acNewSess(ph)));
+}
+/* discounts on an order: coupon + points; applied inside _order */
+function _pre(o, cat, items, sub, byId) {
+  const r = { disc: 0, code: "", pts: 0, ptsDisc: 0, ph: "" }; const L = cat.loyalty || {};
+  const c = _cpFind(cat, o.coupon); if (c) { r.disc = _cpDisc(c, items, byId); if (r.disc > 0) r.code = String(c.code).toUpperCase(); }
+  const ph = o.acct ? _acSess(o.acct) : null; if (ph) r.ph = ph;
+  if (ph && L.on && +o.pts > 0) { const a = _acGet(ph) || {}; const per = +L.per || 100; const use = Math.min(Math.floor(+o.pts), +a.pts || 0); const room = Math.max(0, sub - r.disc);
+    let d = _r3(Math.floor(use / per)); d = Math.min(d, Math.floor(room)); if (d > 0) { r.pts = d * per; r.ptsDisc = d; } }
+  return r;
+}
+function _post(ord, r, cat) {
+  const pr = _props(); if (r.code) pr.setProperty("CU_" + r.code, String((+pr.getProperty("CU_" + r.code) || 0) + 1));
+  if (r.ph) { const a = _acGet(r.ph); if (a) { const L = cat.loyalty || {}; a.pts = Math.max(0, (+a.pts || 0) - r.pts); const earn = L.on ? Math.floor((ord.subtotal - ord.disc) * (+L.earn || 1)) : 0; a.pts += earn; ord.ptsEarned = earn;
+    a.orders = [{ no: ord.number, ts: ord.ts, total: ord.total, n: ord.items.length, it: ord.items.slice(0, 12).map(function (i) { return { id: i.id, n: i.name }; }) }].concat(a.orders || []).slice(0, 60); _jput("A_", r.ph, a); } }
+}
+/* reviews: only buyers (order number + phone), owner approves; approved ones are merged into the public catalog */
+function _rvadd(b) {
+  const no = _clean(b.no, 30), ph = _ph8(b.phone); if (!_rate("rv_" + ph, 10, 3600)) return _json({ ok: false, error: "rate" });
+  const f = _findOrder(no); if (!f || _ph8(f.o.phone) !== ph) return _json({ ok: false, error: "order" });
+  const pid = _clean(b.pid, 60); if (!(f.o.items || []).some(function (i) { return i.id === pid; })) return _json({ ok: false, error: "item" });
+  const st = Math.max(1, Math.min(5, Math.round(+b.stars || 0))); const P = _jget("R_", "pend") || { l: [] };
+  if (P.l.some(function (x) { return x.no === no && x.pid === pid; })) return _json({ ok: true, dup: true });
+  P.l.unshift({ id: Utilities.getUuid(), no: no, pid: pid, stars: st, text: _clean(b.text, 400), name: _clean(String(f.o.name || "").split(" ")[0], 30), ts: _now() }); P.l = P.l.slice(0, 300); _jput("R_", "pend", P);
+  return _json({ ok: true });
+}
+function _rvlist(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, pend: (_jget("R_", "pend") || { l: [] }).l, ok2: (_jget("R_", "ok") || { l: [] }).l.slice(0, 300) }); }
+function _rvmod(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const P = _jget("R_", "pend") || { l: [] }; const O = _jget("R_", "ok") || { l: [] };
+  const id = _clean(b.id, 60); const r = P.l.filter(function (x) { return x.id === id; })[0] || O.l.filter(function (x) { return x.id === id; })[0]; if (!r) return _json({ ok: false, error: "id" });
+  P.l = P.l.filter(function (x) { return x.id !== id; }); O.l = O.l.filter(function (x) { return x.id !== id; });
+  if (b.ok === true) { if (b.text !== undefined) r.text = _clean(b.text, 400); O.l.unshift(r); O.l = O.l.slice(0, 2000); }
+  _jput("R_", "pend", P); _jput("R_", "ok", O); CacheService.getScriptCache().remove("RVAGG"); return _json({ ok: true });
+}
+function _rvAgg() {
+  const c = CacheService.getScriptCache(); const k = c.get("RVAGG"); if (k) return JSON.parse(k);
+  const O = (_jget("R_", "ok") || { l: [] }).l; const m = {}; O.forEach(function (r) { const x = m[r.pid] || (m[r.pid] = { n: 0, s: 0, l: [] }); x.n++; x.s += r.stars; if (x.l.length < 5) x.l.push({ st: r.stars, t: r.text, n: r.name, ts: r.ts }); });
+  const out = {}; Object.keys(m).forEach(function (pid) { out[pid] = { avg: Math.round(m[pid].s / m[pid].n * 10) / 10, n: m[pid].n, l: m[pid].l }; });
+  try { c.put("RVAGG", JSON.stringify(out), 600); } catch (e) {} return out;
+}
+/* family drivers: the owner assigns orders; the driver confirms delivery with the customer's code */
+function _dreg(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let n = 0;
+  (b.drivers || []).slice(0, 50).forEach(function (d) { const t = _clean(d.token, 40); if (t.length < 16) return; const prev = _jget("D_", t) || {};
+    const done = (prev.orders || []).filter(function (o) { return o.s === "done"; });
+    _jput("D_", t, { name: _clean(d.name, 60), active: d.active !== false, ts: _now(), orders: (d.orders || []).slice(0, 60).map(function (o) { const p = done.filter(function (x) { return x.no === o.no; })[0];
+      return { no: _clean(o.no, 30), name: _clean(o.name, 80), phone: _clean(o.phone, 20), area: _clean(o.area, 60), address: _clean(o.address, 200), total: +o.total || 0, pay: _clean(o.pay, 20), items: _clean(o.items, 400), notes: _clean(o.notes, 300), s: p ? "done" : "new", at: p ? p.at : 0 }; }) }); n++; });
+  return _json({ ok: true, n: n });
+}
+function _dme(p) { const d = _jget("D_", _clean(p.d, 40)); if (!d || d.active === false) return _json({ ok: false, error: "token" }); return _json({ ok: true, name: d.name, orders: d.orders || [] }); }
+function _ddeliv(b) {
+  const t = _clean(b.token, 40); const d = _jget("D_", t); if (!d || d.active === false) return _json({ ok: false, error: "token" }); if (!_rate("dd_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
+  const no = _clean(b.no, 30); const o = (d.orders || []).filter(function (x) { return x.no === no; })[0]; if (!o) return _json({ ok: false, error: "order" }); if (o.s === "done") return _json({ ok: true, already: true });
+  const v = String(_props().getProperty("DC_" + no) || "").split("|"); if (!v[0] || v[0] !== String(b.code || "").replace(/\D/g, "")) return _json({ ok: false, error: "code" });
+  o.s = "done"; o.at = _now(); _jput("D_", t, d); _props().setProperty("DD_" + no, String(_now())); return _json({ ok: true });
 }
 
 function doGet(e) {
@@ -2218,6 +2341,11 @@ function doGet(e) {
     if (p.action === "live") return _live(p);
     if (p.action === "usage") return _usage(p);
     if (p.action === "dstat") return _dstat(p);
+    if (p.action === "coupon") return _coupon(p);
+    if (p.action === "acme") return _acme(p);
+    if (p.action === "acreqs") return _acreqs(p);
+    if (p.action === "rvlist") return _rvlist(p);
+    if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
     if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); return _json({ ok: true, m: m }); }
@@ -2227,7 +2355,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
-    if (p.action === "ping") return _json({ ok: true, v: 10, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if (p.action === "ping") return _json({ ok: true, v: 11, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -2252,11 +2380,22 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      return _json({ ok: true, at: Date.now(), v: 10 });
+      return _json({ ok: true, at: Date.now(), v: 11 });
     }
     if (b.action === "hb") return _hb(b);
     if (b.action === "gc") return _gcApi(b);
     if (b.action === "mdeliv") return _mdeliv(b);
+    if (b.action === "acreg") return _acreg(b);
+    if (b.action === "aclogin") return _aclogin(b);
+    if (b.action === "acsave") return _acsave(b);
+    if (b.action === "acout") return _acout(b);
+    if (b.action === "acforgot") return _acforgot(b);
+    if (b.action === "accode") return _accode(b);
+    if (b.action === "acreset") return _acreset(b);
+    if (b.action === "rvadd") return _rvadd(b);
+    if (b.action === "rvmod") return _rvmod(b);
+    if (b.action === "dreg") return _dreg(b);
+    if (b.action === "ddeliv") return _ddeliv(b);
     if (b.action === "apply") return _apply(b.app || {});
     if (b.action === "msub") return _msub(b);
     if (b.action === "mreg") return _mreg(b);
@@ -2299,17 +2438,20 @@ function _order(o) {
       if (!a && cat.areasOnly) return _json({ ok: false, error: "area" });
       if (a) { fee = +a.fee || 0; if (+a.freeOver && sub >= +a.freeOver) fee = 0; }
     }
+    const _pr = _pre(o, cat, items, sub, byId);
     const pays = cat.pay && cat.pay.length ? cat.pay : ["cash"];
     const pay = pays.indexOf(o.pay) >= 0 ? o.pay : pays[0];
     const now = new Date(); const day = Utilities.formatDate(now, cat.tz || "Asia/Muscat", "yyMMdd");
     const pr = _props(); const cnt = (+pr.getProperty("C_" + day) || 0) + 1; pr.setProperty("C_" + day, String(cnt));
     const ord = { id: Utilities.getUuid(), number: "ORD-" + day + "-" + ("00" + cnt).slice(-3), ts: now.getTime(), biz: cat.biz || "",
       shop: _clean(o.shop, 80), name: name, phone: phone, area: area, address: _clean(o.address, 200), notes: _clean(o.notes, 500), pay: pay,
-      items: items, skipped: skipped, subtotal: sub, fee: _r3(fee), total: _r3(sub + fee), lang: o.lang === "en" ? "en" : "ar" };
+      items: items, skipped: skipped, subtotal: sub, fee: _r3(fee), disc: _r3(_pr.disc + _pr.ptsDisc), coupon: _pr.code, ptsUsed: _pr.pts, acct: _pr.ph ? 1 : 0, total: _r3(Math.max(0, sub - _pr.disc - _pr.ptsDisc) + fee), lang: o.lang === "en" ? "en" : "ar" };
     _ordDirect(o, ord, cat, byId);
+    if (!ord.dcode) { ord.dcode = String(Math.floor(1000 + Math.random() * 9000)); pr.setProperty("DC_" + ord.number, ord.dcode + "||" + ord.ts); }
+    _post(ord, _pr, cat);
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
       items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
-    const res = JSON.stringify({ ok: true, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
+    const res = JSON.stringify({ ok: true, disc: ord.disc || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
     if (cid) cache.put("cid_" + cid, res, 21600);
     try { _statBump(ord.biz, "o", ord.total); } catch (x) {}
     if (cat.notify) _notify(cat, ord);
@@ -5498,7 +5640,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=10;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=11;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -5974,6 +6116,100 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .fs-ban-p{margin-top:10px;border-radius:16px;padding:22px 18px;background:#171717 center/cover;color:#F5EFE5;display:flex;flex-direction:column;gap:4px;box-shadow:inset 0 0 0 999px rgba(0,0,0,.35)}.fs-ban-p b{font-size:20px;color:#fff}.fs-ban-p span{color:#E9DFC9}
 .fs-sh{gap:10px;flex-wrap:wrap}.fs-sh.off{opacity:.55}.fs-no{font:700 15px/1 Georgia,serif;letter-spacing:.04em;min-width:52px;text-align:center;padding:8px 6px;border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
 </style>`);
+
+/* ===== FamilySouq phase B (owner side): coupons & loyalty, reviews, customer accounts, family drivers, partner tiers, documents & payout requests ===== */
+["coupons","drivers","mdocs","mpayreq"].forEach(c=>{if(!COLL.includes(c))COLL.push(c)});
+const L_=c=>S.db[c]||(S.db[c]=[]);
+const loyCfg=()=>({on:true,earn:1,per:100,...(S.db.settings.loyalty||{})});
+const TIERS={founder:["شريك مؤسس","#B58B43"],recommended:["شريك موصى به","#5F826D"],approved:["شريك معتمد","#23406E"]};
+/* publish: coupons (the server keeps them private), loyalty rules, partner tiers */
+{const _pc=pfBuild;pfBuild=async function(){const c=await _pc.apply(this,arguments);c.coupons=L_("coupons").filter(x=>x.on!==false).map(x=>({code:String(x.code).toUpperCase(),kind:x.kind,val:+x.val,min:+x.min||0,cap:+x.cap||0,max:+x.max||0,until:x.until||"",m:x.m||"",on:true}));c.loyalty=loyCfg();
+ (c.stores||[]).forEach(s=>{const m=mById(s.id);if(m&&TIERS[m.tier])s.tier=m.tier});return c}}
+{const _bc=buildCatalog;buildCatalog=async function(){const c=await _bc.apply(this,arguments);c.coupons=L_("coupons").filter(x=>x.on!==false&&!x.m).map(x=>({code:String(x.code).toUpperCase(),kind:x.kind,val:+x.val,min:+x.min||0,cap:+x.cap||0,max:+x.max||0,until:x.until||"",on:true}));c.loyalty=loyCfg();return c}}
+{const _ws=webSig;webSig=function(){return _ws.apply(this,arguments)+"|"+JSON.stringify([L_("coupons").map(x=>[x.code,x.val,x.on,x.until,x.max,x.min,x.m]),loyCfg(),(S.db.merchants||[]).map(m=>m.tier||"")])}}
+async function fbPub(){await save();try{if(webOn()&&wcfg().publishedAt)publishCatalog(true);if(pfCfg().publishedAt)await pfPublish(true)}catch(e){}render()}
+/* orders: a coupon / points discount becomes the sale's discount (the platform bears it, partners keep their share) */
+{const _ots=orderToSale;orderToSale=function(o){S._odisc=+o.disc||0;try{return _ots.apply(this,arguments)}finally{S._odisc=0}}}
+{const _od=(sale)=>{if(S._odisc&&sale&&!sale._od){sale.discount=r3((+sale.discount||0)+S._odisc);sale._od=1;sale.note=[sale.note,"خصم كوبون/نقاط "+S._odisc].filter(Boolean).join(" — ");return true}return false};
+ const _asp=addSalePayment;addSalePayment=function(sale,amt,method,date){if(_od(sale))amt=saleTot(sale).total;return _asp.call(this,sale,amt,method,date)};
+ const _up=upsert;upsert=function(coll,rec){if(coll==="sales")_od(rec);return _up.call(this,coll,rec)}}
+{const _oo=openOrder;openOrder=function(id){const r=_oo.apply(this,arguments);try{const o=S.db.orders.find(x=>x.id===id);const h=$("#scrim .sheet h2");if(!o||!h)return r;const row=h.closest(".row")||h;let x="";
+ if(+o.disc)x+=`<div class="demo-note" style="border-style:solid">🏷️<span class="sp">خصم ${o.coupon?`كوبون <b dir="ltr">${esc(o.coupon)}</b>`:""}${o.ptsUsed?` · ${o.ptsUsed} نقطة`:""}: <b>${money(o.disc)}</b> — الإجمالي بعد الخصم ${money(o.total)}</span></div>`;
+ if(o.ful!=="direct"){const ds=L_("drivers").filter(d=>d.active!==false);x+=`<div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0"><span>🚚 المندوب:</span><select data-ordrv="${esc(o.id)}" style="flex:1;min-width:150px"><option value="">— بدون —</option>${ds.map(d=>`<option value="${d.id}"${o.driverId===d.id?" selected":""}>${esc(d.name)}</option>`).join("")}</select>${o.dDone?`<span class="pill ok">سلّمه المندوب ✓</span>`:""}</div>${o.dcode?`<div class="muted" style="font-size:12.5px">رمز التسليم مع الزبون (لا تعطه للمندوب): <b dir="ltr">${esc(o.dcode)}</b></div>`:""}`}
+ if(x)row.insertAdjacentHTML("afterend",x)}catch(e){}return r}}
+document.addEventListener("change",async e=>{const s=e.target;if(s&&s.dataset&&s.dataset.ordrv){const o=S.db.orders.find(x=>x.id===s.dataset.ordrv);if(!o)return;o.driverId=s.value;o.u=now();await save();drvSync();toast(s.value?"أُسند الطلب للمندوب ✓ — يظهر في صفحته":"أُلغي الإسناد")}});
+/* drivers: sync assigned orders, poll delivery confirmations */
+function drvLink(d){const q=siteQuery()||"";const base=siteBase()||(location.origin+location.pathname.replace(/[^/]*$/,"")+"catalog.html");return base+"?"+q.split("&").filter(x=>/^(s|api)=/.test(x)).join("&")+"&d="+d.token}
+async function drvSync(){const w=wcfg();if(!w.key||!w.url)return;const open=o=>o.driverId&&!["delivered","cancelled"].includes(o.status);
+ const drivers=L_("drivers").map(d=>({token:d.token,name:d.name,active:d.active!==false,orders:S.db.orders.filter(o=>open(o)&&o.driverId===d.id).map(o=>({no:o.number,name:o.shop||o.name,phone:o.phone,area:o.area,address:o.address,total:o.total,pay:o.pay,notes:o.notes,items:(o.items||[]).map(i=>i.name+" × "+i.qty).join("\n")}))}));
+ try{await wPost({action:"dreg",key:w.key,drivers})}catch(e){}}
+{const _fo=fetchOrders;fetchOrders=async function(){const r=await _fo.apply(this,arguments);try{const open=S.db.orders.filter(o=>o.driverId&&!o.dDone&&!["delivered","cancelled"].includes(o.status)).map(o=>o.number).slice(0,60);
+ if(open.length){const j=await wGet({action:"dstat",key:wcfg().key,nos:open.join(",")});let ch=0;if(j&&j.ok)for(const[no,ts]of Object.entries(j.st||{})){const o=S.db.orders.find(x=>x.number===no);if(o&&!o.dDone){o.dDone=ts;o.u=now();ch++;try{ntAdd([{k:"order",t:"سلّم المندوب الطلب "+no,s:"أكّد التسليم ليُسجَّل بيعًا",ref:"dd"+no,go:"s-orders"}])}catch(_){}}}if(ch){await save();render()}}
+ const q=await wGet({action:"acreqs",key:wcfg().key});if(q&&q.ok){S.acReqs=q.l||[];if(S.acReqs.length)try{ntAdd(S.acReqs.map(x=>({k:"app",t:"طلب استعادة حساب",s:(x.name||"")+" "+x.ph,ref:"ac"+x.ph+x.ts,go:"s-cxacc"})))}catch(_){}}}catch(e){}return r}}
+/* partner requests: documents and payout requests arrive as their own records (never as products) */
+{const _ups=upsert;upsert=function(coll,rec){if(coll==="msubs"&&rec&&(rec.kind==="doc"||rec.kind==="payout")&&rec.status!=="auto"&&!L_(rec.kind==="doc"?"mdocs":"mpayreq").some(x=>x.id===rec.id)){
+  const m=mById(rec.merchantId)||(S.db.merchants||[]).find(x=>x.token===rec.token);
+  if(rec.kind==="doc"){(async()=>{let fid="";try{if(rec.img){const b=await(await fetch(rec.img)).blob();fid="mdoc-"+rec.id;await filePut(fid,b)}}catch(e){}_ups.call(this,"mdocs",{id:rec.id,merchantId:m&&m.id,title:rec.name||"وثيقة",fid,type:String(rec.img||"").slice(5,20),ts:rec.ts||Date.now(),status:"new"});save()})()}
+  else _ups.call(this,"mpayreq",{id:rec.id,merchantId:m&&m.id,amount:+rec.price||0,note:rec.desc||"",ts:rec.ts||Date.now(),status:"new"});
+  try{ntAdd([{k:"sub",t:rec.kind==="doc"?"وثيقة جديدة من شريك":"طلب تحويل أرباح",s:(m?mkName(m):"")+(rec.kind==="payout"?" — "+money(+rec.price||0):""),ref:"r"+rec.id,go:"s-preqpay"}])}catch(e){}
+  rec={...rec,img:"",status:"auto"}}return _ups.call(this,coll,rec)}}
+/* partner statement carries tier + the payout request status */
+{const _st=mkStatement;mkStatement=function(m){const r=_st.apply(this,arguments);if(TIERS[m.tier])r.tier=m.tier;const pr=L_("mpayreq").filter(x=>x.merchantId===m.id).slice(0,5).map(x=>({a:x.amount,s:x.status,ts:x.ts}));if(pr.length)r.payreq=pr;return r}}
+/* views */
+const FBI=(p)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const FB_V=[["s-coupon","الكوبونات والولاء",FBI('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>')],["s-reviews","التقييمات",FBI('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>')],["s-cxacc","حسابات الزبائن",FBI('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>')],["s-drivers","المندوبون",FBI('<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/>')],["s-preqpay","وثائق وتحويلات الشركاء",FBI('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>')]];
+FB_V.forEach((v,i)=>{PRAIL.splice(4+i,0,v);SRAIL.push(v);PSET.add(v[0])});try{SB_P[0][1].push(...FB_V.map(v=>v[0]))}catch(e){}
+VIEWS["s-coupon"]=function(){const L=L_("coupons"),y=loyCfg();return`<div class="page-h"><div><h1>الكوبونات والولاء</h1><div class="sub">كوبونات خصم للمنصة أو لشريك معيّن، ونقاط ولاء لأصحاب الحسابات</div></div><button class="btn primary" data-act="cpNew">➕ كوبون جديد</button></div>
+ <section class="panel">${L.length?`<div class="list">${L.map(c=>{const m=c.m&&mById(c.m);const exp=c.until&&c.until<today();return`<div class="item fs-sh${c.on===false||exp?" off":""}"><span class="fs-no" dir="ltr">${esc(String(c.code).toUpperCase())}</span><span class="main"><span class="t">${c.kind==="fixed"?money(+c.val):(+c.val)+"%"} خصم${c.min?` · حد أدنى ${money(+c.min)}`:""}${c.cap?` · بحد أقصى ${money(+c.cap)}`:""}</span><div class="s">${m?"على منتجات "+esc(mkName(m)):"على كل المنصة"}${c.until?` · حتى ${esc(c.until)}${exp?" (منتهٍ)":""}`:""}${c.max?` · ${c.max} استخدام`:""}</div></span><button class="btn sm" data-act="cpNew" data-id="${c.id}">✏️</button><button class="btn sm" data-act="cpTg" data-id="${c.id}">${c.on===false?"تفعيل":"إيقاف"}</button><button class="btn sm danger" data-act="cpDel" data-id="${c.id}">🗑</button></div>`}).join("")}</div>`:`<div class="empty">لا توجد كوبونات. أنشئ كوبونًا مثل <b dir="ltr">FAMILY10</b> بخصم 10%.</div>`}</section>
+ <section class="panel"><div class="row"><h3 style="margin:0;flex:1">⭐ نقاط الولاء</h3><button class="btn sm${y.on?" primary":""}" data-act="loyTg">${y.on?"مفعّلة":"متوقفة"}</button><button class="btn sm" data-act="loyEd">✏️ القواعد</button></div>
+ <p class="muted" style="font-size:13px;margin:8px 0 0">يكسب صاحب الحساب <b>${y.earn}</b> نقطة عن كل 1 ر.ع، وكل <b>${y.per}</b> نقطة = خصم 1 ر.ع عند الدفع. الخصم تتحمله المنصة، ونصيب الشريك لا يتغير.</p></section>`};
+function cpForm(c){c=c||{};const ms=(S.db.merchants||[]).filter(m=>!m.archived);openForm({title:c.id?"تعديل الكوبون":"كوبون جديد",fields:[{type:"row",items:[{k:"code",label:"الرمز (حروف وأرقام إنجليزية)",val:c.code||""},{k:"kind",label:"النوع",type:"select",options:[["pct","نسبة %"],["fixed","مبلغ ثابت ر.ع"]],val:c.kind||"pct"}]},
+ {type:"row",items:[{k:"val",label:"القيمة",type:"number",step:"0.001",val:c.val||10},{k:"min",label:"حد أدنى للطلب (ر.ع)",type:"number",step:"0.001",val:c.min||0}]},{type:"row",items:[{k:"cap",label:"أقصى خصم (ر.ع، 0 = بلا حد)",type:"number",step:"0.001",val:c.cap||0},{k:"max",label:"عدد مرات الاستخدام (0 = بلا حد)",type:"number",val:c.max||0}]},
+ {type:"row",items:[{k:"until",label:"ينتهي في (اختياري)",type:"date",val:c.until||""},{k:"m",label:"يسري على",type:"select",options:[["","كل المنصة"],...ms.map(m=>[m.id,"منتجات "+mkName(m)])],val:c.m||""}]}],
+ onSave:async v=>{const code=String(v.code||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"");if(code.length<3)return toast("الرمز 3 أحرف على الأقل (إنجليزي/أرقام)");if(L_("coupons").some(x=>x.id!==c.id&&String(x.code).toUpperCase()===code))return toast("هذا الرمز مستخدم");if(!(+v.val>0))return toast("اكتب قيمة الخصم");if(v.kind==="pct"&&+v.val>90)return toast("النسبة 90% كحد أقصى");
+  upsert("coupons",{on:true,...c,id:c.id||uid(),code,kind:v.kind,val:+v.val,min:+v.min||0,cap:+v.cap||0,max:+v.max||0,until:v.until||"",m:v.m||""});closeModal();await fbPub();toast("تم حفظ الكوبون ونشره ✓")}})}
+VIEWS["s-reviews"]=function(){const R=S.rvData;return`<div class="page-h"><div><h1>التقييمات</h1><div class="sub">يقيّم الزبون ما اشتراه فعلًا (برقم طلبه وهاتفه)، ولا يظهر التقييم إلا بعد موافقتك</div></div><button class="btn" data-act="rvLoad">🔄 تحديث</button></div>
+ ${!R?`<section class="panel"><div class="empty">اضغط «تحديث» لجلب التقييمات.</div></section>`:`<section class="panel"><h3 style="margin-top:0">بانتظار المراجعة (${R.pend.length})</h3>${R.pend.length?`<div class="list">${R.pend.map(r=>rvRow(r,true)).join("")}</div>`:`<p class="muted">لا شيء بانتظارك.</p>`}</section>
+ <section class="panel"><h3 style="margin-top:0">منشورة (${R.ok2.length})</h3>${R.ok2.length?`<div class="list">${R.ok2.slice(0,100).map(r=>rvRow(r,false)).join("")}</div>`:`<p class="muted">لا توجد تقييمات منشورة.</p>`}</section>`}`};
+function rvRow(r,pend){const p=prodById(r.pid);return`<div class="item rv-row"><span class="rv-s" style="color:#C9A24A">${"★★★★★".slice(0,r.stars)}${"☆☆☆☆☆".slice(0,5-r.stars)}</span><span class="main"><span class="t">${esc(p?p.name:r.pid)} — ${esc(r.name||"")}</span><div class="s">${esc(r.text||"(بدون تعليق)")} · <span dir="ltr">${esc(r.no)}</span></div></span>${pend?`<button class="btn sm primary" data-act="rvOk" data-id="${r.id}">نشر</button><button class="btn sm" data-act="rvEdit" data-id="${r.id}">✏️</button>`:""}<button class="btn sm danger" data-act="rvNo" data-id="${r.id}">${pend?"رفض":"حذف"}</button></div>`}
+VIEWS["s-cxacc"]=function(){const q=S.acReqs||[];return`<div class="page-h"><div><h1>حسابات الزبائن</h1><div class="sub">الزبون يدخل برقمه ورمز سري يختاره؛ إذا نسيه تصلك هنا طلب استعادة فترسل له رمزًا عبر واتساب</div></div><button class="btn" data-act="acReqLoad">🔄 تحديث</button></div>
+ <section class="panel"><h3 style="margin-top:0">طلبات استعادة الحساب (${q.length})</h3>${q.length?`<div class="list">${q.map(x=>`<div class="item"><span class="main"><span class="t">${esc(x.name||"زبون")}</span><div class="s" dir="ltr" style="text-align:start">${esc(x.ph)} · ${new Date(x.ts).toLocaleString("ar-OM")}</div></span><button class="btn sm primary" data-act="acSend" data-v="${esc(x.ph)}">💬 إرسال رمز عبر واتساب</button></div>`).join("")}</div>`:`<p class="muted">لا توجد طلبات.</p>`}
+ <p class="muted" style="font-size:12.5px">يُفتح واتساب برسالة جاهزة فيها رمز من 6 أرقام صالح 30 دقيقة — اضغط «إرسال». الحسابات ونقاطها محفوظة في خادمك، ولا يرى أحد رموزها السرية.</p></section>`};
+VIEWS["s-drivers"]=function(){const D=L_("drivers");const openN=d=>S.db.orders.filter(o=>o.driverId===d.id&&!["delivered","cancelled"].includes(o.status)).length;
+ return`<div class="page-h"><div><h1>المندوبون</h1><div class="sub">مندوبون من العائلة — لكل مندوب رابط خاص يرى فيه الطلبات المسندة إليه فقط، ويؤكد التسليم برمز الزبون</div></div><button class="btn primary" data-act="drvNew">➕ مندوب</button></div>
+ <section class="panel">${D.length?`<div class="list">${D.map(d=>`<div class="item fs-sh${d.active===false?" off":""}"><span class="main"><span class="t">🚚 ${esc(d.name)}</span><div class="s" dir="ltr" style="text-align:start">${esc(d.phone||"")}</div><div class="s">${openN(d)} طلب مسند الآن</div></span><button class="btn sm primary" data-act="drvShare" data-id="${d.id}">💬 إرسال رابطه</button><button class="btn sm" data-act="drvCopy" data-id="${d.id}">نسخ الرابط</button><button class="btn sm" data-act="drvNew" data-id="${d.id}">✏️</button><button class="btn sm" data-act="drvTg" data-id="${d.id}">${d.active===false?"تفعيل":"إيقاف"}</button><button class="btn sm danger" data-act="drvDel" data-id="${d.id}">🗑</button></div>`).join("")}</div>`:`<div class="empty">أضف مندوبًا من العائلة، ثم أسند له الطلبات من نافذة الطلب.</div>`}
+ <p class="muted" style="font-size:12.5px;margin-bottom:0">كل طلب له رمز تسليم من 4 أرقام يظهر للزبون. يكتبه المندوب عند التسليم، فيصلك إشعار «سلّمه المندوب»، ثم تؤكد التسليم ليُسجَّل بيعًا كالمعتاد.</p></section>`};
+VIEWS["s-preqpay"]=function(){const P=L_("mpayreq").slice().sort((a,b)=>b.ts-a.ts),Dc=L_("mdocs").slice().sort((a,b)=>b.ts-a.ts);const ms=(S.db.merchants||[]).filter(m=>!m.archived);
+ return`<div class="page-h"><div><h1>وثائق وتحويلات الشركاء</h1><div class="sub">طلبات تحويل الأرباح، ووثائق الشركاء (خاصة بك — لا تُنشر أبدًا)، ودرجة كل شريك</div></div></div>
+ <section class="panel"><h3 style="margin-top:0">💸 طلبات تحويل الأرباح</h3>${P.length?`<div class="list">${P.map(x=>{const m=mById(x.merchantId);return`<div class="item"><span class="main"><span class="t">${esc(m?mkName(m):"—")} — <b>${money(x.amount)}</b></span><div class="s">${new Date(x.ts).toLocaleString("ar-OM")}${x.note?" · "+esc(x.note):""} · ${x.status==="done"?"تم التحويل ✓":x.status==="rej"?"مرفوض":"جديد"}</div></span>${x.status==="new"?`<button class="btn sm primary" data-act="prDone" data-id="${x.id}">تم التحويل</button><button class="btn sm" data-act="prRej" data-id="${x.id}">رفض</button>`:""}</div>`}).join("")}</div>`:`<p class="muted">لا توجد طلبات.</p>`}
+ <p class="muted" style="font-size:12.5px">«تم التحويل» يفتح نموذج الدفعة المعتاد للشريك لتسجيلها في كشف حسابه.</p></section>
+ <section class="panel"><h3 style="margin-top:0">📄 وثائق الشركاء</h3>${Dc.length?`<div class="list">${Dc.map(x=>{const m=mById(x.merchantId);return`<div class="item"><span class="main"><span class="t">${esc(x.title)}</span><div class="s">${esc(m?mkName(m):"—")} · ${new Date(x.ts).toLocaleDateString("ar-OM")}</div></span>${x.fid?`<button class="btn sm" data-act="docOpen" data-id="${x.id}">فتح</button>`:""}<button class="btn sm danger" data-act="docDel" data-id="${x.id}">🗑</button></div>`}).join("")}</div>`:`<p class="muted">لا توجد وثائق. يرفعها الشريك من صفحته (السجل التجاري، الهوية، شهادة…).</p>`}</section>
+ <section class="panel"><h3 style="margin-top:0">🏅 درجات الشركاء</h3><div class="list">${ms.map(m=>`<div class="item"><span class="main"><span class="t">${esc(mkName(m))}</span>${m.recBy?`<div class="s">موصى به من: ${esc(m.recBy)}</div>`:""}</span><select data-tier="${m.id}">${[["","—"],...Object.entries(TIERS).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<option value="${k}"${(m.tier||"")===k?" selected":""}>${l}</option>`).join("")}</select></div>`).join("")||`<p class="muted">لا شركاء بعد.</p>`}</div></section>`};
+Object.assign(ACT2,{
+ cpNew:ds=>cpForm(L_("coupons").find(x=>x.id===ds.id)),cpTg:async ds=>{const c=L_("coupons").find(x=>x.id===ds.id);upsert("coupons",{...c,on:c.on===false});await fbPub()},
+ cpDel:ds=>ask("حذف هذا الكوبون؟",async()=>{try{closeModal()}catch(e){}remove("coupons",ds.id);await fbPub()},"حذف"),
+ loyTg:async()=>{const y=loyCfg();S.db.settings.loyalty={...y,on:!y.on};await fbPub()},
+ loyEd:()=>{const y=loyCfg();openForm({title:"قواعد نقاط الولاء",fields:[{type:"row",items:[{k:"earn",label:"نقاط لكل 1 ر.ع",type:"number",val:y.earn},{k:"per",label:"نقاط تساوي 1 ر.ع خصم",type:"number",val:y.per}]}],onSave:async v=>{S.db.settings.loyalty={...y,earn:Math.max(0,+v.earn||0),per:Math.max(10,+v.per||100)};closeModal();await fbPub();toast("تم الحفظ ✓")}})},
+ rvLoad:async()=>{const j=await wGet({action:"rvlist",key:wcfg().key});if(j&&j.ok){S.rvData=j;render()}else toast("تعذر جلب التقييمات — حدّث الخادم إلى الإصدار 11")},
+ rvOk:async ds=>{const j=await wPost({action:"rvmod",key:wcfg().key,id:ds.id,ok:true});if(j&&j.ok){toast("نُشر التقييم ✓");ACT2.rvLoad()}},
+ rvNo:async ds=>{const j=await wPost({action:"rvmod",key:wcfg().key,id:ds.id,ok:false});if(j&&j.ok)ACT2.rvLoad()},
+ rvEdit:ds=>{const r=(S.rvData.pend||[]).find(x=>x.id===ds.id);openForm({title:"تعديل نص التقييم قبل النشر",fields:[{k:"t",label:"النص",type:"textarea",val:r.text||""}],onSave:async v=>{const j=await wPost({action:"rvmod",key:wcfg().key,id:r.id,ok:true,text:v.t});closeModal();if(j&&j.ok){toast("نُشر ✓");ACT2.rvLoad()}}})},
+ acReqLoad:async()=>{const q=await wGet({action:"acreqs",key:wcfg().key});if(q&&q.ok){S.acReqs=q.l||[];render()}else toast("تعذر الجلب — حدّث الخادم إلى الإصدار 11")},
+ acSend:async ds=>{const j=await wPost({action:"accode",key:wcfg().key,phone:ds.v});if(!j||!j.ok)return toast("تعذر إنشاء الرمز");const ph=String(ds.v).replace(/\D/g,"");const n=ph.length===8?"968"+ph:ph;
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(`رمز استعادة حسابك في ${fsCfg().name}: ${j.code}\nصالح لمدة 30 دقيقة. لا تشاركه مع أحد.`)}`,"_blank","noopener");S.acReqs=(S.acReqs||[]).filter(x=>x.ph!==ds.v);render()},
+ drvNew:ds=>{const d=L_("drivers").find(x=>x.id===ds.id)||{};openForm({title:d.id?"تعديل المندوب":"مندوب جديد",fields:[{k:"name",label:"الاسم",val:d.name||""},{k:"phone",label:"الهاتف",val:d.phone||""}],onSave:async v=>{if(!v.name)return toast("اكتب الاسم");const tok=d.token||Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("");upsert("drivers",{active:true,...d,id:d.id||uid(),name:v.name,phone:v.phone,token:tok});closeModal();await save();drvSync();render();toast("تم الحفظ ✓ — أرسل له رابطه")}})},
+ drvShare:ds=>{const d=L_("drivers").find(x=>x.id===ds.id);const ph=String(d.phone||"").replace(/\D/g,"");window.open(`https://wa.me/${ph.length===8?"968"+ph:ph}?text=${encodeURIComponent("رابط صفحة المندوب في "+fsCfg().name+":\n"+drvLink(d)+"\nاحفظه — يظهر فيه ما يُسند إليك من طلبات.")}`,"_blank","noopener")},
+ drvCopy:ds=>{const d=L_("drivers").find(x=>x.id===ds.id);try{navigator.clipboard.writeText(drvLink(d))}catch(e){}toast("نُسخ رابط المندوب ✓")},
+ drvTg:async ds=>{const d=L_("drivers").find(x=>x.id===ds.id);upsert("drivers",{...d,active:d.active===false});await save();drvSync();render()},
+ drvDel:ds=>ask("حذف المندوب؟ يتوقف رابطه فورًا.",async()=>{try{closeModal()}catch(e){}const d=L_("drivers").find(x=>x.id===ds.id);upsert("drivers",{...d,active:false});await save();await drvSync();remove("drivers",ds.id);await save();render()},"حذف"),
+ prDone:ds=>{const x=L_("mpayreq").find(y=>y.id===ds.id);upsert("mpayreq",{...x,status:"done",doneAt:now()});save();mkPortalSync(true);render();try{if(typeof mkPayForm==="function")mkPayForm(x.merchantId,x.amount)}catch(e){}toast("سجّل الدفعة في كشف الشريك إن لم تُسجَّل ✓")},
+ prRej:async ds=>{const x=L_("mpayreq").find(y=>y.id===ds.id);upsert("mpayreq",{...x,status:"rej"});await save();mkPortalSync(true);render()},
+ docOpen:async ds=>{const x=L_("mdocs").find(y=>y.id===ds.id);const b=await getBlob(x.fid);if(!b)return toast("الملف غير متوفر على هذا الجهاز");window.open(URL.createObjectURL(b),"_blank","noopener")},
+ docDel:ds=>ask("حذف الوثيقة؟",async()=>{try{closeModal()}catch(e){}remove("mdocs",ds.id);await save();render()},"حذف")});
+document.addEventListener("change",async e=>{const s=e.target;if(s&&s.dataset&&s.dataset.tier){const m=mById(s.dataset.tier);const bf=signedSet();upsert("merchants",{...m,tier:s.value});fsKeepSigs(bf);await fbPub();mkPortalSync(true);toast("تم تحديد الدرجة ✓")}});
+try{Object.assign(RC_L,{coupons:"الكوبونات",drivers:"المندوبون",mdocs:"وثائق الشركاء",mpayreq:"طلبات تحويل الأرباح"})}catch(e){}
+/* phase B needs server v11: a clear note on its pages until the server is updated */
+["s-coupon","s-reviews","s-cxacc","s-drivers","s-preqpay"].forEach(k=>{const _v=VIEWS[k];VIEWS[k]=function(){let h=_v.apply(this,arguments);const sv=+(wcfg().sv||0);if(webOn()&&sv&&sv<11){const n=`<div class="demo-note" style="border-style:solid">⚙️<span class="sp">هذه الميزة تحتاج تحديث خادم الطلبات إلى <b>الإصدار 11</b> (مرة واحدة). خادمك الآن على الإصدار <b class="num">${sv}</b>.</span><button class="btn sm" onclick="bkF().tab='server';go('bk')">تحديث الخادم</button></div>`;h=n+h}return h}});
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
