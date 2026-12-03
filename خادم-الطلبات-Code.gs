@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 11 (Server v11)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 12 (Server v12)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 11; // server version — every reply reports this one number
+const SRV_V = 12; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -119,22 +119,30 @@ function _apply(a) {
   if (!_rate("ap_" + phone, 3, 3600)) return _json({ ok: false, error: "rate" });
   const rec = { id: Utilities.getUuid(), ts: Date.now(), type: type, biz: _clean(a.biz, 40), name: name, phone: phone, email: _clean(a.email, 80), city: _clean(a.city, 60),
     brand: _clean(a.brand, 80), opp: _clean(a.opp, 60), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar" };
+  let auto = null;
+  if (type === "merchant") { try { const c0 = _catalog(rec.biz); const aj = c0 && c0.autoJoin;
+    if (aj && aj.on && aj.tpl && typeof aj.tpl === "object") {
+      const tok = Utilities.getUuid().replace(/-/g, "").slice(0, 24); const o = JSON.parse(JSON.stringify(aj.tpl));
+      o.name = name; o.brand = rec.brand || name; o.biz = rec.biz; o.active = true; o.acc = false; o.auto = true; o.at = Date.now();
+      o.link = String(aj.base || "").slice(0, 280) + tok; o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
+      _jput("M_", tok, o); _props().setProperty("MAU_" + tok, "1"); rec.auto = tok; rec.link = o.link; auto = { link: o.link };
+    } } catch (e) {} }
   _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
     .appendRow([new Date(), type === "investor" ? "مستثمر" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
   try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
     if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
-  return _json({ ok: true });
+  return _json(auto ? { ok: true, auto: true, link: auto.link } : { ok: true });
 }
 function _mget(token) { return _jget("M_", token); }
 function _mreg(b) {
   if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
-  const old = _jlist("M_");
+  const old = _jlist("M_"); const PA = _props().getProperties();
   const now = []; (b.merchants || []).slice(0, 3000).forEach(function (m) {
     const t = _clean(m.token, 40); if (t.length < 16) return; now.push(t);
     const meta = _jmeta("M_", t); const prev = (!meta || meta.p) ? (_mget(t) || {}) : {};
     const o = { name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
       direct: !!m.direct, trial: m.trial ? String(m.trial).slice(0, 10) : "", mid: _clean(m.mid, 40), beta: _clean(m.beta, 140), famMsg: _clean(m.famMsg, 220), tier: _clean(m.tier, 20), payreq: (Array.isArray(m.payreq) ? m.payreq : []).slice(0, 5).map(function (x) { return { a: +x.a || 0, s: _clean(x.s, 10), ts: +x.ts || 0 }; }),
-      acc: !!m.acc, ver: _clean(m.ver, 20), accAt: _clean(m.accAt, 30), accBy: _clean(m.accBy, 80), link: _clean(m.link, 300),
+      acc: !!m.acc || (!!PA["MA_" + t] && PA["MA_" + t] === _clean(m.ver, 20)), ver: _clean(m.ver, 20), accAt: _clean(m.accAt, 30) || (PA["MA_" + t] === _clean(m.ver, 20) ? String(PA["MAT_" + t] || "") : ""), accBy: _clean(m.accBy, 80) || (PA["MA_" + t] === _clean(m.ver, 20) ? String(PA["MAB_" + t] || "") : ""), link: _clean(m.link, 300),
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
@@ -142,7 +150,8 @@ function _mreg(b) {
     if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 120); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
     _jput("M_", t, o);
   });
-  old.forEach(function (t) { if (now.indexOf(t) < 0) _jdel("M_", t); }); _maybeGc();
+  now.forEach(function (t) { if (PA["MAU_" + t]) _props().deleteProperty("MAU_" + t); });
+  old.forEach(function (t) { if (now.indexOf(t) < 0 && !PA["MAU_" + t]) _jdel("M_", t); }); _maybeGc();
   return _json({ ok: true, n: now.length });
 }
 function _msub(b) {
@@ -155,7 +164,10 @@ function _msub(b) {
   const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, kind: kind, pid: _clean(p.pid, 60), ver: _clean(p.ver, 20), about: _clean(p.about, 800), city: _clean(p.city, 60), links: _clean(p.links, 300), biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
     unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId };
   _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
-  const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, kind: kind, pid: rec.pid, name: name, price: rec.price, qty: rec.qty }]).slice(-30); _jput("M_", t, cur);
+  const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, kind: kind, pid: rec.pid, name: name, price: rec.price, qty: rec.qty }]).slice(-30);
+  if (kind === "accept" && rec.ver && rec.ver === cur.ver) { const at = Utilities.formatDate(new Date(), "Asia/Muscat", "dd/MM/yyyy, HH:mm");
+    cur.acc = true; cur.accAt = at; cur.accBy = name; const P = _props(); P.setProperty("MA_" + t, rec.ver); P.setProperty("MAT_" + t, at); P.setProperty("MAB_" + t, name.slice(0, 80)); }
+  _jput("M_", t, cur);
   if (kind === "prod" || kind === "edit") _mailOwner("", (kind === "prod" ? "🆕 منتج جديد من الشريك " : "✏️ طلب تعديل من الشريك ") + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "افتح «إدارة أعمالي» ← منصة الشركاء ← الموافقات."]);
   return _json({ ok: true, id: rec.id });
 }
