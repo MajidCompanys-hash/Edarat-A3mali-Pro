@@ -481,7 +481,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.15.0";
+const CAT_VER="3.15.1";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -1807,6 +1807,8 @@ function actCele(){if(typeof MT==="undefined"||!MT)return;const m=document.query
 /* after the join request: follow-up on WhatsApp with the request already written */
 {const _js2=jpSend;jpSend=async function(){const r=await _js2.apply(this,arguments);try{const d=document.querySelector("#jp .jp-done");const wa=String((S.cat&&(S.cat.wa||S.cat.whatsapp))||"").replace(/\D/g,"");const n=(document.querySelector(".jp-done b")||{}).textContent||"";
  if(d&&wa&&!d.querySelector(".jd-wa"))d.insertAdjacentHTML("beforeend",`<a class="jp-ghost jd-wa" style="display:block;margin-top:12px;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${wa.length===8?"968"+wa:wa}?text=${encodeURIComponent("مرحبًا، قدّمت طلبًا لصنع متجري في "+((S.cat&&S.cat.store)||"المنصة")+" وأود متابعته 🌷")}">💬 تابع طلبك عبر واتساب</a>`)}catch(e){}return r}}
+/* keep what the shopper typed when the cart redraws (coupon, points, quantity changes) — nothing typed is ever lost */
+{const _oc=openCart;openCart=function(){try{if(document.querySelector("#scrim #f_name"))readMe()}catch(e){}return _oc.apply(this,arguments)}}
 
 load();
 }
