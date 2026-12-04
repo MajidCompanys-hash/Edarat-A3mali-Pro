@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 15 (Server v15)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 16 (Server v16)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 15; // server version — every reply reports this one number
+const SRV_V = 16; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -116,7 +116,7 @@ function _apply(a) {
   const type = a.type === "investor" ? "investor" : a.type === "driver" ? "driver" : "merchant";
   const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
   if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
-  if (!_rate("ap_" + phone, 3, 3600)) return _json({ ok: false, error: "rate" });
+  if (!_rate("ap_" + phone, 3, 3600) || !_rate("g_apply", 80, 3600)) return _json({ ok: false, error: "rate" });
   const rec = { id: Utilities.getUuid(), ts: Date.now(), type: type, biz: _clean(a.biz, 40), name: name, phone: phone, email: _clean(a.email, 80), city: _clean(a.city, 60),
     brand: _clean(a.brand, 80), opp: _clean(a.opp, 60), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar", plan: _clean(a.plan, 20), wil: _clean(a.wil, 40), route: _clean(a.route, 300), veh: _clean(a.veh, 40) };
   let auto = null; rec.ref = _pqRef();
@@ -201,7 +201,7 @@ function _mailOwner(biz, subj, lines) { try { let cat = {}; try { cat = _catalog
 function _cmp(b) { _maybeGc();
   const a = b.c || {}; const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20), text = _clean(a.text, 1500);
   if (!name || phone.replace(/\D/g, "").length < 7 || text.length < 5) return _json({ ok: false, error: "fields" });
-  if (!_rate("cp_" + phone, 5, 3600)) return _json({ ok: false, error: "rate" });
+  if (!_rate("cp_" + phone, 5, 3600) || !_rate("g_cmp", 80, 3600)) return _json({ ok: false, error: "rate" });
   const who = ["customer", "partner", "investor"].indexOf(a.who) >= 0 ? a.who : "customer";
   let ref = ""; if (who === "partner") { const m = _mget(a.token); if (!m) return _json({ ok: false, error: "token" }); ref = "m:" + _clean(a.token, 40); }
   if (who === "investor") { const v = _jget("I_", a.token); if (!v) return _json({ ok: false, error: "token" }); ref = "i:" + _clean(a.token, 40); }
@@ -244,7 +244,7 @@ function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: fals
   if (!j.success || !j.data || !j.data.session_id) return _json({ ok: false, error: "gw", msg: _clean(j.description, 200) });
   _props().setProperty("PS_" + o.number, j.data.session_id + "|" + Date.now()); _maybeGc();
   return _json({ ok: true, url: _thBase(c) + "/pay/" + j.data.session_id + "?key=" + c.pub }); }
-function _paychk(no) { const cc = CacheService.getScriptCache(); const hit = cc.get("pc_" + no); if (hit) { try { return JSON.parse(hit); } catch (e) {} } const out = _paychk0(no); try { cc.put("pc_" + no, JSON.stringify(out), out.s === "paid" ? 21600 : 20); } catch (e) {} return out; }
+function _paychk(no) { const cc = CacheService.getScriptCache(); const hit = cc.get("pc_" + no); if (hit) { try { return JSON.parse(hit); } catch (e) {} } if (!_rate("pck_" + no, 60, 3600) || !_rate("g_pck", 600, 3600)) return { s: "unknown" }; const out = _paychk0(no); try { cc.put("pc_" + no, JSON.stringify(out), out.s === "paid" ? 21600 : 20); } catch (e) {} return out; }
 function _paychk0(no) { const c = _payCfg(); const sid = String(_props().getProperty("PS_" + no) || "").split("|")[0]; if (!c.sec || !sid) return { s: "none" };
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session/" + sid, { method: "get", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {} const st = j.data && j.data.payment_status || "unknown";
@@ -288,6 +288,8 @@ function _gc(force) {
     if (k.indexOf("CT_") === 0) { let t = null; try { t = JSON.parse(v); } catch (e) {} const age = now - ((t && t.at) || 0);
       if (!t || ((t.s === "closed" || t.s === "resolved") && age > 120 * 864e5) || age > 365 * 864e5) { pr.deleteProperty(k); n++; } }
     else if (k.indexOf("DC_") === 0 || k.indexOf("DD_") === 0) { const ts = k.indexOf("DC_") === 0 ? +(String(v).split("|")[2] || 0) : +v; if (ts && now - ts > 120 * 864e5) { pr.deleteProperty(k); n++; } }
+    else if (k.indexOf("CS_") === 0) { const ex = +(String(v).split("|")[1] || 0); if (!ex || ex < now) { pr.deleteProperty(k); n++; } }
+    else if (k.indexOf("AR_") === 0) { const ex = +(String(v).split("|")[1] || 0); if (!ex || ex < now) { pr.deleteProperty(k); n++; } }
     else if (k.indexOf("PQ_") === 0) { let t = null; try { t = JSON.parse(v); } catch (e) {} if (t && t.ts && now - Math.max(t.ts, t.at || 0) > 365 * 864e5) { pr.deleteProperty(k); n++; } }
     else if (k.indexOf("PS_") === 0) { const ts = +(String(v).split("|")[1] || 0); if ((ts && now - ts > 14 * 864e5) || (!ts && force)) { pr.deleteProperty(k); n++; } }
   });
@@ -367,7 +369,7 @@ function _cpDisc(c, items, byId) {
   let d = c.kind === "fixed" ? Math.min(+c.val || 0, base) : _r3(base * Math.min(100, +c.val || 0) / 100); if (+c.cap) d = Math.min(d, +c.cap); return _r3(d);
 }
 function _coupon(p) {
-  if (!_rate("cp_" + (p.code || ""), 60, 600)) return _json({ ok: false, error: "rate" });
+  if (!_rate("cp_" + String(p.code || "").slice(0, 30), 60, 600) || !_rate("g_coupon", 400, 3600)) return _json({ ok: false, error: "rate" });
   const cat = _catalog(_clean(p.b, 40)) || {}; const c = _cpFind(cat, p.code); if (!c) return _json({ ok: false, error: "code" });
   return _json({ ok: true, code: String(c.code).toUpperCase(), kind: c.kind || "pct", val: +c.val || 0, min: +c.min || 0, m: c.m || "", cap: +c.cap || 0 });
 }
@@ -378,7 +380,7 @@ function _acNewSess(ph) { const t = Utilities.getUuid().replace(/-/g, "").slice(
 function _acPub(a, sess) { return { ok: true, s: sess, name: a.name || "", phone: a.phone, addr: a.addr || [], pts: +a.pts || 0, orders: (a.orders || []).slice(0, 40), since: a.ts }; }
 function _acreg(b) {
   const ph = _ph8(b.phone), pin = String(b.pin || "").replace(/\D/g, ""); if (ph.length < 8) return _json({ ok: false, error: "phone" }); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" });
-  if (!_rate("ar_" + ph, 6, 3600)) return _json({ ok: false, error: "rate" });
+  if (!_rate("ar_" + ph, 6, 3600) || !_rate("g_acreg", 60, 3600)) return _json({ ok: false, error: "rate" });
   if (_acGet(ph)) return _json({ ok: false, error: "exists" });
   const a = { phone: ph, name: _clean(b.name, 60), pin: _hpin(ph, pin), ts: _now(), addr: [], pts: 0, orders: [] }; _jput("A_", ph, a);
   return _json(_acPub(a, _acNewSess(ph)));
@@ -476,7 +478,7 @@ function _pqRef() { const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; for (let k = 0;
 /* المتقدّم يسأل عن حالة طلبه: رقم الطلب + رقم هاتفه معًا، ولا يُكشف شيء بغيرهما */
 function _pstat(p) {
   const r = _ajNorm(p.r).slice(0, 10); if (r.length < 5) return _json({ ok: false, error: "nf" });
-  if (!_rate("pq_" + r, 20, 3600) || !_rate("pqip_" + _ph8(p.ph), 30, 3600)) return _json({ ok: false, error: "rate" });
+  if (!_rate("pq_" + r, 20, 3600) || !_rate("pqip_" + _ph8(p.ph), 30, 3600) || !_rate("g_pstat", 400, 3600)) return _json({ ok: false, error: "rate" });
   const q = _jget("PQ_", r); if (!q || !q.ph || q.ph !== _ph8(p.ph)) return _json({ ok: false, error: "nf" });
   const out = { ok: true, ref: r, st: q.st || "new", ts: q.ts || 0, at: q.at || 0, name: String(q.name || "").split(" ")[0] };
   if (q.st === "rejected" && q.why) out.why = q.why;
@@ -553,8 +555,10 @@ function _qmset(b) { const tok = _clean(b.token, 40); const m = _mget(tok); if (
   if (b.hide) { const t = _qT(b.t); const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.hide, 20); })[0]; if (x && _qMid(_catalog(_clean(b.b || m.biz, 40)) || {}, t) === mid) { x.hreq = { r: _clean(b.r, 160), ts: _now() }; _jput("Q_", t, T); } }
   return _json({ ok: true }); }
 /* anyone can report a comment; three reports hide it until the management looks */
-function _qflag(b) { const t = _qT(b.t); if (!t || !_rate("qf_" + _clean(b.id, 20) + "_" + String(b.s || b.fp || "").slice(0, 12), 1, 86400)) return _json({ ok: true });
-  const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x) return _json({ ok: true }); x.fl = (+x.fl || 0) + 1; if (x.fl >= 3 && x.st === "ok") x.st = "hid", x.auto = true; _jput("Q_", t, T); return _json({ ok: true }); }
+function _qflag(b) { const t = _qT(b.t); const ph = b.s ? _acSess(b.s) : null; const who = ph ? "a" + ph : "d" + _clean(b.s || b.fp, 16);
+  if (!t || !_rate("qf_" + _clean(b.id, 20) + "_" + who, 1, 86400) || !_rate("g_qflag", 300, 3600)) return _json({ ok: true });
+  const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x) return _json({ ok: true });
+  if (ph) { x.fl = (+x.fl || 0) + 1; if (x.fl >= 3 && x.st === "ok") { x.st = "hid"; x.auto = true; } } else x.fla = (+x.fla || 0) + 1; _jput("Q_", t, T); return _json({ ok: true }); }
 /* the management: everything, with the private phone of each commenter */
 function _qadm(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const I = (_jget("Q_", "idx") || { l: [] }).l.slice(0, 400); const seen = {}; const out = [];
   I.forEach(function (e) { if (seen[e.t]) return; seen[e.t] = 1; _qGet(e.t).l.slice(0, 60).forEach(function (x) { out.push({ tg: e.t, mid: e.mid, id: x.id, ts: x.ts, n: x.n, ph: x.ph, t: x.t, buyer: !!x.buyer, st: x.st, fl: +x.fl || 0, auto: !!x.auto, hreq: x.hreq || null, rep: x.rep || [], cmp: x.cmp || "" }); }); });
@@ -584,7 +588,7 @@ function _media(p) { const id = _clean(p.id, 80); if (!id || !_props().getProper
 function _mddel(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); (b.ids || []).slice(0, 50).forEach(function (id) { id = _clean(id, 80); if (_props().getProperty("MD_" + id)) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} _props().deleteProperty("MD_" + id); } }); return _json({ ok: true }); }
 /* ---------- الإعجاب وعدم الإعجاب بالمنتجات والمتاجر + تقييم المنصة (الإصدار 14 من الخادم) ---------- */
 function _lkVoter(b) { const ph = b.s ? _acSess(b.s) : null; return ph ? "a" + ph : "d" + _clean(b.dv, 24).replace(/[^\w-]/g, ""); }
-function _vote(b) { const t = _qT(b.t); const who = _lkVoter(b); if (!t || who.length < 9) return _json({ ok: false, error: "t" }); if (!_rate("lk_" + who, 80, 3600)) return _json({ ok: false, error: "rate" });
+function _vote(b) { const t = _qT(b.t); const who = _lkVoter(b); if (!t || who.length < 9) return _json({ ok: false, error: "t" }); if (!_rate("lk_" + who, 80, 3600)) return _json({ ok: false, error: "rate" }); if (who.charAt(0) === "d" && (!_rate("lkt_" + t, 40, 3600) || !_rate("g_lkanon", 500, 3600))) return _json({ ok: false, error: "rate" });
   const v = +b.v === 1 ? 1 : +b.v === -1 ? -1 : 0; const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try { const T = _jget("LK_", t) || { v: {} }; const old = +(T.v[who] || 0); if (old === v) return _json({ ok: true, same: true });
     if (v) T.v[who] = v; else delete T.v[who]; const ks = Object.keys(T.v); if (ks.length > 3000) delete T.v[ks[0]]; _jput("LK_", t, T);
@@ -593,7 +597,7 @@ function _vote(b) { const t = _qT(b.t); const who = _lkVoter(b); if (!t || who.l
   } finally { lock.releaseLock(); } }
 function _lkAgg() { const c = CacheService.getScriptCache(); const k = c.get("LKAGG"); if (k) return JSON.parse(k); const A = (_jget("LK_", "agg") || { m: {} }).m; try { c.put("LKAGG", JSON.stringify(A), 600); } catch (e) {} return A; }
 /* platform rating (stars + optional words), one per person, can be changed */
-function _prate(b) { const who = _lkVoter(b); if (who.length < 9 || !_rate("pr_" + who, 6, 3600)) return _json({ ok: false, error: "rate" }); const st = Math.max(1, Math.min(5, Math.round(+b.stars || 0)));
+function _prate(b) { const who = _lkVoter(b); if (who.length < 9 || !_rate("pr_" + who, 6, 3600) || (who.charAt(0) === "d" && !_rate("g_pranon", 120, 3600))) return _json({ ok: false, error: "rate" }); const st = Math.max(1, Math.min(5, Math.round(+b.stars || 0)));
   const text = _clean(b.text, 400); if (text && _qBad(text)) return _json({ ok: false, error: _qBad(text) }); const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try { const R = _jget("PR_", "all") || { l: [] }; R.l = R.l.filter(function (x) { return x.w !== who; }); R.l.unshift({ w: who, st: st, t: text, n: _clean(b.n, 30), ts: _now() }); R.l = R.l.slice(0, 2000); _jput("PR_", "all", R);
     const n = R.l.length, avg = Math.round(R.l.reduce(function (a, x) { return a + x.st; }, 0) / n * 10) / 10; return _json({ ok: true, avg: avg, n: n }); } finally { lock.releaseLock(); } }
@@ -653,7 +657,7 @@ function doGet(e) {
       return _json({ ok: true, orders: out });
     }
     return _json({ ok: false, error: "action" });
-  } catch (err) { return _json({ ok: false, error: String(err) }); }
+  } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
 }
 
 function doPost(e) {
@@ -706,7 +710,7 @@ function doPost(e) {
     if (b.action === "mddel") return _mddel(b);
     if (b.action === "order") return _order(b.order || {});
     return _json({ ok: false, error: "action" });
-  } catch (err) { return _json({ ok: false, error: String(err) }); }
+  } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
 }
 
 function _order(o) {
