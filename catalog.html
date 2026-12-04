@@ -306,7 +306,7 @@ async function ptSend(prod,msgEl,btn,label){btn.disabled=true;const old=btn.text
  catch(e){btn.disabled=false;btn.textContent=old;if(msgEl)msgEl.innerHTML=`<div class="err">${e==="rate"?"أرسلت طلبات كثيرة خلال ساعة. حاول لاحقًا.":e==="img"?"الصورة كبيرة جدًا. اختر صورة أخرى.":e==="token"?"الرابط أُوقف. تواصل مع الإدارة.":"تعذر الإرسال. تحقق من الاتصال وحاول مرة أخرى."}</div>`;return false}}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;const g=id=>{const x=document.getElementById(id);return x?x.value.trim():""};
  if(a==="ptnOpen"){if(b.dataset.v==="merchant"&&!b.dataset.o){const u=new URL(location.href);u.searchParams.set("join","1");u.searchParams.delete("st");location.href=u.toString()}else ptnForm(b.dataset.v,b.dataset.o)}else if(a==="ptnOpps")ptnOpps();else if(a==="ptnSend")ptnSend(b.dataset.v,b);
- else if(a==="st"){S.st=b.dataset.v||"";try{const u=new URL(location.href);if(S.st)u.searchParams.set("st",S.st);else u.searchParams.delete("st");history.replaceState(history.state,"",u)}catch(x){}draw();window.scrollTo({top:0,behavior:"smooth"})}
+ else if(a==="st"){S.st=b.dataset.v||"";try{const u=new URL(location.href);if(S.st)u.searchParams.set("st",S.st);else u.searchParams.delete("st");if(u.href!==location.href)history.pushState({st:S.st},"",u)}catch(x){}draw();window.scrollTo({top:0,behavior:"smooth"})}
  else if(a==="ptTab"){PT.tab=b.dataset.v;PT.edit="";ptDraw()}else if(a==="ptPick")document.getElementById(b.dataset.v==="logo"?"pp_logo":"pp_img").click()
  else if(a==="ptCopy"){try{await navigator.clipboard.writeText(b.dataset.v);b.textContent="تم النسخ ✓"}catch(x){}}
  else if(a==="ptEdit"){PT.edit=b.dataset.v;ptDraw()}
@@ -481,7 +481,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.15.1";
+const CAT_VER="3.16.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -1809,6 +1809,104 @@ function actCele(){if(typeof MT==="undefined"||!MT)return;const m=document.query
  if(d&&wa&&!d.querySelector(".jd-wa"))d.insertAdjacentHTML("beforeend",`<a class="jp-ghost jd-wa" style="display:block;margin-top:12px;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${wa.length===8?"968"+wa:wa}?text=${encodeURIComponent("مرحبًا، قدّمت طلبًا لصنع متجري في "+((S.cat&&S.cat.store)||"المنصة")+" وأود متابعته 🌷")}">💬 تابع طلبك عبر واتساب</a>`)}catch(e){}return r}}
 /* keep what the shopper typed when the cart redraws (coupon, points, quantity changes) — nothing typed is ever lost */
 {const _oc=openCart;openCart=function(){try{if(document.querySelector("#scrim #f_name"))readMe()}catch(e){}return _oc.apply(this,arguments)}}
+
+/* ===== the applicant side: an invite-code box (when the owner set one) and «تتبّع طلبي» — status by request number + phone ===== */
+const pqMe=()=>{try{return JSON.parse(localStorage.getItem("pq_me")||"null")}catch(e){return null}};
+const pqNeedCode=()=>!!(S.cat&&S.cat.autoJoin&&S.cat.autoJoin.on&&S.cat.autoJoin.needCode);
+/* 1) the code box sits right after the «link» field in both join forms */
+function pqCodeBox(){if(!pqNeedCode())return;document.querySelectorAll("#pt_link").forEach(l=>{const f=l.closest("label");if(!f||f.parentNode.querySelector("#pt_code"))return;const jp=f.classList.contains("jp-f");
+ f.insertAdjacentHTML("afterend",jp?`<label class="jp-f"><span>${LL("رمز الدعوة العائلي (إن وُجد)","Family invite code (if you have one)")}</span><input id="pt_code" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${LL("مثال: K7Q2MX — يفتح متجرك فورًا","e.g. K7Q2MX — opens your store at once")}" style="letter-spacing:2px;text-transform:uppercase"></label>`
+  :`<label class="pf"><span>${LL("رمز الدعوة العائلي (إن وُجد)","Family invite code (if you have one)")}</span><input id="pt_code" dir="ltr" autocomplete="off" spellcheck="false" placeholder="K7Q2MX" style="letter-spacing:2px;text-transform:uppercase"></label>`)})}
+new MutationObserver(()=>{if(pqNeedCode()&&document.querySelector("#pt_link")&&!document.querySelector("#pt_code"))pqCodeBox()}).observe(document.documentElement,{childList:true,subtree:true});
+/* 2) send the code; keep the request number on this phone; show it on the «received» screen */
+{const _a=apiP;apiP=async function(b){if(b&&b.action==="apply"&&b.app){const c=document.getElementById("pt_code");if(c&&c.value.trim())b.app.code=c.value.trim()}
+ const j=await _a.apply(this,arguments);
+ try{if(b&&b.action==="apply"&&j&&j.ok&&j.ref){try{localStorage.setItem("pq_me",JSON.stringify({r:j.ref,ph:String(b.app.phone||""),ts:Date.now()}))}catch(e){}
+  setTimeout(()=>{const d=document.querySelector("#jp .jp-done")||document.querySelector("#scrim .sheet");if(!d||d.querySelector(".pq-ref"))return;
+   d.insertAdjacentHTML("beforeend",`<div class="pq-ref"><div>${LL("رقم طلبك","Your request number")}</div><b dir="ltr">${esc(j.ref)}</b><span>${LL("احتفظ به — تتابع به حالة طلبك في أي وقت","Keep it — use it to follow your request any time")}</span>${j.codeBad?`<em>${LL("رمز الدعوة غير صحيح، لذلك سيُراجع طلبك يدويًا ونرد عليك قريبًا.","The invite code didn't match, so your request will be reviewed by hand.")}</em>`:""}${j.auto?"":`<button type="button" class="btn" data-a="pqOpen">🔎 ${LL("تتبّع طلبي","Track my request")}</button>`}</div>`)},60)}}catch(e){}
+ return j}}
+/* 3) the tracking sheet */
+const PQS=()=>({new:["⏳",LL("طلبك قيد المراجعة","Your request is under review"),LL("وصلنا طلبك وهو الآن عند الإدارة. نرد عليك في أسرع وقت — لا تحتاج أن تفعل شيئًا.","We have your request. We'll reply as soon as possible — nothing to do for now.")],
+ info:["📝",LL("نحتاج معلومات إضافية","We need a little more information"),LL("أرسل لنا ما يلي عبر واتساب لنكمل المراجعة:","Please send us the following on WhatsApp:")],
+ approved:["🎉",LL("تم قبول طلبك!","Your request is approved!"),LL("مرحبًا بك في العائلة. افتح رابط متجرك، وقّع الاتفاق، ثم أضف منتجاتك.","Welcome! Open your store link, sign the agreement, then add your products.")],
+ rejected:["🙏",LL("نعتذر — لم يُقبل الطلب حاليًا","Sorry — not accepted for now"),LL("شكرًا لاهتمامك. يسعدنا تواصلك معنا مستقبلًا.","Thank you for your interest. We'd be glad to hear from you in future.")]});
+function pqSheet(pre){const m=pqMe()||{};sheet(`<div class="pq"><h2>🔎 ${LL("تتبّع طلب الانضمام","Track your join request")}</h2><p class="note" style="margin:0 0 10px">${LL("اكتب رقم طلبك ورقم الهاتف الذي قدّمت به.","Enter your request number and the phone you applied with.")}</p>
+ <label class="pf"><span>${LL("رقم الطلب","Request number")}</span><input id="pq_r" dir="ltr" value="${esc(pre||m.r||"")}" placeholder="K7Q2MX" style="letter-spacing:2px;text-transform:uppercase" autocomplete="off"></label>
+ <label class="pf"><span>${LL("رقم الهاتف","Phone")}</span><input id="pq_ph" type="tel" inputmode="tel" dir="ltr" value="${esc(m.ph||"")}" placeholder="9XXXXXXX"></label>
+ <div id="pq_out"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="close" style="flex:1">${LL("إغلاق","Close")}</button><button class="btn primary" data-a="pqGo" style="flex:2">${LL("عرض الحالة","Show status")}</button></div></div>`);
+ if((pre||m.r)&&m.ph)setTimeout(pqGo,80)}
+async function pqGo(){const r=(document.getElementById("pq_r")||{}).value||"",ph=(document.getElementById("pq_ph")||{}).value||"",o=document.getElementById("pq_out");if(!o)return;
+ if(r.trim().length<5){o.innerHTML=`<div class="err">${LL("اكتب رقم الطلب كما وصلك","Enter the request number you received")}</div>`;return}
+ if(ph.replace(/\D/g,"").length<7){o.innerHTML=`<div class="err">${LL("اكتب رقم الهاتف","Enter your phone number")}</div>`;return}
+ o.innerHTML=`<div class="note">${LL("جارٍ البحث…","Checking…")}</div>`;let j=null;try{j=await (await fetch(apiU("action=pstat&r="+encodeURIComponent(r.trim())+"&ph="+encodeURIComponent(ph)))).json()}catch(e){}
+ const wa=String((S.cat&&(S.cat.wa||S.cat.whatsapp))||"").replace(/\D/g,"");const waB=wa?`<a class="btn" href="https://wa.me/${wa}?text=${encodeURIComponent(LL("مرحبًا، أتابع طلب الانضمام رقم ","Hello, following up on join request ")+r.trim().toUpperCase())}" target="_blank" rel="noopener">💬 ${LL("تواصل معنا","Contact us")}</a>`:"";
+ if(!j||(!j.ok&&j.error==="action")){o.innerHTML=`<div class="err">${LL("خدمة التتبّع غير متاحة الآن.","Tracking isn't available right now.")}</div>${waB}`;return}
+ if(!j.ok){o.innerHTML=`<div class="err">${j.error==="rate"?LL("محاولات كثيرة — حاول بعد قليل.","Too many tries — please wait a little."):LL("لم نجد طلبًا بهذا الرقم وهذا الهاتف. تأكد منهما.","No request matches this number and phone.")}</div>`;return}
+ try{localStorage.setItem("pq_me",JSON.stringify({r:j.ref,ph,ts:Date.now()}))}catch(e){}
+ const P=PQS(),s=P[j.st]||P.new;const steps=[[LL("وصل الطلب","Received"),1],[LL("المراجعة","Review"),j.st!=="new"],[j.st==="rejected"?LL("القرار","Decision"):LL("متجرك","Your store"),j.st==="approved"||j.st==="rejected"]];
+ o.innerHTML=`<div class="pq-card pq-${esc(j.st)}"><div class="pq-i">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p>${j.why?`<div class="pq-why">${esc(j.why)}</div>`:""}
+  <div class="pq-st">${steps.map(([t,d])=>`<span class="${d?"on":""}">${t}</span>`).join("")}</div>
+  ${j.link?`<a class="btn primary" href="${esc(j.link)}" style="display:block;text-align:center;margin-top:10px">🏪 ${LL("افتح متجري","Open my store")}</a>`:j.st==="approved"?`<p class="note">${LL("رابط متجرك يصلك على واتساب خلال وقت قصير.","Your store link will reach you on WhatsApp shortly.")}</p>`:""}
+  <div class="pq-ft"><span dir="ltr">#${esc(j.ref)}</span>${j.at?`<span>${LL("آخر تحديث","Updated")} ${new Date(j.at).toLocaleDateString("en-GB")}</span>`:""}</div>${j.st!=="approved"?waB:""}</div>`}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest('[data-a="pqOpen"],[data-a="pqGo"]');if(!t)return;e.preventDefault();if(t.dataset.a==="pqGo")pqGo();else{try{mnClose()}catch(_){}pqSheet()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&(e.target.id==="pq_r"||e.target.id==="pq_ph")){e.preventDefault();pqGo()}});
+/* entry points: the menu, the join page, and a direct link ?pq=REF */
+{const _m=jpMenu;jpMenu=function(){const r=_m.apply(this,arguments);try{const n=document.querySelector("#mn .mn-p");const pf=(S.cat||{}).kind==="platform"||(S.cat&&S.cat.partner&&S.cat.partner.on);if(n&&(pf||pqMe())&&!n.querySelector('[data-a="pqOpen"]')){const a=n.querySelector('[data-a="howOpen"]');const h=`<button class="mn-i" data-a="pqOpen"><span>🔎</span>${LL("تتبّع طلبي","Track my request")}</button>`;if(a)a.insertAdjacentHTML("afterend",h);else n.insertAdjacentHTML("beforeend",h)}}catch(e){}return r}}
+new MutationObserver(()=>{const c=document.querySelector("#jp .jp-cta");if(c&&!c.parentNode.querySelector(".pq-lnk"))c.insertAdjacentHTML("afterend",`<button type="button" class="pq-lnk" data-a="pqOpen">🔎 ${LL("قدّمت طلبًا من قبل؟ تتبّع حالته","Already applied? Track your request")}</button>`)}).observe(document.documentElement,{childList:true,subtree:true});
+{const p=(Q.get("pq")||"").replace(/[^\w]/g,"").slice(0,10);if(p)setTimeout(()=>pqSheet(p.toUpperCase()),900)}
+{const st=document.createElement("style");st.textContent=`.pq-ref{margin:14px auto 0;max-width:360px;border:1px dashed currentColor;border-radius:16px;padding:12px;text-align:center;display:grid;gap:4px}.pq-ref>div{font-size:13px;opacity:.8}.pq-ref b{font-size:24px;letter-spacing:4px}.pq-ref span{font-size:12.5px;opacity:.75}.pq-ref em{font-style:normal;font-size:12.5px;color:#b5651d}.pq-ref .btn{margin-top:6px}
+.pq-card{margin-top:12px;border-radius:18px;padding:16px;text-align:center;background:color-mix(in srgb,currentColor 5%,transparent);border:1px solid color-mix(in srgb,currentColor 14%,transparent)}.pq-i{font-size:40px}.pq-card h3{margin:6px 0}.pq-card p{margin:4px 0;font-size:14px;opacity:.85}
+.pq-why{margin:10px 0;padding:10px;border-radius:12px;background:color-mix(in srgb,#D4AE68 18%,transparent);font-size:14px}.pq-st{display:flex;gap:4px;margin:12px 0 4px}.pq-st span{flex:1;font-size:11.5px;padding:6px 2px;border-radius:8px;background:color-mix(in srgb,currentColor 7%,transparent);opacity:.6}.pq-st span.on{opacity:1;background:#1f4d45;color:#F5EFE5}
+.pq-ft{display:flex;justify-content:space-between;font-size:11.5px;opacity:.6;margin-top:10px}.pq-card .btn{margin-top:8px}.pq-lnk{display:block;margin:12px 0 0;border:0;background:none;padding:4px 0;font:inherit;font-size:14px;color:inherit;opacity:.85;text-decoration:underline;text-underline-offset:4px;cursor:pointer}`;document.head.appendChild(st)}
+
+/* ===== navigation 2.0 for customers and members: real «back» between the stores list and a store, a small dock with
+   «رجوع / الرئيسية / السلة / متجري», and one place for a member to move between managing their store and seeing it as customers do ===== */
+const NAV_BASE=()=>{const u=new URL(location.href);["st","m","i","join","to","pq","d","cx","pay","ord","mv"].forEach(k=>u.searchParams.delete(k));u.hash="";return u};
+const navTo=(u,label)=>{try{sessionStorage.setItem("fs_nav",JSON.stringify({t:Date.now(),l:label||""}))}catch(e){}location.assign(String(u))};
+const memGet=()=>{try{const x=JSON.parse(localStorage.getItem("fs_mem")||"null");return x&&x.t&&x.base===String(NAV_BASE())?x:null}catch(e){return null}};
+/* 1) choosing a store is a real step in the history: the phone's back gesture returns to the stores list instead of leaving */
+const navSetSt=(v,push)=>{S.st=v||"";try{const u=new URL(location.href);if(S.st)u.searchParams.set("st",S.st);else u.searchParams.delete("st");if(push)history.pushState({st:S.st},"",u);else history.replaceState({...(history.state||{}),st:S.st},"",u)}catch(x){}};
+window.addEventListener("popstate",()=>{if(MT||IT)return;setTimeout(()=>{if(document.getElementById("scrim"))return;const v=(new URLSearchParams(location.search).get("st")||"").replace(/[^\w-]/g,"").slice(0,40);if(v!==S.st){S.st=v;try{draw()}catch(e){}window.scrollTo({top:0});navPaint()}},0)});
+const nvHome=()=>{if(Q.get("join")==="1"||Q.get("d")){navTo(NAV_BASE(),LL("الرئيسية","Home"));return}if(S.st){navSetSt("",true);draw();navPaint()}S.q="";S.dept="";window.scrollTo({top:0,behavior:"smooth"})};
+const nvBack=()=>{if(document.getElementById("scrim")){try{closeS()}catch(e){}return}if(S.st||Q.get("join")==="1"||Q.get("d")){if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else nvHome()}else history.back()};
+/* 2) the dock: only when there is somewhere to go back to, or a member is signed in on this phone */
+const nvCartN=()=>{try{return Object.values(S.cart||{}).reduce((a,v)=>a+(+v>0?1:0),0)}catch(e){return 0}};
+function navPaint(){if(MT||IT)return;const mem=memGet();const deep=!!(S.st||Q.get("join")==="1"||Q.get("d"));let d=document.getElementById("nv-d");
+ if(!deep&&!mem){if(d)d.remove();document.documentElement.classList.remove("nv-on");return}
+ const mine=mem&&S.st&&S.st===mem.mid;const cb=nvCartBar();const n=cb?0:nvCartN();
+ const h=`${deep?`<button type="button" data-a="nvBack" aria-label="${LL("رجوع","Back")}"><b>›</b><span>${LL("رجوع","Back")}</span></button><button type="button" data-a="nvHome"><b>🏠</b><span>${LL("كل المتاجر","All stores")}</span></button>`:""}${n&&Q.get("join")!=="1"?`<button type="button" data-a="nvCart"><b>🛒<i>${n}</i></b><span>${LL("السلة","Cart")}</span></button>`:""}${mem?`<button type="button" class="nv-mem" data-a="nvMem"><b>🏪</b><span>${mine?LL("إدارة متجري","Manage my store"):LL("لوحة متجري","My store panel")}</span></button>`:""}`;
+ if(!d){document.body.insertAdjacentHTML("beforeend",`<nav id="nv-d" aria-label="${LL("التنقل","Navigation")}"></nav>`);d=document.getElementById("nv-d")}if(d.innerHTML!==h)d.innerHTML=h;document.documentElement.classList.add("nv-on");d.style.bottom=cb?`calc(${Math.round(innerHeight-cb.top+10)}px)`:"";
+ /* the member's own store: say so, with the way back to managing it */
+ const bar=document.getElementById("nv-mine");if(mine&&!bar){const t=document.querySelector("#pfs .st-ttl")||document.querySelector("main.wrap");if(t)t.insertAdjacentHTML(t.id?"beforebegin":"afterbegin",`<div id="nv-mine"><span>👁️ ${LL("هذا متجرك كما يراه الزبائن","This is your store as customers see it")}</span><button type="button" data-a="nvMem">⚙️ ${LL("إدارة متجري","Manage")}</button><button type="button" data-a="nvMemAdd">＋ ${LL("منتج","Product")}</button></div>`)}else if(!mine&&bar)bar.remove()}
+{const _d=draw;draw=function(){const r=_d.apply(this,arguments);try{navPaint()}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a^="nv"]');if(!b)return;const a=b.dataset.a;const mem=memGet();
+ if(a==="nvBack")nvBack();else if(a==="nvHome")nvHome();else if(a==="nvCart"){const c=document.querySelector('[data-a="cart"]');if(c)c.click()}
+ else if((a==="nvMem"||a==="nvMemAdd")&&mem){const u=NAV_BASE();u.searchParams.set("m",mem.t);if(a==="nvMemAdd")u.searchParams.set("to","add");navTo(u,LL("لوحة متجري","My store panel"))}
+ else if(a==="nvMemOff"){try{localStorage.removeItem("fs_mem")}catch(_){}navPaint()}});
+/* the store's own cart bar at the bottom: the dock sits just above it and drops its own cart button */
+const nvCartBar=()=>{const b=document.querySelector('[data-a="cart"]');if(!b)return null;let e=b;while(e&&e!==document.body){const cs=getComputedStyle(e);if(cs.position==="fixed"){const r=e.getBoundingClientRect();return r.height&&r.top<innerHeight&&r.bottom>innerHeight-200&&cs.visibility!=="hidden"&&+cs.opacity>0.1?r:null}e=e.parentElement}return null};
+{let k="";setInterval(()=>{const cb=nvCartBar();const n=String(nvCartN())+(S.st||"")+"|"+(cb?Math.round(cb.top):"");if(n!==k){k=n;navPaint()}},500)}
+/* 3) the member's page: remember the member on this phone, and add the switch «إدارة | متجري | السوق» */
+if(MT){const _h=ptHead;ptHead=function(m){try{localStorage.setItem("fs_mem",JSON.stringify({t:MT,mid:m.mid||"",brand:m.brand||m.name||"",base:String(NAV_BASE())}))}catch(e){}
+  const sw=`<div class="nv-sw" role="tablist"><span class="on" role="tab" aria-selected="true">⚙️ إدارة متجري</span>${m.mid&&m.acc?`<button type="button" role="tab" data-a="nvMine">👁️ متجري للزبائن</button>`:""}<button type="button" role="tab" data-a="nvMkt">🏠 السوق</button></div>`;
+  return _h.apply(this,arguments).replace("</header>",`<div class="wrap nv-swr">${sw}</div></header>`)};
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="nvMine"],[data-a="nvMkt"]');if(!b)return;const m=(typeof PT!=="undefined"&&PT.m)||{};const u=NAV_BASE();if(b.dataset.a==="nvMine"&&m.mid)u.searchParams.set("st",m.mid);navTo(u,b.dataset.a==="nvMine"?"متجري":"السوق")});
+ /* arriving with «＋ منتج» from the store page opens the add-product form */
+ if(Q.get("to")==="add"){let n=0;const t=()=>{if(typeof PT!=="undefined"&&PT.m&&PT.m.acc&&document.querySelector('[data-a="ptTab"]')){const a=document.querySelector('[data-a="ptTab"][data-v="add"]');if(a)a.click();else{try{PT.tab="add";ptDraw()}catch(e){}}return}if(++n<40)setTimeout(t,250)};setTimeout(t,600)}}
+{const st=document.createElement("style");st.textContent=`@view-transition{navigation:auto}
+#nv-d{position:fixed;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(12px + env(safe-area-inset-bottom));transform:translate3d(0,0,0);z-index:70;display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(23,49,44,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.28);transition:transform .3s ease,opacity .3s;max-width:calc(100vw - 24px)}
+html.px-on.px-hide #nv-d{transform:translate3d(0,140%,0);opacity:0}
+#nv-d button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:#F5EFE5;font:inherit;font-size:13.5px;font-weight:700;padding:9px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+#nv-d button:active{transform:scale(.96)}#nv-d button b{font-size:16px;line-height:1;position:relative}#nv-d button b i{position:absolute;top:-8px;inset-inline-end:-10px;min-width:16px;height:16px;border-radius:8px;background:#D4AE68;color:#171717;font-style:normal;font-size:10.5px;display:grid;place-items:center;padding:0 3px}
+#nv-d .nv-mem{background:#D4AE68;color:#171717}#nv-d button:focus-visible{outline:2px solid #D4AE68;outline-offset:2px}
+html.nv-on body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}html.nv-on #px-top{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+@media (max-width:380px){#nv-d button span{display:none}#nv-d button{padding:10px 14px}}
+#nv-mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:linear-gradient(120deg,#1f4d45,#2a6a5e);color:#F5EFE5;font-weight:700;font-size:14px}#nv-mine span{flex:1 1 180px}
+#nv-mine button{border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:800;background:#D4AE68;color:#171717;cursor:pointer}#nv-mine button+button{background:rgba(255,255,255,.16);color:inherit}
+.nv-swr{padding-top:0!important;padding-bottom:10px!important}.nv-sw{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.06);width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.nv-sw>*{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;white-space:nowrap;color:inherit;cursor:pointer}.nv-sw .on{background:#1f4d45;color:#F5EFE5}
+@media (prefers-reduced-motion:reduce){#nv-d{transition:none}@view-transition{navigation:none}}`;document.head.appendChild(st)}
+setTimeout(navPaint,600);
 
 load();
 }

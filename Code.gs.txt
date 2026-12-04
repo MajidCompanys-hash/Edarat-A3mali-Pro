@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 12 (Server v12)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 13 (Server v13)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 12; // server version — every reply reports this one number
+const SRV_V = 13; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -119,9 +119,10 @@ function _apply(a) {
   if (!_rate("ap_" + phone, 3, 3600)) return _json({ ok: false, error: "rate" });
   const rec = { id: Utilities.getUuid(), ts: Date.now(), type: type, biz: _clean(a.biz, 40), name: name, phone: phone, email: _clean(a.email, 80), city: _clean(a.city, 60),
     brand: _clean(a.brand, 80), opp: _clean(a.opp, 60), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar" };
-  let auto = null;
+  let auto = null; rec.ref = _pqRef();
   if (type === "merchant") { try { const c0 = _catalog(rec.biz); const aj = c0 && c0.autoJoin;
-    if (aj && aj.on && aj.tpl && typeof aj.tpl === "object") {
+    const codeOk = !(aj && aj.code) || _ajNorm(a.code) === _ajNorm(aj.code); if (!codeOk && a.code) rec.codeBad = true;
+    if (aj && aj.on && codeOk && aj.tpl && typeof aj.tpl === "object") {
       const tok = Utilities.getUuid().replace(/-/g, "").slice(0, 24); const o = JSON.parse(JSON.stringify(aj.tpl));
       o.name = name; o.brand = rec.brand || name; o.biz = rec.biz; o.active = true; o.acc = false; o.auto = true; o.at = Date.now();
       o.link = String(aj.base || "").slice(0, 280) + tok; o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
@@ -129,9 +130,10 @@ function _apply(a) {
     } } catch (e) {} }
   _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
     .appendRow([new Date(), type === "investor" ? "مستثمر" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
+  try { _jput("PQ_", rec.ref, { ph: _ph8(phone), ts: rec.ts, st: auto ? "approved" : "new", link: auto ? auto.link : "", name: name, type: type }); } catch (e) {}
   try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
     if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
-  return _json(auto ? { ok: true, auto: true, link: auto.link } : { ok: true });
+  return _json(auto ? { ok: true, auto: true, link: auto.link, ref: rec.ref } : { ok: true, ref: rec.ref, codeBad: !!rec.codeBad });
 }
 function _mget(token) { return _jget("M_", token); }
 function _mreg(b) {
@@ -282,6 +284,7 @@ function _gc(force) {
     if (k.indexOf("CT_") === 0) { let t = null; try { t = JSON.parse(v); } catch (e) {} const age = now - ((t && t.at) || 0);
       if (!t || ((t.s === "closed" || t.s === "resolved") && age > 120 * 864e5) || age > 365 * 864e5) { pr.deleteProperty(k); n++; } }
     else if (k.indexOf("DC_") === 0 || k.indexOf("DD_") === 0) { const ts = k.indexOf("DC_") === 0 ? +(String(v).split("|")[2] || 0) : +v; if (ts && now - ts > 120 * 864e5) { pr.deleteProperty(k); n++; } }
+    else if (k.indexOf("PQ_") === 0) { let t = null; try { t = JSON.parse(v); } catch (e) {} if (t && t.ts && now - Math.max(t.ts, t.at || 0) > 365 * 864e5) { pr.deleteProperty(k); n++; } }
     else if (k.indexOf("PS_") === 0) { const ts = +(String(v).split("|")[1] || 0); if ((ts && now - ts > 14 * 864e5) || (!ts && force)) { pr.deleteProperty(k); n++; } }
   });
   ["MLIST", "ILIST"].forEach(function (k) { if (all[k] !== undefined) pr.deleteProperty(k); });
@@ -336,6 +339,7 @@ function _pubCat(c) {
   if (!c) return c; const o = JSON.parse(JSON.stringify(c));
   ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons"].forEach(function (k) { delete o[k]; });
   if (o.coupons0) delete o.coupons0;
+  if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
   return o;
 }
@@ -459,6 +463,29 @@ function _ddeliv(b) {
   const v = String(_props().getProperty("DC_" + no) || "").split("|"); if (!v[0] || v[0] !== String(b.code || "").replace(/\D/g, "")) return _json({ ok: false, error: "code" });
   o.s = "done"; o.at = _now(); _jput("D_", t, d); _props().setProperty("DD_" + no, String(_now())); return _json({ ok: true });
 }
+/* ---------- تتبّع طلب الانضمام + رمز الدعوة (الإصدار 13 من الخادم) ---------- */
+function _ajNorm(s) { return String(s == null ? "" : s).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x6f0); }).replace(/\s+/g, "").toUpperCase().slice(0, 40); }
+function _pqRef() { const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; for (let k = 0; k < 6; k++) { let r = ""; for (let i = 0; i < 6; i++) r += A.charAt(Math.floor(Math.random() * A.length)); if (!_jmeta("PQ_", r) && !_props().getProperty("PQ_" + r)) return r; } return Utilities.getUuid().replace(/-/g, "").slice(0, 8).toUpperCase(); }
+/* المتقدّم يسأل عن حالة طلبه: رقم الطلب + رقم هاتفه معًا، ولا يُكشف شيء بغيرهما */
+function _pstat(p) {
+  const r = _ajNorm(p.r).slice(0, 10); if (r.length < 5) return _json({ ok: false, error: "nf" });
+  if (!_rate("pq_" + r, 20, 3600) || !_rate("pqip_" + _ph8(p.ph), 30, 3600)) return _json({ ok: false, error: "rate" });
+  const q = _jget("PQ_", r); if (!q || !q.ph || q.ph !== _ph8(p.ph)) return _json({ ok: false, error: "nf" });
+  const out = { ok: true, ref: r, st: q.st || "new", ts: q.ts || 0, at: q.at || 0, name: String(q.name || "").split(" ")[0] };
+  if (q.st === "rejected" && q.why) out.why = q.why;
+  if (q.st === "info" && q.why) out.why = q.why;
+  if (q.st === "approved" && q.link) out.link = q.link;
+  return _json(out);
+}
+/* البرنامج يرسل قراراته (قبول، رفض، طلب معلومات، رابط المتجر) — بمفتاحك فقط */
+function _pqset(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let n = 0;
+  (b.l || []).slice(0, 300).forEach(function (x) { const r = _ajNorm(x.r).slice(0, 10); if (r.length < 5) return; const q = _jget("PQ_", r); if (!q) return;
+    const st = ["new", "info", "approved", "rejected"].indexOf(x.st) >= 0 ? x.st : q.st; const why = _clean(x.why, 300); const link = _clean(x.link, 300);
+    if (q.st === st && (q.why || "") === why && (q.link || "") === (link || q.link || "")) return;
+    q.st = st; q.why = why; if (link) q.link = link; q.at = Date.now(); _jput("PQ_", r, q); n++; });
+  return _json({ ok: true, n: n });
+}
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -481,6 +508,7 @@ function doGet(e) {
     if (p.action === "paychk") return _json({ ok: true, s: _paychk(_clean(p.ord, 40)).s });
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
+    if (p.action === "pstat") return _pstat(p);
     if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
@@ -531,6 +559,7 @@ function doPost(e) {
     if (b.action === "paycfg") return _paycfg(b);
     if (b.action === "paystart") return _paystart(b);
     if (b.action === "iacc") return _iacc(b);
+    if (b.action === "pqset") return _pqset(b);
     if (b.action === "order") return _order(b.order || {});
     return _json({ ok: false, error: "action" });
   } catch (err) { return _json({ ok: false, error: String(err) }); }
