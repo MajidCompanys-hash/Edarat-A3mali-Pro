@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 16 (Server v16)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 17 (Server v17)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 16; // server version — every reply reports this one number
+const SRV_V = 17; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -616,6 +616,18 @@ function _mcset(b) { const m = _mget(_clean(b.token, 40)); if (!m || !m.mid) ret
   _props().setProperty("MC_" + m.mid, JSON.stringify(o)); return _json({ ok: true, ct: o }); }
 function _appLink(biz, view, id) { try { let u = (_catalog(biz || "") || {}).appUrl || (_catalog("") || {}).appUrl || ""; if (!u) return ""; return String(u).split("#")[0].split("?")[0] + "?go=" + view + (id ? "&rq=" + encodeURIComponent(id) : "") + "#" + view; } catch (e) { return ""; } }
 function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _mmOf(s.id); if (x.mode) { s.mode = x.mode; s.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) s.ct = x.ct; }); } catch (e) {} }
+/* ---------- التوسّع: الأجزاء المتغيرة للكتالوج الثابت، وقياس السعة (الإصدار 17 من الخادم) ---------- */
+/* what changes between publishes (likes, reviews, questions, the members' selling choice and contact) — small, cached for a minute */
+function _ovl(p) { const b = _clean(p.b, 40); const c = CacheService.getScriptCache(); const k = "OVL_" + b; const hit = c.get(k); if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  const cat = _catalog(b) || {}; const st = {}; (cat.stores || []).forEach(function (s) { const x = _mmOf(s.id); const o = {}; if (x.mode) { o.mode = x.mode; o.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) o.ct = x.ct; if (Object.keys(o).length) st[s.id] = o; });
+  const qn = {}; try { ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { if (e.t.indexOf("p_") === 0) qn[e.t.slice(2)] = (qn[e.t.slice(2)] || 0) + 1; }); } catch (e) {}
+  let rv = {}; try { rv = _rvAgg(); } catch (e) {} let lk = {}; try { lk = _lkAgg(); } catch (e) {}
+  const out = JSON.stringify({ ok: true, pts: +cat.pubTs || 0, closed: cat.closed || null, st: st, qn: qn, rv: rv, lk: lk, prate: _prpub() });
+  try { if (out.length < 95000) c.put(k, out, 60); } catch (e) {} return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON); }
+/* capacity: settings storage, Drive, e-mails left today, catalog sizes — owner only */
+function _cap(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const P = _props().getProperties(); let props = 0; Object.keys(P).forEach(function (k) { props += k.length + String(P[k]).length; });
+  const out = { ok: true, props: props, propsN: Object.keys(P).length, cat: {} }; try { out.drive = DriveApp.getStorageUsed(); out.driveMax = DriveApp.getStorageLimit(); } catch (e) {} try { out.mail = MailApp.getRemainingDailyQuota(); } catch (e) {}
+  String(p.b || "").split(",").slice(0, 6).forEach(function (b) { try { out.cat[b || "main"] = JSON.stringify(_catalog(_clean(b, 40)) || {}).length; } catch (e) {} }); return _json(out); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -646,6 +658,8 @@ function doGet(e) {
     if (p.action === "media") return _media(p);
     if (p.action === "prates") return _prates(p);
     if (p.action === "mmget") return _mmget(p);
+    if (p.action === "ovl") return _ovl(p);
+    if (p.action === "cap") return _cap(p);
     if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
@@ -671,6 +685,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
+      try { CacheService.getScriptCache().removeAll(["OVL_" + biz, "OVL_"]); } catch (x) {}
       return _json({ ok: true, at: Date.now(), v: SRV_V });
     }
     if (b.action === "hb") return _hb(b);

@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.19.0";
+const CAT_VER="3.20.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -2400,6 +2400,34 @@ if(MT){const _sv2=ptSvc;ptSvc=function(){const h=_sv2.apply(this,arguments);retu
 .pf-cl{display:flex;flex-wrap:wrap;gap:6px}.pf-cl span,.pf-cl button{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);background:transparent;color:inherit}.pf-cl .ok{color:#2e7d32;border-color:color-mix(in srgb,#2e7d32 35%,transparent)}.pf-cl button{cursor:pointer;background:color-mix(in srgb,#D4AE68 16%,transparent)}`;document.head.appendChild(st)}
 /* if the platform's own moving bar appears after ours, merge into it — one bar only */
 if(MT){const mrg=()=>{const tb=document.querySelector("#tk-bar .tk-t"),w=document.getElementById("wl-tk");if(tb&&w){if(!tb.querySelector("[data-fp]"))tb.insertAdjacentHTML("beforeend",WL_TK.map(x=>`<span data-fp="1">${x}</span>`).join(""));w.remove()}};new MutationObserver(mrg).observe(document.body,{childList:true,subtree:false});setInterval(mrg,1500)}
+
+/* ===== fast catalog for thousands of visitors: read the catalog from files on this site (an index + one file per store),
+   then a small «what changed» overlay from the server; draw progressively. Falls back to the server copy when the files
+   are missing or older than the server's last publish. ===== */
+const ST_B=()=>(BZ||"main").replace(/[^\w-]/g,"")||"main";
+const stApply=o=>{if(!o||!o.ok||!S.cat)return;const c=S.cat;const P={};(c.products||[]).forEach(p=>P[p.id]=p);
+ Object.entries(o.lk||{}).forEach(([t,v])=>{if(t.startsWith("p_")&&P[t.slice(2)])P[t.slice(2)].lk=v});Object.entries(o.qn||{}).forEach(([id,n])=>{if(P[id])P[id].qn=n});Object.entries(o.rv||{}).forEach(([id,v])=>{if(P[id])P[id].rv=v});
+ (c.stores||[]).forEach(s=>{const x=(o.st||{})[s.id];if(x)Object.assign(s,x);const l=(o.lk||{})["s_"+s.id];if(l)s.lk=l});if(o.prate)c.prate=o.prate;if(o.closed)c.closed=o.closed;S._ovl=o};
+async function stLoad(_ld){let ix;try{const r=await fetch(`data/${ST_B()}/index.json?m=${Math.floor(Date.now()/60000)}`,{cache:"no-cache"});if(!r.ok)return false;ix=await r.json()}catch(e){return false}if(!ix||!Array.isArray(ix.pc))return false;
+ const cached=store.get("cat",null);const first=!S.cat;S.cat={...ix,products:cached&&cached.pubTs===ix.pubTs?cached.products:[]};S._stPart=!(cached&&cached.pubTs===ix.pubTs);if(first||!S._stPart)draw();
+ /* the pieces: the store being viewed first, then the rest, four at a time */
+ const want=[...ix.pc].sort((a,b)=>(b.k===S.st)-(a.k===S.st));const got={};let t=0;const redraw=()=>{clearTimeout(t);t=setTimeout(()=>{try{draw()}catch(e){}},250)};
+ if(S._stPart){let i=0;const one=async()=>{while(i<want.length){const pc=want[i++];try{const r=await fetch(`data/${ST_B()}/${pc.f}`);if(r.ok){got[pc.k]=await r.json();S.cat.products=want.flatMap(x=>got[x.k]||[]);redraw()}}catch(e){}}};await Promise.all([one(),one(),one(),one()]);S._stPart=false;S.cat.products=want.flatMap(x=>got[x.k]||[]);try{store.set("cat",S.cat)}catch(e){}draw()}
+ /* the overlay — never blocks the page; if the server has a newer publish than these files, use the server copy */
+ fetch(apiU("action=ovl"+(BZ?"&b="+BZ:""))).then(r=>r.json()).then(o=>{if(o&&o.ok&&o.pts&&ix.pubTs&&o.pts>ix.pubTs+5000){_ld();return}stApply(o);redraw()}).catch(()=>{});return true}
+{const _ld=load;load=async function(){if(MT||IT||Q.get("d"))return _ld.apply(this,arguments);if(await stLoad(()=>_ld.apply(this,arguments)))return;return _ld.apply(this,arguments)}}
+/* tapping a product of a store that is still loading waits for it */
+{const _p=pdOpen;pdOpen=function(id){if(S._stPart&&!((S.cat||{}).products||[]).some(p=>p.id===id)){const w=setInterval(()=>{if(!S._stPart||S.cat.products.some(p=>p.id===id)){clearInterval(w);_p.call(this,id)}},150);return}return _p.apply(this,arguments)}}
+/* progressive drawing: the first 60 products, then more as you scroll — the page stays light with thousands of products */
+const ST_STEP=60;let stN=0,stIn=false,stKey="";
+{const _c=card;card=function(){if(stIn){stN++;if(stN>(S.lim||ST_STEP))return""}return _c.apply(this,arguments)}}
+{const _d=draw;draw=function(){const k=[S.st,S.q,S.c,S.dept,S._all].join("|");if(k!==stKey){stKey=k;S.lim=ST_STEP}stN=0;stIn=true;let r;try{r=_d.apply(this,arguments)}finally{stIn=false}
+ try{const more=stN-(S.lim||ST_STEP);const g=document.querySelector("#app .grid");document.querySelectorAll(".st-more").forEach(x=>x.remove());if(more>0&&g){g.insertAdjacentHTML("afterend",`<button type="button" class="st-more" data-a="stMore">${LL(`عرض المزيد (${more})`,`Show more (${more})`)}</button>`);const b=document.querySelector(".st-more");if("IntersectionObserver"in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();stMore()}},{rootMargin:"600px"});io.observe(b)}}}catch(e){}return r}}
+function stMore(){const y=scrollY;S.lim=(S.lim||ST_STEP)+ST_STEP;draw();scrollTo(0,y)}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[data-a="stMore"]')){e.preventDefault();stMore()}});
+{const st=document.createElement("style");st.textContent=`.st-more{display:block;margin:16px auto;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit;border-radius:999px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer}`;document.head.appendChild(st)}
+/* photos load only when they come near the screen */
+new MutationObserver(()=>{document.querySelectorAll("#app img:not([loading])").forEach(i=>{i.loading="lazy";i.decoding="async"})}).observe(document.documentElement,{childList:true,subtree:true});
 
 load();
 }
