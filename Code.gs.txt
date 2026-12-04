@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 18 (Server v18)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 19 (Server v19)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 18; // server version — every reply reports this one number
+const SRV_V = 19; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -204,7 +204,9 @@ function _ireg(b) {
 }
 function _ime(token) { token = _clean(token, 40); const v = _jget("I_", token); if (!v) return _json({ ok: false, error: "token" }); delete v.token; return _json({ ok: true, v: v }); }
 
-function _mailOwner(biz, subj, lines) { try { let cat = {}; try { cat = _catalog(biz || "") || {}; } catch (e) {} if (cat.notify === false) return; const to = cat.notifyTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, subj, lines.filter(function (x) { return x !== null; }).join("\n")); } catch (e) {} }
+function _mailOwner(biz, subj, lines) { try { let cat = {}; try { cat = _catalog(biz || "") || {}; } catch (e) {} if (cat.notify === false) return; const to = cat.notifyTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, subj, lines.filter(function (x) { return x !== null; }).join("\n")); } catch (e) {}
+  try { if (!_PUSHED_O) { const L = (lines || []).filter(function (x) { return x; }); const url = (L.join(" ").match(/https:\/\/\S+/) || [""])[0]; _push("o", { t: subj, b: String(L[0] || "").replace(/https:\/\/\S+/g, "").slice(0, 160), u: { url: url }, tag: "o_" + String(subj).slice(0, 20) }); } } catch (e) {} }
+var _PUSHED_O = false;
 
 /* ---------- الشكاوى: تذاكر برقم لكل شكوى، ومتابعة حالتها بالرقم والهاتف (الإصدار 6 من الخادم) ---------- */
 function _cmp(b) { _maybeGc();
@@ -333,6 +335,7 @@ function _ordDirect(o, ord, cat, byId) {
   cur.dord = [{ no: ord.number, ts: ord.ts, name: ord.name, shop: ord.shop, phone: ord.phone, area: ord.area, address: ord.address, notes: ord.notes, pay: ord.pay, total: ord.total, fee: ord.fee,
     items: ord.items.map(function (i) { return { n: i.name, q: i.qty, u: i.unit, p: i.price }; }), s: "new" }].concat(cur.dord || []).slice(0, 80);
   _jput("M_", tok, cur);
+  try { _push("m:" + ms[0], { t: "🛍️ طلب مباشر جديد " + ord.number, b: (ord.shop || ord.name || "زبون") + " · " + (+ord.total || 0).toFixed(3) + " ر.ع" + (ord.area ? " · " + ord.area : ""), u: { v: "dir" }, tag: "d_" + ord.number }); } catch (e) {}
 }
 function _mdeliv(b) {
   const t = _clean(b.token, 40); const cur = _mget(t); if (!cur) return _json({ ok: false, error: "token" });
@@ -514,7 +517,7 @@ function _qOn(cat, t, mid) { const q = cat.qa || {}; if (q.on === false) return 
   if (mid && P.getProperty("QO_" + mid)) return false; if (t.indexOf("p_") === 0 && P.getProperty("QOP_" + t.slice(2))) return false; return true; }
 function _qGet(t) { return _jget("Q_", t) || { l: [] }; }
 function _qIdx(f) { const I = _jget("Q_", "idx") || { l: [] }; f(I); I.l = I.l.slice(0, 600); _jput("Q_", "idx", I); }
-function _qPub(x, ph) { return { id: x.id, ts: x.ts, n: x.n, t: x.t, buyer: !!x.buyer, rep: (x.rep || []).map(function (r) { return { by: r.by, n: r.n, t: r.t, ts: r.ts }; }), mine: !!(ph && x.ph === ph) }; }
+function _qPub(x, ph) { return { id: x.id, ts: x.ts, n: x.n, t: x.t, buyer: !!x.buyer, rep: (x.rep || []).map(function (r) { return { by: r.by, n: r.n, t: r.t, ts: r.ts }; }), mine: !!(ph && x.ph === ph), sm: x.sm ? 1 : 0, rs: +x.rs || 0 }; }
 function _qRt(mid) { try { const v = JSON.parse(_props().getProperty("QRT_" + mid) || "null"); return v && v.n >= 2 ? Math.round(v.s / v.n) : 0; } catch (e) { return 0; } }
 /* public: a thread (product or store) + whether comments are open + the seller's usual reply time */
 function _qlist(p) { const t = _qT(p.tg); if (!t) return _json({ ok: false, error: "t" }); const cat = _catalog(_clean(p.b, 40)) || {}; const mid = _qMid(cat, t);
@@ -532,6 +535,8 @@ function _qadd(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, 
     _qIdx(function (I) { I.l.unshift({ t: t, id: x.id, ts: x.ts, mid: mid, ans: false }); });
     a.qs = [{ t: t, id: x.id, ts: x.ts }].concat((a.qs || []).filter(function (q) { return q.id !== x.id; })).slice(0, 30); _jput("A_", ph, a);
   } finally { lock.releaseLock(); }
+  _qvBump(t, mid); const pn = pid ? ((byId[pid] || {}).name || "") : ""; const qm = { t: "💬 " + (pn ? "سؤال عن «" + pn.slice(0, 40) + "»" : "سؤال جديد على متجرك"), b: x.n + ": " + text.slice(0, 140), u: { v: "qa", tg: t }, tag: "q_" + t };
+  if (mid) _push("m:" + mid, qm); _push("o", { t: "💬 سؤال جديد" + (pn ? " — " + pn.slice(0, 40) : ""), b: x.n + ": " + text.slice(0, 140), u: { go: "s-pqa", url: _appLink(_clean(b.b, 40), "s-pqa", "") || "" }, tag: "qo" }); _PUSHED_O = true;
   try { const c = CacheService.getScriptCache(); if (!c.get("QMAIL")) { c.put("QMAIL", "1", 1800); _mailOwner(_clean(b.b, 40), "💬 سؤال جديد من زبون — " + x.n, ["«" + text + "»", "", _appLink(_clean(b.b, 40), "s-pqa", "") ? "👉 افتح الأسئلة والتعليقات: " + _appLink(_clean(b.b, 40), "s-pqa", "") : "افتح «إدارة أعمالي» ← المنصة العائلية ← الأسئلة والتعليقات."]); } } catch (e) {}
   return _json({ ok: true, q: _qPub(x, ph) }); }
 /* the customer's own questions, with replies */
@@ -549,6 +554,7 @@ function _qrep(b) { const tok = _clean(b.token, 40); const m = _mget(tok); if (!
     _qIdx(function (I) { I.l.forEach(function (e) { if (e.id === x.id) e.ans = true; }); });
     if (first) { const P = _props(); let v = { n: 0, s: 0 }; try { v = JSON.parse(P.getProperty("QRT_" + mid) || "null") || v; } catch (e) {} const mins = Math.max(1, Math.round((_now() - x.ts) / 60000));
       if (v.n >= 30) { v.s = v.s * 29 / 30; v.n = 29; } v.n++; v.s += Math.min(mins, 7 * 1440); P.setProperty("QRT_" + mid, JSON.stringify(v)); }
+    _qvBump(t, mid); _push("c:" + x.ph, { t: "↩️ ردّ " + _clean(m.brand || m.name, 40) + " على سؤالك", b: text.slice(0, 160), u: { tg: t, pd: t.indexOf("p_") === 0 ? t.slice(2) : "", st: t.indexOf("s_") === 0 ? t.slice(2) : "" }, tag: "r_" + x.id });
     return _json({ ok: true, q: _qPub(x, "") });
   } finally { lock.releaseLock(); } }
 /* the seller's inbox + their switches; they can ask the management to hide a comment (with a reason) — never delete it */
@@ -567,10 +573,10 @@ function _qmset(b) { const tok = _clean(b.token, 40); const m = _mget(tok); if (
 function _qflag(b) { const t = _qT(b.t); const ph = b.s ? _acSess(b.s) : null; const who = ph ? "a" + ph : "d" + _clean(b.s || b.fp, 16);
   if (!t || !_rate("qf_" + _clean(b.id, 20) + "_" + who, 1, 86400) || !_rate("g_qflag", 300, 3600)) return _json({ ok: true });
   const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x) return _json({ ok: true });
-  if (ph) { x.fl = (+x.fl || 0) + 1; if (x.fl >= 3 && x.st === "ok") { x.st = "hid"; x.auto = true; } } else x.fla = (+x.fla || 0) + 1; _jput("Q_", t, T); return _json({ ok: true }); }
+  if (ph) { x.fl = (+x.fl || 0) + 1; if (x.fl >= 3 && x.st === "ok") { x.st = "hid"; x.auto = true; } } else x.fla = (+x.fla || 0) + 1; _jput("Q_", t, T); _qvBump(t, ""); return _json({ ok: true }); }
 /* the management: everything, with the private phone of each commenter */
 function _qadm(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const I = (_jget("Q_", "idx") || { l: [] }).l.slice(0, 400); const seen = {}; const out = [];
-  I.forEach(function (e) { if (seen[e.t]) return; seen[e.t] = 1; _qGet(e.t).l.slice(0, 60).forEach(function (x) { out.push({ tg: e.t, mid: e.mid, id: x.id, ts: x.ts, n: x.n, ph: x.ph, t: x.t, buyer: !!x.buyer, st: x.st, fl: +x.fl || 0, auto: !!x.auto, hreq: x.hreq || null, rep: x.rep || [], cmp: x.cmp || "" }); }); });
+  I.forEach(function (e) { if (seen[e.t]) return; seen[e.t] = 1; _qGet(e.t).l.slice(0, 60).forEach(function (x) { out.push({ tg: e.t, mid: e.mid, id: x.id, ts: x.ts, n: x.n, ph: x.ph, t: x.t, buyer: !!x.buyer, st: x.st, fl: +x.fl || 0, auto: !!x.auto, hreq: x.hreq || null, rep: x.rep || [], cmp: x.cmp || "", sm: x.sm ? 1 : 0, rs: +x.rs || 0 }); }); });
   out.sort(function (a, b) { return b.ts - a.ts; }); const P = _props().getProperties(); const rt = {}; Object.keys(P).forEach(function (k) { if (k.indexOf("QRT_") === 0) rt[k.slice(4)] = _qRt(k.slice(4)); });
   return _json({ ok: true, l: out.slice(0, 600), rt: rt, moff: Object.keys(P).filter(function (k) { return k.indexOf("QO_") === 0; }).map(function (k) { return k.slice(3); }) }); }
 function _qmod(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const t = _qT(b.t); if (!t) return _json({ ok: false, error: "t" });
@@ -584,7 +590,8 @@ function _qmod(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "a
     else if (b.act === "del") { T.l = T.l.filter(function (y) { return y.id !== x.id; }); _qIdx(function (I) { I.l = I.l.filter(function (e) { return e.id !== x.id; }); }); }
     else if (b.act === "reply") { const text = _clean(b.text, 600); if (text.length < 2) return _json({ ok: false, error: "text" }); x.rep = (x.rep || []).concat([{ by: "o", n: _clean(b.n, 40) || "إدارة المنصة", t: text, ts: _now() }]).slice(-10); }
     else if (b.act === "cmp" && cmpNo) { x.cmp = cmpNo; x.rep = (x.rep || []).concat([{ by: "o", n: "إدارة المنصة", t: "حوّلنا ملاحظتك إلى شكوى برقم " + cmpNo + " — تابع حالتها من «الشكاوى» برقمها وهاتفك.", ts: _now() }]); }
-    _jput("Q_", t, T); res.q = { st: x.st, cmp: x.cmp || "" };
+    _jput("Q_", t, T); res.q = { st: x.st, cmp: x.cmp || "" }; _qvBump(t, x.mid || "");
+    if ((b.act === "reply" || (b.act === "cmp" && cmpNo)) && x.ph) _push("c:" + x.ph, { t: "↩️ ردّت إدارة المنصة على سؤالك", b: x.rep[x.rep.length - 1].t.slice(0, 160), u: { tg: t, pd: t.indexOf("p_") === 0 ? t.slice(2) : "", st: t.indexOf("s_") === 0 ? t.slice(2) : "" }, tag: "r_" + x.id });
   } finally { lock.releaseLock(); } return _json(res); }
 /* ---------- صور عالية الجودة وفيديو قصير للمنتجات (الإصدار 14 من الخادم) ----------
    كل ملف يُحفظ في Drive الخاص بك، ولا يُقرأ إلا إذا كان مسجّلًا هنا كوسائط منتج (لا يمكن طلب أي ملف آخر). */
@@ -637,6 +644,85 @@ function _ovl(p) { const b = _clean(p.b, 40); const c = CacheService.getScriptCa
 function _cap(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const P = _props().getProperties(); let props = 0; Object.keys(P).forEach(function (k) { props += k.length + String(P[k]).length; });
   const out = { ok: true, props: props, propsN: Object.keys(P).length, cat: {} }; try { out.drive = DriveApp.getStorageUsed(); out.driveMax = DriveApp.getStorageLimit(); } catch (e) {} try { out.mail = MailApp.getRemainingDailyQuota(); } catch (e) {}
   String(p.b || "").split(",").slice(0, 6).forEach(function (b) { try { out.cat[b || "main"] = JSON.stringify(_catalog(_clean(b, 40)) || {}).length; } catch (e) {} }); return _json(out); }
+/* ---------- إشعارات الهاتف مثل واتساب، والقراءة ✓✓، والتحديث الحي (الإصدار 19 من الخادم) ----------
+   Web Push standard (VAPID, ES256): the server signs each push with its own key — no outside service, no account.
+   The push carries no content; the phone asks the server what's new (so nothing private travels through Google/Apple). */
+const _P256 = { p: BigInt("0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"), n: BigInt("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"),
+  G: [BigInt("0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"), BigInt("0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5")] };
+const _B0 = BigInt(0), _B1 = BigInt(1), _B2 = BigInt(2), _B3 = BigInt(3);
+function _md(a, m) { const r = a % m; return r < _B0 ? r + m : r; }
+function _inv(a, m) { let r0 = _md(a, m), r1 = m, s0 = _B1, s1 = _B0; while (r1 !== _B0) { const q = r0 / r1; let t = r0 - q * r1; r0 = r1; r1 = t; t = s0 - q * s1; s0 = s1; s1 = t; } return _md(s0, m); }
+function _ecAdd(P, Q) { const p = _P256.p; if (!P) return Q; if (!Q) return P; let l;
+  if (P[0] === Q[0]) { if (_md(P[1] + Q[1], p) === _B0) return null; l = _md((_B3 * P[0] * P[0] - _B3) * _inv(_B2 * P[1], p), p); }
+  else l = _md((Q[1] - P[1]) * _inv(Q[0] - P[0], p), p);
+  const x = _md(l * l - P[0] - Q[0], p); return [x, _md(l * (P[0] - x) - P[1], p)]; }
+function _ecMul(k, P) { let R = null, A = P; while (k > _B0) { if (k & _B1) R = _ecAdd(R, A); A = _ecAdd(A, A); k >>= _B1; } return R; }
+function _bh(bytes) { return bytes.map(function (b) { return ((b & 255) + 256).toString(16).slice(1); }).join(""); }
+function _hxb(hex) { const o = []; for (let i = 0; i < hex.length; i += 2) o.push(parseInt(hex.substr(i, 2), 16)); return o.map(function (b) { return b > 127 ? b - 256 : b; }); }
+function _i2b(x) { let h = x.toString(16); while (h.length < 64) h = "0" + h; return _hxb(h); }
+function _b2i(b) { return BigInt("0x" + _bh(b)); }
+function _sha(bytes) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes); }
+function _hmac(key, bytes) { return Utilities.computeHmacSignature(Utilities.MacAlgorithm.HMAC_SHA_256, bytes, key); }
+function _b64u(bytes) { return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, ""); }
+function _pushKeys() { const P = _props(); let d = P.getProperty("PUSH_D"), pub = P.getProperty("PUSH_PUB");
+  if (!d || !pub) { const seed = [Utilities.getUuid(), Utilities.getUuid(), Utilities.getUuid(), String(Date.now()), String(Math.random())].join("|");
+    const dv = _md(_b2i(_sha(Utilities.newBlob(seed).getBytes())), _P256.n - _B1) + _B1; const Q = _ecMul(dv, _P256.G);
+    d = dv.toString(16); pub = _b64u([4].concat(_i2b(Q[0]), _i2b(Q[1]))); P.setProperty("PUSH_D", d); P.setProperty("PUSH_PUB", pub); }
+  return { d: BigInt("0x" + d), pub: pub }; }
+/* ES256 with a deterministic nonce (RFC 6979) — the same safe method browsers use */
+function _es256(msg) { const K0 = _pushKeys(); const n = _P256.n; const h = _sha(Utilities.newBlob(msg).getBytes()); const z = _md(_b2i(h), n); const x = _i2b(K0.d), h1 = _i2b(z);
+  let V = [], K = []; for (let i = 0; i < 32; i++) { V.push(1); K.push(0); }
+  K = _hmac(K, V.concat([0], x, h1)); V = _hmac(K, V); K = _hmac(K, V.concat([1], x, h1)); V = _hmac(K, V);
+  for (let g = 0; g < 50; g++) { V = _hmac(K, V); const k = _b2i(V);
+    if (k >= _B1 && k < n) { const R = _ecMul(k, _P256.G); const r = _md(R[0], n); const s = _md(_inv(k, n) * (z + r * K0.d), n); if (r !== _B0 && s !== _B0) return _b64u(_i2b(r).concat(_i2b(s))); }
+    K = _hmac(K, V.concat([0])); V = _hmac(K, V); } throw new Error("sign"); }
+function _vapid(aud) { const c = CacheService.getScriptCache(); const ck = "VJ_" + aud.replace(/[^\w]/g, "").slice(0, 60); const hit = c.get(ck); if (hit) return hit;
+  let sub = "mailto:owner@familysouq.app"; try { const to = (_catalog("") || {}).notifyTo; if (to && /@/.test(to)) sub = "mailto:" + String(to).split(",")[0].trim(); } catch (e) {}
+  const enc = function (o) { return _b64u(Utilities.newBlob(JSON.stringify(o)).getBytes()); };
+  const un = enc({ typ: "JWT", alg: "ES256" }) + "." + enc({ aud: aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: sub });
+  const jwt = un + "." + _es256(un); try { c.put(ck, jwt, 6 * 3600); } catch (e) {} return jwt; }
+/* only the real push services may be called (never an address a visitor invents) */
+function _pushOk(u) { const m = String(u || "").match(/^https:\/\/([^\/?#]+)\//); if (!m) return false; const h = m[1].toLowerCase();
+  return /^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|push\.services\.mozilla\.com|web\.push\.apple\.com|[\w-]+\.push\.apple\.com|[\w.-]+\.notify\.windows\.com)$/.test(h); }
+function _sid(endpoint) { return _bh(_sha(Utilities.newBlob(String(endpoint)).getBytes())).slice(0, 20); }
+function _plist(k) { try { return JSON.parse(_props().getProperty(k) || "[]"); } catch (e) { return []; } }
+/* register / unregister this phone for: a customer (their account), a member (their link), or the owner (the key) */
+function _pushsub(b) { const e = String((b.sub || {}).endpoint || ""); if (!_pushOk(e) || e.length > 800) return _json({ ok: false, error: "endpoint" }); if (!_rate("g_psub", 400, 3600)) return _json({ ok: false, error: "rate" });
+  let who = ""; if (b.role === "c") { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, error: "session" }); who = "PT_c_" + ph; }
+  else if (b.role === "m") { const m = _mget(_clean(b.token, 40)); if (!m || !m.mid) return _json({ ok: false, error: "token" }); who = "PT_m_" + m.mid; }
+  else if (b.role === "o") { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); who = "PT_o"; } else return _json({ ok: false, error: "role" });
+  const sid = _sid(e); const P = _props(); P.setProperty("PS_" + sid, JSON.stringify({ e: e, ts: _now() })); let l = _plist(who).filter(function (x) { return x !== sid; });
+  if (b.on !== false) l.unshift(sid); P.setProperty(who, JSON.stringify(l.slice(0, 8))); return _json({ ok: true, id: sid, k: _pushKeys().pub }); }
+function _pushpub() { return _json({ ok: true, k: _pushKeys().pub }); }
+/* the phone asks «what's new for me?» right after a push arrives */
+function _pushmsg(p) { const sid = _clean(p.id, 24); const c = CacheService.getScriptCache(); const k = "PQ_" + sid; let l = []; try { l = JSON.parse(c.get(k) || "[]"); } catch (e) {} c.remove(k); return _json({ ok: true, l: l }); }
+/* send: who = "c:<phone>" | "m:<memberId>" | "o"; msg = {t, b, u, tag} */
+function _push(who, msg) { try { const key = who === "o" ? "PT_o" : "PT_" + who.replace(":", "_"); const sids = _plist(key); if (!sids.length) return 0; const P = _props(); const c = CacheService.getScriptCache(); const pub = _pushKeys().pub;
+    const reqs = [], ids = []; msg = { t: _clean(msg.t, 80), b: _clean(msg.b, 180), u: msg.u || {}, r: who.charAt(0), tag: msg.tag || "", ts: _now() };
+    sids.forEach(function (sid) { let s = null; try { s = JSON.parse(P.getProperty("PS_" + sid) || "null"); } catch (e) {} if (!s || !_pushOk(s.e)) return;
+      const k = "PQ_" + sid; let q = []; try { q = JSON.parse(c.get(k) || "[]"); } catch (e) {} q.push(msg); try { c.put(k, JSON.stringify(q.slice(-6)), 6 * 3600); } catch (e) {}
+      const aud = s.e.match(/^https:\/\/[^\/]+/)[0]; reqs.push({ url: s.e, method: "post", payload: "", headers: { Authorization: "vapid t=" + _vapid(aud) + ", k=" + pub, TTL: "86400", Urgency: "high" }, muteHttpExceptions: true }); ids.push(sid); });
+    if (!reqs.length) return 0; const res = UrlFetchApp.fetchAll(reqs); let dead = [];
+    res.forEach(function (r, i) { const code = r.getResponseCode(); if (code === 404 || code === 410) dead.push(ids[i]); });
+    if (dead.length) { P.setProperty(key, JSON.stringify(sids.filter(function (x) { return dead.indexOf(x) < 0; }))); dead.forEach(function (d) { P.deleteProperty("PS_" + d); }); }
+    return reqs.length - dead.length; } catch (e) { return 0; } }
+/* live: a tiny «has anything changed?» answered from memory — the page fetches the full list only when it has */
+function _qvBump(t, mid) { try { const c = CacheService.getScriptCache(); const v = String(_now()); const o = {}; o["QV_" + t] = v; o["QV_all"] = v; if (mid) o["QV_m_" + mid] = v; c.putAll(o, 21600); } catch (e) {} }
+function _qv(p) { const c = CacheService.getScriptCache(); let k = "";
+  if (p.tg) { const t = _qT(p.tg); if (t) k = "QV_" + t; } else if (p.m) { const m = _mget(_clean(p.m, 40)); if (m && m.mid) k = "QV_m_" + m.mid; } else if (p.key === OWNER_KEY) k = "QV_all";
+  return _json({ ok: true, v: k ? +(c.get(k) || 0) : 0 }); }
+/* ✓✓ read: the member (or the management) read the question; the customer read the reply */
+function _qseen(b) { const items = (b.items || []).slice(0, 40); if (!items.length) return _json({ ok: true }); let mid = "", ph = "", owner = false;
+  if (b.role === "m") { const m = _mget(_clean(b.token, 40)); if (!m || !m.mid) return _json({ ok: false, error: "token" }); mid = m.mid; }
+  else if (b.role === "c") { ph = _acSess(b.s); if (!ph) return _json({ ok: false, error: "session" }); } else if (b.role === "o" && b.key === OWNER_KEY) owner = true; else return _json({ ok: false, error: "role" });
+  const by = {}; items.forEach(function (x) { const t = _qT(x.t); if (t) (by[t] = by[t] || []).push(_clean(x.id, 20)); }); const cat = mid ? (_catalog(_clean(b.b, 40)) || {}) : null;
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try { Object.keys(by).forEach(function (t) { if (mid && _qMid(cat, t) !== mid) return; const T = _qGet(t); let ch = false; const now = _now();
+      T.l.forEach(function (x) { if (by[t].indexOf(x.id) < 0) return;
+        if ((mid || owner) && !x.sm) { x.sm = now; ch = true; }
+        if (ph && x.ph === ph && (x.rep || []).length) { const last = x.rep[x.rep.length - 1].ts; if (!x.rs || x.rs < last) { x.rs = now; ch = true; } } });
+      if (ch) { _jput("Q_", t, T); _qvBump(t, mid || _qMid(cat || _catalog(_clean(b.b, 40)) || {}, t)); } }); } finally { lock.releaseLock(); }
+  return _json({ ok: true }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -669,6 +755,9 @@ function doGet(e) {
     if (p.action === "mmget") return _mmget(p);
     if (p.action === "ovl") return _ovl(p);
     if (p.action === "cap") return _cap(p);
+    if (p.action === "pushpub") return _pushpub(p);
+    if (p.action === "pushmsg") return _pushmsg(p);
+    if (p.action === "qv") return _qv(p);
     if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
@@ -723,6 +812,8 @@ function doPost(e) {
     if (b.action === "iacc") return _iacc(b);
     if (b.action === "pqset") return _pqset(b);
     if (b.action === "qadd") return _qadd(b);
+    if (b.action === "pushsub") return _pushsub(b);
+    if (b.action === "qseen") return _qseen(b);
     if (b.action === "qrep") return _qrep(b);
     if (b.action === "qmset") return _qmset(b);
     if (b.action === "qflag") return _qflag(b);

@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.23.0";
+const CAT_VER="3.24.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -781,7 +781,7 @@ const QAE=()=>({phone:LL("بدون أرقام هواتف من فضلك — ال�
 const qaAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?LL("الآن","now"):m<60?LL(`قبل ${m} د`,`${m}m ago`):m<1440?LL(`قبل ${Math.round(m/60)} س`,`${Math.round(m/60)}h ago`):LL(`قبل ${Math.round(m/1440)} يوم`,`${Math.round(m/1440)}d ago`)};
 const qaRtTx=m=>!m?"":m<60?LL("يرد عادةً خلال ساعة","Usually replies within an hour"):m<1440?LL(`يرد عادةً خلال ${Math.max(1,Math.round(m/60))} ساعة`,`Usually replies within ${Math.max(1,Math.round(m/60))}h`):LL(`يرد عادةً خلال ${Math.round(m/1440)} يوم`,`Usually replies within ${Math.round(m/1440)}d`);
 const qaS=()=>{try{return store.get("acs","")}catch(e){return""}};
-const qaItem=x=>`<div class="qa-i" data-id="${esc(x.id)}"><div class="qa-w"><span class="qa-av">${esc((x.n||"؟")[0])}</span><b>${esc(x.n)}</b>${x.buyer?`<span class="qa-b">✓ ${LL("اشترى المنتج","Verified buyer")}</span>`:""}<span class="qa-ago">${qaAgo(x.ts)}</span></div><p>${esc(x.t)}</p>
+let qaItem=x=>`<div class="qa-i" data-id="${esc(x.id)}"><div class="qa-w"><span class="qa-av">${esc((x.n||"؟")[0])}</span><b>${esc(x.n)}</b>${x.buyer?`<span class="qa-b">✓ ${LL("اشترى المنتج","Verified buyer")}</span>`:""}<span class="qa-ago">${qaAgo(x.ts)}</span></div><p>${esc(x.t)}</p>
  ${(x.rep||[]).map(r=>`<div class="qa-r ${r.by==="o"?"o":"m"}"><b>${r.by==="o"?"🛡️ "+LL("إدارة المنصة","Platform team"):"🏪 "+esc(r.n)}</b><span class="qa-ago">${qaAgo(r.ts)}</span><p>${esc(r.t)}</p></div>`).join("")}
  ${x.mine?"":`<button type="button" class="qa-fl" data-a="qaFlag" data-id="${esc(x.id)}">⚑ ${LL("إبلاغ","Report")}</button>`}</div>`;
 async function qaFetch(t){try{return await(await fetch(apiU("action=qlist&tg="+encodeURIComponent(t)+"&b="+encodeURIComponent(qaBiz())+(qaS()?"&s="+encodeURIComponent(qaS()):"")))).json()}catch(e){return null}}
@@ -821,7 +821,7 @@ if(!MT&&!IT)setTimeout(()=>{if(qaS())qaMine().then(qaDot)},2500);
 const QA_TPL=["شكرًا لسؤالك 🌷 ","متوفر الآن، ويمكنك الطلب مباشرة من المنصة. ","التوصيل عادةً خلال يوم إلى يومين. ","نعتذر، غير متوفر حاليًا — نبلغك فور توفره. "];
 const qaTpls=()=>{try{const v=JSON.parse(localStorage.getItem("qa_tpl")||"null");return Array.isArray(v)&&v.length?v:QA_TPL}catch(e){return QA_TPL}};
 async function qaMLoad(){try{const j=await(await fetch(apiU("action=qm&m="+MT))).json();if(j&&j.ok){PT.qa=j;return j}}catch(e){}PT.qa={err:1};return null}
-const qaPName=t=>{const id=String(t).slice(2);if(String(t).startsWith("s_"))return"🏬 "+LL("متجري","My store");const it=((PT.m||{}).items||[]).find(i=>i.id===id||i.pid===id||i.productId===id);return"📦 "+(it?it.name:LL("منتج","Product"))};
+const qaPName=t=>{const id=String(t).slice(2);if(String(t).startsWith("s_"))return"🏬 "+LL("متجري","My store");const it=((PT.m||{}).items||[]).find(i=>i.id===id||i.pid===id||i.productId===id);return"📦 "+(it?(it.name||it.n||LL("منتج","Product")):LL("منتج","Product"))};
 function ptQa(){const q=PT.qa;if(!q){qaMLoad().then(()=>{if(PT.tab==="qa")ptDraw()});return`<section class="pt-sec"><p class="note">جارٍ التحميل…</p></section>`}
  if(q.err)return`<section class="pt-sec"><p class="err">تعذّر التحميل. <button class="lnk" data-a="qaMRe">إعادة المحاولة</button></p></section>`;
  const L=q.l||[];const wait=L.filter(x=>!(x.rep||[]).some(r=>r.by==="m"));const f=PT.qaf||"wait";const show=f==="wait"?wait:L;
@@ -2565,7 +2565,7 @@ new MutationObserver(()=>{document.querySelectorAll("#app img:not([loading])").f
 async function rlSite(){try{document.body.style.opacity=".55"}catch(e){}
  try{Object.keys(localStorage).filter(k=>/^ctlg_/.test(k)&&/cat/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}try{store.set("cat",null)}catch(e){}
  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}catch(e){}
- try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}
+ try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=="push-cfg").map(k=>caches.delete(k)))}catch(e){}location.reload()}
 const rlI=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>`;
 if(typeof jpMenu==="function"){const _m=jpMenu;jpMenu=function(){const r=_m.apply(this,arguments);try{const n=document.querySelector("#mn .mn-p");if(n&&!n.querySelector('[data-a="rlSite"]'))n.insertAdjacentHTML("beforeend",`<button class="mn-i rl-i" data-a="rlSite"><span>${rlI}</span>${LL("تحديث الصفحة","Refresh")}<small>${LL("آخر المنتجات والأسعار","latest items & prices")}</small></button>`)}catch(e){}return r}}
 new MutationObserver(()=>{const h=document.querySelector("header.top .wrap");if(!h||h.querySelector(".mn-b")||h.querySelector(".rl-h")||!document.querySelector(".pt-form,.pt-tabs,[data-a^=pt]"))return;h.insertAdjacentHTML("beforeend",`<button type="button" class="rl-h" data-a="rlSite" aria-label="تحديث" title="تحديث">${rlI}</button>`)}).observe(document.documentElement,{childList:true,subtree:true});
@@ -2596,7 +2596,7 @@ qaSend=async function(btn){const box=btn.closest(".qa-box");const inp=box.queryS
  L.insertAdjacentHTML("afterbegin",qaItem({id:tid,n:fastMe(),t:v,ts:Date.now(),rep:[]}));const el=L.querySelector(`[data-id="${tid}"]`);if(el){el.classList.add("qa-pend");el.querySelector(".qa-w").insertAdjacentHTML("beforeend",`<span class="qa-st">⏳ ${LL("يُرسل…","sending…")}</span>`)}
  inp.value="";msg.innerHTML="";L.scrollTop=0;
  const body={action:"qadd",s:qaS(),t:box.dataset.t,text:v,b:qaBiz()};const j=await fastPost(body,3);
- if(j&&j.ok){if(el){el.outerHTML=qaItem(j.q)}const n=L.querySelector(`[data-id="${(j.q||{}).id}"]`);if(n){n.classList.add("qa-done");setTimeout(()=>n.classList.remove("qa-done"),1500)}msg.innerHTML=`<div class="note">✓ ${LL("نُشر — يصلك الرد في «حسابي ← أسئلتي».","Posted — the reply will reach you in «My account → My questions».")}</div>`;return}
+ if(j&&j.ok){if(el){el.outerHTML=qaItem(j.q)}const n=L.querySelector(`[data-id="${(j.q||{}).id}"]`);if(n){n.classList.add("qa-done");setTimeout(()=>n.classList.remove("qa-done"),1500)}msg.innerHTML=`<div class="note">✓ ${LL("نُشر — يصلك الرد في «حسابي ← أسئلتي».","Posted — the reply will reach you in «My account → My questions».")}</div>`;try{document.dispatchEvent(new CustomEvent("qa:posted",{detail:{box}}))}catch(_){}return}
  if(!j){fqSet([...fqGet(),{...body,at:Date.now()}]);if(el){el.querySelector(".qa-st").textContent="📶 "+LL("سيُرسل تلقائيًا عند عودة الاتصال","will send when you're back online")}return}
  if(el)el.remove();inp.value=v;msg.innerHTML=`<div class="err">${E[j.error]||E.net}</div>`;if(j.error==="session"){try{store.set("acs","");store.set("acp",null)}catch(_){}}};
 async function fqFlush(){const l=fqGet();if(!l.length||!navigator.onLine)return;const left=[];for(const b of l){const j=await fastPost(b,1);if(!j)left.push(b)}fqSet(left);if(left.length<l.length){document.querySelectorAll(".qa-pend .qa-st").forEach(s=>s.textContent="✓ "+LL("أُرسل","sent"))}}
@@ -2605,6 +2605,66 @@ addEventListener("online",fqFlush);setTimeout(fqFlush,4000);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="qaMRep"]');if(!b)return;const card=b.closest("[data-id]");if(!card)return;const t=card.querySelector(".qa-rin");if(!t||(t.value||"").trim().length<2)return;
  b.dataset.l=b.textContent;b.textContent="⏳";setTimeout(()=>{if(b.isConnected&&b.dataset.l)b.textContent=b.dataset.l},12000)},true);
 {const st=document.createElement("style");st.textContent=`.qa-pend{opacity:.72}.qa-st{font-size:11.5px;opacity:.85;margin-inline-start:auto}.qa-done{animation:qaok 1.4s ease}@keyframes qaok{0%{background:color-mix(in srgb,#2e7d32 14%,transparent)}100%{background:transparent}}`;document.head.appendChild(st)}
+
+/* ===== like WhatsApp: (1) live comments — new comments and replies appear while the page is open; (2) phone notifications
+   for the customer (a reply to their question) and the member (a new question, a new direct order); (3) ✓✓ read marks. ===== */
+const psOk=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+const psIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const psStand=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const psRole=()=>MT?"m":"c";const psOn=r=>{try{return store.get("push_"+(r||psRole()),0)===1&&Notification.permission==="granted"}catch(e){return false}};
+const b64u8=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");const r=atob(s+"===".slice((s.length+3)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const psBase=()=>{const u=new URL(location.href);["pd","st","tab","t"].forEach(k=>u.searchParams.delete(k));u.hash="";return u.href};
+async function psSub(role){if(!psOk())throw"nosup";if(psIOS()&&!psStand())throw"ios";const perm=await Notification.requestPermission();if(perm!=="granted")throw"denied";
+ const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,rj)=>setTimeout(()=>rj("nosw"),8000))]);const k=(await(await fetch(apiU("action=pushpub"))).json()).k;if(!k)throw"server";const key=b64u8(k);
+ let sub=await reg.pushManager.getSubscription();if(sub){const cur=sub.options&&sub.options.applicationServerKey?new Uint8Array(sub.options.applicationServerKey):null;if(!cur||cur.length!==key.length||cur.some((v,i)=>v!==key[i])){await sub.unsubscribe();sub=null}}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+ const j=await apiP({action:"pushsub",role,sub:{endpoint:sub.endpoint},...(role==="c"?{s:qaS()}:{token:MT})});if(!j||!j.ok)throw(j&&j.error)||"server";
+ const c=await caches.open("push-cfg");let cfg={};try{cfg=await(await c.match("cfg")).json()}catch(e){}cfg={...cfg,api:API,id:j.id,urls:{...(cfg.urls||{}),[role]:psBase()},icon:new URL("icons/icon-192.png",location.href).href};
+ await c.put("cfg",new Response(JSON.stringify(cfg),{headers:{"Content-Type":"application/json"}}));store.set("push_"+role,1);return true}
+const PS_ERR={nosup:"هذا المتصفح لا يدعم الإشعارات.",denied:"الإشعارات مرفوضة في إعدادات المتصفح — فعّلها من إعدادات الموقع ثم حاول مجددًا.",session:"سجّل الدخول أولًا.",nosw:"أعد فتح الصفحة مرة واحدة ثم حاول مجددًا.",server:"الخادم يحتاج التحديث إلى الإصدار 19.",ios:""};
+async function psEnable(btn,role){role=role||psRole();if(psIOS()&&!psStand()){psIosSheet();return}const t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent="⏳"}
+ try{await psSub(role);document.querySelectorAll(".ps-card").forEach(x=>x.remove());try{toast?toast("🔔 "+LL("فُعّلت الإشعارات على هذا الهاتف","Notifications on for this phone")):0}catch(_){alert("🔔 فُعّلت الإشعارات")}}
+ catch(e){if(btn){btn.disabled=false;btn.textContent=t}alert(PS_ERR[e]||PS_ERR.server)}}
+function psIosSheet(){const h=`<div class="ps-ios"><h3>🔔 ${LL("الإشعارات على الآيفون","Notifications on iPhone")}</h3><p>${LL("الآيفون يرسل الإشعارات فقط للمنصة المثبّتة على الشاشة الرئيسية:","iPhone only sends notifications to the platform once it is on the Home Screen:")}</p><ol><li>${LL("اضغط زر المشاركة","Tap Share")} <b dir="ltr">(Share)</b> ⬆️</li><li><b dir="ltr">(Add to Home Screen)</b></li><li>${LL("افتح المنصة من أيقونتها، ثم فعّل الإشعارات من القائمة ☰","Open it from the icon, then turn notifications on from the ☰ menu")}</li></ol><button type="button" class="btn primary" data-a="psClose" style="width:100%">${LL("فهمت","Got it")}</button></div>`;
+ if(typeof sheet==="function")sheet(h);else alert(LL("ثبّت المنصة على الشاشة الرئيسية أولًا ثم فعّل الإشعارات.","Add to Home Screen first."))}
+const psCard=(role,txt)=>`<div class="ps-card"><span>🔔</span><div><b>${txt}</b><small>${LL("مثل واتساب — يصلك إشعار على هاتفك حتى لو كانت الصفحة مغلقة.","Like WhatsApp — even when this page is closed.")}</small></div><button type="button" class="btn primary sm" data-a="psOn" data-v="${role}">${LL("تفعيل","Turn on")}</button><button type="button" class="ps-x" data-a="psLater" data-v="${role}" aria-label="لاحقًا">×</button></div>`;
+const psLater=r=>{try{return +store.get("push_later_"+r,0)>Date.now()}catch(e){return false}};
+/* customer: offered right after their first comment; member: a card on their page */
+document.addEventListener("qa:posted",e=>{if(MT||!psOk()||psOn("c")||psLater("c"))return;const box=e.detail&&e.detail.box;if(box&&!box.querySelector(".ps-card"))box.querySelector(".qa-msg").insertAdjacentHTML("afterend",psCard("c",LL("أبلغك على هاتفك فور الرد على سؤالك؟","Get a phone notification when they reply?")))});
+if(MT&&typeof ptDraw==="function"){const _d=ptDraw;ptDraw=function(){const r=_d.apply(this,arguments);try{if(psOk()&&!psOn("m")&&!psLater("m")&&PT.m&&PT.m.acc){const tb=document.querySelector(".pt-tabs");if(tb&&!document.querySelector(".ps-card"))tb.insertAdjacentHTML("afterend",psCard("m","فعّل إشعارات الطلبات والأسئلة على هذا الهاتف"))}psMarks();psSeenM()}catch(e){}return r}}
+if(typeof jpMenu==="function"){const _m=jpMenu;jpMenu=function(){const r=_m.apply(this,arguments);try{const n=document.querySelector("#mn .mn-p");if(n&&psOk()&&!n.querySelector('[data-a="psOn"]')&&(MT||qaS())){const rl=n.querySelector('[data-a="rlSite"]');const h=`<button class="mn-i" data-a="psOn" data-v="${psRole()}"><span>🔔</span>${psOn()?LL("الإشعارات مفعّلة ✓","Notifications on ✓"):LL("فعّل الإشعارات","Turn on notifications")}</button>`;if(rl)rl.insertAdjacentHTML("beforebegin",h);else n.insertAdjacentHTML("beforeend",h)}}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a^="ps"]');if(!b)return;const a=b.dataset.a;
+ if(a==="psOn"){e.preventDefault();e.stopPropagation();psEnable(b,b.dataset.v)}else if(a==="psLater"){e.preventDefault();try{store.set("push_later_"+b.dataset.v,Date.now()+7*864e5)}catch(_){}b.closest(".ps-card").remove()}else if(a==="psClose"){e.preventDefault();const s=document.querySelector("#scrim");if(s)s.remove()}},true);
+/* keep the registration fresh (a phone can rotate its push address) */
+setTimeout(async()=>{try{if(!psOk()||Notification.permission!=="granted")return;for(const r of["c","m"])if(store.get("push_"+r,0)===1&&(r==="m"?MT:qaS()))await psSub(r)}catch(e){}},6000);
+/* opened from a notification: go straight to the product / the member's questions or orders */
+{let done=false;const pd=Q.get("pd"),tab=Q.get("tab");if(pd&&typeof draw==="function"){const _d=draw;draw=function(){const r=_d.apply(this,arguments);try{if(!done&&S.cat&&(S.cat.products||[]).some(p=>p.id===pd)){done=true;setTimeout(()=>pdOpen(pd),200)}}catch(e){}return r}}
+ if(tab&&MT&&typeof ptDraw==="function"){let t2=false;const _p=ptDraw;ptDraw=function(){if(!t2&&PT.m&&PT.m.acc){t2=true;PT.tab=tab}return _p.apply(this,arguments)}}}
+/* ✓✓ marks */
+const psMark=x=>!x?"":x.mine?(x.sm?`<span class="qa-rd on" title="${LL("قرأه المتجر","Seen by the store")}">✓✓ ${LL("قرأه المتجر","seen")}</span>`:`<span class="qa-rd" title="${LL("أُرسل","Sent")}">✓</span>`):"";
+{const _i=qaItem;qaItem=function(x){let h=_i.apply(this,arguments);try{const m=psMark(x);if(m)h=h.replace('<span class="qa-ago">',m+'<span class="qa-ago">')}catch(e){}return h}}
+function psMarks(){if(!MT||!PT.qa||!PT.qa.l)return;document.querySelectorAll(".qa-mi2[data-id]").forEach(c=>{const x=PT.qa.l.find(y=>y.id===c.dataset.id);if(!x||c.querySelector(".qa-rd"))return;const mr=(x.rep||[]).filter(r=>r.by==="m");if(!mr.length)return;const last=mr[mr.length-1];const rs=c.querySelectorAll(".qa-r.m");const el=rs[rs.length-1];
+ if(el)el.querySelector("b").insertAdjacentHTML("afterend",x.rs>=last.ts?` <span class="qa-rd on">✓✓ قرأ الزبون ردّك</span>`:` <span class="qa-rd">✓ وصل</span>`)})}
+let psSM=0;function psSeenM(){if(!MT||PT.tab!=="qa"||!PT.qa||!PT.qa.l||Date.now()-psSM<5000)return;const l=PT.qa.l.filter(x=>!x.sm).map(x=>({t:x.tg,id:x.id}));if(!l.length)return;psSM=Date.now();apiP({action:"qseen",role:"m",token:MT,items:l,b:qaBiz()}).then(()=>l.forEach(i=>{const x=PT.qa.l.find(y=>y.id===i.id);if(x)x.sm=1})).catch(()=>{})}
+function psSeenC(items){const s=qaS();if(!s)return;const l=items.filter(x=>x.mine&&(x.rep||[]).length&&(!x.rs||x.rs<x.rep[x.rep.length-1].ts)).map(x=>({t:x.tg||x._t,id:x.id}));if(!l.length)return;apiP({action:"qseen",role:"c",s,items:l}).catch(()=>{})}
+/* the customer's «My questions» counts as reading the replies */
+if(typeof qaMine==="function"){const _q=qaMine;qaMine=async function(){const l=await _q.apply(this,arguments);try{if(l&&document.querySelector("#scrim .qa-my"))psSeenC(l.map(x=>({...x,mine:true})))}catch(e){}return l}}
+/* live: while a thread is on screen, ask «anything new?» every 12 s (answered from memory) and merge only what changed */
+const PS_LIVE=12000;let psAct=Date.now();["click","keydown","scroll","touchstart"].forEach(ev=>addEventListener(ev,()=>{psAct=Date.now()},{passive:true}));
+const psV={};async function psTick(){if(document.hidden||Date.now()-psAct>15*60000)return;
+ for(const box of document.querySelectorAll(".qa-box[data-t]")){const t=box.dataset.t;try{const j=await(await fetch(apiU("action=qv&tg="+encodeURIComponent(t)))).json();const v=+j.v||0;if(psV[t]==null){psV[t]=v;continue}if(v<=psV[t])continue;psV[t]=v;await psMerge(box,t)}catch(e){}}
+ if(MT&&PT.m&&PT.m.acc){try{const j=await(await fetch(apiU("action=qv&m="+MT))).json();const v=+j.v||0;if(psV._m==null){psV._m=v}else if(v>psV._m){psV._m=v;await qaMLoad();const f=document.activeElement;const typing=f&&f.matches&&f.matches("textarea,input")&&f.value;if(typing){if(!document.querySelector(".ps-new"))document.body.insertAdjacentHTML("beforeend",`<button type="button" class="ps-new" data-a="psRe">💬 أسئلة جديدة — اضغط للعرض</button>`)}else{ptDraw()}const n=(PT.qa.l||[]).filter(x=>!(x.rep||[]).some(r=>r.by==="m")).length;psBadge(n)}}catch(e){}}}
+async function psMerge(box,t){const s=qaS();const j=await(await fetch(apiU("action=qlist&tg="+encodeURIComponent(t)+"&b="+qaBiz()+(s?"&s="+encodeURIComponent(s):"")))).json();if(!j||!j.ok)return;const L=box.querySelector(".qa-list");if(!L)return;const em=L.querySelector(".qa-empty");
+ const items=(j.l||[]).slice().reverse();for(const x of items){const el=L.querySelector(`.qa-i[data-id="${CSS.escape(x.id)}"]`);const h=qaItem(x);if(!el){if(em)em.remove();const pend=[...L.querySelectorAll(".qa-pend")].pop();if(pend)pend.insertAdjacentHTML("afterend",h);else L.insertAdjacentHTML("afterbegin",h);const n=L.querySelector(`.qa-i[data-id="${CSS.escape(x.id)}"]`);if(n&&!x.mine){n.classList.add("qa-fresh");n.querySelector(".qa-w").insertAdjacentHTML("beforeend",`<span class="qa-nb">${LL("جديد","New")}</span>`)}}
+  else if(!el.classList.contains("qa-pend")){const tmp=document.createElement("div");tmp.innerHTML=h;const nn=tmp.firstElementChild;if(nn&&nn.innerHTML!==el.innerHTML&&!el.contains(document.activeElement)){const fresh=(x.rep||[]).length>el.querySelectorAll(".qa-r").length;el.replaceWith(nn);if(fresh){nn.classList.add("qa-fresh")}}}}
+ psSeenC((j.l||[]).map(x=>({...x,tg:t})))}
+setInterval(psTick,PS_LIVE);document.addEventListener("visibilitychange",()=>{if(!document.hidden)psTick()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="psRe"]');if(b){b.remove();ptDraw()}});
+function psBadge(n){try{if("setAppBadge"in navigator){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
+{const st=document.createElement("style");st.textContent=`.ps-card{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);background:color-mix(in srgb,#2e7d32 7%,transparent)}.ps-card>span{font-size:22px}.ps-card>div{flex:1;display:grid;gap:2px}.ps-card small{opacity:.75;font-size:12px}.ps-x{border:0;background:transparent;color:inherit;font-size:20px;opacity:.5;cursor:pointer;padding:0 4px}
+.qa-rd{font-size:11px;opacity:.55;margin-inline-start:4px}.qa-rd.on{color:#1e88e5;opacity:1;font-weight:700}.qa-fresh{animation:qafr 2.4s ease}@keyframes qafr{0%,30%{background:color-mix(in srgb,#f0b429 22%,transparent)}100%{background:transparent}}.qa-nb{font-size:10.5px;font-weight:800;background:#f0b429;color:#3a2a00;border-radius:999px;padding:1px 8px}
+.ps-new{position:fixed;inset-inline:0;margin:auto;bottom:86px;width:max-content;z-index:450;border:0;border-radius:999px;padding:10px 18px;background:#1f4d45;color:#fff;font:inherit;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.ps-ios ol{line-height:2;padding-inline-start:20px}`;document.head.appendChild(st)}
 
 load();
 }
