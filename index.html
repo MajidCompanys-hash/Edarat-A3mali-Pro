@@ -680,11 +680,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.21.0";
+const APP_VER="3.22.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.21.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.22.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1079,7 +1079,7 @@ async function htmlToPDF(inner,name){name=String(name).replace(/[\\/:*?"<>|\s]+/
 async function pdfHead(title,sub,coId){const cs=coId?[S.db.companies.find(c=>c.id===coId)].filter(Boolean):coList();const c=cs.length===1?cs[0]:null;const lg=c?await logoURL(c):"";
  return`<div class="ph"><div>${lg?`<img class="logo" src="${lg}" alt="">`:""}<div class="co">${esc(c?c.name:"كل الشركات")}</div>${c&&c.cr?`<div class="sm">س.ت: ${esc(c.cr)}${c.tax?" · الرقم الضريبي: "+esc(c.tax):""}</div>`:""}</div><div class="ttl"><b>${esc(title)}</b><span class="sm">${esc(sub)}</span><div class="sm" style="margin-top:6px">تاريخ الإصدار: <span class="n">${today()}</span></div></div></div>`}
 function fitPrev(){const dp=$(".docprev");if(dp&&dp.firstElementChild)dp.firstElementChild.style.zoom=Math.min(1,(dp.clientWidth-2)/794)}
-function waOpen(phone,msg){let d=String(phone||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length===8)d="968"+d;const a=document.createElement("a");a.href=`https://wa.me/${d}?text=${encodeURIComponent(msg)}`;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+function waOpen(phone,msg){let d=String(phone||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length===8)d="968"+d;const a=document.createElement("a");a.href=`https://wa.me/${d}?text=${encodeURIComponent(msg)}`;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
 function attStrip(files,ctx){files=files||[];if(!files.length)return"";return`<div class="fld"><label>المرفقات</label><div class="atts">${files.map(m=>`<button type="button" class="btn sm" data-act="viewMeta" data-id="${m.id}" data-ctx="${ctx}">${m.mime==="application/pdf"?I.pdf:I.img} ${esc((m.name||"مرفق").slice(0,22))}</button>`).join("")}</div></div>`}
 function findMeta(id){for(const c of[S.db.tx,S.db.payables])for(const r of c)for(const m of r.files||[])if(m.id===id)return m;return null}
 async function viewMeta(m,back){const b=await getBlob(m.id);if(!b)return toast("المرفق غير موجود على هذا الجهاز. اسحب الشاشة للأسفل للمزامنة.");S.blobs[m.id]=b;const u=URL.createObjectURL(b);S.viewBack=back;
@@ -1835,6 +1835,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.22.0","كل الخانات تقرأ ما يكتبه الزبون: الأرقام العربية (٠١٢٣) والفارسية (۰۱۲۳) تتحول تلقائيًا أثناء الكتابة واللصق في الهاتف والسعر والكمية والرموز والبحث — في البرنامج والمتجر ولوحة العضو، وأرقام الهاتف القديمة المكتوبة بالعربية تعمل في روابط واتساب والاتصال. خانات الأرقام صارت تفتح لوحة الأرقام ولا تمسح ما تكتبه، والرموز والإيموجي مقبولة، مع إزالة الرموز الخفية التي تقلب اتجاه النص (حيلة تزوير معروفة) كما توصي معايير المتصفحات ومتاجر التطبيقات. جدول مثل Excel للزبائن وطلبات الكتالوج وطلبات المنصة والأعضاء: أرقام صفوف، رأس ثابت، ترتيب بالضغط على أي عمود، فلترة سريعة، مجموع للأرقام، نسخ يُلصق مباشرة في Excel أو Google Sheets، وتنزيل CSV — مع زر للرجوع إلى عرض القائمة، والصف يفتح بطاقة الزبون أو الطلب. وللعضو: جدول طلباته المباشرة بزبائنها وأرقامهم. التعليقات والتقييمات في المتجر داخل صندوق يُمرَّر للأعلى والأسفل، وأي ملاحظة أو تعليق أو شكوى طويلة تظهر في مربع قابل للتمرير بدل أن تأخذ الصفحة."],
  ["3.21.0","شعارات جديدة بتصميم ثلاثي الأبعاد: أيقونة «إدارة أعمالي» (حقيبة ذهبية بمؤشر نمو)، وشعار المنصة العائلية (بيت وحقيبة بقلب)، والمتجر، ولوحة العضو — بلمعة وظلال وعمق، وبجودة عالية على الآيفون والأندرويد والكمبيوتر. كل عضو بلا شعار يحصل تلقائيًا على شعار خاص يميّزه: لون من مجموعة ألوان فاخرة ثابت له، ورمز يناسب ما يبيعه (عطور، بخور، حلويات، هدايا، عبايات، قهوة، تمور، عسل، إكسسوارات، أكل، ورد، عناية)، وأول حرف من اسم متجره على عملة ذهبية — ويظهر نفس الشعار في المتجر وفي برنامجك. الشعارات المرفوعة تُحفظ بدقة أعلى. زر «تحديث» أنيق ومخفي: أسفل الشريط الجانبي و«المزيد» في البرنامج، وآخر قائمة ☰ في المنصة والمتاجر، وأيقونة صغيرة في لوحة العضو — يحفظ ويجلب آخر نسخة ويعيد التحميل."],
  ["3.20.0","جاهز لآلاف الصور والزوار: «⚡ النشر السريع» ينشر الكتالوج والصور كملفات على موقع المتجر نفسه (GitHub) — كل صورة ملف مستقل يُرفع مرة واحدة، والكتالوج مقسّم ملفًا لكل متجر، فيفتحه الزوار مباشرة دون الضغط على خادم Google، ويبقى الخادم للطلبات والتعليقات والإعجابات (تصل للصفحة كتحديث صغير). المتجر يعرض أول 60 منتجًا ثم المزيد مع التمرير، والصور تُحمَّل عند الاقتراب منها. «📈 السعة والتوسّع» في فحص البيانات: حجم الكتالوج، مساحة الخادم و Drive، إيميلات اليوم، مع تنبيه عند 90%. Google Workspace مجهّز (إيميلات 1500 يوميًا) ويُفعَّل عند الحاجة بخطوات واضحة. (يحتاج خادم Google الإصدار 17)"],
  ["3.19.0","مركز إدارة المنصة العائلية: صفحة واحدة كاملة (مصمّمة للهاتف أولًا) — ما يحتاج انتباهك الآن (طلبات جديدة، انضمام، موافقات، أسئلة، طلبات خدمات، شكاوى)، إرسال رابط التسوّق و«اصنع متجرك» ورسالة التعريف بضغطة، أرقام الشهر، أحدث الطلبات، الزبائن الجدد مع زر ترحيب، قائمة الأعضاء، وكل أقسام المنصة مرتبة — وتفتح المنصة عليها مباشرة، وأي منصة مستقبلية تأخذ نفس الصفحة. الصور مثل إنستغرام: اختيار عدة صور مرة واحدة، قص (مربع، عمودي 4:5، الأصل) مع التحريك والتقريب، فلاتر وإضاءة وتباين، وترتيب بالسحب والأولى غلاف — في البرنامج وفي لوحة العضو؛ وفي المتجر عدّاد الصور والنقر المزدوج ❤️ للإعجاب. الرفوف تلقائيًا: يختار العضو القسم ونوع المنتج عند الإضافة، ويضعه البرنامج في رف ذلك القسم (وينشئ رفًا جديدًا عند الحاجة)، وتعدّل أنت أي قسم أو موقع من «توزيع المنتجات على الرفوف». مع تحصين 3.18.1 الأمني (يحتاج خادم Google الإصدار 16)."],
@@ -1902,7 +1903,7 @@ const EN_NAMES={"أرز بسمتي — كيس 10 كجم": "Basmati rice — 10 k
 const CAT_EN={"مواد أساسية":"Staples","معلبات":"Canned food","مشروبات":"Drinks","حلويات وسناكس":"Sweets & snacks","ألبان":"Dairy","منظفات وورقيات":"Cleaning & paper","بذور":"Seeds","أسمدة":"Fertilizers","تربة":"Soil","ري":"Irrigation","أدوات":"Tools","أصص وأحواض":"Pots","شتلات":"Seedlings","باقات":"Bundles","مواد غذائية":"Groceries","تمور":"Dates","خدمات":"Services"};
 const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",areas:[],...(S.db.settings.web||{})});
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
-const normPh=p=>String(p||"").replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
+const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
  * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 17 (Server v17)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
@@ -4097,6 +4098,79 @@ pickImport=xlPick;
 document.head.insertAdjacentHTML("beforeend",`<style>.xlbox{flex-shrink:0;padding:14px;margin:0;border:1.5px solid var(--acc,#1f5c50)}.xlsec{flex-shrink:0;border:1px solid var(--line,#e3e7e5);border-radius:12px;padding:8px 10px;max-height:34vh;overflow:auto}.xlsec summary{cursor:pointer;font-weight:600;font-size:13.5px}.xlr{font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--line,#e3e7e5);line-height:1.5}.xlr:last-child{border:0}</style>`);
 Object.assign(ACT2,{xlExp:()=>{const c=$("#xl_img");const img=c?c.checked:true;S.local.xlNoImg=!img;saveLocal();closeModal();xlExport({img})},xlPick:()=>{closeModal();xlPick()},impTpl:()=>{closeModal();xlExport({tpl:true})},impExp:()=>{closeModal();xlExport({})},xlGo:()=>xlGo(),xlHist:()=>xlHist(),xlUndo:ds=>xlUndo(ds.id)});
 
+/* ===== input that reads whatever people type: Arabic-Indic (٠١٢) and Persian (۰۱۲) digits, Arabic decimal comma (٫),
+   pasted phone numbers with spaces/dashes/brackets — and none of the invisible direction-override characters that can
+   disguise text (a known spoofing trick; removed as app stores and browsers recommend). ===== */
+const inDig=s=>String(s==null?"":s).replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15));
+const inNum=s=>inDig(s).replace(/[٫،,]/g,".").replace(/[٬\s ]/g,"").replace(/[^\d.\-]/g,"");
+const inTxt=s=>String(s==null?"":s).replace(/[‪-‮⁦-⁩‎‏؜﻿\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").normalize("NFC");
+const INP_NUMRE=/phone|tel|mobile|whats|wa$|هاتف|جوال|واتس|رقم|price|سعر|qty|كمية|amount|مبلغ|code|رمز|otp|pin|cost|تكلفة|fee|رسوم|stock|مخزون|min|max|rate|نسبة|percent|zip|postal|cr$|tax|card|iban|no$|num/i;
+const inpNumeric=el=>{const t=(el.type||"").toLowerCase(),im=(el.getAttribute("inputmode")||"").toLowerCase();if(t==="tel"||t==="number"||im==="numeric"||im==="decimal"||im==="tel"||el.dataset.num!=null)return true;if(el.dataset.text!=null)return false;
+ const lbl=(el.id||"")+" "+(el.name||"")+" "+(el.getAttribute("autocomplete")||"")+" "+(el.placeholder||"");return INP_NUMRE.test(lbl)};
+/* every keystroke and paste: clean, keep the caret where it was */
+document.addEventListener("input",e=>{const el=e.target;if(!el||!(el.tagName==="INPUT"||el.tagName==="TEXTAREA"))return;if(e.isComposing)return;const t=(el.type||"").toLowerCase();if(["checkbox","radio","file","range","color","date","time","datetime-local","month","week","hidden"].includes(t))return;if(t==="password"){const z=inDig(el.value);if(z!==el.value)el.value=z;return}
+ const v=el.value;let n=inTxt(v);if(el.tagName==="INPUT"&&inpNumeric(el)){n=inDig(n);const im=(el.getAttribute("inputmode")||"").toLowerCase();if(im==="decimal"||el.dataset.dec!=null)n=n.replace(/[٫]/g,".").replace(/٬/g,"")}
+ else if(t==="email"||t==="url"||/mail|بريد/i.test(el.id+" "+el.name))n=inDig(n).replace(/\s/g,"");else if(t==="search"||/search|بحث|ابحث/i.test(el.id+" "+(el.placeholder||"")))n=inDig(n);
+ if(n!==v){let p=null;try{p=el.selectionStart}catch(_){}const d=v.length-n.length;el.value=n;try{if(p!=null)el.setSelectionRange(Math.max(0,p-d),Math.max(0,p-d))}catch(_){}}},true);
+/* number boxes become text boxes with a number keyboard — a browser number box silently empties itself when it sees ٣ */
+const inpFix=root=>{(root||document).querySelectorAll('input[type="number"]').forEach(el=>{const im=+el.step===1||el.step==="1"||/qty|كمية|stock|pin|code|otp/i.test(el.id+el.name)?"numeric":"decimal";el.type="text";if(!el.getAttribute("inputmode"))el.setAttribute("inputmode",im);el.dataset.num="";if(!el.getAttribute("dir"))el.setAttribute("dir","ltr");el.autocomplete=el.autocomplete||"off"});
+ (root||document).querySelectorAll('input[type="tel"]').forEach(el=>{if(!el.getAttribute("autocomplete"))el.setAttribute("autocomplete","tel");if(!el.getAttribute("dir"))el.setAttribute("dir","ltr")})};
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.tagName==="INPUT"||n.querySelector))inpFix(n.tagName==="INPUT"?n.parentNode:n)}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",()=>inpFix());
+/* values read with .value are already clean; anything else read as a number goes through inNum */
+{const st=document.createElement("style");st.textContent=`input[data-num]{font-variant-numeric:tabular-nums}input[dir=ltr]::placeholder{direction:rtl;text-align:right}html[dir=ltr] input[dir=ltr]::placeholder{direction:ltr;text-align:left}`;document.head.appendChild(st)}
+
+/* ===== a spreadsheet-style table for lists of people and orders: numbered rows, a header that stays in place, sorting by
+   any column, a quick filter, totals, copy (pastes straight into Excel / Google Sheets) and CSV export. Plus scroll boxes
+   for long comments and notes so they never take over the page. ===== */
+const XL={},XLS={};
+const xlE=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* o: {id, cols:[{k,t,num,fmt,sum,w}], rows:[{…, _id, _attr}], title, empty} */
+function xlGrid(o){XL[o.id]=o;const s=XLS[o.id]||{};const cols=o.cols;let rows=o.rows.slice();
+ if(s.k){const c=cols.find(x=>x.k===s.k);const val=r=>{const v=c&&c.v?c.v(r):r[s.k];return v==null?"":v};rows.sort((a,b)=>{const x=val(a),y=val(b);const r=(c&&c.num)?(+x||0)-(+y||0):String(x).localeCompare(String(y),"ar");return s.d?-r:r})}
+ const q=(s.q||"").trim().toLowerCase();const cell=(c,r)=>{const v=c.v?c.v(r):r[c.k];return c.fmt?c.fmt(v,r):xlE(v)};const txt=(c,r)=>{const v=c.v?c.v(r):r[c.k];return v==null?"":String(c.csv?c.csv(v,r):v)};
+ if(q)rows=rows.filter(r=>cols.some(c=>txt(c,r).toLowerCase().includes(q)));o._shown=rows;
+ const sums=cols.map(c=>c.sum?rows.reduce((t,r)=>t+(+(c.v?c.v(r):r[c.k])||0),0):null);
+ return`<div class="xl" data-xl="${xlE(o.id)}"><div class="xl-bar"><input class="xl-q" type="search" placeholder="فلترة سريعة…" value="${xlE(s.q||"")}" data-xlq="${xlE(o.id)}" aria-label="فلترة الجدول"><span class="xl-n num">${rows.length}${rows.length!==o.rows.length?" / "+o.rows.length:""} صف</span><span class="xl-sp"></span>
+  <button type="button" class="xl-b" data-xlcopy="${xlE(o.id)}" title="نسخ الجدول — الصقه في Excel أو Google Sheets">⧉ نسخ</button><button type="button" class="xl-b" data-xlcsv="${xlE(o.id)}" title="تنزيل ملف CSV يفتح في Excel">⬇ CSV</button>${o.extra||""}</div>
+ <div class="xl-w"><table class="xl-t"><thead><tr><th class="xl-rn">#</th>${cols.map(c=>`<th data-xls="${xlE(o.id)}|${xlE(c.k)}" class="${c.num?"xl-num ":""}${s.k===c.k?"on":""}"${c.w?` style="min-width:${c.w}px"`:""}><span>${xlE(c.t)}</span><i>${s.k===c.k?(s.d?"▼":"▲"):"↕"}</i></th>`).join("")}</tr></thead>
+ <tbody>${rows.length?rows.map((r,i)=>`<tr${r._attr?" "+r._attr:""} tabindex="0"><td class="xl-rn num">${i+1}</td>${cols.map(c=>`<td class="${c.num?"xl-num num":""}${c.wrap?" xl-wr":""}" title="${xlE(txt(c,r))}">${cell(c,r)}</td>`).join("")}</tr>`).join(""):`<tr><td class="xl-empty" colspan="${cols.length+1}">${xlE(o.empty||"لا توجد بيانات")}</td></tr>`}</tbody>
+ ${sums.some(x=>x!=null)&&rows.length>1?`<tfoot><tr><td class="xl-rn">∑</td>${cols.map((c,i)=>`<td class="${c.num?"xl-num num":""}">${sums[i]!=null?(c.fmt?c.fmt(sums[i],{}):sums[i]):""}</td>`).join("")}</tr></tfoot>`:""}</table></div></div>`}
+const xlRe=id=>{const el=document.querySelector(`[data-xl="${CSS.escape(id)}"]`);if(!el||!XL[id])return;const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(".xl-q")?document.activeElement.selectionStart:null;const sc=el.querySelector(".xl-w");const st=sc?[sc.scrollTop,sc.scrollLeft]:null;
+ el.outerHTML=xlGrid(XL[id]);const n=document.querySelector(`[data-xl="${CSS.escape(id)}"]`);if(st){const w=n.querySelector(".xl-w");w.scrollTop=st[0];w.scrollLeft=st[1]}if(f!=null){const i=n.querySelector(".xl-q");i.focus();try{i.setSelectionRange(f,f)}catch(e){}}};
+const xlRows=id=>{const o=XL[id];if(!o)return[];const cols=o.cols;const txt=(c,r)=>{const v=c.v?c.v(r):r[c.k];return v==null?"":String(c.csv?c.csv(v,r):v)};return[cols.map(c=>c.t),...(o._shown||o.rows).map(r=>cols.map(c=>txt(c,r)))]};
+document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;const h=t.closest("[data-xls]");if(h){e.preventDefault();e.stopPropagation();const[id,k]=h.dataset.xls.split("|");const s=XLS[id]=XLS[id]||{};if(s.k===k){if(s.d){s.k=null;s.d=false}else s.d=true}else{s.k=k;s.d=false}xlRe(id);return}
+ const cp=t.closest("[data-xlcopy]");if(cp){e.preventDefault();const tsv=xlRows(cp.dataset.xlcopy).map(r=>r.map(v=>v.replace(/[\t\n\r]+/g," ")).join("\t")).join("\n");(navigator.clipboard?navigator.clipboard.writeText(tsv):Promise.reject()).then(()=>{cp.textContent="✓ نُسخ";setTimeout(()=>cp.textContent="⧉ نسخ",1600)}).catch(()=>{const a=document.createElement("textarea");a.value=tsv;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove();cp.textContent="✓ نُسخ"});return}
+ const cv=t.closest("[data-xlcsv]");if(cv){e.preventDefault();const id=cv.dataset.xlcsv;const csv="﻿"+xlRows(id).map(r=>r.map(v=>/[",\n\r;]/.test(v)||/^[=+\-@]/.test(v)?`"${(/^[=+\-@]/.test(v)?"'":"")+v.replace(/"/g,'""')}"`:v).join(",")).join("\r\n");
+  const b=new Blob([csv],{type:"text/csv;charset=utf-8"});const n=((XL[id]||{}).title||id)+"-"+new Date().toISOString().slice(0,10)+".csv";if(typeof shareOrDownload==="function"){try{shareOrDownload(b,n);return}catch(_){}}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return}
+ const go=t.closest("tr[data-xlgo]");if(go){const el=document.querySelector(go.dataset.xlgo);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("xl-flash");setTimeout(()=>el.classList.remove("xl-flash"),1600)}}},true);
+document.addEventListener("input",e=>{const q=e.target&&e.target.dataset&&e.target.dataset.xlq;if(q==null)return;(XLS[q]=XLS[q]||{}).q=e.target.value;clearTimeout(xlRe._t);xlRe._t=setTimeout(()=>xlRe(q),120)});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches(".xl-t tbody tr")){e.preventDefault();e.target.click()}});
+/* long user text (comments, notes, complaints) — a calm box that scrolls inside itself */
+const SBX_MAX=260;
+function sbx(root){(root||document).querySelectorAll(".sbx-auto :is(p,.s,.note,.muted,dd,.qa-t,.qa-msg,.rv-c,.cx-t,div.t,blockquote):not(.sbx):not(:has(*:not(br,b,i,a,span,small,em,strong)))").forEach(el=>{if((el.textContent||"").length>SBX_MAX)el.classList.add("sbx")})}
+{const st=document.createElement("style");st.textContent=`
+.xl{border:1px solid var(--line,#e3e3e3);border-radius:14px;background:var(--card,var(--panel,#fff));overflow:hidden;margin:0 0 14px}
+.xl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line,#e3e3e3);background:color-mix(in srgb,var(--ink,#111) 3%,transparent)}
+.xl-q{flex:0 1 220px;min-width:120px;border:1px solid var(--line,#ddd);border-radius:10px;padding:7px 10px;font:inherit;font-size:13.5px;background:var(--card,#fff);color:inherit}
+.xl-n{font-size:12.5px;color:var(--muted,#777)}.xl-sp{flex:1}.xl-b{border:1px solid var(--line,#ddd);background:transparent;color:inherit;border-radius:9px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}.xl-b:hover{background:color-mix(in srgb,var(--ink,#111) 6%,transparent)}
+.xl-w{overflow:auto;max-height:min(68vh,640px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.xl-t{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13.5px}
+.xl-t th,.xl-t td{padding:8px 12px;border-bottom:1px solid var(--line,#ececec);border-inline-start:1px solid color-mix(in srgb,var(--line,#ececec) 70%,transparent);white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;text-align:start;vertical-align:middle}
+.xl-t th{position:sticky;top:0;z-index:2;background:var(--card,var(--panel,#fff));font-weight:700;font-size:12.5px;color:var(--muted,#666);cursor:pointer;user-select:none;box-shadow:0 1px 0 var(--line,#ddd)}
+.xl-t th span{color:var(--ink,inherit)}.xl-t th i{font-style:normal;opacity:.35;margin-inline-start:6px;font-size:10.5px}.xl-t th.on i{opacity:1;color:var(--brand,#1f4b43)}
+.xl-t .xl-rn{position:sticky;inset-inline-start:0;z-index:1;background:var(--card,var(--panel,#fff));color:var(--muted,#888);font-size:11.5px;text-align:center;min-width:34px;width:34px;padding:8px 6px}.xl-t thead .xl-rn{z-index:3}
+.xl-t tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ink,#111) 2.5%,transparent)}.xl-t tbody tr:nth-child(even) td.xl-rn{background:color-mix(in srgb,var(--ink,#111) 2.5%,var(--card,#fff))}
+.xl-t tbody tr[data-act],.xl-t tbody tr[data-a],.xl-t tbody tr[data-xlgo]{cursor:pointer}.xl-t tbody tr:hover td{background:color-mix(in srgb,var(--brand,#1f4b43) 7%,transparent)}.xl-t tbody tr:focus-visible{outline:2px solid var(--brand,#1f4b43);outline-offset:-2px}
+.xl-num{text-align:end!important;font-variant-numeric:tabular-nums}.xl-t td.xl-wr{white-space:normal;min-width:200px}
+.xl-t tfoot td{position:sticky;bottom:0;background:var(--card,#fff);font-weight:700;border-top:2px solid var(--line,#ddd)}.xl-empty{text-align:center!important;color:var(--muted,#888);padding:22px!important}
+.xl-tg{display:inline-flex;border:1px solid var(--line,#ddd);border-radius:10px;overflow:hidden;margin:0 0 10px}.xl-tg button{border:0;background:transparent;color:var(--muted,#777);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.xl-tg button.on{background:var(--brand,#1f4b43);color:var(--brand-ink,#fff)}
+.xl-flash{animation:xlf 1.6s ease}@keyframes xlf{0%,40%{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand,#1f4b43) 45%,transparent)}100%{box-shadow:none}}
+.sbx{max-height:9.5em;overflow:auto;overscroll-behavior:contain;padding-inline-end:6px;scrollbar-width:thin;mask-image:linear-gradient(#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
+.sbx:hover,.sbx:focus-within{mask-image:none;-webkit-mask-image:none}
+.sbx-list{max-height:min(60vh,520px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-inline-end:4px}
+@media print{.xl-w{max-height:none;overflow:visible}.xl-bar{display:none}.sbx,.sbx-list{max-height:none;overflow:visible;mask-image:none;-webkit-mask-image:none}}`;document.head.appendChild(st)}
+
 /* ===== shared UX guard (app + store site): only the front layer works, the page never zooms, inputs never trigger auto-zoom ===== */
 (()=>{if(window.__uxg)return;window.__uxg=1;const D=document,H=D.documentElement;
  /* 1) front layer only: any full-screen overlay (sheet, menu, lock screen…) makes everything behind it inert and freezes its scroll */
@@ -4189,7 +4263,7 @@ header.top{-webkit-backface-visibility:hidden;backface-visibility:hidden;transfo
   const m=msg||("أكمل هذه الخانة"+(lab(el)?": "+lab(el):""));w.insertAdjacentHTML("beforeend",`<div class="fx-msg" role="alert">${String(m).replace(/[<>&]/g,"")}</div>`);
   setTimeout(()=>{el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});setTimeout(()=>{try{el.focus({preventScroll:true})}catch(_){}},380)},p?340:20);
   const clr=()=>{w.classList.remove("fx-miss");el.removeAttribute("aria-invalid");const x=w.querySelector(".fx-msg");if(x)x.remove();el.removeEventListener("input",clr);el.removeEventListener("change",clr)};el.addEventListener("input",clr);el.addEventListener("change",clr)};
- const empty=el=>{if(el.disabled||el.type==="hidden"||el.type==="radio"||el.type==="checkbox")return false;if(!el.offsetParent&&!el.closest(".wz-p,details"))return false;const v=String(el.value||"").trim();if(el.required&&!v)return true;const mn=+el.dataset.mind||0;return !!(mn&&v.replace(/\D/g,"").length<mn)};
+ const empty=el=>{if(el.disabled||el.type==="hidden"||el.type==="radio"||el.type==="checkbox")return false;if(!el.offsetParent&&!el.closest(".wz-p,details"))return false;const v=String(el.value||"").trim();if(el.required&&!v)return true;const mn=+el.dataset.mind||0;return !!(mn&&v.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").length<mn)};
  window.firstMissing=root=>[...(root||D).querySelectorAll("input,select,textarea")].find(empty);
  const guard=(root,e)=>{const el=firstMissing(root);if(!el)return false;e.preventDefault();e.stopImmediatePropagation();fixField(el,+el.dataset.mind&&String(el.value||"").trim()?"اكتب رقمًا صحيحًا":"");return true};
  D.addEventListener("submit",e=>{const f=e.target;if(f&&f.tagName==="FORM")guard(f,e)},true);
@@ -6306,7 +6380,7 @@ Object.assign(ACT2,{rcAdd:()=>rcAdd(),rcDup:ds=>rcDup(ds.id),rcTab:ds=>{RC.tab=d
 ACT2.rcSnapNow=async()=>{await autoSnap(true);toast("تم أخذ نسخة احتياطية كاملة الآن ✓ — تجدها في «إدارة البيانات والنسخ»",4000)};
 /* join page: clean the join requests + reset the join page texts */
 function preqClean(){const L=S.db.preqs||[];const done=L.filter(r=>["approved","rejected","auto"].includes(r.status));const old=L.filter(r=>{const d=new Date(r.ts||r.date||r.created||0).getTime();return d&&Date.now()-d>30*864e5});
- const seen=new Map(),dup=[];L.forEach(r=>{const k=String(r.phone||"").replace(/\D/g,"").slice(-8)+"|"+(r.type||"");if(k.length<4)return;if(seen.has(k))dup.push(r);else seen.set(k,r)});
+ const seen=new Map(),dup=[];L.forEach(r=>{const k=String(r.phone||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").slice(-8)+"|"+(r.type||"");if(k.length<4)return;if(seen.has(k))dup.push(r);else seen.set(k,r)});
  modal(`<h2>🧹 تنظيف طلبات الانضمام</h2><p class="muted" style="margin:0">اختر ما تريد حذفه. يُنقل المحذوف إلى «سلة المحذوفات» مع نسخة احتياطية تلقائية قبلها.</p>
  <div class="list">${[["done","الطلبات المعالَجة (مقبولة أو مرفوضة)",done.length],["old","الأقدم من 30 يومًا",old.length],["dup","المكررة بنفس رقم الهاتف",dup.length],["all","كل طلبات الانضمام",L.length]].map(([k,l,n])=>`<div class="item"><span class="main"><span class="t">${l}</span><div class="s">${n} طلب</div></span><button class="btn sm${k==="all"?" danger":""}" data-act="preqCl" data-v="${k}"${n?"":" disabled"}>حذف</button></div>`).join("")}</div>
  <div class="row-end"><button class="btn" data-act="preqEdit">✏️ تعديل أو حذف طلب معيّن</button><span class="sp"></span><button class="btn ghost" data-act="close">إغلاق</button></div>`);S._pqc={done,old,dup,all:L}}
@@ -6481,10 +6555,10 @@ Object.assign(ACT2,{
  rvNo:async ds=>{const j=await wPost({action:"rvmod",key:wcfg().key,id:ds.id,ok:false});if(j&&j.ok)ACT2.rvLoad()},
  rvEdit:ds=>{const r=(S.rvData.pend||[]).find(x=>x.id===ds.id);openForm({title:"تعديل نص التقييم قبل النشر",fields:[{k:"t",label:"النص",type:"textarea",val:r.text||""}],onSave:async v=>{const j=await wPost({action:"rvmod",key:wcfg().key,id:r.id,ok:true,text:v.t});closeModal();if(j&&j.ok){toast("نُشر ✓");ACT2.rvLoad()}}})},
  acReqLoad:async()=>{const q=await wGet({action:"acreqs",key:wcfg().key});if(q&&q.ok){S.acReqs=q.l||[];render()}else toast("تعذر الجلب — حدّث الخادم إلى الإصدار 11")},
- acSend:async ds=>{const j=await wPost({action:"accode",key:wcfg().key,phone:ds.v});if(!j||!j.ok)return toast("تعذر إنشاء الرمز");const ph=String(ds.v).replace(/\D/g,"");const n=ph.length===8?"968"+ph:ph;
+ acSend:async ds=>{const j=await wPost({action:"accode",key:wcfg().key,phone:ds.v});if(!j||!j.ok)return toast("تعذر إنشاء الرمز");const ph=String(ds.v).replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"");const n=ph.length===8?"968"+ph:ph;
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(`رمز استعادة حسابك في ${fsCfg().name}: ${j.code}\nصالح لمدة 30 دقيقة. لا تشاركه مع أحد.`)}`,"_blank","noopener");S.acReqs=(S.acReqs||[]).filter(x=>x.ph!==ds.v);render()},
  drvNew:ds=>{const d=L_("drivers").find(x=>x.id===ds.id)||{};openForm({title:d.id?"تعديل المندوب":"مندوب جديد",fields:[{k:"name",label:"الاسم",val:d.name||""},{k:"phone",label:"الهاتف",val:d.phone||""}],onSave:async v=>{if(!v.name)return toast("اكتب الاسم");const tok=d.token||Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("");upsert("drivers",{active:true,...d,id:d.id||uid(),name:v.name,phone:v.phone,token:tok});closeModal();await save();drvSync();render();toast("تم الحفظ ✓ — أرسل له رابطه")}})},
- drvShare:ds=>{const d=L_("drivers").find(x=>x.id===ds.id);const ph=String(d.phone||"").replace(/\D/g,"");window.open(`https://wa.me/${ph.length===8?"968"+ph:ph}?text=${encodeURIComponent("رابط صفحة المندوب في "+fsCfg().name+":\n"+drvLink(d)+"\nاحفظه — يظهر فيه ما يُسند إليك من طلبات.")}`,"_blank","noopener")},
+ drvShare:ds=>{const d=L_("drivers").find(x=>x.id===ds.id);const ph=String(d.phone||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"");window.open(`https://wa.me/${ph.length===8?"968"+ph:ph}?text=${encodeURIComponent("رابط صفحة المندوب في "+fsCfg().name+":\n"+drvLink(d)+"\nاحفظه — يظهر فيه ما يُسند إليك من طلبات.")}`,"_blank","noopener")},
  drvCopy:ds=>{const d=L_("drivers").find(x=>x.id===ds.id);try{navigator.clipboard.writeText(drvLink(d))}catch(e){}toast("نُسخ رابط المندوب ✓")},
  drvTg:async ds=>{const d=L_("drivers").find(x=>x.id===ds.id);upsert("drivers",{...d,active:d.active===false});await save();drvSync();render()},
  drvDel:ds=>ask("حذف المندوب؟ يتوقف رابطه فورًا.",async()=>{try{closeModal()}catch(e){}const d=L_("drivers").find(x=>x.id===ds.id);upsert("drivers",{...d,active:false});await save();await drvSync();remove("drivers",ds.id);await save();render()},"حذف"),
@@ -6539,7 +6613,7 @@ const pvOn=()=>S.db.settings.preview!==false;
 .pv-file{display:flex;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
 .pv-diff{display:grid;gap:8px;margin:8px 0}.pv-diff .g{border:1px solid var(--line);border-radius:12px;padding:10px}.pv-diff b.n{font-size:20px}
 .pv-diff ul{margin:6px 0 0;padding-inline-start:18px;font-size:13px;color:var(--muted)}`;document.head.appendChild(st)}
-const pvPhone=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length===8)d="968"+d;return d};
+const pvPhone=p=>{let d=String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length===8)d="968"+d;return d};
 const pvKeep=()=>`<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:8px"><input type="checkbox" id="pvOff"> لا تعرض المعاينة بعد الآن (يمكن إعادتها من «الإعدادات»)</label>`;
 const pvOffSave=()=>{const c=$("#pvOff");if(c&&c.checked){S.db.settings={...S.db.settings,preview:false,u:now()};save();toast("أُوقفت المعاينة — يمكنك إعادتها من الإعدادات",3500)}};
 /* 1) WhatsApp messages */
@@ -7098,7 +7172,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.rf-m{border:1px solid var(
 const HUBS=[{id:"pf",view:"s-phub",name:()=>(pfCfg().name)||"المنصة العائلية",icon:"🏡"}];
 const hubOrders=()=>(S.db.orders||[]).filter(o=>o.pf&&!["cancelled"].includes(o.status));
 const hubNew=()=>hubOrders().filter(o=>["new","pending",""].includes(o.status||"")&&!o.saleId);
-const hubCustomers=()=>{const since=Date.now()-14*864e5;const seen={};const out=[];hubOrders().slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(o=>{const k=String(o.phone||"").replace(/\D/g,"").slice(-8);if(!k)return;if(!seen[k]){seen[k]=1;if((o.ts||0)>=since)out.push(o)}});return out.reverse().slice(0,8)};
+const hubCustomers=()=>{const since=Date.now()-14*864e5;const seen={};const out=[];hubOrders().slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(o=>{const k=String(o.phone||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").slice(-8);if(!k)return;if(!seen[k]){seen[k]=1;if((o.ts||0)>=since)out.push(o)}});return out.reverse().slice(0,8)};
 const hubLink=()=>{try{return pfLink()||""}catch(e){return""}};
 const hubJoin=()=>{try{return(lnkAll().find(x=>/انضم|اصنع/.test(x[2]))||[])[3]||""}catch(e){return""}};
 function hubNeeds(){const n=k=>{try{return ptNum(k)}catch(e){return 0}};const qa=((S.qaData&&S.qaData.l)||[]).filter(x=>x.st!=="hid"&&!(x.rep||[]).length).length;
@@ -7227,6 +7301,35 @@ const rlBtn=()=>`<button type="button" class="rl-b" data-act="rlGo" title="يح�
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{const rail=document.querySelector(".rail");if(rail&&!rail.querySelector(".rl-b"))rail.insertAdjacentHTML("beforeend",rlBtn())}catch(e){}return r}}
 {const _m=VIEWS.more;VIEWS.more=function(){return _m.apply(this,arguments)+`<div style="text-align:center;margin:18px 0 6px">${rlBtn()}</div>`}}
 {const st=document.createElement("style");st.textContent=`.rl-b{display:inline-flex;align-items:center;gap:7px;margin:10px auto 6px;padding:6px 12px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;opacity:.75;transition:opacity .2s,color .2s}.rl-b:hover,.rl-b:focus-visible{opacity:1;color:var(--ink)}.rl-b small{font-size:11px;opacity:.7}.rail>.rl-b{align-self:center}.rail.mini .rl-b span,.rail.mini .rl-b small{display:none}`;document.head.appendChild(st)}
+
+/* ===== the app's lists as tables: customers, catalogue orders, platform orders, members. The table follows the chips and
+   search above it (it shows exactly the rows the list shows) and a row opens the same card the list opens. ===== */
+const xlD=s=>s?String(s).slice(0,10):"";const xlTs=t=>t?new Date(t).toISOString().slice(0,16).replace("T"," "):"";const xlM=v=>v==null||v===""?"":money(v);
+const xlOst=k=>((typeof OST!=="undefined"?OST:[]).find(x=>x[0]===k)||[k,k])[1];
+const xlTel=v=>v?`<span dir="ltr" class="num">${xlE(v)}</span>`:"";
+const XLV={
+ "s-cust":{act:"openCust",title:"الزبائن",get:id=>S.db.customers.find(c=>c.id===id),row:c=>{const s=custStats(c);return{...c,n:s.n,tot:s.tot,due:s.due,last:s.last}},
+  cols:[{k:"name",t:"الاسم",w:150},{k:"phone",t:"الهاتف",fmt:xlTel},{k:"type",t:"النوع"},{k:"city",t:"المدينة / الولاية"},{k:"n",t:"الطلبات",num:1,sum:1},{k:"tot",t:"المشتريات",num:1,sum:1,fmt:xlM},{k:"due",t:"المستحق",num:1,sum:1,fmt:xlM},{k:"last",t:"آخر شراء",v:r=>xlD(r.last)},{k:"created",t:"أضيف",v:r=>xlD(r.created)},{k:"note",t:"ملاحظات",wrap:1}]},
+ "s-web":{act:"openOrder",title:"طلبات-الكتالوج",get:id=>S.db.orders.find(o=>o.id===id),row:o=>o,cols:null},
+ "s-pord":{act:"openOrder",title:"طلبات-المنصة",get:id=>S.db.orders.find(o=>o.id===id),row:o=>o,cols:null},
+ "s-mk":{act:"mkOpen",title:"الأعضاء",get:id=>(S.db.merchants||[]).find(m=>m.id===id),row:m=>({...m,_n:(S.db.products||[]).filter(p=>p.merchantId===m.id).length}),
+  cols:[{k:"_lg",t:"",v:()=>"",fmt:(v,m)=>m.id?`<span class="xl-lg">${typeof mkLogo==="function"?mkLogo(m):""}</span>`:""},{k:"_nm",t:"المتجر",v:m=>typeof mkName==="function"?mkName(m):m.brand||m.name,w:140},{k:"name",t:"صاحب المتجر"},{k:"phone",t:"الهاتف",fmt:xlTel},{k:"city",t:"المدينة"},{k:"_n",t:"المنتجات",num:1,sum:1},{k:"_st",t:"الحالة",v:m=>m.active===false?"موقوف":typeof mkSigned==="function"&&!mkSigned(m)?"بانتظار التوقيع":"فعّال"}]}};
+XLV["s-mrc"]=XLV["s-pmer"]=XLV["s-mk"];
+const XL_ORD=[{k:"number",t:"رقم الطلب",v:o=>o.number||o.no||""},{k:"ts",t:"التاريخ",v:o=>xlTs(o.ts)},{k:"_c",t:"الزبون",v:o=>o.shop?`${o.shop} (${o.name||""})`:o.name||"",w:140},{k:"phone",t:"الهاتف",fmt:xlTel},{k:"area",t:"المنطقة",v:o=>[o.area,o.address].filter(Boolean).join(" — ")},
+ {k:"_t",t:"الإجمالي",num:1,sum:1,v:o=>+o.total||(typeof oTot==="function"?oTot(o).total:0),fmt:xlM},{k:"pay",t:"الدفع"},{k:"_s",t:"الحالة",v:o=>xlOst(o.status)},{k:"driver",t:"المندوب",v:o=>o.driver&&typeof o.driver==="object"?o.driver.name:o.driver||""},{k:"notes",t:"ملاحظات",wrap:1}];
+XLV["s-web"].cols=XL_ORD;XLV["s-pord"].cols=XL_ORD;
+const xlMode=v=>((S.local.xl||{})[v])||(/^s-(web|pord)$/.test(v)?"list":"grid");
+function xlPost(){const v=S.view,c=XLV[v];const main=document.querySelector("main")||document.getElementById("app");if(!main)return;
+ if(c){const items=[...main.querySelectorAll(`[data-act="${c.act}"][data-id]`)].filter(b=>!b.closest(".xl"));const list=items.length?items[0].closest(".list,.tblw,.tbl-w")||items[0].parentElement:null;
+  if(list&&!list.previousElementSibling?.classList.contains("xl-tg")&&!main.querySelector(".xl-tg")){const m=xlMode(v);const ids=[...new Set(items.filter(b=>list.contains(b)).map(b=>b.dataset.id))];
+   list.insertAdjacentHTML("beforebegin",`<div class="xl-tg" role="tablist" aria-label="طريقة العرض"><button type="button" data-act="xlSet" data-v="grid" class="${m==="grid"?"on":""}">▦ جدول</button><button type="button" data-act="xlSet" data-v="list" class="${m==="list"?"on":""}">☰ قائمة</button></div>`);
+   if(m==="grid"){const rows=ids.map(id=>c.get(id)).filter(Boolean).map(x=>({...c.row(x),_attr:`data-act="${c.act}" data-id="${xlE(x.id)}"`}));list.insertAdjacentHTML("beforebegin",xlGrid({id:v,title:c.title,cols:c.cols,rows}));list.hidden=true}}}
+ const box=main;box.classList.add("sbx-auto");try{sbx(box)}catch(e){}main.querySelectorAll(".qa-l,.cx-l").forEach(x=>x.classList.add("sbx-list"))}
+ACT2.xlSet=ds=>{const v=(ds&&ds.v)||"grid";S.local.xl={...(S.local.xl||{}),[S.view]:v};saveLocal();render()};
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{xlPost()}catch(e){console.warn("xl",e)}return r}}
+/* long notes inside cards and windows too */
+new MutationObserver(()=>{const m=document.querySelector("#scrim .modal,#scrim");if(m&&!m.classList.contains("sbx-auto")){m.classList.add("sbx-auto");try{sbx(m)}catch(e){}}}).observe(document.body,{childList:true});
+{const st=document.createElement("style");st.textContent=`.xl-lg{display:inline-block;width:26px;height:26px;vertical-align:middle}.xl-t td:has(.xl-lg){padding:4px 8px}`;document.head.appendChild(st)}
 
 /* ===== the family platform, management side:
    (1) packages: each member has a package with a number of products and its services; members can join by package
