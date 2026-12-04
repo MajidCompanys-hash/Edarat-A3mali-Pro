@@ -677,11 +677,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.16.0";
+const APP_VER="3.17.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.16.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.17.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1832,6 +1832,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.17.0","المنصة العائلية تكبر: «💬 الأسئلة والتعليقات» — يسأل الزبون بحسابه تحت أي منتج أو متجر وينشر فورًا (بدون أرقام هواتف أو روابط)، ويرد العضو من لوحته بردود جاهزة، ويرى الزبون الرد في «حسابي»، وأنت ترى كل شيء: رد كإدارة، إخفاء، حذف، تحويل إلى شكوى، طلبات الإخفاء، وجودة التواصل لكل عضو؛ مفعّلة تلقائيًا، ويوقفها العضو لمتجره أو منتج، وأنت لأي عضو. حتى 5 صور عالية الجودة وفيديو قصير (حتى 30 ثانية، يُضغط تلقائيًا) لكل منتج — من البرنامج أو من لوحة العضو — مع عارض بملء الشاشة للتكبير بإصبعين أو بالنقر مرتين وللتقليب. الباقات: لكل عضو باقة بعدد منتجات وخدمات (البذرة، البيت، المتجر، المميز) قابلة للتعديل، ويختارها المتقدّم عند التسجيل، مع «خطط قادمة»؛ وخدمات الأعضاء (البيع المباشر، الفيديو، الأسئلة، الإعلان المميز، الكوبون) تفعّلها أو توقفها لكل عضو، ويطلبها العضو من «🧩 باقتي وخدماتي». تنبيهات طريفة عن السعر العادل «لا تبالغ ليستفيد الجميع» للأعضاء وعند الاعتماد. طريقتا الشراء بوضوح: عبر إدارة المتجر (مضمون — تدفع للإدارة، تنسّق مع البائع لتسليمك في الوقت المحدد، ثم يُحوَّل المال له) أو مباشرة من البائع، مع شرح «كيف يعمل؟». «🚗 انضم كمندوب» بخط السير المعتاد، ويقترح البرنامج المندوب الذاهب في اتجاه الطلب. 👍/👎 للمنتجات والمتاجر، و«⭐ قيّم المنصة» مع «💡 اقتراحاتك»، ونتائجها في «التقييمات». رسالة تعريف بالمنصة جاهزة للإرسال في «الترويج». قسم «الشركاء» صار «المنصة العائلية» (إدارة المنصة العائلية). يحتاج خادم Google الإصدار 14."],
  ["3.16.0","تنقّل جديد ومرن: في البرنامج زر «رجوع» وزر «الرئيسية» معًا أعلى كل صفحة داخلية، والسحب من حافة الشاشة في الهاتف للرجوع، و(Alt+Home) للرئيسية في الكمبيوتر. في المتجر والمنصة: اختيار متجر صار خطوة حقيقية فزر الرجوع في الهاتف يعيدك لقائمة المتاجر بدل الخروج من الموقع، وشريط تنقّل صغير أسفل الشاشة (رجوع، كل المتاجر، السلة، لوحة متجري) يظهر عند الحاجة فقط ويختفي مع التمرير. الأعضاء: لوحة متجر العضو ومتجره صارا مكانًا واحدًا — مفتاح «⚙️ إدارة متجري | 👁️ متجري للزبائن | 🏠 السوق» في أعلى لوحته، وعلى صفحة متجره شريط «هذا متجرك كما يراه الزبائن» مع «إدارة متجري» و«＋ منتج»، وزر «لوحة متجري» يبقى معه في السوق، مع انتقال سريع وناعم بين الصفحات. رمز دعوة عائلي للقبول التلقائي: من يكتبه يُفتح متجره فورًا، ومن لا يكتبه ينتظر موافقتك؛ والرمز لا يظهر في صفحات الزبائن أبدًا. «تتبّع طلبي»: كل متقدّم يأخذ رقم طلب ويتابع حالته بنفسه (قيد المراجعة، نحتاج معلومات، مقبول مع رابط متجره، أو سبب الاعتذار) ويتحدّث تلقائيًا مع كل قرار تتخذه. فحص سلامة تلقائي أسبوعي للبيانات (الروابط، المدفوع مقابل الإجمالي، المخزون، أرصدة الأعضاء، المرتجعات) مع تنبيه في الرئيسية. التقرير الموحّد لكل الشركات المستقلة جنبًا إلى جنب مع تنزيل Excel. معالج خادم Google خطوة بخطوة لكل شركة، وحالة خادم كل شركة على بطاقتها. مرتجع فاتورة فيها خصم يُرجع ما دُفع فعلًا. كل شركة مستقلة تحفظ نقاط المزامنة الخاصة بها وحدها. يحتاج تحديث خادم Google إلى الإصدار 13."],
  ["3.15.1","فحص شامل وإصلاحات: زر «تم الصرف» لمستحقات الأعضاء يفتح نموذج الدفع بالمبلغ الصحيح؛ سلة المتجر تحتفظ بالاسم والعنوان المكتوبين عند تطبيق كوبون أو نقاط أو تغيير الكمية؛ مرتجع فاتورة فيها خصم يُرجع للزبون ما دفعه فعلًا (الخصم يتوزع على الجزء المرتجع)؛ ونسبة المرتجعات في التقرير تُحسب على قيمة البيع الصحيحة. لا يحتاج تحديث الخادم (يبقى الإصدار 12)."],
  ["3.15.0","شركات مستقلة داخل البرنامج: «شركاتي المستقلة» تنشئ شركة جديدة (شركة مبيعات، أو منصة شركاء وبوتيك، أو إدارة شركة) ببياناتها وحساباتها ونسخها الاحتياطية وملفها في Google Drive ومتجرها وخادمها الخاص — لا يظهر شيء منها في غيرها. تنتقل بين الشركات من زر الشركة بجانب العنوان، ولكل شركة لون في الشريط العلوي، وصفحة واحدة تعرض كل شركاتك بأرقامها (مبيعات الشهر، الفواتير، الزبائن، الأعضاء أو المنتجات)، مع تعديل وحذف آمن بتأكيد الاسم. البرنامج في الهاتف والكمبيوتر يتحرك مثل المتجر: الشريط العلوي بارتفاع ثابت يبتعد عند النزول ويرجع عند الصعود، انتقال ناعم بين الصفحات من القوائم، ظهور تدريجي للمحتوى، وزر «للأعلى»؛ وترتيب أنظف لأزرار الشريط العلوي في الهاتف. اسم المنصة يظهر بالعربية عند اختيار العربية وبالإنجليزية عند اختيار الإنجليزية. تسجيل أسرع للأعضاء (يحتاج خادم الإصدار 12): بعد توقيع العضو على الاتفاق تُفتح صفحة متجره فورًا دون انتظار البرنامج أو إعادة النشر. ومفتاح «⚡ قبول الأعضاء الجدد تلقائيًا» في «طلبات الانضمام» (تفعّله أو توقفه متى شئت، مع العمولة وفترة الضمان ودورة التسوية الافتراضية): من يملأ «اصنع متجرك» يحصل فورًا على رابط متجره، يوقّع، وتُفتح صفحته — ويظهر في برنامجك تلقائيًا موقّعًا، ومنتجاته لا تظهر للزبائن إلا بعد موافقتك."],
@@ -1894,13 +1895,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 13 (Server v13)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 14 (Server v14)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 13; // server version — every reply reports this one number
+const SRV_V = 14; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2008,23 +2009,23 @@ function _rows(sh, col, since, lim) {
 }
 function _rate(key, max, sec) { const c = CacheService.getScriptCache(); const n = +(c.get(key) || 0); if (n >= max) return false; c.put(key, String(n + 1), sec); return true; }
 function _apply(a) {
-  const type = a.type === "investor" ? "investor" : "merchant";
+  const type = a.type === "investor" ? "investor" : a.type === "driver" ? "driver" : "merchant";
   const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
   if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
   if (!_rate("ap_" + phone, 3, 3600)) return _json({ ok: false, error: "rate" });
   const rec = { id: Utilities.getUuid(), ts: Date.now(), type: type, biz: _clean(a.biz, 40), name: name, phone: phone, email: _clean(a.email, 80), city: _clean(a.city, 60),
-    brand: _clean(a.brand, 80), opp: _clean(a.opp, 60), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar" };
+    brand: _clean(a.brand, 80), opp: _clean(a.opp, 60), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar", plan: _clean(a.plan, 20), wil: _clean(a.wil, 40), route: _clean(a.route, 300), veh: _clean(a.veh, 40) };
   let auto = null; rec.ref = _pqRef();
   if (type === "merchant") { try { const c0 = _catalog(rec.biz); const aj = c0 && c0.autoJoin;
     const codeOk = !(aj && aj.code) || _ajNorm(a.code) === _ajNorm(aj.code); if (!codeOk && a.code) rec.codeBad = true;
     if (aj && aj.on && codeOk && aj.tpl && typeof aj.tpl === "object") {
       const tok = Utilities.getUuid().replace(/-/g, "").slice(0, 24); const o = JSON.parse(JSON.stringify(aj.tpl));
       o.name = name; o.brand = rec.brand || name; o.biz = rec.biz; o.active = true; o.acc = false; o.auto = true; o.at = Date.now();
-      o.link = String(aj.base || "").slice(0, 280) + tok; o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
+      o.link = String(aj.base || "").slice(0, 280) + tok; try { const pl = (c0.plans || []).filter(function (x) { return x.k === rec.plan; })[0] || (c0.plans || []).filter(function (x) { return x.def; })[0]; if (pl) { o.plan = pl.k; o.lim = +pl.lim || 0; o.feats = (pl.feats || []).slice(0, 12); } } catch (e) {} o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
       _jput("M_", tok, o); _props().setProperty("MAU_" + tok, "1"); rec.auto = tok; rec.link = o.link; auto = { link: o.link };
     } } catch (e) {} }
   _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
-    .appendRow([new Date(), type === "investor" ? "مستثمر" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
+    .appendRow([new Date(), type === "investor" ? "مستثمر" : type === "driver" ? "مندوب" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
   try { _jput("PQ_", rec.ref, { ph: _ph8(phone), ts: rec.ts, st: auto ? "approved" : "new", link: auto ? auto.link : "", name: name, type: type }); } catch (e) {}
   try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
     if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
@@ -2043,6 +2044,7 @@ function _mreg(b) {
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
+    o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
     o.dord = (prev.dord || []).slice(0, 80); if (m.mid) _props().setProperty("MI_" + _clean(m.mid, 40), t);
     if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 120); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
     _jput("M_", t, o);
@@ -2054,12 +2056,14 @@ function _mreg(b) {
 function _msub(b) {
   const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
   if (!_rate("ms_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
-  const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf", "doc", "payout"].indexOf(p.kind) >= 0 ? p.kind : "prod";
+  const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf", "doc", "payout", "feat", "plan"].indexOf(p.kind) >= 0 ? p.kind : "prod";
+  if (kind === "prod" && +m.lim > 0) { const used = (m.items || []).length + (m.pend || []).filter(function (x) { return x.kind === "prod"; }).length; if (used >= +m.lim) return _json({ ok: false, error: "limit", lim: +m.lim }); }
   const name = _clean(p.name, 100); if (!name && (kind === "prod" || kind === "accept")) return _json({ ok: false, error: "name" });
   const img = String(p.img || ""); let imgId = "";
-  if (img) { if (img.length > 1400000 || !(img.indexOf("data:image/") === 0 || (kind === "doc" && img.indexOf("data:application/pdf") === 0))) return _json({ ok: false, error: "img" }); if (kind !== "doc" && img.length > 420000) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); }
+  if (img) { if (img.length > 1400000 || !(img.indexOf("data:image/") === 0 || (kind === "doc" && img.indexOf("data:application/pdf") === 0))) return _json({ ok: false, error: "img" }); if (kind !== "doc" && img.length > 1300000) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); if (kind !== "doc") _props().setProperty("MD_" + imgId, "img|" + Date.now()); }
+  const imgIds = []; let vidId = ""; if (kind === "prod" || kind === "edit") { (Array.isArray(p.imgs) ? p.imgs : []).slice(0, 4).forEach(function (x) { const id = _mdSave(x, "img"); if (id) imgIds.push(id); }); if (p.vid) { vidId = _mdSave(p.vid, "vid"); if (!vidId) return _json({ ok: false, error: "vid" }); } }
   const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, kind: kind, pid: _clean(p.pid, 60), ver: _clean(p.ver, 20), about: _clean(p.about, 800), city: _clean(p.city, 60), links: _clean(p.links, 300), biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
-    unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId };
+    unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId, imgIds: imgIds, vidId: vidId };
   _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
   const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, kind: kind, pid: rec.pid, name: name, price: rec.price, qty: rec.qty }]).slice(-30);
   if (kind === "accept" && rec.ver && rec.ver === cur.ver) { const at = Utilities.formatDate(new Date(), "Asia/Muscat", "dd/MM/yyyy, HH:mm");
@@ -2236,6 +2240,8 @@ function _pubCat(c) {
   if (o.coupons0) delete o.coupons0;
   if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
+  try { const lk = _lkAgg(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c && (c[0] || c[1])) p.lk = c; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c && (c[0] || c[1])) s.lk = c; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
+  try { const qn = {}; ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { qn[e.t] = (qn[e.t] || 0) + 1; }); (o.products || []).forEach(function (p) { if (qn["p_" + p.id]) p.qn = qn["p_" + p.id]; }); } catch (e) {}
   return o;
 }
 /* ---------- FamilySouq phase B: coupons, loyalty points, customer accounts, reviews, family drivers ---------- */
@@ -2381,6 +2387,112 @@ function _pqset(b) {
     q.st = st; q.why = why; if (link) q.link = link; q.at = Date.now(); _jput("PQ_", r, q); n++; });
   return _json({ ok: true, n: n });
 }
+/* ---------- الأسئلة والتعليقات على المنتجات والمتاجر (الإصدار 14 من الخادم) ----------
+   الزبون يعلّق بحسابه فقط، وينشر فورًا بعد فلتر تلقائي (لا أرقام ولا روابط). البائع يرد، والإدارة ترى كل شيء وتقرّر. */
+function _qT(t) { t = String(t || ""); return /^[ps]_[\w-]{1,60}$/.test(t) ? t : ""; }
+function _qBad(s) { const x = String(s || "").replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x6f0); });
+  if (/(\d[\s\-.]*){7,}/.test(x)) return "phone"; if (/https?:|www\.|wa\.me|\.com|\.net|\.org|t\.me|@\w/i.test(x)) return "link"; return ""; }
+function _qMid(cat, t) { if (t.indexOf("s_") === 0) return t.slice(2); const pid = t.slice(2); const p = (cat.products || []).filter(function (x) { return x.id === pid; })[0]; return p ? (p.m || "") : ""; }
+function _qOn(cat, t, mid) { const q = cat.qa || {}; if (q.on === false) return false; if (mid && (q.off || []).indexOf(mid) >= 0) return false; const P = _props();
+  if (mid && P.getProperty("QO_" + mid)) return false; if (t.indexOf("p_") === 0 && P.getProperty("QOP_" + t.slice(2))) return false; return true; }
+function _qGet(t) { return _jget("Q_", t) || { l: [] }; }
+function _qIdx(f) { const I = _jget("Q_", "idx") || { l: [] }; f(I); I.l = I.l.slice(0, 600); _jput("Q_", "idx", I); }
+function _qPub(x, ph) { return { id: x.id, ts: x.ts, n: x.n, t: x.t, buyer: !!x.buyer, rep: (x.rep || []).map(function (r) { return { by: r.by, n: r.n, t: r.t, ts: r.ts }; }), mine: !!(ph && x.ph === ph) }; }
+function _qRt(mid) { try { const v = JSON.parse(_props().getProperty("QRT_" + mid) || "null"); return v && v.n >= 2 ? Math.round(v.s / v.n) : 0; } catch (e) { return 0; } }
+/* public: a thread (product or store) + whether comments are open + the seller's usual reply time */
+function _qlist(p) { const t = _qT(p.tg); if (!t) return _json({ ok: false, error: "t" }); const cat = _catalog(_clean(p.b, 40)) || {}; const mid = _qMid(cat, t);
+  const ph = p.s ? _acSess(p.s) : null; const T = _qGet(t);
+  return _json({ ok: true, on: _qOn(cat, t, mid), rt: mid ? _qRt(mid) : 0, l: T.l.filter(function (x) { return x.st !== "hid"; }).slice(0, 80).map(function (x) { return _qPub(x, ph); }) }); }
+function _qadd(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph); if (!a) return _json({ ok: false, error: "session" });
+  const t = _qT(b.t); if (!t) return _json({ ok: false, error: "t" }); const text = _clean(b.text, 600); if (text.length < 2) return _json({ ok: false, error: "text" });
+  const bad = _qBad(text); if (bad) return _json({ ok: false, error: bad }); if (!_rate("qa_" + ph, 12, 3600)) return _json({ ok: false, error: "rate" });
+  const cat = _catalog(_clean(b.b, 40)) || {}; const mid = _qMid(cat, t); if (!_qOn(cat, t, mid)) return _json({ ok: false, error: "off" });
+  const pid = t.indexOf("p_") === 0 ? t.slice(2) : ""; const byId = {}; (cat.products || []).forEach(function (x) { byId[x.id] = x; });
+  const buyer = (a.orders || []).some(function (o) { return (o.it || []).some(function (i) { return pid ? i.id === pid : (byId[i.id] || {}).m === mid; }); });
+  const x = { id: Utilities.getUuid().replace(/-/g, "").slice(0, 16), ts: _now(), ph: ph, n: _clean(String(a.name || "").split(" ")[0], 30) || "زبون", t: text, buyer: buyer, st: "ok", rep: [], fl: 0 };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const T = _qGet(t); T.l.unshift(x); T.l = T.l.slice(0, 200); _jput("Q_", t, T);
+    _qIdx(function (I) { I.l.unshift({ t: t, id: x.id, ts: x.ts, mid: mid, ans: false }); });
+    a.qs = [{ t: t, id: x.id, ts: x.ts }].concat((a.qs || []).filter(function (q) { return q.id !== x.id; })).slice(0, 30); _jput("A_", ph, a);
+  } finally { lock.releaseLock(); }
+  return _json({ ok: true, q: _qPub(x, ph) }); }
+/* the customer's own questions, with replies */
+function _qmy(p) { const ph = _acSess(p.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph) || {}; const out = [];
+  (a.qs || []).slice(0, 30).forEach(function (q) { const x = _qGet(q.t).l.filter(function (y) { return y.id === q.id; })[0]; if (x) { const o = _qPub(x, ph); o.tg = q.t; o.hid = x.st === "hid"; out.push(o); } });
+  return _json({ ok: true, l: out }); }
+/* the seller replies (member link) */
+function _qrep(b) { const tok = _clean(b.token, 40); const m = _mget(tok); if (!m || m.active === false) return _json({ ok: false, error: "token" }); if (!_rate("qr_" + tok, 60, 3600)) return _json({ ok: false, error: "rate" });
+  const t = _qT(b.t); const cat = _catalog(_clean(b.b || m.biz, 40)) || {}; const mid = _qMid(cat, t); if (!t || !mid || mid !== m.mid) return _json({ ok: false, error: "t" });
+  const text = _clean(b.text, 600); if (text.length < 2) return _json({ ok: false, error: "text" }); const bad = _qBad(text); if (bad) return _json({ ok: false, error: bad });
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x) return _json({ ok: false, error: "id" });
+    const first = !(x.rep || []).some(function (r) { return r.by === "m"; });
+    x.rep = (x.rep || []).concat([{ by: "m", n: _clean(m.brand || m.name, 60), t: text, ts: _now() }]).slice(-10); _jput("Q_", t, T);
+    _qIdx(function (I) { I.l.forEach(function (e) { if (e.id === x.id) e.ans = true; }); });
+    if (first) { const P = _props(); let v = { n: 0, s: 0 }; try { v = JSON.parse(P.getProperty("QRT_" + mid) || "null") || v; } catch (e) {} const mins = Math.max(1, Math.round((_now() - x.ts) / 60000));
+      if (v.n >= 30) { v.s = v.s * 29 / 30; v.n = 29; } v.n++; v.s += Math.min(mins, 7 * 1440); P.setProperty("QRT_" + mid, JSON.stringify(v)); }
+    return _json({ ok: true, q: _qPub(x, "") });
+  } finally { lock.releaseLock(); } }
+/* the seller's inbox + their switches; they can ask the management to hide a comment (with a reason) — never delete it */
+function _qm(p) { const tok = _clean(p.m, 40); const m = _mget(tok); if (!m) return _json({ ok: false, error: "token" }); const mid = m.mid; const P = _props().getProperties();
+  const I = (_jget("Q_", "idx") || { l: [] }).l.filter(function (e) { return e.mid === mid; }).slice(0, 120); const seen = {}; const out = [];
+  I.forEach(function (e) { if (seen[e.t]) return; seen[e.t] = 1; _qGet(e.t).l.filter(function (x) { return x.st !== "hid"; }).slice(0, 40).forEach(function (x) { const o = _qPub(x, ""); o.tg = e.t; o.hreq = x.hreq ? x.hreq.r : ""; out.push(o); }); });
+  out.sort(function (a, b) { return b.ts - a.ts; });
+  const poff = Object.keys(P).filter(function (k) { return k.indexOf("QOP_") === 0 && P[k] === mid; }).map(function (k) { return k.slice(4); });
+  return _json({ ok: true, l: out.slice(0, 150), off: !!P["QO_" + mid], poff: poff, rt: _qRt(mid) }); }
+function _qmset(b) { const tok = _clean(b.token, 40); const m = _mget(tok); if (!m || !m.mid) return _json({ ok: false, error: "token" }); const P = _props(); const mid = m.mid;
+  if (b.off !== undefined) { if (b.off) P.setProperty("QO_" + mid, "1"); else P.deleteProperty("QO_" + mid); }
+  if (b.pid) { const k = "QOP_" + _clean(b.pid, 60); if (b.poff) P.setProperty(k, mid); else P.deleteProperty(k); }
+  if (b.hide) { const t = _qT(b.t); const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.hide, 20); })[0]; if (x && _qMid(_catalog(_clean(b.b || m.biz, 40)) || {}, t) === mid) { x.hreq = { r: _clean(b.r, 160), ts: _now() }; _jput("Q_", t, T); } }
+  return _json({ ok: true }); }
+/* anyone can report a comment; three reports hide it until the management looks */
+function _qflag(b) { const t = _qT(b.t); if (!t || !_rate("qf_" + _clean(b.id, 20) + "_" + String(b.s || b.fp || "").slice(0, 12), 1, 86400)) return _json({ ok: true });
+  const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x) return _json({ ok: true }); x.fl = (+x.fl || 0) + 1; if (x.fl >= 3 && x.st === "ok") x.st = "hid", x.auto = true; _jput("Q_", t, T); return _json({ ok: true }); }
+/* the management: everything, with the private phone of each commenter */
+function _qadm(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const I = (_jget("Q_", "idx") || { l: [] }).l.slice(0, 400); const seen = {}; const out = [];
+  I.forEach(function (e) { if (seen[e.t]) return; seen[e.t] = 1; _qGet(e.t).l.slice(0, 60).forEach(function (x) { out.push({ tg: e.t, mid: e.mid, id: x.id, ts: x.ts, n: x.n, ph: x.ph, t: x.t, buyer: !!x.buyer, st: x.st, fl: +x.fl || 0, auto: !!x.auto, hreq: x.hreq || null, rep: x.rep || [], cmp: x.cmp || "" }); }); });
+  out.sort(function (a, b) { return b.ts - a.ts; }); const P = _props().getProperties(); const rt = {}; Object.keys(P).forEach(function (k) { if (k.indexOf("QRT_") === 0) rt[k.slice(4)] = _qRt(k.slice(4)); });
+  return _json({ ok: true, l: out.slice(0, 600), rt: rt, moff: Object.keys(P).filter(function (k) { return k.indexOf("QO_") === 0; }).map(function (k) { return k.slice(3); }) }); }
+function _qmod(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const t = _qT(b.t); if (!t) return _json({ ok: false, error: "t" });
+  let res = { ok: true }; let cmpNo = "";
+  if (b.act === "cmp") { const T0 = _qGet(t); const x0 = T0.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x0) return _json({ ok: false, error: "id" }); if (x0.cmp) return _json({ ok: true, no: x0.cmp });
+    const a0 = _acGet(x0.ph) || {}; const r = JSON.parse(_cmp({ c: { name: a0.name || x0.n, phone: a0.phone || x0.ph, text: "من تعليق على " + (t.indexOf("p_") === 0 ? "منتج" : "متجر") + ": " + x0.t, who: "customer", cat: "تعليق محوّل", biz: _clean(b.b, 40) } }).getContent());
+    if (!r.ok) return _json({ ok: false, error: r.error || "cmp" }); cmpNo = r.no; res.no = r.no; }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x) return _json({ ok: false, error: "id" });
+    if (b.act === "hide") { x.st = "hid"; delete x.hreq; } else if (b.act === "show") { x.st = "ok"; x.fl = 0; delete x.auto; delete x.hreq; } else if (b.act === "keep") { delete x.hreq; }
+    else if (b.act === "del") { T.l = T.l.filter(function (y) { return y.id !== x.id; }); _qIdx(function (I) { I.l = I.l.filter(function (e) { return e.id !== x.id; }); }); }
+    else if (b.act === "reply") { const text = _clean(b.text, 600); if (text.length < 2) return _json({ ok: false, error: "text" }); x.rep = (x.rep || []).concat([{ by: "o", n: _clean(b.n, 40) || "إدارة المنصة", t: text, ts: _now() }]).slice(-10); }
+    else if (b.act === "cmp" && cmpNo) { x.cmp = cmpNo; x.rep = (x.rep || []).concat([{ by: "o", n: "إدارة المنصة", t: "حوّلنا ملاحظتك إلى شكوى برقم " + cmpNo + " — تابع حالتها من «الشكاوى» برقمها وهاتفك.", ts: _now() }]); }
+    _jput("Q_", t, T); res.q = { st: x.st, cmp: x.cmp || "" };
+  } finally { lock.releaseLock(); } return _json(res); }
+/* ---------- صور عالية الجودة وفيديو قصير للمنتجات (الإصدار 14 من الخادم) ----------
+   كل ملف يُحفظ في Drive الخاص بك، ولا يُقرأ إلا إذا كان مسجّلًا هنا كوسائط منتج (لا يمكن طلب أي ملف آخر). */
+function _mdSave(data, kind) { const d = String(data || ""); const lim = kind === "vid" ? 14500000 : 1300000;
+  if (!d || d.length > lim || d.indexOf(kind === "vid" ? "data:video/" : "data:image/") !== 0) return "";
+  const id = DriveApp.createFile("idarat-media-" + kind + "-" + Date.now() + ".txt", d, MimeType.PLAIN_TEXT).getId(); _props().setProperty("MD_" + id, kind + "|" + Date.now()); return id; }
+function _mdput(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const id = _mdSave(b.data, b.kind === "vid" ? "vid" : "img"); return _json(id ? { ok: true, id: id } : { ok: false, error: "size" }); }
+function _media(p) { const id = _clean(p.id, 80); if (!id || !_props().getProperty("MD_" + id)) return _json({ ok: false, error: "id" });
+  try { return _json({ ok: true, d: DriveApp.getFileById(id).getBlob().getDataAsString() }); } catch (e) { return _json({ ok: false, error: "gone" }); } }
+function _mddel(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); (b.ids || []).slice(0, 50).forEach(function (id) { id = _clean(id, 80); if (_props().getProperty("MD_" + id)) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} _props().deleteProperty("MD_" + id); } }); return _json({ ok: true }); }
+/* ---------- الإعجاب وعدم الإعجاب بالمنتجات والمتاجر + تقييم المنصة (الإصدار 14 من الخادم) ---------- */
+function _lkVoter(b) { const ph = b.s ? _acSess(b.s) : null; return ph ? "a" + ph : "d" + _clean(b.dv, 24).replace(/[^\w-]/g, ""); }
+function _vote(b) { const t = _qT(b.t); const who = _lkVoter(b); if (!t || who.length < 9) return _json({ ok: false, error: "t" }); if (!_rate("lk_" + who, 80, 3600)) return _json({ ok: false, error: "rate" });
+  const v = +b.v === 1 ? 1 : +b.v === -1 ? -1 : 0; const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const T = _jget("LK_", t) || { v: {} }; const old = +(T.v[who] || 0); if (old === v) return _json({ ok: true, same: true });
+    if (v) T.v[who] = v; else delete T.v[who]; const ks = Object.keys(T.v); if (ks.length > 3000) delete T.v[ks[0]]; _jput("LK_", t, T);
+    const A = _jget("LK_", "agg") || { m: {} }; const c = A.m[t] || [0, 0]; if (old === 1) c[0]--; if (old === -1) c[1]--; if (v === 1) c[0]++; if (v === -1) c[1]++; c[0] = Math.max(0, c[0]); c[1] = Math.max(0, c[1]); A.m[t] = c; _jput("LK_", "agg", A);
+    try { CacheService.getScriptCache().remove("LKAGG"); } catch (e) {} return _json({ ok: true, lk: c, v: v });
+  } finally { lock.releaseLock(); } }
+function _lkAgg() { const c = CacheService.getScriptCache(); const k = c.get("LKAGG"); if (k) return JSON.parse(k); const A = (_jget("LK_", "agg") || { m: {} }).m; try { c.put("LKAGG", JSON.stringify(A), 600); } catch (e) {} return A; }
+/* platform rating (stars + optional words), one per person, can be changed */
+function _prate(b) { const who = _lkVoter(b); if (who.length < 9 || !_rate("pr_" + who, 6, 3600)) return _json({ ok: false, error: "rate" }); const st = Math.max(1, Math.min(5, Math.round(+b.stars || 0)));
+  const text = _clean(b.text, 400); if (text && _qBad(text)) return _json({ ok: false, error: _qBad(text) }); const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const R = _jget("PR_", "all") || { l: [] }; R.l = R.l.filter(function (x) { return x.w !== who; }); R.l.unshift({ w: who, st: st, t: text, n: _clean(b.n, 30), ts: _now() }); R.l = R.l.slice(0, 2000); _jput("PR_", "all", R);
+    const n = R.l.length, avg = Math.round(R.l.reduce(function (a, x) { return a + x.st; }, 0) / n * 10) / 10; return _json({ ok: true, avg: avg, n: n }); } finally { lock.releaseLock(); } }
+function _prates(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const R = (_jget("PR_", "all") || { l: [] }).l; const d = [0, 0, 0, 0, 0]; R.forEach(function (x) { d[x.st - 1]++; });
+  return _json({ ok: true, n: R.length, avg: R.length ? Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 : 0, dist: d, l: R.filter(function (x) { return x.t; }).slice(0, 100).map(function (x) { return { st: x.st, t: x.t, n: x.n, ts: x.ts }; }), lk: _lkAgg() }); }
+function _prpub() { const R = (_jget("PR_", "all") || { l: [] }).l; return R.length ? { n: R.length, avg: Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 } : null; }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -2404,6 +2516,12 @@ function doGet(e) {
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
     if (p.action === "pstat") return _pstat(p);
+    if (p.action === "qlist") return _qlist(p);
+    if (p.action === "qmy") return _qmy(p);
+    if (p.action === "qm") return _qm(p);
+    if (p.action === "qadm") return _qadm(p);
+    if (p.action === "media") return _media(p);
+    if (p.action === "prates") return _prates(p);
     if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
@@ -2455,6 +2573,15 @@ function doPost(e) {
     if (b.action === "paystart") return _paystart(b);
     if (b.action === "iacc") return _iacc(b);
     if (b.action === "pqset") return _pqset(b);
+    if (b.action === "qadd") return _qadd(b);
+    if (b.action === "qrep") return _qrep(b);
+    if (b.action === "qmset") return _qmset(b);
+    if (b.action === "qflag") return _qflag(b);
+    if (b.action === "qmod") return _qmod(b);
+    if (b.action === "mdput") return _mdput(b);
+    if (b.action === "vote") return _vote(b);
+    if (b.action === "prate") return _prate(b);
+    if (b.action === "mddel") return _mddel(b);
     if (b.action === "order") return _order(b.order || {});
     return _json({ ok: false, error: "action" });
   } catch (err) { return _json({ ok: false, error: String(err) }); }
@@ -4754,7 +4881,7 @@ function mkAdvTop(){const l=mkAdvice().filter(x=>x.lv!=="ok"&&x.lv!=="info").sli
 function mkAdv(){const l=mkAdvice();const vf=1+vatR()/100;
  return`<section class="panel"><h2>${I.spark} توصيات مبنية على أرقامك</h2>${l.length?l.map(x=>`<div class="insight ${x.lv}"><span class="mk"></span><div><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)}</div></div></div>`).join(""):`<div class="empty">تظهر التوصيات بعد إضافة شركاء وتسجيل مبيعات.</div>`}</section>
  <section class="panel"><h2>${MKI.coin} حاسبة التسعير والعمولة</h2><div class="two"><div class="fld"><label>سعر الشريك للقطعة (ر.ع)</label><input id="cx_c" type="number" inputmode="decimal" value="10"></div><div class="fld"><label>هامشك المطلوب %</label><input id="cx_m" type="number" inputmode="decimal" value="25"></div></div><div class="two" style="margin-top:8px"><div class="fld"><label>تكلفة الشحن للطلب (ر.ع)</label><input id="cx_s" type="number" inputmode="decimal" value="2"></div><div class="fld"><label>متوسط القطع في الطلب</label><input id="cx_q" type="number" inputmode="decimal" value="2"></div></div><div id="cx_out" class="demo-note" style="border-style:solid;margin-top:10px"></div></section>
- <section class="panel"><h2>${I.doc} الدليل المالي لمنصة الشركاء</h2><div class="mk-guide">
+ <section class="panel"><h2>${I.doc} الدليل المالي للمنصة العائلية</h2><div class="mk-guide">
  <details open><summary>1) ما هو دخلك الحقيقي؟</summary><p>الزبون يدفع لك كامل المبلغ، لكن حصة الشريك <b>أمانة عندك وليست دخلًا</b>. دخلك = العمولة (أو الفرق بين سعر البيع وسعر الشريك). لذلك يسجّل التطبيق دفعات الشركاء كمصروف «مستحقات الشركاء»، ويخصم حصصهم المستحقة عند حساب صافي الربح للمستثمرين. لا تخلط أموال الشركاء بمصاريفك؛ أفضل حل حساب بنكي منفصل للمستحقات.</p></details>
  <details><summary>2) أي نموذج تختار: عمولة أم سعر الشريك؟</summary><p><b>العمولة</b> (15–30%): مناسبة عندما يعرف الشريك سوقه ويحدد سعر بيع جيد، ودخلك يرتفع مع السعر. <b>سعر الشريك + هامشك</b>: أنت تتحكم في سعر البيع وهامشك ثابت ومضمون، وهو الأفضل للمنتجات التي تحتاج تسعيرًا تنافسيًا أو عروضًا. يمكنك اختيار نموذج لكل شريك.</p></details>
  <details><summary>3) ضريبة القيمة المضافة</summary><p>عندما تبيع أنت للزبون باسم منصتك فأنت البائع أمام الزبون، والضريبة (${vatR()}%) محسوبة على كامل سعر البيع وتوردها أنت؛ لذلك تُحسب عمولة الشريك على السعر <b>بدون الضريبة</b>. تأكد مع محاسبك من المعالجة الضريبية المناسبة لنشاطك وتسجيلك الضريبي.</p></details>
@@ -4879,7 +5006,8 @@ function subReview(id){const r=(S.db.msubs||[]).find(x=>x.id===id);if(!r)return;
   ...(pr?[{type:"row",items:[{k:"mPrice",label:"سعر الشريك للقطعة (ما يستلمه)",type:"number",req:1,val:r.price},{k:"price",label:"سعر البيع للزبون",type:"number",req:1,val:sell}]}]
    :[{type:"row",items:[{k:"price",label:"سعر البيع للزبون",type:"number",req:1,val:sell},{type:"html",html:`<div class="muted" style="font-size:12.5px;align-self:end;padding-bottom:10px">عمولتك ${+m.rate||0}% — نصيب الشريك ≈ ${money(r3(sell/vf*(1-(+m.rate||0)/100)))} للقطعة</div>`}]}]),
   {type:"row",items:[{k:"recv",label:"الكمية المستلمة الآن (بسند)",type:"number",val:"",ph:`عرض الشريك ${r.qty||0}`},{k:"sku",label:"الباركود",val:r.sku||""}]},
-  {k:"web",label:"الظهور في المنصة",type:"select",options:[["1","يظهر (بعلامة «غير متوفر» حتى الاستلام)"],["0","مخفي حتى أقرر"]],val:"1"}],
+  {k:"web",label:"الظهور في المنصة",type:"select",options:[["1","يظهر (بعلامة «غير متوفر» حتى الاستلام)"],["0","مخفي حتى أقرر"]],val:"1"},
+  ...((r.imgIds||[]).length||r.vidId?[{type:"html",html:`<div class="demo-note" style="border-style:solid">📷<span class="sp">مع المنتج ${(r.imgIds||[]).length?`<b>${r.imgIds.length}</b> صور إضافية`:""}${(r.imgIds||[]).length&&r.vidId?" و":""}${r.vidId?"<b>فيديو قصير</b>":""} — تُضاف تلقائيًا عند الاعتماد.</span></div>`}]:[])],
   onSave:async v=>{const price=r3(+v.price);if(!(price>0))return toast("أدخل سعر البيع");const mp=pr?r3(+v.mPrice):0;const cost=pr?mp:r3(price/vf*(1-(+m.rate||0)/100));const recv=Math.max(0,Math.floor(+v.recv||0));
    let img="";if(r.img){try{img=await fileOfData(r.img,"merchant.jpg")}catch(e){}}
    const p=upsert("products",{id:uid(),name:v.name,nameEn:v.nameEn||"",category:v.category||"",unit:v.unit||"حبة",price,cost,mPrice:mp,merchantId:m.id,companyId:m.companyId||defCo(),track:"yes",stock:recv,minStock:2,active:true,web:v.web!=="0",sku:v.sku||"",desc:r.desc||"",img,created:today()});
@@ -4902,7 +5030,7 @@ function carForm(c){c=c||{};openForm({title:c.id?"تعديل شركة النقل
  onSave:async v=>{upsert("carriers",{...c,...v,cost:r3(+v.cost||0),id:c.id||uid()});await save();carriersUI()},onDelete:c.id&&(()=>{remove("carriers",c.id);save();carriersUI()})})}
 /* ---------- order & sale windows: shipping ---------- */
 {const _o=openOrder;openOrder=function(id){const r=_o.apply(this,arguments);try{const sh=$("#scrim .sheet");const o=S.db.orders.find(x=>x.id===id);if(sh&&o&&!sh.querySelector(".mk-shp")){const l=(S.db.shipments||[]).filter(x=>x.orderId===id);
- const h=`<div class="mk-shp">${MKI.truck}<div class="sp" style="min-width:0">${o.pf?`<span class="pill info" style="margin-inline-end:6px">منصة الشركاء</span>`:""}${l.length?l.map(x=>{const st=shSt(x.status);const c=(S.db.carriers||[]).find(y=>y.name===x.carrier);const u=c&&c.url&&x.tracking?c.url.replace("{n}",encodeURIComponent(x.tracking)):"";return`<div><b>${esc(x.carrier)}</b>${x.tracking?` · ${u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="num">${esc(x.tracking)}</a>`:`<span class="num">${esc(x.tracking)}</span>`}`:""} · ${M(+x.cost||0)} <span class="pill ${st[2]}">${st[1]}</span> <button class="btn sm ghost" data-act="mkShipEdit" data-id="${x.id}">✎</button></div>`}).join(""):`<span class="muted" style="font-size:13px">لم تُسجَّل شحنة لهذا الطلب.</span>`}</div><button class="btn sm" data-act="mkShipNew" data-order="${id}">${l.length?"شحنة أخرى":"تسليم لشركة نقل"}</button></div>`;
+ const h=`<div class="mk-shp">${MKI.truck}<div class="sp" style="min-width:0">${o.pf?`<span class="pill info" style="margin-inline-end:6px">المنصة العائلية</span>`:""}${l.length?l.map(x=>{const st=shSt(x.status);const c=(S.db.carriers||[]).find(y=>y.name===x.carrier);const u=c&&c.url&&x.tracking?c.url.replace("{n}",encodeURIComponent(x.tracking)):"";return`<div><b>${esc(x.carrier)}</b>${x.tracking?` · ${u?`<a href="${esc(u)}" target="_blank" rel="noopener" class="num">${esc(x.tracking)}</a>`:`<span class="num">${esc(x.tracking)}</span>`}`:""} · ${M(+x.cost||0)} <span class="pill ${st[2]}">${st[1]}</span> <button class="btn sm ghost" data-act="mkShipEdit" data-id="${x.id}">✎</button></div>`}).join(""):`<span class="muted" style="font-size:13px">لم تُسجَّل شحنة لهذا الطلب.</span>`}</div><button class="btn sm" data-act="mkShipNew" data-order="${id}">${l.length?"شحنة أخرى":"تسليم لشركة نقل"}</button></div>`;
  const k=sh.querySelector(".oprt")||sh.querySelector(".ostep");(k||sh.firstElementChild).insertAdjacentHTML("afterend",h)}}catch(e){}return r}}
 {const _s=openSale;openSale=async function(id){const r=await _s.apply(this,arguments);try{const sh=$("#scrim .sheet");if(sh&&!sh.querySelector("[data-act=mkShipNew]")){const re=sh.querySelector(".row-end");if(re)re.insertAdjacentHTML("afterbegin",`<button class="btn" data-act="mkShipNew" data-sale="${id}">${MKI.truck} شحن</button>`)}}catch(e){}return r}}
 /* ---------- product form: merchant field ---------- */
@@ -4924,7 +5052,7 @@ async function pfPublish(silent){if(!webOn())return!silent&&toast("أكمل إع
 function pfAuto(){clearTimeout(S._pfT);S._pfT=setTimeout(()=>{const pf=pfCfg();if(pf.publishedAt&&pf.sig!==pfSig())pfPublish(true)},1500)}
 setInterval(()=>{if(document.hidden)return;const pf=pfCfg();if(pf.publishedAt&&pf.sig!==pfSig())pfPublish(true)},120000);
 function pubCatalogSoon(){clearTimeout(S._pcT);S._pcT=setTimeout(()=>{if(webOn())publishCatalog(true)},1200)}
-function pfSettings(){const pf=pfCfg();openForm({title:"إعدادات منصة الشركاء",fields:[{type:"row",items:[{k:"name",label:"اسم المنصة",req:1,val:pf.name,ph:"مثال: سوق الرميمي"},{k:"nameEn",label:"الاسم بالإنجليزية",val:pf.nameEn,ph:"Al Rumaimi Market"}]},
+function pfSettings(){const pf=pfCfg();openForm({title:"إعدادات المنصة العائلية",fields:[{type:"row",items:[{k:"name",label:"اسم المنصة",req:1,val:pf.name,ph:"مثال: سوق الرميمي"},{k:"nameEn",label:"الاسم بالإنجليزية",val:pf.nameEn,ph:"Al Rumaimi Market"}]},
  {type:"row",items:[{k:"welcome",label:"رسالة الترحيب",val:pf.welcome,ph:"متاجر مختارة — نستلم ونوصل لك"},{k:"welcomeEn",label:"Welcome (English)",val:pf.welcomeEn}]},
  {type:"row",items:[{k:"co",label:"تُسجَّل مبيعات المنصة في",type:"select",options:coOpts(),val:pf.co},{k:"minOrder",label:"الحد الأدنى للطلب (ر.ع)",type:"number",val:pf.minOrder}]},
  {k:"wa",label:"واتساب الطلبات (اختياري)",val:pf.wa,im:"tel"},{type:"html",html:`<div class="muted" style="font-size:12.5px">مناطق التوصيل وطرق الدفع تُؤخذ من إعدادات كتالوج الشركة.</div>`}],
@@ -4935,7 +5063,7 @@ async function mkFetch(manual){mkEnsure();if(!webOn())return;const w=wcfg();if(+
  try{const j=await wGet({action:"msubs",key:w.key,since:S.local.mkS||0});if(j.ok){(j.subs||[]).forEach(r=>{S.local.mkS=Math.max(S.local.mkS||0,r.ts);if((S.db.msubs||[]).some(x=>x.id===r.id)||S.db.del[r.id])return;const m=(S.db.merchants||[]).find(x=>x.token===r.token);if(!m)return;
   if(r.kind==="accept"){upsert("merchants",{...m,accepted:{at:new Date(r.ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"}),by:r.name,ver:r.ver}});upsert("msubs",{id:r.id,ts:r.ts,kind:"accept",merchantId:m.id,status:"auto"});auto++;return}
   if(r.kind==="conf"){const x=(S.db.mintake||[]).find(y=>y.id===r.pid&&y.merchantId===m.id);if(x)upsert("mintake",{...x,confirmed:{at:new Date(r.ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"}),by:m.name}});upsert("msubs",{id:r.id,ts:r.ts,kind:"conf",merchantId:m.id,status:"auto"});auto++;return}
-  upsert("msubs",{id:r.id,ts:r.ts,kind:r.kind||"prod",pid:r.pid||"",merchantId:m.id,name:r.name,nameEn:r.nameEn,price:r.price,qty:r.qty,unit:r.unit,category:r.category,desc:r.desc,sku:r.sku,info:r.info||"",about:r.about,city:r.city,links:r.links,img:r.img||"",status:"new"});n2++})}}catch(e){}
+  upsert("msubs",{id:r.id,ts:r.ts,kind:r.kind||"prod",pid:r.pid||"",merchantId:m.id,name:r.name,nameEn:r.nameEn,price:r.price,qty:r.qty,unit:r.unit,category:r.category,desc:r.desc,sku:r.sku,info:r.info||"",about:r.about,city:r.city,links:r.links,img:r.img||"",imgId:r.imgId||"",imgIds:r.imgIds||[],vidId:r.vidId||"",status:"new"});n2++})}}catch(e){}
  saveLocal();if(n1||n2||auto){await save();render();if(n1||n2)toast([n1?`${n1} طلب انضمام جديد`:"",n2?`${n2} طلب من الشركاء بانتظار موافقتك`:""].filter(Boolean).join(" · "),5000);if(auto){mkPortalSync(true);pfAuto()}}else if(manual){render();toast("لا يوجد جديد")}
  if(S.mkDirty)mkPortalSync();if(S.ivDirty)ivSync()}
 function mkStatement(m){const[a,b]=monthRange(0);const s=mkSum(m),sm=mkSum(m,a,b);const vf=sset().vatInc!==false?1+vatR()/100:1;
@@ -4959,7 +5087,7 @@ async function ivSync(now){if(!webOn()||+(wcfg().sv||0)<5)return;clearTimeout(S.
   const opps=(S.db.opps||[]).filter(o=>o.show!==false&&(!o.companyId||o.companyId===w.biz)).map(o=>({id:o.id,title:o.title,desc:o.desc||"",target:+o.target||0,raised:o.showRaised!==false?oppRaised(o):0,showRaised:o.showRaised!==false,min:+o.min||0,pct:+o.pct||0,dur:o.dur||"",status:o.status||"open"}));
   c.partner={on:true,merchant:true,investor:INV_ON(),opps:INV_ON()?opps:[],pf:pf.publishedAt?pfLink():""}}return c}}
 /* the orders list: mark platform orders */
-{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(S.view==="s-web")document.querySelectorAll('main .item[data-act="openOrder"]').forEach(b=>{const o=S.db.orders.find(x=>x.id===b.dataset.id);const t=b.querySelector(".t");if(o&&o.pf&&t&&!t.querySelector(".pf-tag"))t.insertAdjacentHTML("beforeend",` <span class="pill info pf-tag">منصة الشركاء</span>`)})}catch(e){}return r}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(S.view==="s-web")document.querySelectorAll('main .item[data-act="openOrder"]').forEach(b=>{const o=S.db.orders.find(x=>x.id===b.dataset.id);const t=b.querySelector(".t");if(o&&o.pf&&t&&!t.querySelector(".pf-tag"))t.insertAdjacentHTML("beforeend",` <span class="pill info pf-tag">المنصة العائلية</span>`)})}catch(e){}return r}}
 Object.assign(ACT2,{mkTab:ds=>{S.f.mk=ds.v;if(S.view!=="s-mk")go("s-mk");render()},mkFetch:()=>mkFetch(true),mkNewMer:()=>mkForm(),mkNewInv:()=>invForm(),mkOpen:ds=>{S.f.mrc=ds.id;go("s-mrc")},mkEdit:ds=>mkForm(mById(ds.id)),
  mkLink:ds=>mkLinkUI(ds.id),mkLinkCopy:()=>copyRaw(($("#mk_msg")||{}).value||S.mkMsg,"تم النسخ"),mkLinkWa:ds=>anchorOpen(`https://wa.me/${waNum(ds.ph)}?text=${encodeURIComponent(($("#mk_msg")||{}).value||S.mkMsg)}`),
  mkTermsV:ds=>{const m=mById(ds.id);modal(`<h2>${MKI.shield} عقد ${esc(mkName(m))}</h2><ol class="steps">${mkTerms(m).map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="muted" style="font-size:12.5px">رقم نسخة العقد: <span class="num">${mkVer(m)}</span>${m.accepted?` · آخر توقيع: «${esc(m.accepted.by)}» ${esc(m.accepted.at)}${mkSigned(m)?"":" (لنسخة سابقة)"}`:""}</div><div class="row-end"><span class="sp"></span><button class="btn primary" data-act="close">تم</button></div>`)},
@@ -5162,7 +5290,7 @@ function ntAdd(items){const seen=new Set(S.local.ntSeen||[]);const L0=ntList();L
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S._ntTitle){document.title=S._ntTitle;S._ntTitle=""}});
 const ntSnap=()=>({o:new Set((S.db.orders||[]).map(o=>o.id)),p:new Set((S.db.orders||[]).filter(o=>o.paid).map(o=>o.id)),c:new Set((S.db.complaints||[]).map(c=>c.id)),m:new Set((S.db.msubs||[]).map(r=>r.id)),q:new Set((S.db.preqs||[]).map(r=>r.id))});
 function ntDiff(a){const n=[];const f=x=>(+x||0).toFixed(3);
- (S.db.orders||[]).forEach(o=>{if(!a.o.has(o.id))n.push({k:"order",t:`طلب جديد ${o.number||""}`,s:`${o.shop||o.name||""} — ${f(o.total)} ${o.pf?"· منصة الشركاء":""}${o.pay==="online"?" · اختار الدفع الآن":""}`,go:"s-web",ref:o.id});else if(o.paid&&!a.p.has(o.id))n.push({k:"paid",t:`تم دفع الطلب ${o.number||""}`,s:`${o.shop||o.name||""} — ${f(o.total)} عبر Apple Pay / بطاقة`,go:"s-web",ref:o.id})});
+ (S.db.orders||[]).forEach(o=>{if(!a.o.has(o.id))n.push({k:"order",t:`طلب جديد ${o.number||""}`,s:`${o.shop||o.name||""} — ${f(o.total)} ${o.pf?"· المنصة العائلية":""}${o.pay==="online"?" · اختار الدفع الآن":""}`,go:"s-web",ref:o.id});else if(o.paid&&!a.p.has(o.id))n.push({k:"paid",t:`تم دفع الطلب ${o.number||""}`,s:`${o.shop||o.name||""} — ${f(o.total)} عبر Apple Pay / بطاقة`,go:"s-web",ref:o.id})});
  (S.db.complaints||[]).forEach(c=>{if(!a.c.has(c.id))n.push({k:"cx",t:`شكوى جديدة ${c.no}`,s:`${c.name} — ${c.cat||""}`,go:"s-cx",ref:c.id})});
  (S.db.msubs||[]).forEach(r=>{if(!a.m.has(r.id)&&(r.kind==="prod"||r.kind==="edit"))n.push({k:"sub",t:r.kind==="prod"?"منتج جديد بانتظار موافقتك":"طلب تعديل بانتظار موافقتك",s:`${mkName(mById(r.merchantId))||""} — ${r.name||""}`,go:"s-mk",tab:"sub",ref:r.id})});
  (S.db.preqs||[]).forEach(r=>{if(!a.q.has(r.id)&&r.type!=="investor")n.push({k:"app",t:"طلب انضمام شريك جديد",s:`${r.name||""}${r.city?" — "+r.city:""}`,go:"s-mk",tab:"req",ref:r.id})});
@@ -5225,10 +5353,10 @@ VIEWS["s-pcx"]=()=>VIEWS["s-cx"]();
 {const _g=go;go=function(v,...a){if(v==="s-mk")v=PTAB[S.f.mk||"ov"]||"s-pov";if(PTV[v])S.f.mk=PTV[v];const r=_g.call(this,v,...a);try{if(isP(S.view))S.local.lastP=S.view;else if(isS(S.view))S.local.lastS2=S.view}catch(e){}return r}}
 const ptNum=k=>k==="s-preq"?(S.db.preqs||[]).filter(r=>r.status==="new"&&r.type!=="investor").length:k==="s-psub"?(S.db.msubs||[]).filter(r=>r.status==="new"&&!["accept","conf"].includes(r.kind)).length:k==="s-pcx"?(S.db.complaints||[]).filter(c=>(c.who==="partner"||c.merchantId)&&(c.status==="new"||c.status==="open")).length:0;
 {const _nb=navBadge;navBadge=function(k){if(k==="s-preq"||k==="s-psub"||k==="s-pcx"){const n=ptNum(k);return n?`<em class="sb-b${k==="s-pcx"?" bad":""}">${n}</em>`:""}if(k==="s-pmer"||k==="s-pov")return"";return _nb.apply(this,arguments)}}
-function pSeg(m){return`<button class="${m==="a"?"on":""}" ${m==="a"?"":'data-act="toAdmin"'} title="الإدارة">${I.building}<span>الإدارة</span></button><button class="${m==="s"?"on":""}" ${m==="s"?"":'data-act="toSales"'} title="المبيعات">${I.cart}<span>المبيعات</span></button><button class="${m==="p"?"on":""}" ${m==="p"?"":'data-act="toPartners"'} title="الشركاء">${MKI.hand}<span>الشركاء</span></button>`}
+function pSeg(m){return`<button class="${m==="a"?"on":""}" ${m==="a"?"":'data-act="toAdmin"'} title="الإدارة">${I.building}<span>الإدارة</span></button><button class="${m==="s"?"on":""}" ${m==="s"?"":'data-act="toSales"'} title="المبيعات">${I.cart}<span>المبيعات</span></button><button class="${m==="p"?"on":""}" ${m==="p"?"":'data-act="toPartners"'} title="إدارة المنصة العائلية">${MKI.hand}<span>المنصة العائلية</span></button>`}
 {const _sb=sbBuild;sbBuild=function(){const r=_sb.apply(this,arguments);try{const rl=document.querySelector(".rail");if(!rl)return r;const v=S.view,p=isP(v);
  document.documentElement.classList.toggle("pmode",p);const seg=rl.querySelector(".sb-seg");if(seg)seg.innerHTML=pSeg(p?"p":isS(v)?"s":"a");
- if(p){const sm=rl.querySelector(".sb-name small");if(sm)sm.textContent="منصة الشركاء";const by={};[...PRAIL,LOOKNAV].forEach(x=>by[x[0]]=x);const cur=v==="s-mrc"?"s-pmer":v;
+ if(p){const sm=rl.querySelector(".sb-name small");if(sm)sm.textContent="إدارة المنصة العائلية";const by={};[...PRAIL,LOOKNAV].forEach(x=>by[x[0]]=x);const cur=v==="s-mrc"?"s-pmer":v;
   const item=k=>{const x=by[k];return x?`<button class="sb-item${cur===k?" on":""}" data-go="${k}" title="${esc(x[1])}">${x[2]}<span class="l">${esc(x[1])}</span>${navBadge(k)}</button>`:""};
   rl.querySelector(".sb-nav").innerHTML=SB_P.map(([g,ks])=>`<div class="sb-g">${g?`<div class="sb-gl">${g}</div>`:""}${ks.map(item).join("")}</div>`).join("")}
  else rl.querySelectorAll(".sb-nav [data-go]").forEach(b=>{if(isP(b.dataset.go)){const g=b.parentElement;b.remove();if(g&&!g.querySelector("[data-go]"))g.remove()}})}catch(e){}return r}}
@@ -5251,7 +5379,7 @@ VIEWS["s-pord"]=()=>{mkEnsure();const f=S.f.pord||"act";const[a,b]=monthRange(0)
  let l=f==="new"?all.filter(o=>o.status==="new"):f==="act"?all.filter(o=>["new","confirmed","preparing","out"].includes(o.status)):all;l=l.slice().sort((x,y)=>(y.ts||0)-(x.ts||0)).slice(0,150);
  const ms=(S.db.merchants||[]).filter(mkOk).map(m=>({m,s:mkSum(m,a,b)})).filter(x=>x.s.gross||x.s.due||x.s.avail);
  const ch=(v,lb,n)=>`<button class="chip${f===v?" on":""}" data-act="pordF" data-v="${v}">${lb}${n?` <span class="num">(${n})</span>`:""}</button>`;
- return`${sHead("طلبات المنصة ومبيعات الشركاء","كل طلبات منصة الشركاء منفصلة عن طلبات كتالوجك، مع مبيعات كل شريك هذا الشهر وحصته المستحقة.",`<button class="btn" data-act="mkFetch">${I.refresh} تحديث</button>`)}
+ return`${sHead("طلبات المنصة ومبيعات الشركاء","كل طلبات المنصة العائلية منفصلة عن طلبات كتالوجك، مع مبيعات كل شريك هذا الشهر وحصته المستحقة.",`<button class="btn" data-act="mkFetch">${I.refresh} تحديث</button>`)}
  <div class="grid g4"><div class="stat"><span class="lbl">طلبات هذا الشهر</span><span class="val num">${mo.length}</span></div><div class="stat"><span class="lbl">مبيعات المنصة هذا الشهر</span><span class="val num">${money(r3(mo.reduce((t,o)=>t+tot(o),0)))}</span></div><div class="stat${all.filter(o=>o.status==="new").length?" warn":""}"><span class="lbl">طلبات جديدة</span><span class="val num">${all.filter(o=>o.status==="new").length}</span></div><div class="stat ok"><span class="lbl">مدفوعة إلكترونيًا</span><span class="val num">${mo.filter(o=>o.paid).length}</span></div></div>
  <section class="panel"><div class="row"><h2 style="flex:1;margin:0">الطلبات</h2><div class="chips">${ch("new","الجديدة",all.filter(o=>o.status==="new").length)}${ch("act","الجارية")}${ch("all","الكل")}</div></div>
  ${l.length?`<div class="list">${l.map(o=>{const s=OST.find(x=>x[0]===o.status)||OST[0];const names=[...new Set((o.items||[]).map(i=>{const p=prodById(i.id);return p&&p.merchantId?mkName(mById(p.merchantId)):""}).filter(Boolean))];
@@ -5265,14 +5393,14 @@ Object.assign(ACT2,{pordF:ds=>{S.f.pord=ds.v;render()}});
 ROOTS.push("s-pov");
 const PNAV=[["s-pov","نظرة عامة",PI.ov],["s-pord","الطلبات",PRAIL[1][2]],["s-psub","الموافقات",PI.sub],["s-pmer","الشركاء",PI.mer],["s-pmore","المزيد",I.more]];PSET.add("s-pmore");
 VIEWS["s-pmore"]=()=>{const it=(k,i,t,d,n)=>`<button class="item" data-go="${k}"><span class="ico">${i}</span><span class="main"><span class="t">${t}${n?` <span class="pill warn num">${n}</span>`:""}</span><div class="s">${d}</div></span></button>`;
- return`${sHead("المزيد","كل أقسام منصة الشركاء.")}<section class="panel"><div class="list">
+ return`${sHead("المزيد","كل أقسام إدارة المنصة العائلية.")}<section class="panel"><div class="list">
  ${it("s-ppf",PI.pf,"الموقع الرئيسي (المنصة)","اسم المنصة وشكلها ونشرها ورابطها")}${it("s-plinks",LKI,"روابط الشركاء","رابط المنصة، رابط الانضمام، والرابط الخاص لكل شريك — مع QR وطباعة")}
  ${it("s-preq",PI.req,"طلبات الانضمام","من يريد أن يصبح شريكًا — بموافقتك",ptNum("s-preq"))}${it("s-psub",PI.sub,"المنتجات والأسعار المقترحة","منتجات جديدة وتعديلات وصفحات متاجر بانتظار موافقتك",ptNum("s-psub"))}
  ${it("s-pship",PI.ship,"الاستلام والشحن","سندات استلام البضاعة والشحنات وشركات النقل")}${it("s-pcx",CXI,"شكاوى الشركاء","شكاوى الشركاء وشكاوى الزبائن عن منتجاتهم",ptNum("s-pcx"))}${it("s-padv",PI.adv,"المستشار المالي","التسعير والعمولات وتنبيهات الاحتيال")}</div></section>
  <section class="panel"><div class="list"><button class="item" data-act="toSales"><span class="ico">${I.cart}</span><span class="main"><span class="t">الانتقال إلى المبيعات</span><div class="s">متجرك وكتالوجك وطلباتك</div></span></button><button class="item" data-act="toAdmin"><span class="ico">${I.building}</span><span class="main"><span class="t">الانتقال إلى الإدارة</span><div class="s">الشركات والمستندات والمالية</div></span></button></div></section>`};
 PRAIL.push(["s-pmore","المزيد",I.more]);
 {const _m=VIEWS["s-more"];VIEWS["s-more"]=function(){const h=_m.apply(this,arguments);const n=ptNum("s-preq")+ptNum("s-psub");
- return h.replace("</p></div>",`</p></div>`).replace(/(<section class="panel"><div class="list">)/,`<button class="webcard" data-act="toPartners"><span class="ico">${MKI.hand}</span><span class="main"><b>قسم الشركاء${n?` <span class="pill warn num">${n}</span>`:""}</b><span>منصة الشركاء ومتاجرهم وطلباتهم وروابطهم والموافقات — قسم مستقل عن مبيعاتك</span></span><span class="go">فتح ←</span></button>$1<button class="item" data-go="s-links"><span class="ico">${LKI}</span><span class="main"><span class="t">الروابط</span><div class="s">رابط كتالوجك ورابط الشكاوى — مع QR وطباعة وواتساب</div></span></button><button class="item" data-go="s-cx"><span class="ico">${CXI}</span><span class="main"><span class="t">الشكاوى</span><div class="s">شكاوى الزبائن برقم متابعة والرد عليها</div></span></button>`)}}
+ return h.replace("</p></div>",`</p></div>`).replace(/(<section class="panel"><div class="list">)/,`<button class="webcard" data-act="toPartners"><span class="ico">${MKI.hand}</span><span class="main"><b>إدارة المنصة العائلية${n?` <span class="pill warn num">${n}</span>`:""}</b><span>الشركاء ومتاجرهم وطلباتهم وروابطهم والموافقات — قسم مستقل عن مبيعاتك</span></span><span class="go">فتح ←</span></button>$1<button class="item" data-go="s-links"><span class="ico">${LKI}</span><span class="main"><span class="t">الروابط</span><div class="s">رابط كتالوجك ورابط الشكاوى — مع QR وطباعة وواتساب</div></span></button><button class="item" data-go="s-cx"><span class="ico">${CXI}</span><span class="main"><span class="t">الشكاوى</span><div class="s">شكاوى الزبائن برقم متابعة والرد عليها</div></span></button>`)}}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{const v=S.view;if(isP(v)){
  const br=document.querySelector(".top-in .brand");if(br)br.innerHTML="الشركاء<small>المنصة · المتاجر · الموافقات</small>";
  const nav=document.querySelector("nav.nav");if(nav){const base=PNAV.some(x=>x[0]===v)?v:v==="s-mrc"?"s-pmer":"s-pmore";nav.innerHTML=PNAV.map(([k,l,i])=>`<button data-go="${k}" class="${base===k?"on":""}">${i}${l}${k==="s-psub"&&ptNum("s-psub")+ptNum("s-preq")?`<em class="nb">${ptNum("s-psub")+ptNum("s-preq")}</em>`:""}</button>`).join("")}
@@ -5280,7 +5408,7 @@ PRAIL.push(["s-pmore","المزيد",I.more]);
 document.head.insertAdjacentHTML("beforeend",`<style>.rail .sb-seg{grid-template-columns:repeat(3,1fr)!important}.rail .sb-seg button{font-size:12px!important;gap:4px!important;padding:7px 2px!important}.rail .sb-seg button svg{width:15px!important;height:15px!important}
 nav.nav button{position:relative}nav.nav .nb{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font:700 10px/16px system-ui;font-style:normal;padding:0 3px}
 :root.sbm .rail .sb-seg{grid-template-columns:1fr!important}</style>`);
-{const _t=topBuild;topBuild=function(){const r=_t.apply(this,arguments);try{if(isP(S.view)){const c=document.querySelector(".top-in .tb-crumb, .top-in .crumb");const sp=c&&c.querySelector("span");if(sp&&sp.textContent.trim()==="المبيعات")sp.textContent="الشركاء";else if(c&&c.firstChild&&c.firstChild.nodeType===3)c.firstChild.textContent=c.firstChild.textContent.replace("المبيعات","الشركاء")}}catch(e){}return r}}
+{const _t=topBuild;topBuild=function(){const r=_t.apply(this,arguments);try{if(isP(S.view)){const c=document.querySelector(".top-in .tb-crumb, .top-in .crumb");const sp=c&&c.querySelector("span");if(sp&&sp.textContent.trim()==="المبيعات")sp.textContent="إدارة المنصة العائلية";else if(c&&c.firstChild&&c.firstChild.nodeType===3)c.firstChild.textContent=c.firstChild.textContent.replace("المبيعات","إدارة المنصة العائلية")}}catch(e){}return r}}
 document.head.insertAdjacentHTML("beforeend",`<style>.x[data-act=hideTip]{min-width:34px;min-height:34px;display:inline-grid;place-items:center}</style>`);
 
 /* ---------- X6. Link control: suspend / resume partner links, renew a leaked link, operating fees with auto-suspend, pause joining or the whole platform ---------- */
@@ -5551,7 +5679,7 @@ function rpBody(d,type){const S1=d.sales,P=d.P,F=d.fin,net=r3(F.inc-F.out);
   ${!d.co?`<h4>حسب الشركة</h4>${tb(["الشركة","العمليات","المبيعات","الربح","الضريبة"],Object.entries(S1.byCo).map(([k,o])=>[esc(coN(k)),o.n,money(o.total),money(o.profit),money(o.vat)]))}`:""}
   <h4>حسب طريقة الدفع</h4>${tb(["الطريقة","المبلغ"],Object.entries(S1.byM).map(([k,v])=>[esc(k),money(v)]))}
   <h4>أعلى المنتجات</h4>${tb(["المنتج","الكمية","المبيعات"],S1.prod.slice(0,12).map(([n,o])=>[esc(n)+(o.pm?' <span class="pill">شريك</span>':""),o.q,money(o.v)]))}
-  <h4>الطلبات الإلكترونية</h4>${tb(["المصدر","الطلبات","القيمة"],[["كتالوج المتجر",d.ord.cat.length,money(d.ord.catT)],["منصة الشركاء",d.ord.pf.length,money(d.ord.pfT)],["منها مدفوعة إلكترونيًا",d.ord.paid,"—"]])}`;
+  <h4>الطلبات الإلكترونية</h4>${tb(["المصدر","الطلبات","القيمة"],[["كتالوج المتجر",d.ord.cat.length,money(d.ord.catT)],["المنصة العائلية",d.ord.pf.length,money(d.ord.pfT)],["منها مدفوعة إلكترونيًا",d.ord.paid,"—"]])}`;
  const partH=`<h3>الشركاء</h3><div class="rp-ks">${kp("مبيعات منتجات الشركاء",money(P.gross),"ok")}${kp("حصص الشركاء",money(P.share))}${kp("ربحك من المنصة",money(P.profit),"ok")}${kp("رسوم التشغيل المحصّلة",money(P.fees))}${kp("المدفوع للشركاء",money(P.paid))}${kp("المستحق لهم الآن",money(P.due),P.due?"warn":"")}</div>
   ${tb(["الشريك","القطع","المبيعات","حصته","ربحك","الرسوم","المدفوع","المستحق"],d.ms.map(({m,s,fees})=>[esc(mkName(m))+(m.active===false?' <span class="pill bad">موقوف</span>':""),s.units,money(s.gross),money(s.share),money(s.profit),money(fees),money(s.paid),money(s.due)]))}`;
  const finH=`<h3>المالية</h3><div class="rp-ks">${kp("الدخل",money(F.inc),"ok")}${kp("المصروفات",money(F.out),"bad")}${kp("الصافي",money(net),net>=0?"ok":"bad")}${kp("هامش الصافي",F.inc?Math.round(net/F.inc*100)+"%":"—")}</div>
@@ -5752,7 +5880,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=13;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=14;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -6009,7 +6137,7 @@ Object.assign(ACT2,{dpAdd:()=>dpAdd(),dpToggle:()=>dpToggle(),dpDelete:()=>dpDel
  <section class="panel"><div class="row" style="gap:10px"><h3 style="margin:0;flex:1">🧪 شعار`)}}
 
 /* ===== product photo gallery: several photos per product, the owner sets the maximum ===== */
-const glCfg=()=>({max:4,...(S.db.settings.gal||{})});
+let glCfg=()=>({max:4,...(S.db.settings.gal||{})});
 const glAll=p=>[p.img,...(p.imgs||[])].filter(Boolean);
 const glUrl={};async function glSrc(id){if(glUrl[id])return glUrl[id];const b=await getBlob(id);if(!b)return"";return glUrl[id]=URL.createObjectURL(b)}
 async function glOpen(pid){const p=prodById(pid);if(!p)return;const all=glAll(p),mx=glCfg().max;const srcs=await Promise.all(all.map(glSrc));
@@ -6671,6 +6799,199 @@ for(const k of["obRej","obInfo","mkReqNo","mkLinkWa","mkLinkCopy","obNudge"]){co
 {const _v=VIEWS["s-preq"];VIEWS["s-preq"]=function(){let h=_v.apply(this,arguments);
  const n=(S.db.preqs||[]).filter(q=>q.ref).length;if(n&&srvV()>=PQ_SV&&!h.includes("pq-note"))h=h.replace("<section",`<div class="demo-note pq-note" style="border-style:solid;margin-bottom:12px">🔎<span class="sp">كل متقدّم يأخذ <b>رقم طلب</b> ويتابع حالته بنفسه من «تتبّع طلبي» في المنصة: قيد المراجعة، أو مقبول مع رابط متجره، أو سبب الاعتذار — يتحدّث تلقائيًا مع كل قرار تتخذه هنا.</span></div><section`);return h}}
 
+/* ===== questions & comments (management side): one feed for every comment on every member's products and stores,
+   with replies as «إدارة المنصة», hide/show, delete, convert to a complaint, the members' hide requests, and quality stats per member.
+   Customers comment with their account only; comments publish at once after an automatic filter (no phone numbers, no links). ===== */
+const QA_SV=14;
+const qaCfg=()=>({on:true,off:[],...((pfCfg()||{}).qa||{})});
+const qaSet=async o=>{S.db.settings={...S.db.settings,pf:{...pfCfg(),qa:{...qaCfg(),...o}},u:now()};await save();if(webOn()&&pfCfg().publishedAt)await pfPublish(true)};
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);try{const q=qaCfg();c.qa={on:q.on!==false,off:(q.off||[]).slice(0,500)}}catch(e){}return c}}
+const QAI=FBI('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/>');
+{const v=["s-pqa","الأسئلة والتعليقات",QAI];const i=PRAIL.findIndex(x=>x[0]==="s-reviews");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);SRAIL.push(v);PSET.add("s-pqa");try{SB_P[0][1].push("s-pqa")}catch(e){}}
+const qaNum=()=>{const d=S.qaData;if(!d)return 0;return(d.l||[]).filter(x=>x.st!=="hid"&&(x.hreq||x.fl>0||(!(x.rep||[]).length&&Date.now()-x.ts>864e5))).length+(d.l||[]).filter(x=>x.st==="hid"&&x.auto).length};
+{const _nb=navBadge;navBadge=function(k){if(k==="s-pqa"){const n=qaNum();return n?`<em class="sb-b warn">${n}</em>`:""}return _nb.apply(this,arguments)}}
+async function qaLoad(quiet){if(!webOn()||+(wcfg().sv||0)<QA_SV)return null;try{const j=await wGet({action:"qadm",key:wcfg().key});if(j&&j.ok){const k=JSON.stringify(j.l).length+":"+(j.l[0]||{}).ts;const ch=S._qaK!==k;S._qaK=k;S.qaData=j;S.qaAt=Date.now();if(ch&&!quiet)render();else if(ch&&S.view==="s-pqa")render();return j}}catch(e){}return null}
+setTimeout(()=>{if(webOn()&&pfCfg().on)qaLoad(true)},6000);
+setInterval(()=>{if(!document.hidden&&webOn()&&pfCfg().on&&(S.view==="s-pqa"||Date.now()-(S.qaAt||0)>600000))qaLoad(S.view!=="s-pqa")},120000);
+const qaTg=t=>{const ty=t.slice(0,2),id=t.slice(2);if(ty==="p_"){const p=(S.db.products||[]).find(x=>x.id===id);return["📦",p?p.name:"منتج",p&&p.merchantId]}const m=mById(id);return["🏬","متجر "+(m?mkName(m):""),id]};
+const qaAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?"الآن":m<60?`قبل ${m} د`:m<1440?`قبل ${Math.round(m/60)} س`:`قبل ${Math.round(m/1440)} يوم`};
+const qaRt=m=>!m?"—":m<60?`${m} دقيقة`:m<1440?`${Math.round(m/60)} ساعة`:`${Math.round(m/1440)} يوم`;
+const QAF=[["all","الكل"],["new","بلا رد"],["flag","بلاغات وطلبات إخفاء"],["hid","مخفية"]];
+VIEWS["s-pqa"]=function(){const c=qaCfg(),sv=+(wcfg().sv||0),d=S.qaData,f=S.f.qa||"new";if(!d&&webOn()&&sv>=QA_SV&&!S._qaLd){S._qaLd=1;qaLoad().finally(()=>{S._qaLd=0})}
+ const L=(d&&d.l)||[];const one=f==="all"?L:f==="new"?L.filter(x=>x.st!=="hid"&&!(x.rep||[]).length):f==="flag"?L.filter(x=>x.hreq||x.fl>0||x.auto):L.filter(x=>x.st==="hid");
+ const ms=(S.db.merchants||[]).filter(m=>!m.archived&&m.active!==false);const st=ms.map(m=>{const l=L.filter(x=>x.mid===m.id);const a=l.filter(x=>(x.rep||[]).some(r=>r.by==="m")).length;return{m,n:l.length,a,rt:(d&&d.rt||{})[m.id]||0,off:(c.off||[]).includes(m.id),moff:(d&&d.moff||[]).includes(m.id)}}).sort((a,b)=>b.n-a.n);
+ const it=x=>{const[ic,nm]=qaTg(x.tg);return`<div class="qa-i${x.st==="hid"?" hid":""}"><div class="qa-h"><span class="qa-tg">${ic} ${esc(nm)}</span><span class="muted">${qaAgo(x.ts)}</span></div>
+  <div class="qa-w"><b>${esc(x.n)}</b>${x.buyer?`<span class="pill ok">✓ مشترٍ</span>`:""}<a class="muted num" dir="ltr" href="https://wa.me/${waNum(x.ph)}" target="_blank" rel="noopener" title="خاص بك — لا يظهر للزبائن">${esc(x.ph)}</a>${x.fl?`<span class="pill bad">⚑ ${x.fl}</span>`:""}${x.auto?`<span class="pill bad">أُخفي تلقائيًا بعد 3 بلاغات</span>`:""}${x.cmp?`<span class="pill info">شكوى ${esc(x.cmp)}</span>`:""}</div>
+  <p class="qa-t">${esc(x.t)}</p>${(x.rep||[]).map(r=>`<div class="qa-r ${r.by}"><b>${r.by==="o"?"🛡️ "+esc(r.n):"🏪 "+esc(r.n)}</b> <span class="muted">${qaAgo(r.ts)}</span><p>${esc(r.t)}</p></div>`).join("")}
+  ${x.hreq?`<div class="demo-note" style="border-style:solid;margin:6px 0">🙋<span class="sp">العضو يطلب إخفاءه: <b>${esc(x.hreq.r||"بدون سبب")}</b></span><button class="btn sm danger" data-act="qaMod" data-a="hide" data-t="${x.tg}" data-id="${x.id}">إخفاء</button><button class="btn sm" data-act="qaMod" data-a="keep" data-t="${x.tg}" data-id="${x.id}">إبقاؤه</button></div>`:""}
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-act="qaRep" data-t="${x.tg}" data-id="${x.id}">↩️ رد كإدارة</button>${x.st==="hid"?`<button class="btn sm" data-act="qaMod" data-a="show" data-t="${x.tg}" data-id="${x.id}">إظهار</button>`:`<button class="btn sm" data-act="qaMod" data-a="hide" data-t="${x.tg}" data-id="${x.id}">إخفاء</button>`}${x.cmp?"":`<button class="btn sm" data-act="qaMod" data-a="cmp" data-t="${x.tg}" data-id="${x.id}">⚠️ حوّل إلى شكوى</button>`}<button class="btn sm danger ghost" data-act="qaMod" data-a="del" data-t="${x.tg}" data-id="${x.id}">حذف</button></div></div>`};
+ return`<div class="page-h"><div><h1>💬 الأسئلة والتعليقات</h1><div class="sub">الزبائن يسألون ويعلّقون بحساباتهم على المنتجات والمتاجر، ويرد الأعضاء — وأنت ترى كل شيء وتقرّر</div></div>${d?`<button class="btn" data-act="qaLoad">🔄 تحديث</button>`:""}</div>
+ ${webOn()&&sv&&sv<QA_SV?`<div class="demo-note" style="border-style:solid;flex-wrap:wrap;margin-bottom:12px">⚙️<span class="sp" style="flex:1 1 220px">الأسئلة والتعليقات تحتاج خادم <b>الإصدار ${QA_SV}</b>. خادمك الآن <b class="num">${sv}</b>.</span><button class="btn sm" data-act="srvHow">طريقة التحديث</button></div>`:""}
+ <section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><h2 style="margin:0;flex:1">الإعدادات</h2><button class="btn sm${c.on!==false?" primary":""}" data-act="qaTgAll">${c.on!==false?"مفعّلة في المنصة":"متوقفة في كل المنصة"}</button></div>
+ <ul class="muted" style="font-size:13px;margin:8px 0 0;padding-inline-start:18px;line-height:1.9"><li>تُنشر فورًا بعد فلتر تلقائي: لا أرقام هواتف ولا روابط — حتى يبقى البيع والدفع داخل المنصة.</li><li>يعلّق من يملك حسابًا فقط، ويظهر اسمه الأول. رقم هاتفه يظهر لك هنا وحدك.</li><li>مفعّلة تلقائيًا لكل عضو جديد. العضو يوقفها لمتجره أو لمنتج من لوحته، وأنت توقفها لأي عضو من الجدول بالأسفل.</li><li>العضو لا يحذف التعليقات: يرد أو يطلب إخفاءها بسبب، وأنت من يقرّر. وأي تعليق يُبلَّغ عنه 3 مرات يُخفى حتى تراجعه.</li></ul></section>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin:12px 0">${QAF.map(([v,l])=>{const n=v==="all"?L.length:v==="new"?L.filter(x=>x.st!=="hid"&&!(x.rep||[]).length).length:v==="flag"?L.filter(x=>x.hreq||x.fl>0||x.auto).length:L.filter(x=>x.st==="hid").length;return`<button class="chip${f===v?" on":""}" data-act="qaF" data-v="${v}">${l} <span class="num">${n}</span></button>`}).join("")}</div>
+ <section class="panel">${!webOn()?`<p class="muted">اربط خادم الطلبات أولًا.</p>`:!d?`<p class="muted">جارٍ التحميل…</p>`:one.length?`<div class="qa-l">${one.slice(0,200).map(it).join("")}</div>`:`<p class="muted" style="margin:0">${f==="new"?"✓ كل الأسئلة عليها رد.":"لا شيء هنا."}</p>`}</section>
+ <section class="panel" style="margin-top:12px"><h2>جودة التواصل لكل عضو</h2><div class="tblw"><table class="fin"><tr class="h"><td>العضو</td><td class="n">الأسئلة</td><td class="n">نسبة الرد</td><td class="n">متوسط وقت الرد</td><td>التعليقات</td></tr>
+ ${st.map(s=>`<tr><td><b>${esc(mkName(s.m))}</b></td><td class="n">${s.n}</td><td class="n"${s.n&&s.a/s.n<.6?' style="color:var(--bad)"':""}>${s.n?Math.round(100*s.a/s.n)+"%":"—"}</td><td class="n">${qaRt(s.rt)}</td><td>${s.off?`<button class="btn sm danger" data-act="qaTgM" data-id="${s.m.id}">موقوفة منك — تفعيل</button>`:s.moff?`<span class="pill">أوقفها العضو</span> <button class="btn sm" data-act="qaTgM" data-id="${s.m.id}">إيقاف</button>`:`<span class="pill ok">مفعّلة</span> <button class="btn sm" data-act="qaTgM" data-id="${s.m.id}">إيقاف</button>`}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">لا يوجد أعضاء بعد.</td></tr>`}</table></div></section>`};
+{const st=document.createElement("style");st.textContent=`.qa-l{display:grid;gap:10px}.qa-i{border:1px solid var(--line);border-radius:14px;padding:12px}.qa-i.hid{opacity:.6;border-style:dashed}.qa-h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:6px}.qa-tg{font-weight:700;color:var(--brand)}
+.qa-w{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}.qa-t{margin:6px 0;line-height:1.7}.qa-r{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--brand) 7%,transparent);border-inline-start:3px solid var(--brand);font-size:13.5px}.qa-r.o{border-color:#b5651d;background:color-mix(in srgb,#b5651d 8%,transparent)}.qa-r p{margin:2px 0 0}`;document.head.appendChild(st)}
+async function qaMod(t,id,act,text){const j=await wPost({action:"qmod",key:wcfg().key,t,id,act,text,n:"إدارة المنصة",b:PFB});if(!j||!j.ok){toast("تعذّر التنفيذ — تحقق من الاتصال");return null}await qaLoad();return j}
+Object.assign(ACT2,{qaLoad:()=>{toast("جارٍ التحديث…",1200);qaLoad()},qaF:d=>{S.f.qa=d.v;render()},
+ qaTgAll:async()=>{await qaSet({on:qaCfg().on===false});render();toast(qaCfg().on!==false?"💬 الأسئلة والتعليقات مفعّلة":"أُوقفت الأسئلة والتعليقات في كل المنصة",3500)},
+ qaTgM:async d=>{const o=new Set(qaCfg().off||[]);o.has(d.id)?o.delete(d.id):o.add(d.id);await qaSet({off:[...o]});render()},
+ qaMod:async d=>{if(d.a==="del"&&!confirm("حذف التعليق نهائيًا؟ (الإخفاء يكفي غالبًا)"))return;if(d.a==="cmp"&&!confirm("تحويل التعليق إلى شكوى برقم متابعة؟ يصل الزبون رد بالرقم."))return;const j=await qaMod(d.t,d.id,d.a);if(j)toast(d.a==="cmp"?`⚠️ أُنشئت الشكوى ${j.no||""}`:d.a==="hide"?"أُخفي التعليق":d.a==="show"?"ظهر التعليق":d.a==="keep"?"بقي التعليق ظاهرًا":"حُذف",3000)},
+ qaRep:d=>{modal(`<h2>↩️ رد كإدارة المنصة</h2><div class="fld"><textarea id="qaRT" rows="4" maxlength="600" placeholder="ردّك يظهر للجميع تحت التعليق باسم «إدارة المنصة»"></textarea></div><div class="muted" style="font-size:12px">بدون أرقام هواتف أو روابط.</div><div class="row-end"><span class="sp"></span><button class="btn" data-act="close">إلغاء</button><button class="btn primary" data-act="qaRepGo" data-t="${d.t}" data-id="${d.id}">نشر الرد</button></div>`);setTimeout(()=>{const t=$("#qaRT");if(t)t.focus()},80)},
+ qaRepGo:async d=>{const v=(($("#qaRT")||{}).value||"").trim();if(v.length<2)return fixField($("#qaRT"),"اكتب الرد");closeModal();const j=await qaMod(d.t,d.id,"reply",v);if(j)toast("نُشر الرد ✓")}});
+/* a line on the members page and in «المزيد» */
+{const _m=VIEWS["s-pmore"];if(_m)VIEWS["s-pmore"]=function(){const h=_m.apply(this,arguments);if(h.includes('data-go="s-pqa"'))return h;return h.replace('<button class="item" data-go="s-pcx"',`<button class="item" data-go="s-pqa"><span class="ico">${QAI}</span><span class="main"><span class="t">الأسئلة والتعليقات</span><span class="s">أسئلة الزبائن على المنتجات والمتاجر وردود الأعضاء</span></span></button><button class="item" data-go="s-pcx"`)}}
+
+/* ===== high-quality photos (up to 5) and one short video per product.
+   The store shows light thumbnails for speed; the full-quality photo and the video are kept on your own Google server
+   and load only when a customer opens or zooms them. ===== */
+const MD_SV=14,MD_MAXV=30;
+{const _g=glCfg;glCfg=function(){const c=_g.apply(this,arguments);return{...c,max:(S.db.settings.gal&&S.db.settings.gal.max)||5}}}
+const mdOn=()=>webOn()&&+(wcfg().sv||0)>=MD_SV;
+const mdData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r("");f.readAsDataURL(b)});
+async function mdHi(fid){const b=await getBlob(fid);if(!b||!b.type.startsWith("image/"))return"";return new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{let mx=1600,q=.86,out="";for(let i=0;i<4;i++){const r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<1200000)break;mx*=.85;q-=.06}URL.revokeObjectURL(u);res(out)};im.onerror=()=>{URL.revokeObjectURL(u);res("")};im.src=u})}
+/* publish: every photo gets its full-quality copy on your server once (remembered per photo), then the catalog lists them */
+async function mdPub(c){if(!mdOn())return c;let ups=0;for(const x of (c.products||[])){const p=prodById(x.id);if(!p)continue;const all=glAll(p);if(all.length){const map={...(p.hiMap||{})};let ch=false;
+  for(const fid of all){if(map[fid]||ups>=25)continue;const d=await mdHi(fid);if(!d)continue;try{const j=await wPost({action:"mdput",key:wcfg().key,kind:"img",data:d});if(j&&j.ok){map[fid]=j.id;ch=true;ups++}}catch(e){}}
+  if(ch){upsert("products",{...p,hiMap:map})}const hi=all.map(f=>map[f]||"");if(hi.some(Boolean))x.hi=hi}
+ if(p.vid)x.vid=p.vid}if(ups)try{await save()}catch(e){}return c}
+{const _b=buildCatalog;buildCatalog=async function(){return mdPub(await _b.apply(this,arguments))}}
+{const _p=pfBuild;pfBuild=async function(){return mdPub(await _p.apply(this,arguments))}}
+{const _ws=webSig;webSig=function(){return _ws.apply(this,arguments)+"|"+JSON.stringify(S.db.products.filter(p=>p.vid).map(p=>[p.id,p.vid]))}}
+/* a member's photos and video come with their product when you approve it — no second upload */
+async function mdAdopt(r){if(!r||!r.productId)return;const p=prodById(r.productId);if(!p||p._mdDone===r.id)return;const ids=[...(r.imgIds||[])];const map={...(p.hiMap||{})};const imgs=[...(p.imgs||[])];
+ if(p.img&&r.imgId&&!map[p.img])map[p.img]=r.imgId;
+ for(const id of ids){try{const j=await wGet({action:"media",id});if(j&&j.ok&&j.d){const f=await fileOfData(j.d,"merchant.jpg");if(f){imgs.push(f);map[f]=id}}}catch(e){}}
+ upsert("products",{...p,imgs:imgs.slice(0,Math.max(0,glCfg().max-1)),hiMap:map,...(r.vidId?{vid:r.vidId}:{}),_mdDone:r.id});await save();try{if(pfCfg().publishedAt)pfPublish(true)}catch(e){}}
+{const _u=upsert;upsert=function(c,o){const r=_u.apply(this,arguments);try{if(c==="msubs"&&o&&o.status==="approved"&&o.productId&&((o.imgIds||[]).length||o.vidId||o.imgId))setTimeout(()=>mdAdopt(o),300)}catch(e){}return r}}
+/* video: shrink to a light 540p clip (max 30 s) right in the browser, then keep it on your server */
+async function mdVid(file,onP){const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";const u=URL.createObjectURL(file);v.src=u;
+ await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error("read"));setTimeout(()=>no(new Error("read")),15000)});
+ const dur=Math.min(MD_MAXV,v.duration||MD_MAXV);if(file.size<6e6&&(v.duration||0)<=MD_MAXV+.5){URL.revokeObjectURL(u);return{d:await mdData(file),dur}}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){URL.revokeObjectURL(u);throw new Error("big")}
+ const r=Math.min(1,540/Math.min(v.videoWidth||540,v.videoHeight||540));const c=document.createElement("canvas");c.width=Math.round((v.videoWidth||960)*r/2)*2;c.height=Math.round((v.videoHeight||540)*r/2)*2;const g=c.getContext("2d");
+ const st=c.captureStream(30);const mime=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||"";
+ const rec=new MediaRecorder(st,mime?{mimeType:mime,videoBitsPerSecond:1200000}:{videoBitsPerSecond:1200000});const ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ const done=new Promise(ok=>rec.onstop=ok);rec.start(500);v.currentTime=0;await v.play().catch(()=>{});
+ await new Promise(ok=>{const tick=()=>{if(v.ended||v.currentTime>=dur){ok();return}g.drawImage(v,0,0,c.width,c.height);onP&&onP(Math.min(1,v.currentTime/dur));requestAnimationFrame(tick)};tick()});
+ v.pause();rec.stop();await done;URL.revokeObjectURL(u);const b=new Blob(ch,{type:(mime||"video/webm").split(";")[0]});if(b.size>10.5e6)throw new Error("big");return{d:await mdData(b),dur}}
+async function mdVidPick(pid,file){const p=prodById(pid);if(!p)return;if(!mdOn())return toast(`الفيديو يحتاج خادم الإصدار ${MD_SV} — حدّث الخادم أولًا`,4500);
+ toast("جارٍ تجهيز الفيديو… (قد يستغرق مدة الفيديو نفسها)",30000);let x;try{x=await mdVid(file,f=>{const e=$("#mdVp");if(e)e.textContent=Math.round(f*100)+"%"})}catch(e){return toast(e.message==="big"?"الفيديو كبير جدًا — اختر مقطعًا أقصر (حتى 30 ثانية)":"تعذّرت قراءة الفيديو",5000)}
+ const j=await wPost({action:"mdput",key:wcfg().key,kind:"vid",data:x.d}).catch(()=>null);if(!j||!j.ok)return toast("تعذّر رفع الفيديو — تحقق من الاتصال",4500);
+ const old=p.vid;upsert("products",{...prodById(pid),vid:j.id});await save();if(old)wPost({action:"mddel",key:wcfg().key,ids:[old]}).catch(()=>{});toast("🎬 أُضيف الفيديو ✓",3000);glOpen(pid);try{if(webOn()&&wcfg().publishedAt)publishCatalog(true);if(p.merchantId&&pfCfg().publishedAt)pfPublish(true)}catch(e){}}
+{const _o=glOpen;glOpen=async function(pid){const r=await _o.apply(this,arguments);try{const p=prodById(pid);const g=document.querySelector("#scrim .gl-grid");if(p&&g&&!document.querySelector("#scrim .md-v"))g.insertAdjacentHTML("afterend",`<div class="md-v"><div><b>🎬 فيديو قصير</b><span class="muted">${p.vid?"مضاف — يشاهده الزبون في صفحة المنتج":"حتى 30 ثانية — يُضغط تلقائيًا ليبقى خفيفًا"}</span></div><label class="btn sm"><input type="file" accept="video/*" id="mdVin" data-id="${pid}" hidden>${p.vid?"تغيير":"＋ إضافة فيديو"}</label>${p.vid?`<button class="btn sm danger" data-act="mdVdel" data-id="${pid}">حذف</button>`:""}<span id="mdVp" class="muted num"></span></div>`)}catch(e){}return r}}
+document.addEventListener("change",e=>{const x=e.target;if(x&&x.id==="mdVin"&&x.files[0])mdVidPick(x.dataset.id,x.files[0])});
+Object.assign(ACT2,{mdVdel:async d=>{const p=prodById(d.id);if(!p||!p.vid||!confirm("حذف فيديو المنتج؟"))return;const old=p.vid;upsert("products",{...p,vid:""});await save();wPost({action:"mddel",key:wcfg().key,ids:[old]}).catch(()=>{});glOpen(p.id);try{if(webOn()&&wcfg().publishedAt)publishCatalog(true)}catch(e){}}});
+{const st=document.createElement("style");st.textContent=`.md-v{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}.md-v>div{flex:1 1 200px;display:grid}.md-v label{cursor:pointer}`;document.head.appendChild(st)}
+
+/* ===== the family platform, management side:
+   (1) packages: each member has a package with a number of products and its services; members can join by package
+   (2) member services: you switch each service on/off per member; members can ask for one from their page
+   (3) a friendly price check when approving products
+   (4) family delivery people can sign up with their usual route; orders suggest the driver who is already going that way
+   (5) a ready introduction message for the platform (trial phase, suggestions welcome) ===== */
+const PK_DEF=[{k:"seed",n:"🌱 البذرة",lim:5,fee:0,feats:["qa"],d:"للبداية والتجربة",def:true},{k:"home",n:"🏡 البيت",lim:20,fee:0,feats:["qa","video"],d:"لمشروع منزلي نشط"},{k:"shop",n:"🏪 المتجر",lim:60,fee:0,feats:["qa","video","direct"],d:"متجر متكامل مع البيع المباشر"},{k:"star",n:"⭐ المميز",lim:0,fee:0,feats:["qa","video","direct","ads","coupon"],d:"بلا حد للمنتجات + إعلان مميز وكوبون"}];
+const PK_SOON=[["🎓","أكاديمية البائعين","دروس قصيرة في التصوير والتسعير وخدمة الزبائن"],["🌙","باقة المواسم","عروض رمضان والأعياد والمدارس بواجهة خاصة"],["🤝","باقة الأسر المنتجة","دعم وتسويق جماعي لمشاريع البيوت"]];
+const FEATS=[["direct","🚚","البيع والتوصيل المباشر","يدير طلبات زبائنه ويسلّمها بنفسه، والطلب مسجّل في المنصة"],["video","🎬","فيديو المنتجات","فيديو قصير مع كل منتج"],["qa","💬","الأسئلة والتعليقات","يرد على أسئلة الزبائن تحت منتجاته"],["ads","⭐","إعلان مميز","يظهر متجره أعلى الصفحة الرئيسية"],["coupon","🎟️","كوبون خاص بمتجره","خصم يمنحه لزبائنه"]];
+const pkList=()=>{const l=(pfCfg().plans||[]);return l.length?l:PK_DEF};
+const pkOf=m=>m&&m.plan?pkList().find(p=>p.k===m.plan)||null:null;
+const pkUsed=m=>(S.db.products||[]).filter(p=>p.merchantId===m.id&&!p.archived).length;
+const fxOn=(m,k)=>{if(!m)return false;if(k==="direct")return!!m.direct;if(k==="qa")return!(qaCfg().off||[]).includes(m.id);const ov=m.ov||{};if(k in ov)return!!ov[k];const p=pkOf(m);if(p)return(p.feats||[]).includes(k);return k==="video"};
+const fxList=m=>FEATS.map(f=>f[0]).filter(k=>fxOn(m,k));
+async function fxSet(m,k,on){m=mById(m.id);if(!m||fxOn(m,k)===on)return;
+ if(k==="direct"){await ACT2.spDir({id:m.id});return}
+ if(k==="qa"){const o=new Set(qaCfg().off||[]);on?o.delete(m.id):o.add(m.id);await qaSet({off:[...o]});return}
+ upsert("merchants",{...m,ov:{...(m.ov||{}),[k]:on}});await save();mkPortalSync(true)}
+/* what the member's page receives */
+{const _st=mkStatement;mkStatement=function(m){const r=_st.apply(this,arguments);try{const p=pkOf(m);r.plan=p?p.k:"";r.lim=p?+p.lim||0:0;r.feats=fxList(m);r.plans=pkList().map(x=>({k:x.k,n:x.n,lim:+x.lim||0,fee:+x.fee||0,feats:x.feats||[],d:x.d||""}));r.freq=L_("mfreq").filter(x=>x.merchantId===m.id).slice(0,10).map(x=>({k:x.k,st:x.status,ts:x.ts}))}catch(e){}return r}}
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);try{c.plans=pkList().map(x=>({k:x.k,n:x.n,lim:+x.lim||0,fee:+x.fee||0,feats:x.feats||[],d:x.d||"",def:!!x.def}));c.soon=PK_SOON;const a=c.autoJoin;if(a&&a.tpl){const d=pkList().find(x=>x.def);if(d){a.tpl.plan=d.k;a.tpl.lim=+d.lim||0;a.tpl.feats=d.feats||[]}}}catch(e){}return c}}
+/* requests from members (services or a bigger package) arrive with the other submissions */
+{const _f=mkFetch;mkFetch=async function(){const r=await _f.apply(this,arguments);try{let n=0;for(const s of (S.db.msubs||[])){if(!["feat","plan"].includes(s.kind)||s.status!=="new")continue;upsert("mfreq",{id:s.id,ts:s.ts,merchantId:s.merchantId,kind:s.kind,k:s.name,note:s.about||s.desc||"",status:"new"});upsert("msubs",{...s,status:"auto"});n++}
+ if(n){await save();try{render()}catch(e){}try{ntAdd([{k:"sub",t:"طلب خدمة من عضو",s:n+" طلب جديد",ref:"fr"+Date.now(),go:"s-pfeat"}])}catch(e){}toast(`🧩 ${n} طلب خدمة أو باقة من الأعضاء`,4500)}}catch(e){}return r}}
+/* adopting auto-joined members keeps the package they chose */
+{const _u=upsert;upsert=function(c,o){if(c==="merchants"&&o&&o.appId&&!o.plan){try{const q=(S.db.preqs||[]).find(x=>x.id===o.appId);const d=q&&q.plan&&pkList().find(p=>p.k===q.plan)||(q&&q.auto?pkList().find(p=>p.def):null);if(d)o={...o,plan:d.k}}catch(e){}}return _u.call(this,c,o)}}
+/* the page «الباقات وخدمات الأعضاء» */
+const PKI=FBI('<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>');
+{const v=["s-pfeat","الباقات وخدمات الأعضاء",PKI];const i=PRAIL.findIndex(x=>x[0]==="s-pqa");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);SRAIL.push(v);PSET.add("s-pfeat");try{SB_P[0][1].push("s-pfeat")}catch(e){}}
+{const _nb=navBadge;navBadge=function(k){if(k==="s-pfeat"){const n=L_("mfreq").filter(x=>x.status==="new").length;return n?`<em class="sb-b warn">${n}</em>`:""}return _nb.apply(this,arguments)}}
+VIEWS["s-pfeat"]=function(){const P=pkList(),R=L_("mfreq").filter(x=>x.status==="new").sort((a,b)=>b.ts-a.ts);const ms=(S.db.merchants||[]).filter(m=>!m.archived);
+ const fN=k=>(FEATS.find(f=>f[0]===k)||[,"",k])[2];const pN=k=>(P.find(p=>p.k===k)||{}).n||k;
+ return`<div class="page-h"><div><h1>🧩 الباقات وخدمات الأعضاء</h1><div class="sub">لكل عضو باقة تحدد عدد منتجاته وخدماته، وتفعّل له أي خدمة إضافية أو توقفها بضغطة</div></div></div>
+ ${R.length?`<section class="panel"><h2>📥 طلبات الأعضاء <span class="pill warn num">${R.length}</span></h2><div class="list">${R.map(x=>{const m=mById(x.merchantId);return`<div class="item"><span class="main"><span class="t">${esc(m?mkName(m):"عضو")} يطلب: <b>${x.kind==="plan"?"باقة "+esc(pN(x.k)):esc(fN(x.k))}</b></span><div class="s">${x.note?esc(x.note)+" · ":""}${new Date(x.ts).toLocaleDateString("en-GB")}</div></span><button class="btn sm primary" data-act="pkReq" data-id="${x.id}" data-v="1">موافقة وتفعيل</button><button class="btn sm" data-act="pkReq" data-id="${x.id}" data-v="0">اعتذار</button></div>`}).join("")}</div></section>`:""}
+ <section class="panel"><div class="row" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0;flex:1">📦 الباقات</h2><button class="btn sm" data-act="pkEd">✏️ تعديل الباقات</button></div>
+ <div class="pk-g">${P.map(p=>`<div class="pk-c${p.def?" def":""}"><b>${esc(p.n)}</b><span class="pk-l">${+p.lim?`حتى <b class="num">${p.lim}</b> منتج`:"منتجات بلا حد"}</span><span class="muted">${esc(p.d||"")}</span><div class="pk-f">${(p.feats||[]).map(k=>`<span>${(FEATS.find(f=>f[0]===k)||[])[1]||""} ${esc(fN(k))}</span>`).join("")}</div><span class="muted num">${+p.fee?money(+p.fee)+" شهريًا":"مجانية"}${p.def?" · الافتراضية للتسجيل التلقائي":""}</span><span class="muted">${ms.filter(m=>m.plan===p.k).length} عضو</span></div>`).join("")}</div>
+ <div class="pk-soon"><b>🔭 خطط قادمة</b>${PK_SOON.map(s=>`<span>${s[0]} ${esc(s[1])} <small class="muted">— ${esc(s[2])}</small></span>`).join("")}</div></section>
+ <section class="panel" style="margin-top:12px"><h2>👥 الأعضاء: الباقة والخدمات</h2><div class="tblw"><table class="fin pk-t"><tr class="h"><td>العضو</td><td>الباقة</td><td class="n">المنتجات</td>${FEATS.map(f=>`<td title="${esc(f[3])}">${f[1]} ${esc(f[2])}</td>`).join("")}</tr>
+ ${ms.map(m=>{const p=pkOf(m),u=pkUsed(m);return`<tr><td><b>${esc(mkName(m))}</b></td><td><select data-pkm="${m.id}"><option value="">بدون باقة (بلا حد)</option>${P.map(x=>`<option value="${x.k}"${m.plan===x.k?" selected":""}>${esc(x.n)}</option>`).join("")}</select></td><td class="n"${p&&+p.lim&&u>=+p.lim?' style="color:var(--bad)"':""}>${u}${p&&+p.lim?" / "+p.lim:""}</td>${FEATS.map(f=>`<td><button class="pk-sw${fxOn(m,f[0])?" on":""}" data-act="pkFx" data-id="${m.id}" data-k="${f[0]}" aria-pressed="${fxOn(m,f[0])}">${fxOn(m,f[0])?"مفعّل":"موقوف"}</button></td>`).join("")}</tr>`}).join("")||`<tr><td colspan="9" class="muted">لا يوجد أعضاء بعد.</td></tr>`}</table></div>
+ <p class="muted" style="font-size:12.5px;margin:8px 0 0">تغيير الباقة يغيّر خدماتها الافتراضية، وأي خدمة تفعّلها أو توقفها يدويًا تبقى كما اخترت. «الإعلان المميز» و«الكوبون» تُضبط تفاصيلهما من صفحتيهما.</p></section>`};
+{const st=document.createElement("style");st.textContent=`.pk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}.pk-c{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:5px;align-content:start}.pk-c.def{box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 40%,transparent)}.pk-c>b{font-size:16px}.pk-l{font-size:13.5px}.pk-f{display:flex;flex-wrap:wrap;gap:4px}.pk-f span{font-size:11.5px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--brand) 9%,transparent)}
+.pk-soon{margin-top:12px;display:grid;gap:4px;font-size:13.5px;border-top:1px dashed var(--line);padding-top:10px}.pk-sw{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--muted)}.pk-sw.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink,#fff)}.pk-t td{white-space:nowrap}`;document.head.appendChild(st)}
+const pkSave=async l=>{S.db.settings={...S.db.settings,pf:{...pfCfg(),plans:l},u:now()};await save();mkPortalSync(true);if(webOn()&&pfCfg().publishedAt)pfPublish(true)};
+Object.assign(ACT2,{
+ pkFx:async d=>{const m=mById(d.id);if(!m)return;const on=!fxOn(m,d.k);await fxSet(m,d.k,on);render();toast(`${(FEATS.find(f=>f[0]===d.k)||[])[2]}: ${on?"مفعّل":"موقوف"} لـ${mkName(m)}`,3000);if(on&&d.k==="ads")setTimeout(()=>{if(confirm("تفعيل الإعلان المميز: هل تضيف إعلانًا لمتجره الآن؟"))try{featForm({kind:"store",id:m.id})}catch(e){}},300);if(on&&d.k==="coupon")setTimeout(()=>{if(confirm("هل تنشئ كوبونًا خاصًا بمتجره الآن؟"))try{cpForm({m:m.id})}catch(e){}},300)},
+ pkReq:async d=>{const r=L_("mfreq").find(x=>x.id===d.id);if(!r)return;const m=mById(r.merchantId);const yes=d.v==="1";if(yes&&m){if(r.kind==="plan"){upsert("merchants",{...m,plan:r.k});await save()}else await fxSet(m,r.k,true)}
+  upsert("mfreq",{...r,status:yes?"approved":"rejected",decided:today()});await save();mkPortalSync(true);render();
+  if(m&&m.phone)waOpen(m.phone,yes?`مرحبًا ${m.name||""} 🌷\nتم تفعيل طلبك في ${obPf()}: ${r.kind==="plan"?"باقة "+((pkList().find(p=>p.k===r.k)||{}).n||""):(FEATS.find(f=>f[0]===r.k)||[])[2]} ✅\nتجده الآن في صفحة متجرك.`:`مرحبًا ${m.name||""} 🌷\nشكرًا لطلبك في ${obPf()}. نعتذر عن تفعيله حاليًا، ويسعدنا مراجعته لاحقًا.`)},
+ pkEd:()=>{const P=pkList();modal(`<h2>✏️ الباقات</h2><p class="muted" style="margin:0 0 8px;font-size:13px">عدد المنتجات 0 = بلا حد. الرسوم الشهرية اختيارية (0 = مجانية). الباقة المحددة «افتراضية» تُعطى للمسجّلين تلقائيًا.</p>
+  <div class="pk-ed">${P.map((p,i)=>`<div class="pk-er" data-i="${i}"><input class="pk-n" value="${esc(p.n)}" maxlength="30"><label>منتجات <input class="pk-lim num" type="number" min="0" value="${+p.lim||0}"></label><label>رسوم <input class="pk-fee num" type="number" min="0" step="0.5" value="${+p.fee||0}"></label><input class="pk-d" value="${esc(p.d||"")}" maxlength="60" placeholder="وصف قصير"><div class="pk-fs">${FEATS.map(f=>`<label><input type="checkbox" value="${f[0]}"${(p.feats||[]).includes(f[0])?" checked":""}> ${f[1]} ${esc(f[2])}</label>`).join("")}</div><label><input type="radio" name="pkdef" value="${i}"${p.def?" checked":""}> افتراضية</label></div>`).join("")}</div>
+  <div class="row-end"><button class="btn" data-act="pkReset">استعادة الافتراضي</button><span class="sp"></span><button class="btn" data-act="close">إلغاء</button><button class="btn primary" data-act="pkEdGo">حفظ</button></div>`,true)},
+ pkEdGo:async()=>{const P=pkList();const dv=(document.querySelector("input[name=pkdef]:checked")||{}).value;const l=[...document.querySelectorAll(".pk-er")].map(r=>{const i=+r.dataset.i;return{...P[i],n:r.querySelector(".pk-n").value.trim()||P[i].n,lim:Math.max(0,+r.querySelector(".pk-lim").value||0),fee:Math.max(0,+r.querySelector(".pk-fee").value||0),d:r.querySelector(".pk-d").value.trim(),feats:[...r.querySelectorAll(".pk-fs input:checked")].map(x=>x.value),def:String(i)===dv}});closeModal();await pkSave(l);render();toast("حُفظت الباقات ✓")},
+ pkReset:async()=>{if(!confirm("استعادة الباقات الافتراضية الأربع؟"))return;closeModal();await pkSave(PK_DEF);render()}});
+document.addEventListener("change",async e=>{const s=e.target;if(s&&s.dataset&&s.dataset.pkm){const m=mById(s.dataset.pkm);if(!m)return;upsert("merchants",{...m,plan:s.value});await save();mkPortalSync(true);render();toast("تغيّرت الباقة ✓")}});
+{const st=document.createElement("style");st.textContent=`.pk-ed{display:grid;gap:10px}.pk-er{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pk-er input:not([type=checkbox]):not([type=radio]){border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);color:var(--ink);font:inherit}.pk-n{flex:1 1 140px;font-weight:700}.pk-lim,.pk-fee{width:70px}.pk-d{flex:1 1 100%}.pk-fs{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px}`;document.head.appendChild(st)}
+/* the package on the member's card in «الشركاء» and in the approval form: products left */
+{const _r=reqCard;reqCard=function(r){let h=_r.apply(this,arguments);if(r.type==="driver")h=h.replace('<span class="pill ok">شريك</span>','<span class="pill info">🚗 مندوب</span>').replace(/<dt>الهاتف<\/dt>/,`${r.wil?`<dt>يسكن في</dt><dd>${esc(r.wil)}</dd>`:""}${r.route?`<dt>خط سيره المعتاد</dt><dd>${esc(r.route)}</dd>`:""}${r.veh?`<dt>المركبة</dt><dd>${esc(r.veh)}</dd>`:""}<dt>الهاتف</dt>`);
+ else if(r.plan&&r.type!=="investor"){const p=pkList().find(x=>x.k===r.plan);if(p)h=h.replace(/<dt>الهاتف<\/dt>/,`<dt>الباقة المختارة</dt><dd>${esc(p.n)}</dd><dt>الهاتف</dt>`)}return h}}
+
+/* ===== (3) a friendly price check: the category's usual price ===== */
+const pcAvg=(cat,skip)=>{const l=(S.db.products||[]).filter(p=>p.active!==false&&!p.archived&&p.category&&p.category===cat&&p.id!==skip&&+p.price>0).map(p=>+p.price).sort((a,b)=>a-b);if(l.length<3)return 0;return l[Math.floor(l.length/2)]};
+{const _f=openForm;openForm=function(o){const r=_f.apply(this,arguments);try{if(o&&/اعتماد|منتج/.test(o.title||"")){const pr=document.querySelector("#frm #f_price");const cat=document.querySelector("#frm #f_category");
+ const chk=()=>{const box=document.getElementById("pc-n");const a=pcAvg((cat||{}).value||"");const v=+((pr||{}).value||0);let h="";if(a&&v>a*1.5)h=`😅 السعر أعلى من المعتاد في «${esc(cat.value)}» (الوسط ${money(a)} ر.ع). السعر المعقول يجيب زبون ويرجع — ليستفيد الجميع 🌷`;else if(a&&v&&v<a*.5)h=`🤔 السعر أقل بكثير من المعتاد (الوسط ${money(a)} ر.ع) — تأكد أنه لا يظلم البائع.`;
+  if(box)box.innerHTML=h;else if(h&&pr){const f=pr.closest(".fld")||pr.parentElement;f.insertAdjacentHTML("afterend",`<div id="pc-n" class="demo-note" style="border-style:solid;font-size:13px">${h}</div>`)}};if(pr){pr.addEventListener("input",chk);setTimeout(chk,50)}}}catch(e){}return r}}
+
+/* ===== (4) family delivery people: they sign up from the store with their usual route; orders suggest who is already going that way ===== */
+{const _y=ACT2.mkReqYes;ACT2.mkReqYes=function(ds){const r=(S.db.preqs||[]).find(x=>x.id===ds.id);if(!r||r.type!=="driver")return _y.apply(this,arguments);
+ const tok=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("");upsert("drivers",{id:uid(),name:r.name,phone:r.phone,token:tok,active:true,wil:r.wil||"",route:r.route||"",veh:r.veh||"",appId:r.id});
+ upsert("preqs",{...r,status:"approved",decided:today()});save().then(()=>{try{drvSync()}catch(e){}render();toast("🚗 أُضيف المندوب — أرسل له رابطه من «المندوبون»",4500)})}}
+const DRV_D=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const drvFit=(d,o)=>{const txt=[o.area,o.address].join(" ");const rt=String(d.route||"")+" "+String(d.wil||"");let s=0;try{const w=geoFind(txt);if(w&&rt.includes(w[1]))s+=2;else if(w&&rt.includes(w[0]))s+=1}catch(e){}const day=DRV_D[new Date().getDay()];if(rt.includes(day)||/يوميًا|يومي|كل يوم/.test(rt))s+=1;return s};
+{const _oo=openOrder;openOrder=function(id){const r=_oo.apply(this,arguments);try{const o=S.db.orders.find(x=>x.id===id);const sel=document.querySelector(`#scrim select[data-ordrv="${id}"]`);if(o&&sel&&!o.driverId){const D=L_("drivers").filter(d=>d.active!==false&&(d.route||d.wil));const best=D.map(d=>[d,drvFit(d,o)]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1])[0];
+ if(best)sel.closest(".row").insertAdjacentHTML("afterend",`<div class="demo-note drv-fit" style="border-style:solid;flex-wrap:wrap">⭐<span class="sp" style="flex:1 1 200px"><b>${esc(best[0].name)}</b> ذاهب في اتجاه هذا الطلب: ${esc(best[0].route||best[0].wil)}</span><button class="btn sm primary" data-act="drvPick" data-id="${best[0].id}" data-o="${id}">أسنده له</button></div>`)}}catch(e){}return r}}
+Object.assign(ACT2,{drvPick:d=>{const s=document.querySelector(`#scrim select[data-ordrv="${d.o}"]`);if(s){s.value=d.id;s.dispatchEvent(new Event("change",{bubbles:true}));const n=document.querySelector("#scrim .drv-fit");if(n)n.remove()}}});
+{const _v=VIEWS["s-drivers"];VIEWS["s-drivers"]=function(){let h=_v.apply(this,arguments);try{L_("drivers").forEach(d=>{if(!d.route&&!d.wil)return;const k=`🚚 ${esc(d.name)}</span>`;h=h.replace(k,k+`<div class="s">🧭 ${esc([d.wil?"يسكن "+d.wil:"",d.route].filter(Boolean).join(" · "))}</div>`)});h=h.replace('<div class="sub">','<div class="sub">يسجّل المندوب نفسه من «🚗 انضم كمندوب» في المنصة مع خط سيره المعتاد، فيقترح البرنامج المندوب الذاهب في اتجاه كل طلب. ')}catch(e){}return h}}
+
+/* ===== (5) the platform's introduction message, ready to send ===== */
+const prIntro=()=>{let L={};try{L=Object.fromEntries(lnkAll().map(([k,i,t,u])=>[k,u]))}catch(e){}const nm=(pfCfg().name)||"السوق العائلي";const pf=(()=>{try{return pfLink()}catch(e){return""}})();const join=(()=>{try{return(lnkAll().find(x=>/انضم|اصنع/.test(x[2]))||[])[3]||""}catch(e){return""}})();
+ return`🏡 ${nm} — منصة عائلية موثوقة\n\nصمّمنا هذه المنصة لتكون سوقًا عائليًا يعرف فيه البائعُ المشتري، ويعرف المشتري البائع، وإدارة المنصة والتطبيق بيد أشخاص معروفين لكم.\n\nهدفها أن يعرض كل فرد في العائلة عنده مشروع منزلي منتجاته بسهولة، ويتعرّف عليها باقي أفراد العائلة، فيكون البيع والشراء داخل العائلة بصورة منظمة وجميلة.\n\n🛍️ للتسوّق:\n${pf}\n\n🏪 اصنع متجرك وكن شريكًا معنا:\n${join||pf}\n\n🧪 المنصة الآن في مرحلة التجربة، وقد تتغير بعض الأشياء في الأيام القادمة.\nيسعدنا جدًا أن تصلنا اقتراحاتكم وملاحظاتكم (من «💡 اقتراحاتك» في قائمة المنصة) لنصمّمها معًا بشكل يخدم كل العائلة 🌷`};
+{const _v=VIEWS["s-promo"];if(_v)VIEWS["s-promo"]=function(){const h=_v.apply(this,arguments);const box=`<section class="panel pr-intro" style="margin-bottom:14px"><h2 style="margin-top:0">📣 رسالة التعريف بالمنصة</h2><p class="muted" style="font-size:13px;margin:0 0 8px">جاهزة للإرسال لمجموعة العائلة: لماذا صُمّمت المنصة، رابط التسوّق، رابط «اصنع متجرك»، وأنها في مرحلة التجربة وتستقبل الاقتراحات. عدّلها كما تحب قبل الإرسال.</p>
+ <textarea id="prIntro" rows="12" dir="auto" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;line-height:1.7">${esc(prIntro())}</textarea>
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" data-act="prWa">💬 إرسال عبر واتساب</button><button class="btn" data-act="prCp">📋 نسخ</button></div></section>`;const i=h.indexOf("<section");return i>0?h.slice(0,i)+box+h.slice(i):h+box}}
+Object.assign(ACT2,{prWa:()=>waOpen("",($("#prIntro")||{}).value||prIntro()),prCp:()=>copyRaw(($("#prIntro")||{}).value||prIntro(),"نُسخت رسالة التعريف ✓")});
+/* ===== 👍 likes and ⭐ the platform's rating — in «التقييمات» ===== */
+{const _v=VIEWS["s-reviews"];VIEWS["s-reviews"]=function(){const h=_v.apply(this,arguments);const d=S.prData;if(!d&&webOn()&&+(wcfg().sv||0)>=14&&!S._prL){S._prL=1;wGet({action:"prates",key:wcfg().key}).then(j=>{if(j&&j.ok){S.prData=j;if(S.view==="s-reviews")render()}}).finally(()=>{S._prL=0})}
+ if(!d)return h;const lk=Object.entries(d.lk||{});const nm=t=>t.startsWith("p_")?"📦 "+((prodById(t.slice(2))||{}).name||"منتج"):"🏬 "+(mById(t.slice(2))?mkName(mById(t.slice(2))):"متجر");
+ const top=lk.filter(x=>x[1][0]).sort((a,b)=>b[1][0]-a[1][0]).slice(0,8),low=lk.filter(x=>x[1][1]).sort((a,b)=>b[1][1]-a[1][1]).slice(0,5);const mx=Math.max(1,...d.dist);
+ const box=`<section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><h2 style="margin:0;flex:1">⭐ تقييم العائلة للمنصة</h2><button class="btn sm" data-act="prLoad">🔄</button></div>${d.n?`<div class="pr-a"><div class="pr-big"><b class="num">${d.avg}</b><span>من 5 · ${d.n} تقييم</span></div><div class="pr-d">${[5,4,3,2,1].map(k=>`<div><span>${k}★</span><i><em style="width:${Math.round(100*d.dist[k-1]/mx)}%"></em></i><span class="num">${d.dist[k-1]}</span></div>`).join("")}</div></div>
+ ${d.l.length?`<div class="list" style="margin-top:10px">${d.l.slice(0,12).map(x=>`<div class="item"><span class="main"><span class="t">${"★".repeat(x.st)}<span class="muted">${"★".repeat(5-x.st)}</span> ${esc(x.n||"")}</span><div class="s">${esc(x.t)}</div></span></div>`).join("")}</div>`:""}`:`<p class="muted" style="margin:0">لا تقييمات بعد — يقيّم الزبائن المنصة من «💡 اقتراحاتك» أو «⭐ قيّم المنصة» في القائمة.</p>`}</section>
+ <section class="panel"><h2>👍 الأكثر إعجابًا</h2>${top.length?`<div class="list">${top.map(([t,c])=>`<div class="item"><span class="main"><span class="t">${esc(nm(t))}</span></span><span class="pill ok">👍 ${c[0]}</span>${c[1]?`<span class="pill">👎 ${c[1]}</span>`:""}</div>`).join("")}</div>`:`<p class="muted" style="margin:0">لا إعجابات بعد.</p>`}
+ ${low.length?`<h3>👎 يحتاج نظرة</h3><div class="list">${low.map(([t,c])=>`<div class="item"><span class="main"><span class="t">${esc(nm(t))}</span></span><span class="pill bad">👎 ${c[1]}</span><span class="pill">👍 ${c[0]}</span></div>`).join("")}</div>`:""}</section>`;
+ const i=h.indexOf("<section");return i>0?h.slice(0,i)+box+h.slice(i):h+box}}
+Object.assign(ACT2,{prLoad:()=>{S.prData=null;render()}});
+{const st=document.createElement("style");st.textContent=`.pr-a{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:8px}.pr-big{display:grid;text-align:center}.pr-big b{font-size:40px;line-height:1;color:#B58B43}.pr-d{flex:1;min-width:200px;display:grid;gap:4px}.pr-d div{display:flex;gap:8px;align-items:center;font-size:12.5px}.pr-d i{flex:1;height:8px;border-radius:5px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.pr-d em{display:block;height:100%;background:#D4AE68}`;document.head.appendChild(st)}
+/* ===== 📊 customers' opinion analysis — likes, dislikes, questions, stars and sales per product, with suggestions ===== */
+{const _v=VIEWS["s-reviews"];VIEWS["s-reviews"]=function(){const h=_v.apply(this,arguments);const d=S.prData;if(!d)return h;if(!S.qaData&&!S._qaLd2){S._qaLd2=1;qaLoad(true).then(()=>{if(S.view==="s-reviews")render()})}const lk=d.lk||{};const Q=(S.qaData&&S.qaData.l)||[];const since=ymd(new Date(Date.now()-90*864e5));
+ const sold={};(S.db.sales||[]).filter(s=>!s.cancelled&&s.date>=since).forEach(s=>(s.items||[]).forEach(i=>{if(i.productId)sold[i.productId]=(sold[i.productId]||0)+(+i.qty||0)}));
+ const P=(S.db.products||[]).filter(p=>!p.archived&&p.web!==false).map(p=>{const c=lk["p_"+p.id]||[0,0];return{p,u:c[0],dn:c[1],q:Q.filter(x=>x.tg==="p_"+p.id).length,s:sold[p.id]||0}}).filter(r=>r.u||r.dn||r.q);
+ if(!P.length)return h;const sMed=P.map(r=>r.s).sort((a,b)=>a-b)[Math.floor(P.length/2)]||0;
+ const tip=r=>r.u>=3&&r.s<=sMed?"❤️ محبوب لكن مبيعاته أقل — روّج له أو ضعه في الإعلانات":r.dn>r.u&&r.s>sMed?"⚠️ يُشترى كثيرًا لكن لا يُعجب — راجع الجودة":r.dn>r.u?"🔧 آراء سلبية — راجع السعر والصور والوصف":r.q>=3&&!r.s?"💬 أسئلة كثيرة بلا مبيعات — وضّح الوصف":r.u>r.dn?"✓ رأي إيجابي":"—";
+ const box=`<section class="panel"><h2>📊 تحليل رأي الزبائن (آخر 90 يومًا للمبيعات)</h2><div class="tblw"><table class="fin"><tr class="h"><td>المنتج</td><td>العضو</td><td class="n">👍</td><td class="n">👎</td><td class="n">نسبة الرضا</td><td class="n">💬</td><td class="n">المبيعات</td><td>اقتراح</td></tr>
+ ${P.sort((a,b)=>(b.u+b.dn+b.q)-(a.u+a.dn+a.q)).slice(0,60).map(r=>{const t=r.u+r.dn;const m=r.p.merchantId&&mById(r.p.merchantId);return`<tr><td><b>${esc(r.p.name)}</b></td><td>${m?esc(mkName(m)):"متجري"}</td><td class="n">${r.u}</td><td class="n">${r.dn}</td><td class="n"${t&&r.u/t<.5?' style="color:var(--bad)"':""}>${t?Math.round(100*r.u/t)+"%":"—"}</td><td class="n">${r.q}</td><td class="n">${r.s}</td><td style="font-size:12.5px">${tip(r)}</td></tr>`}).join("")}</table></div>
+ <p class="muted" style="font-size:12.5px;margin:8px 0 0">يرى كل عضو رأي الزبائن في منتجاته من «💬 الأسئلة» في لوحته، ليحسّن منتجاته ويعرف ما يحبه الزبائن.</p></section>`;
+ const i=h.indexOf('<section class="panel"><h2>👍 الأكثر إعجابًا');return i>0?h.slice(0,i)+box+h.slice(i):h+box}}
+
 /* ===== independent companies (workspaces): each one has its own data, finances, backups, Drive file, store, platform and Google server.
    Switching loads that company alone, so nothing from one company can appear in another. ===== */
 const WS_K="idarat_ws",WS_L="idarat_wss";
@@ -6882,7 +7203,7 @@ nav.nav{view-transition-name:appnav}
 /* ===== navigation 2.0 in the management app: «رجوع» + «الرئيسية» together on every inner page, swipe from the screen edge to go back,
    and keyboard shortcuts on the computer. ===== */
 const navRoot=v=>{try{if(typeof PNAV!=="undefined"&&(String(v).startsWith("s-p")&&v!=="s-prod"&&v!=="s-pos"))return"s-pov"}catch(e){}return isS(v)?"s-dash":"home"};
-const navRootName=r=>r==="home"?"الرئيسية":r==="s-dash"?"لوحة المبيعات":r==="s-pov"?"لوحة المنصة":"الرئيسية";
+const navRootName=r=>r==="home"?"الرئيسية":r==="s-dash"?"لوحة المبيعات":r==="s-pov"?"المنصة العائلية":"الرئيسية";
 {const _b=backBar;backBar=function(){_b.apply(this,arguments);try{const bb=document.querySelector("main > .backbar");if(!bb||bb.parentNode.classList.contains("navrow"))return;
  const v=S.view,r=navRoot(v);const w=document.createElement("div");w.className="navrow";bb.parentNode.insertBefore(w,bb);w.appendChild(bb);
  const prev=S.navStack[S.navStack.length-1]||"";

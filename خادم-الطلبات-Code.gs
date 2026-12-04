@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 13 (Server v13)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 14 (Server v14)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 13; // server version — every reply reports this one number
+const SRV_V = 14; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -113,23 +113,23 @@ function _rows(sh, col, since, lim) {
 }
 function _rate(key, max, sec) { const c = CacheService.getScriptCache(); const n = +(c.get(key) || 0); if (n >= max) return false; c.put(key, String(n + 1), sec); return true; }
 function _apply(a) {
-  const type = a.type === "investor" ? "investor" : "merchant";
+  const type = a.type === "investor" ? "investor" : a.type === "driver" ? "driver" : "merchant";
   const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
   if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
   if (!_rate("ap_" + phone, 3, 3600)) return _json({ ok: false, error: "rate" });
   const rec = { id: Utilities.getUuid(), ts: Date.now(), type: type, biz: _clean(a.biz, 40), name: name, phone: phone, email: _clean(a.email, 80), city: _clean(a.city, 60),
-    brand: _clean(a.brand, 80), opp: _clean(a.opp, 60), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar" };
+    brand: _clean(a.brand, 80), opp: _clean(a.opp, 60), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar", plan: _clean(a.plan, 20), wil: _clean(a.wil, 40), route: _clean(a.route, 300), veh: _clean(a.veh, 40) };
   let auto = null; rec.ref = _pqRef();
   if (type === "merchant") { try { const c0 = _catalog(rec.biz); const aj = c0 && c0.autoJoin;
     const codeOk = !(aj && aj.code) || _ajNorm(a.code) === _ajNorm(aj.code); if (!codeOk && a.code) rec.codeBad = true;
     if (aj && aj.on && codeOk && aj.tpl && typeof aj.tpl === "object") {
       const tok = Utilities.getUuid().replace(/-/g, "").slice(0, 24); const o = JSON.parse(JSON.stringify(aj.tpl));
       o.name = name; o.brand = rec.brand || name; o.biz = rec.biz; o.active = true; o.acc = false; o.auto = true; o.at = Date.now();
-      o.link = String(aj.base || "").slice(0, 280) + tok; o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
+      o.link = String(aj.base || "").slice(0, 280) + tok; try { const pl = (c0.plans || []).filter(function (x) { return x.k === rec.plan; })[0] || (c0.plans || []).filter(function (x) { return x.def; })[0]; if (pl) { o.plan = pl.k; o.lim = +pl.lim || 0; o.feats = (pl.feats || []).slice(0, 12); } } catch (e) {} o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
       _jput("M_", tok, o); _props().setProperty("MAU_" + tok, "1"); rec.auto = tok; rec.link = o.link; auto = { link: o.link };
     } } catch (e) {} }
   _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
-    .appendRow([new Date(), type === "investor" ? "مستثمر" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
+    .appendRow([new Date(), type === "investor" ? "مستثمر" : type === "driver" ? "مندوب" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
   try { _jput("PQ_", rec.ref, { ph: _ph8(phone), ts: rec.ts, st: auto ? "approved" : "new", link: auto ? auto.link : "", name: name, type: type }); } catch (e) {}
   try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
     if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
@@ -148,6 +148,7 @@ function _mreg(b) {
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
+    o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
     o.dord = (prev.dord || []).slice(0, 80); if (m.mid) _props().setProperty("MI_" + _clean(m.mid, 40), t);
     if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 120); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
     _jput("M_", t, o);
@@ -159,12 +160,14 @@ function _mreg(b) {
 function _msub(b) {
   const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
   if (!_rate("ms_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
-  const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf", "doc", "payout"].indexOf(p.kind) >= 0 ? p.kind : "prod";
+  const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf", "doc", "payout", "feat", "plan"].indexOf(p.kind) >= 0 ? p.kind : "prod";
+  if (kind === "prod" && +m.lim > 0) { const used = (m.items || []).length + (m.pend || []).filter(function (x) { return x.kind === "prod"; }).length; if (used >= +m.lim) return _json({ ok: false, error: "limit", lim: +m.lim }); }
   const name = _clean(p.name, 100); if (!name && (kind === "prod" || kind === "accept")) return _json({ ok: false, error: "name" });
   const img = String(p.img || ""); let imgId = "";
-  if (img) { if (img.length > 1400000 || !(img.indexOf("data:image/") === 0 || (kind === "doc" && img.indexOf("data:application/pdf") === 0))) return _json({ ok: false, error: "img" }); if (kind !== "doc" && img.length > 420000) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); }
+  if (img) { if (img.length > 1400000 || !(img.indexOf("data:image/") === 0 || (kind === "doc" && img.indexOf("data:application/pdf") === 0))) return _json({ ok: false, error: "img" }); if (kind !== "doc" && img.length > 1300000) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); if (kind !== "doc") _props().setProperty("MD_" + imgId, "img|" + Date.now()); }
+  const imgIds = []; let vidId = ""; if (kind === "prod" || kind === "edit") { (Array.isArray(p.imgs) ? p.imgs : []).slice(0, 4).forEach(function (x) { const id = _mdSave(x, "img"); if (id) imgIds.push(id); }); if (p.vid) { vidId = _mdSave(p.vid, "vid"); if (!vidId) return _json({ ok: false, error: "vid" }); } }
   const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, kind: kind, pid: _clean(p.pid, 60), ver: _clean(p.ver, 20), about: _clean(p.about, 800), city: _clean(p.city, 60), links: _clean(p.links, 300), biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
-    unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId };
+    unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId, imgIds: imgIds, vidId: vidId };
   _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
   const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, kind: kind, pid: rec.pid, name: name, price: rec.price, qty: rec.qty }]).slice(-30);
   if (kind === "accept" && rec.ver && rec.ver === cur.ver) { const at = Utilities.formatDate(new Date(), "Asia/Muscat", "dd/MM/yyyy, HH:mm");
@@ -341,6 +344,8 @@ function _pubCat(c) {
   if (o.coupons0) delete o.coupons0;
   if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
+  try { const lk = _lkAgg(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c && (c[0] || c[1])) p.lk = c; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c && (c[0] || c[1])) s.lk = c; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
+  try { const qn = {}; ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { qn[e.t] = (qn[e.t] || 0) + 1; }); (o.products || []).forEach(function (p) { if (qn["p_" + p.id]) p.qn = qn["p_" + p.id]; }); } catch (e) {}
   return o;
 }
 /* ---------- FamilySouq phase B: coupons, loyalty points, customer accounts, reviews, family drivers ---------- */
@@ -486,6 +491,112 @@ function _pqset(b) {
     q.st = st; q.why = why; if (link) q.link = link; q.at = Date.now(); _jput("PQ_", r, q); n++; });
   return _json({ ok: true, n: n });
 }
+/* ---------- الأسئلة والتعليقات على المنتجات والمتاجر (الإصدار 14 من الخادم) ----------
+   الزبون يعلّق بحسابه فقط، وينشر فورًا بعد فلتر تلقائي (لا أرقام ولا روابط). البائع يرد، والإدارة ترى كل شيء وتقرّر. */
+function _qT(t) { t = String(t || ""); return /^[ps]_[\w-]{1,60}$/.test(t) ? t : ""; }
+function _qBad(s) { const x = String(s || "").replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x6f0); });
+  if (/(\d[\s\-.]*){7,}/.test(x)) return "phone"; if (/https?:|www\.|wa\.me|\.com|\.net|\.org|t\.me|@\w/i.test(x)) return "link"; return ""; }
+function _qMid(cat, t) { if (t.indexOf("s_") === 0) return t.slice(2); const pid = t.slice(2); const p = (cat.products || []).filter(function (x) { return x.id === pid; })[0]; return p ? (p.m || "") : ""; }
+function _qOn(cat, t, mid) { const q = cat.qa || {}; if (q.on === false) return false; if (mid && (q.off || []).indexOf(mid) >= 0) return false; const P = _props();
+  if (mid && P.getProperty("QO_" + mid)) return false; if (t.indexOf("p_") === 0 && P.getProperty("QOP_" + t.slice(2))) return false; return true; }
+function _qGet(t) { return _jget("Q_", t) || { l: [] }; }
+function _qIdx(f) { const I = _jget("Q_", "idx") || { l: [] }; f(I); I.l = I.l.slice(0, 600); _jput("Q_", "idx", I); }
+function _qPub(x, ph) { return { id: x.id, ts: x.ts, n: x.n, t: x.t, buyer: !!x.buyer, rep: (x.rep || []).map(function (r) { return { by: r.by, n: r.n, t: r.t, ts: r.ts }; }), mine: !!(ph && x.ph === ph) }; }
+function _qRt(mid) { try { const v = JSON.parse(_props().getProperty("QRT_" + mid) || "null"); return v && v.n >= 2 ? Math.round(v.s / v.n) : 0; } catch (e) { return 0; } }
+/* public: a thread (product or store) + whether comments are open + the seller's usual reply time */
+function _qlist(p) { const t = _qT(p.tg); if (!t) return _json({ ok: false, error: "t" }); const cat = _catalog(_clean(p.b, 40)) || {}; const mid = _qMid(cat, t);
+  const ph = p.s ? _acSess(p.s) : null; const T = _qGet(t);
+  return _json({ ok: true, on: _qOn(cat, t, mid), rt: mid ? _qRt(mid) : 0, l: T.l.filter(function (x) { return x.st !== "hid"; }).slice(0, 80).map(function (x) { return _qPub(x, ph); }) }); }
+function _qadd(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph); if (!a) return _json({ ok: false, error: "session" });
+  const t = _qT(b.t); if (!t) return _json({ ok: false, error: "t" }); const text = _clean(b.text, 600); if (text.length < 2) return _json({ ok: false, error: "text" });
+  const bad = _qBad(text); if (bad) return _json({ ok: false, error: bad }); if (!_rate("qa_" + ph, 12, 3600)) return _json({ ok: false, error: "rate" });
+  const cat = _catalog(_clean(b.b, 40)) || {}; const mid = _qMid(cat, t); if (!_qOn(cat, t, mid)) return _json({ ok: false, error: "off" });
+  const pid = t.indexOf("p_") === 0 ? t.slice(2) : ""; const byId = {}; (cat.products || []).forEach(function (x) { byId[x.id] = x; });
+  const buyer = (a.orders || []).some(function (o) { return (o.it || []).some(function (i) { return pid ? i.id === pid : (byId[i.id] || {}).m === mid; }); });
+  const x = { id: Utilities.getUuid().replace(/-/g, "").slice(0, 16), ts: _now(), ph: ph, n: _clean(String(a.name || "").split(" ")[0], 30) || "زبون", t: text, buyer: buyer, st: "ok", rep: [], fl: 0 };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const T = _qGet(t); T.l.unshift(x); T.l = T.l.slice(0, 200); _jput("Q_", t, T);
+    _qIdx(function (I) { I.l.unshift({ t: t, id: x.id, ts: x.ts, mid: mid, ans: false }); });
+    a.qs = [{ t: t, id: x.id, ts: x.ts }].concat((a.qs || []).filter(function (q) { return q.id !== x.id; })).slice(0, 30); _jput("A_", ph, a);
+  } finally { lock.releaseLock(); }
+  return _json({ ok: true, q: _qPub(x, ph) }); }
+/* the customer's own questions, with replies */
+function _qmy(p) { const ph = _acSess(p.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph) || {}; const out = [];
+  (a.qs || []).slice(0, 30).forEach(function (q) { const x = _qGet(q.t).l.filter(function (y) { return y.id === q.id; })[0]; if (x) { const o = _qPub(x, ph); o.tg = q.t; o.hid = x.st === "hid"; out.push(o); } });
+  return _json({ ok: true, l: out }); }
+/* the seller replies (member link) */
+function _qrep(b) { const tok = _clean(b.token, 40); const m = _mget(tok); if (!m || m.active === false) return _json({ ok: false, error: "token" }); if (!_rate("qr_" + tok, 60, 3600)) return _json({ ok: false, error: "rate" });
+  const t = _qT(b.t); const cat = _catalog(_clean(b.b || m.biz, 40)) || {}; const mid = _qMid(cat, t); if (!t || !mid || mid !== m.mid) return _json({ ok: false, error: "t" });
+  const text = _clean(b.text, 600); if (text.length < 2) return _json({ ok: false, error: "text" }); const bad = _qBad(text); if (bad) return _json({ ok: false, error: bad });
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x) return _json({ ok: false, error: "id" });
+    const first = !(x.rep || []).some(function (r) { return r.by === "m"; });
+    x.rep = (x.rep || []).concat([{ by: "m", n: _clean(m.brand || m.name, 60), t: text, ts: _now() }]).slice(-10); _jput("Q_", t, T);
+    _qIdx(function (I) { I.l.forEach(function (e) { if (e.id === x.id) e.ans = true; }); });
+    if (first) { const P = _props(); let v = { n: 0, s: 0 }; try { v = JSON.parse(P.getProperty("QRT_" + mid) || "null") || v; } catch (e) {} const mins = Math.max(1, Math.round((_now() - x.ts) / 60000));
+      if (v.n >= 30) { v.s = v.s * 29 / 30; v.n = 29; } v.n++; v.s += Math.min(mins, 7 * 1440); P.setProperty("QRT_" + mid, JSON.stringify(v)); }
+    return _json({ ok: true, q: _qPub(x, "") });
+  } finally { lock.releaseLock(); } }
+/* the seller's inbox + their switches; they can ask the management to hide a comment (with a reason) — never delete it */
+function _qm(p) { const tok = _clean(p.m, 40); const m = _mget(tok); if (!m) return _json({ ok: false, error: "token" }); const mid = m.mid; const P = _props().getProperties();
+  const I = (_jget("Q_", "idx") || { l: [] }).l.filter(function (e) { return e.mid === mid; }).slice(0, 120); const seen = {}; const out = [];
+  I.forEach(function (e) { if (seen[e.t]) return; seen[e.t] = 1; _qGet(e.t).l.filter(function (x) { return x.st !== "hid"; }).slice(0, 40).forEach(function (x) { const o = _qPub(x, ""); o.tg = e.t; o.hreq = x.hreq ? x.hreq.r : ""; out.push(o); }); });
+  out.sort(function (a, b) { return b.ts - a.ts; });
+  const poff = Object.keys(P).filter(function (k) { return k.indexOf("QOP_") === 0 && P[k] === mid; }).map(function (k) { return k.slice(4); });
+  return _json({ ok: true, l: out.slice(0, 150), off: !!P["QO_" + mid], poff: poff, rt: _qRt(mid) }); }
+function _qmset(b) { const tok = _clean(b.token, 40); const m = _mget(tok); if (!m || !m.mid) return _json({ ok: false, error: "token" }); const P = _props(); const mid = m.mid;
+  if (b.off !== undefined) { if (b.off) P.setProperty("QO_" + mid, "1"); else P.deleteProperty("QO_" + mid); }
+  if (b.pid) { const k = "QOP_" + _clean(b.pid, 60); if (b.poff) P.setProperty(k, mid); else P.deleteProperty(k); }
+  if (b.hide) { const t = _qT(b.t); const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.hide, 20); })[0]; if (x && _qMid(_catalog(_clean(b.b || m.biz, 40)) || {}, t) === mid) { x.hreq = { r: _clean(b.r, 160), ts: _now() }; _jput("Q_", t, T); } }
+  return _json({ ok: true }); }
+/* anyone can report a comment; three reports hide it until the management looks */
+function _qflag(b) { const t = _qT(b.t); if (!t || !_rate("qf_" + _clean(b.id, 20) + "_" + String(b.s || b.fp || "").slice(0, 12), 1, 86400)) return _json({ ok: true });
+  const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x) return _json({ ok: true }); x.fl = (+x.fl || 0) + 1; if (x.fl >= 3 && x.st === "ok") x.st = "hid", x.auto = true; _jput("Q_", t, T); return _json({ ok: true }); }
+/* the management: everything, with the private phone of each commenter */
+function _qadm(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const I = (_jget("Q_", "idx") || { l: [] }).l.slice(0, 400); const seen = {}; const out = [];
+  I.forEach(function (e) { if (seen[e.t]) return; seen[e.t] = 1; _qGet(e.t).l.slice(0, 60).forEach(function (x) { out.push({ tg: e.t, mid: e.mid, id: x.id, ts: x.ts, n: x.n, ph: x.ph, t: x.t, buyer: !!x.buyer, st: x.st, fl: +x.fl || 0, auto: !!x.auto, hreq: x.hreq || null, rep: x.rep || [], cmp: x.cmp || "" }); }); });
+  out.sort(function (a, b) { return b.ts - a.ts; }); const P = _props().getProperties(); const rt = {}; Object.keys(P).forEach(function (k) { if (k.indexOf("QRT_") === 0) rt[k.slice(4)] = _qRt(k.slice(4)); });
+  return _json({ ok: true, l: out.slice(0, 600), rt: rt, moff: Object.keys(P).filter(function (k) { return k.indexOf("QO_") === 0; }).map(function (k) { return k.slice(3); }) }); }
+function _qmod(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const t = _qT(b.t); if (!t) return _json({ ok: false, error: "t" });
+  let res = { ok: true }; let cmpNo = "";
+  if (b.act === "cmp") { const T0 = _qGet(t); const x0 = T0.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x0) return _json({ ok: false, error: "id" }); if (x0.cmp) return _json({ ok: true, no: x0.cmp });
+    const a0 = _acGet(x0.ph) || {}; const r = JSON.parse(_cmp({ c: { name: a0.name || x0.n, phone: a0.phone || x0.ph, text: "من تعليق على " + (t.indexOf("p_") === 0 ? "منتج" : "متجر") + ": " + x0.t, who: "customer", cat: "تعليق محوّل", biz: _clean(b.b, 40) } }).getContent());
+    if (!r.ok) return _json({ ok: false, error: r.error || "cmp" }); cmpNo = r.no; res.no = r.no; }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const T = _qGet(t); const x = T.l.filter(function (y) { return y.id === _clean(b.id, 20); })[0]; if (!x) return _json({ ok: false, error: "id" });
+    if (b.act === "hide") { x.st = "hid"; delete x.hreq; } else if (b.act === "show") { x.st = "ok"; x.fl = 0; delete x.auto; delete x.hreq; } else if (b.act === "keep") { delete x.hreq; }
+    else if (b.act === "del") { T.l = T.l.filter(function (y) { return y.id !== x.id; }); _qIdx(function (I) { I.l = I.l.filter(function (e) { return e.id !== x.id; }); }); }
+    else if (b.act === "reply") { const text = _clean(b.text, 600); if (text.length < 2) return _json({ ok: false, error: "text" }); x.rep = (x.rep || []).concat([{ by: "o", n: _clean(b.n, 40) || "إدارة المنصة", t: text, ts: _now() }]).slice(-10); }
+    else if (b.act === "cmp" && cmpNo) { x.cmp = cmpNo; x.rep = (x.rep || []).concat([{ by: "o", n: "إدارة المنصة", t: "حوّلنا ملاحظتك إلى شكوى برقم " + cmpNo + " — تابع حالتها من «الشكاوى» برقمها وهاتفك.", ts: _now() }]); }
+    _jput("Q_", t, T); res.q = { st: x.st, cmp: x.cmp || "" };
+  } finally { lock.releaseLock(); } return _json(res); }
+/* ---------- صور عالية الجودة وفيديو قصير للمنتجات (الإصدار 14 من الخادم) ----------
+   كل ملف يُحفظ في Drive الخاص بك، ولا يُقرأ إلا إذا كان مسجّلًا هنا كوسائط منتج (لا يمكن طلب أي ملف آخر). */
+function _mdSave(data, kind) { const d = String(data || ""); const lim = kind === "vid" ? 14500000 : 1300000;
+  if (!d || d.length > lim || d.indexOf(kind === "vid" ? "data:video/" : "data:image/") !== 0) return "";
+  const id = DriveApp.createFile("idarat-media-" + kind + "-" + Date.now() + ".txt", d, MimeType.PLAIN_TEXT).getId(); _props().setProperty("MD_" + id, kind + "|" + Date.now()); return id; }
+function _mdput(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const id = _mdSave(b.data, b.kind === "vid" ? "vid" : "img"); return _json(id ? { ok: true, id: id } : { ok: false, error: "size" }); }
+function _media(p) { const id = _clean(p.id, 80); if (!id || !_props().getProperty("MD_" + id)) return _json({ ok: false, error: "id" });
+  try { return _json({ ok: true, d: DriveApp.getFileById(id).getBlob().getDataAsString() }); } catch (e) { return _json({ ok: false, error: "gone" }); } }
+function _mddel(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); (b.ids || []).slice(0, 50).forEach(function (id) { id = _clean(id, 80); if (_props().getProperty("MD_" + id)) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} _props().deleteProperty("MD_" + id); } }); return _json({ ok: true }); }
+/* ---------- الإعجاب وعدم الإعجاب بالمنتجات والمتاجر + تقييم المنصة (الإصدار 14 من الخادم) ---------- */
+function _lkVoter(b) { const ph = b.s ? _acSess(b.s) : null; return ph ? "a" + ph : "d" + _clean(b.dv, 24).replace(/[^\w-]/g, ""); }
+function _vote(b) { const t = _qT(b.t); const who = _lkVoter(b); if (!t || who.length < 9) return _json({ ok: false, error: "t" }); if (!_rate("lk_" + who, 80, 3600)) return _json({ ok: false, error: "rate" });
+  const v = +b.v === 1 ? 1 : +b.v === -1 ? -1 : 0; const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const T = _jget("LK_", t) || { v: {} }; const old = +(T.v[who] || 0); if (old === v) return _json({ ok: true, same: true });
+    if (v) T.v[who] = v; else delete T.v[who]; const ks = Object.keys(T.v); if (ks.length > 3000) delete T.v[ks[0]]; _jput("LK_", t, T);
+    const A = _jget("LK_", "agg") || { m: {} }; const c = A.m[t] || [0, 0]; if (old === 1) c[0]--; if (old === -1) c[1]--; if (v === 1) c[0]++; if (v === -1) c[1]++; c[0] = Math.max(0, c[0]); c[1] = Math.max(0, c[1]); A.m[t] = c; _jput("LK_", "agg", A);
+    try { CacheService.getScriptCache().remove("LKAGG"); } catch (e) {} return _json({ ok: true, lk: c, v: v });
+  } finally { lock.releaseLock(); } }
+function _lkAgg() { const c = CacheService.getScriptCache(); const k = c.get("LKAGG"); if (k) return JSON.parse(k); const A = (_jget("LK_", "agg") || { m: {} }).m; try { c.put("LKAGG", JSON.stringify(A), 600); } catch (e) {} return A; }
+/* platform rating (stars + optional words), one per person, can be changed */
+function _prate(b) { const who = _lkVoter(b); if (who.length < 9 || !_rate("pr_" + who, 6, 3600)) return _json({ ok: false, error: "rate" }); const st = Math.max(1, Math.min(5, Math.round(+b.stars || 0)));
+  const text = _clean(b.text, 400); if (text && _qBad(text)) return _json({ ok: false, error: _qBad(text) }); const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const R = _jget("PR_", "all") || { l: [] }; R.l = R.l.filter(function (x) { return x.w !== who; }); R.l.unshift({ w: who, st: st, t: text, n: _clean(b.n, 30), ts: _now() }); R.l = R.l.slice(0, 2000); _jput("PR_", "all", R);
+    const n = R.l.length, avg = Math.round(R.l.reduce(function (a, x) { return a + x.st; }, 0) / n * 10) / 10; return _json({ ok: true, avg: avg, n: n }); } finally { lock.releaseLock(); } }
+function _prates(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const R = (_jget("PR_", "all") || { l: [] }).l; const d = [0, 0, 0, 0, 0]; R.forEach(function (x) { d[x.st - 1]++; });
+  return _json({ ok: true, n: R.length, avg: R.length ? Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 : 0, dist: d, l: R.filter(function (x) { return x.t; }).slice(0, 100).map(function (x) { return { st: x.st, t: x.t, n: x.n, ts: x.ts }; }), lk: _lkAgg() }); }
+function _prpub() { const R = (_jget("PR_", "all") || { l: [] }).l; return R.length ? { n: R.length, avg: Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 } : null; }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -509,6 +620,12 @@ function doGet(e) {
     if (p.action === "paystat") return _paystat(p);
     if (p.action === "iaccs") return _iaccs(p);
     if (p.action === "pstat") return _pstat(p);
+    if (p.action === "qlist") return _qlist(p);
+    if (p.action === "qmy") return _qmy(p);
+    if (p.action === "qm") return _qm(p);
+    if (p.action === "qadm") return _qadm(p);
+    if (p.action === "media") return _media(p);
+    if (p.action === "prates") return _prates(p);
     if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
@@ -560,6 +677,15 @@ function doPost(e) {
     if (b.action === "paystart") return _paystart(b);
     if (b.action === "iacc") return _iacc(b);
     if (b.action === "pqset") return _pqset(b);
+    if (b.action === "qadd") return _qadd(b);
+    if (b.action === "qrep") return _qrep(b);
+    if (b.action === "qmset") return _qmset(b);
+    if (b.action === "qflag") return _qflag(b);
+    if (b.action === "qmod") return _qmod(b);
+    if (b.action === "mdput") return _mdput(b);
+    if (b.action === "vote") return _vote(b);
+    if (b.action === "prate") return _prate(b);
+    if (b.action === "mddel") return _mddel(b);
     if (b.action === "order") return _order(b.order || {});
     return _json({ ok: false, error: "action" });
   } catch (err) { return _json({ ok: false, error: String(err) }); }
