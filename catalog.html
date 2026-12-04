@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.22.0";
+const CAT_VER="3.23.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -2580,6 +2580,31 @@ if(typeof ptDir==="function"){const _d=ptDir;ptDir=function(){const h=_d.apply(t
  return xlGrid({id:"pt-dir",title:"طلباتي-المباشرة",rows,cols:[{k:"no",t:"رقم الطلب"},{k:"_d",t:"التاريخ",v:o=>o.ts?new Date(o.ts).toISOString().slice(0,10):""},{k:"_c",t:"الزبون",v:o=>o.shop?`${o.shop} (${o.name||""})`:o.name||""},{k:"phone",t:"الهاتف",fmt:v=>v?`<span dir="ltr">${xlE(v)}</span>`:""},{k:"area",t:"المنطقة"},{k:"total",t:"الإجمالي",num:1,sum:1,fmt:pm},{k:"_s",t:"الحالة",v:o=>o.s==="done"?"تم التسليم":"بانتظار التسليم"},{k:"notes",t:"ملاحظات",wrap:1}]})+h}}
 const xlSite=()=>{document.querySelectorAll(".dir-o").forEach((el,i)=>{if(!el.id)el.id="dir-"+i});document.querySelectorAll(".qa-list,.rv-l").forEach(x=>x.classList.add("sbx-list"));document.querySelectorAll("#app,#scrim,.sheet").forEach(x=>{x.classList.add("sbx-auto");try{sbx(x)}catch(e){}})};
 let xlT=0;new MutationObserver(()=>{clearTimeout(xlT);xlT=setTimeout(xlSite,120)}).observe(document.documentElement,{childList:true,subtree:true});
+
+/* ===== instant comments: the comment shows the moment «نشر» is pressed and is sent in the background (retried on a weak
+   connection, kept and sent later if the phone is offline). The server is also woken up while the person is still typing,
+   so the actual send is short. ===== */
+let fastW=0;const fastWake=()=>{if(Date.now()-fastW<240000)return;fastW=Date.now();try{fetch(API+"?action=ping&t="+Date.now(),{cache:"no-store"}).catch(()=>{})}catch(e){}};
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&!/^(checkbox|radio|search)$/.test(t.type))))fastWake()});
+if(typeof pdOpen==="function"){const _p=pdOpen;pdOpen=function(){fastWake();return _p.apply(this,arguments)}}
+const FQ_K="qa_q";const fqGet=()=>{try{return JSON.parse(localStorage.getItem(FQ_K)||"[]")}catch(e){return[]}};const fqSet=l=>{try{localStorage.setItem(FQ_K,JSON.stringify(l.slice(-20)))}catch(e){}};
+async function fastPost(body,tries){let j=null;for(let i=0;i<(tries||3);i++){try{j=await apiP(body)}catch(e){j=null}if(j||!navigator.onLine)return j;await new Promise(r=>setTimeout(r,i?3000:1000))}return null}
+const fastMe=()=>{try{const a=store.get("acp",null)||{};return String(a.name||"").trim().split(/\s+/)[0]||LL("أنت","You")}catch(e){return LL("أنت","You")}};
+qaSend=async function(btn){const box=btn.closest(".qa-box");const inp=box.querySelector(".qa-in"),msg=box.querySelector(".qa-msg");const v=(inp.value||"").trim();const E=QAE();
+ if(v.length<2){msg.innerHTML=`<div class="err">${E.text}</div>`;inp.focus();return}const bad=qaBad(v);if(bad){msg.innerHTML=`<div class="err">${E[bad]}</div>`;inp.focus();return}
+ const L=box.querySelector(".qa-list");const em=L.querySelector(".qa-empty");if(em)em.remove();const tid="tmp"+Date.now().toString(36);
+ L.insertAdjacentHTML("afterbegin",qaItem({id:tid,n:fastMe(),t:v,ts:Date.now(),rep:[]}));const el=L.querySelector(`[data-id="${tid}"]`);if(el){el.classList.add("qa-pend");el.querySelector(".qa-w").insertAdjacentHTML("beforeend",`<span class="qa-st">⏳ ${LL("يُرسل…","sending…")}</span>`)}
+ inp.value="";msg.innerHTML="";L.scrollTop=0;
+ const body={action:"qadd",s:qaS(),t:box.dataset.t,text:v,b:qaBiz()};const j=await fastPost(body,3);
+ if(j&&j.ok){if(el){el.outerHTML=qaItem(j.q)}const n=L.querySelector(`[data-id="${(j.q||{}).id}"]`);if(n){n.classList.add("qa-done");setTimeout(()=>n.classList.remove("qa-done"),1500)}msg.innerHTML=`<div class="note">✓ ${LL("نُشر — يصلك الرد في «حسابي ← أسئلتي».","Posted — the reply will reach you in «My account → My questions».")}</div>`;return}
+ if(!j){fqSet([...fqGet(),{...body,at:Date.now()}]);if(el){el.querySelector(".qa-st").textContent="📶 "+LL("سيُرسل تلقائيًا عند عودة الاتصال","will send when you're back online")}return}
+ if(el)el.remove();inp.value=v;msg.innerHTML=`<div class="err">${E[j.error]||E.net}</div>`;if(j.error==="session"){try{store.set("acs","");store.set("acp",null)}catch(_){}}};
+async function fqFlush(){const l=fqGet();if(!l.length||!navigator.onLine)return;const left=[];for(const b of l){const j=await fastPost(b,1);if(!j)left.push(b)}fqSet(left);if(left.length<l.length){document.querySelectorAll(".qa-pend .qa-st").forEach(s=>s.textContent="✓ "+LL("أُرسل","sent"))}}
+addEventListener("online",fqFlush);setTimeout(fqFlush,4000);
+/* the member's reply: shown at once too */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="qaMRep"]');if(!b)return;const card=b.closest("[data-id]");if(!card)return;const t=card.querySelector(".qa-rin");if(!t||(t.value||"").trim().length<2)return;
+ b.dataset.l=b.textContent;b.textContent="⏳";setTimeout(()=>{if(b.isConnected&&b.dataset.l)b.textContent=b.dataset.l},12000)},true);
+{const st=document.createElement("style");st.textContent=`.qa-pend{opacity:.72}.qa-st{font-size:11.5px;opacity:.85;margin-inline-start:auto}.qa-done{animation:qaok 1.4s ease}@keyframes qaok{0%{background:color-mix(in srgb,#2e7d32 14%,transparent)}100%{background:transparent}}`;document.head.appendChild(st)}
 
 load();
 }

@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 17 (Server v17)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 18 (Server v18)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 17; // server version — every reply reports this one number
+const SRV_V = 18; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -20,8 +20,17 @@ function _catFile(biz) {
   _props().setProperty(pk, f.getId());
   return f;
 }
+/* the catalog is read from Drive once, then kept in the fast cache (in pieces) until the next publish — every visitor,
+   order and comment reads it in milliseconds instead of reopening the Drive file */
+const _CATM = {};
+function _catRaw(biz) { biz = biz || ""; if (_CATM[biz] != null) return _CATM[biz]; const c = CacheService.getScriptCache(); const k = "CATC_" + biz;
+  try { const n = +c.get(k + "_n"); if (n > 0) { const keys = []; for (let i = 0; i < n; i++) keys.push(k + "_" + i); const got = c.getAll(keys); if (keys.every(function (x) { return got[x] != null; })) { _CATM[biz] = keys.map(function (x) { return got[x]; }).join(""); return _CATM[biz]; } } } catch (e) {}
+  let s = "{}"; try { s = _catFile(biz).getBlob().getDataAsString() || "{}"; } catch (e) { s = "{}"; } _CATM[biz] = s;
+  try { const parts = {}; let n = 0; for (let i = 0; i < s.length; i += 90000) parts[k + "_" + (n++)] = s.slice(i, i + 90000); if (n <= 120) { c.putAll(parts, 21600); c.put(k + "_n", String(n), 21600); } } catch (e) {}
+  return s; }
+function _catDrop(biz) { const c = CacheService.getScriptCache(); [biz || "", ""].forEach(function (b) { const k = "CATC_" + b; try { c.remove(k + "_n"); } catch (e) {} delete _CATM[b]; }); }
 function _catalog(biz) {
-  let c = {}; try { c = JSON.parse(_catFile(biz || "").getBlob().getDataAsString() || "{}"); } catch (e) { c = {}; }
+  let c = {}; try { c = JSON.parse(_catRaw(biz || "")); } catch (e) { c = {}; }
   if (biz && !c.products) { const m = _catalog(""); if (m.biz === biz) return m; }
   return c;
 }
@@ -519,7 +528,7 @@ function _qadd(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, 
   const buyer = (a.orders || []).some(function (o) { return (o.it || []).some(function (i) { return pid ? i.id === pid : (byId[i.id] || {}).m === mid; }); });
   const x = { id: Utilities.getUuid().replace(/-/g, "").slice(0, 16), ts: _now(), ph: ph, n: _clean(String(a.name || "").split(" ")[0], 30) || "زبون", t: text, buyer: buyer, st: "ok", rep: [], fl: 0 };
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try { const T = _qGet(t); T.l.unshift(x); T.l = T.l.slice(0, 200); _jput("Q_", t, T);
+  try { const T = _qGet(t); const dup = (T.l || []).find(function (y) { return y.ph === ph && y.t === text && _now() - (+y.ts || 0) < 180000; }); if (dup) { lock.releaseLock(); return _json({ ok: true, q: _qPub(dup, ph) }); } T.l.unshift(x); T.l = T.l.slice(0, 200); _jput("Q_", t, T);
     _qIdx(function (I) { I.l.unshift({ t: t, id: x.id, ts: x.ts, mid: mid, ans: false }); });
     a.qs = [{ t: t, id: x.id, ts: x.ts }].concat((a.qs || []).filter(function (q) { return q.id !== x.id; })).slice(0, 30); _jput("A_", ph, a);
   } finally { lock.releaseLock(); }
@@ -685,6 +694,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
+      _catDrop(biz); _catDrop("");
       try { CacheService.getScriptCache().removeAll(["OVL_" + biz, "OVL_"]); } catch (x) {}
       return _json({ ok: true, at: Date.now(), v: SRV_V });
     }
