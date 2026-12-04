@@ -677,11 +677,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.17.0";
+const APP_VER="3.18.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.17.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.18.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1832,6 +1832,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.18.0","تجربة أوضح للجميع: صفحة ترحيب جميلة عند أول دخول للمنصة — لماذا صُمّم السوق العائلي (بيع منظم وموثوق لمنتجات الأسر المنتجة بين الأهل والمعارف)، وكيف تتسوّق، وكيف تثبّته على شاشة الآيفون أو الأندرويد أو الآيباد أو الكمبيوتر بدل الرابط كل مرة — ثم تجدها في القائمة ☰. كل نافذة تُفتح من القائمة ☰ تظهر فوقها مباشرة. صفحة الانضمام بلا «رجوع / كل المتاجر» حتى يُرسل الطلب. للأعضاء: شريط متحرك لطيف عن السعر العادل، وبطاقة «اكتمال ملف متجرك» (الشعار، النبذة، إنستغرام، التواصل)، واختيار طريقة البيع بأنفسهم (المنصة تتكفّل بالاستلام والتسليم والمبالغ، أو البيع المباشر، أو يختار الزبون) مع شرح فائدة كل طريقة، و«تواصل الزبائن معي» عبر واتساب أو الإيميل في الأيام والساعات التي يحددونها، وتظهر روابط إنستغرام وصفحاتهم أزرارًا في متجرهم. البيع المباشر متاح للعضو ما لم توقفه أنت. إيميلات الإشعار (طلب انضمام، مندوب، منتج، طلب خدمة، شكوى، طلب جديد، سؤال) فيها رابط يفتح الصفحة المطلوبة في برنامجك مباشرة. يحتاج خادم Google الإصدار 15."],
+ ["3.17.1","صفحة الانضمام تبقى مركّزة على التسجيل: لا يظهر شريط «رجوع / كل المتاجر» حتى يُرسل المتقدّم طلبه، ثم يظهر ليعود إلى السوق. لا يحتاج تحديث الخادم (يبقى الإصدار 14)."],
  ["3.17.0","المنصة العائلية تكبر: «💬 الأسئلة والتعليقات» — يسأل الزبون بحسابه تحت أي منتج أو متجر وينشر فورًا (بدون أرقام هواتف أو روابط)، ويرد العضو من لوحته بردود جاهزة، ويرى الزبون الرد في «حسابي»، وأنت ترى كل شيء: رد كإدارة، إخفاء، حذف، تحويل إلى شكوى، طلبات الإخفاء، وجودة التواصل لكل عضو؛ مفعّلة تلقائيًا، ويوقفها العضو لمتجره أو منتج، وأنت لأي عضو. حتى 5 صور عالية الجودة وفيديو قصير (حتى 30 ثانية، يُضغط تلقائيًا) لكل منتج — من البرنامج أو من لوحة العضو — مع عارض بملء الشاشة للتكبير بإصبعين أو بالنقر مرتين وللتقليب. الباقات: لكل عضو باقة بعدد منتجات وخدمات (البذرة، البيت، المتجر، المميز) قابلة للتعديل، ويختارها المتقدّم عند التسجيل، مع «خطط قادمة»؛ وخدمات الأعضاء (البيع المباشر، الفيديو، الأسئلة، الإعلان المميز، الكوبون) تفعّلها أو توقفها لكل عضو، ويطلبها العضو من «🧩 باقتي وخدماتي». تنبيهات طريفة عن السعر العادل «لا تبالغ ليستفيد الجميع» للأعضاء وعند الاعتماد. طريقتا الشراء بوضوح: عبر إدارة المتجر (مضمون — تدفع للإدارة، تنسّق مع البائع لتسليمك في الوقت المحدد، ثم يُحوَّل المال له) أو مباشرة من البائع، مع شرح «كيف يعمل؟». «🚗 انضم كمندوب» بخط السير المعتاد، ويقترح البرنامج المندوب الذاهب في اتجاه الطلب. 👍/👎 للمنتجات والمتاجر، و«⭐ قيّم المنصة» مع «💡 اقتراحاتك»، ونتائجها في «التقييمات». رسالة تعريف بالمنصة جاهزة للإرسال في «الترويج». قسم «الشركاء» صار «المنصة العائلية» (إدارة المنصة العائلية). يحتاج خادم Google الإصدار 14."],
  ["3.16.0","تنقّل جديد ومرن: في البرنامج زر «رجوع» وزر «الرئيسية» معًا أعلى كل صفحة داخلية، والسحب من حافة الشاشة في الهاتف للرجوع، و(Alt+Home) للرئيسية في الكمبيوتر. في المتجر والمنصة: اختيار متجر صار خطوة حقيقية فزر الرجوع في الهاتف يعيدك لقائمة المتاجر بدل الخروج من الموقع، وشريط تنقّل صغير أسفل الشاشة (رجوع، كل المتاجر، السلة، لوحة متجري) يظهر عند الحاجة فقط ويختفي مع التمرير. الأعضاء: لوحة متجر العضو ومتجره صارا مكانًا واحدًا — مفتاح «⚙️ إدارة متجري | 👁️ متجري للزبائن | 🏠 السوق» في أعلى لوحته، وعلى صفحة متجره شريط «هذا متجرك كما يراه الزبائن» مع «إدارة متجري» و«＋ منتج»، وزر «لوحة متجري» يبقى معه في السوق، مع انتقال سريع وناعم بين الصفحات. رمز دعوة عائلي للقبول التلقائي: من يكتبه يُفتح متجره فورًا، ومن لا يكتبه ينتظر موافقتك؛ والرمز لا يظهر في صفحات الزبائن أبدًا. «تتبّع طلبي»: كل متقدّم يأخذ رقم طلب ويتابع حالته بنفسه (قيد المراجعة، نحتاج معلومات، مقبول مع رابط متجره، أو سبب الاعتذار) ويتحدّث تلقائيًا مع كل قرار تتخذه. فحص سلامة تلقائي أسبوعي للبيانات (الروابط، المدفوع مقابل الإجمالي، المخزون، أرصدة الأعضاء، المرتجعات) مع تنبيه في الرئيسية. التقرير الموحّد لكل الشركات المستقلة جنبًا إلى جنب مع تنزيل Excel. معالج خادم Google خطوة بخطوة لكل شركة، وحالة خادم كل شركة على بطاقتها. مرتجع فاتورة فيها خصم يُرجع ما دُفع فعلًا. كل شركة مستقلة تحفظ نقاط المزامنة الخاصة بها وحدها. يحتاج تحديث خادم Google إلى الإصدار 13."],
  ["3.15.1","فحص شامل وإصلاحات: زر «تم الصرف» لمستحقات الأعضاء يفتح نموذج الدفع بالمبلغ الصحيح؛ سلة المتجر تحتفظ بالاسم والعنوان المكتوبين عند تطبيق كوبون أو نقاط أو تغيير الكمية؛ مرتجع فاتورة فيها خصم يُرجع للزبون ما دفعه فعلًا (الخصم يتوزع على الجزء المرتجع)؛ ونسبة المرتجعات في التقرير تُحسب على قيمة البيع الصحيحة. لا يحتاج تحديث الخادم (يبقى الإصدار 12)."],
@@ -1895,13 +1897,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 14 (Server v14)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 15 (Server v15)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 14; // server version — every reply reports this one number
+const SRV_V = 15; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2028,7 +2030,7 @@ function _apply(a) {
     .appendRow([new Date(), type === "investor" ? "مستثمر" : type === "driver" ? "مندوب" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
   try { _jput("PQ_", rec.ref, { ph: _ph8(phone), ts: rec.ts, st: auto ? "approved" : "new", link: auto ? auto.link : "", name: name, type: type }); } catch (e) {}
   try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
-    if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
+    if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : type === "driver" ? "🚗 طلب انضمام مندوب — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المنصة العائلية ← طلبات الانضمام للموافقة.", _appLink(rec.biz, "s-preq", rec.id) ? "👉 افتح الطلب مباشرة: " + _appLink(rec.biz, "s-preq", rec.id) : "" ].filter(String).join("\n")); } } catch (e) {}
   return _json(auto ? { ok: true, auto: true, link: auto.link, ref: rec.ref } : { ok: true, ref: rec.ref, codeBad: !!rec.codeBad });
 }
 function _mget(token) { return _jget("M_", token); }
@@ -2044,7 +2046,7 @@ function _mreg(b) {
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
-    o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
+    o.noDirect = !!m.noDirect; o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
     o.dord = (prev.dord || []).slice(0, 80); if (m.mid) _props().setProperty("MI_" + _clean(m.mid, 40), t);
     if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 120); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
     _jput("M_", t, o);
@@ -2069,7 +2071,8 @@ function _msub(b) {
   if (kind === "accept" && rec.ver && rec.ver === cur.ver) { const at = Utilities.formatDate(new Date(), "Asia/Muscat", "dd/MM/yyyy, HH:mm");
     cur.acc = true; cur.accAt = at; cur.accBy = name; const P = _props(); P.setProperty("MA_" + t, rec.ver); P.setProperty("MAT_" + t, at); P.setProperty("MAB_" + t, name.slice(0, 80)); }
   _jput("M_", t, cur);
-  if (kind === "prod" || kind === "edit") _mailOwner("", (kind === "prod" ? "🆕 منتج جديد من الشريك " : "✏️ طلب تعديل من الشريك ") + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "افتح «إدارة أعمالي» ← منصة الشركاء ← الموافقات."]);
+  if (kind === "feat" || kind === "plan") _mailOwner(m.biz, "🧩 طلب " + (kind === "plan" ? "باقة" : "خدمة") + " من " + (m.brand || m.name), ["العضو: " + (m.brand || m.name), "الطلب: " + name, rec.about ? "ملاحظة: " + rec.about : "", _appLink(m.biz, "s-pfeat", rec.id) ? "👉 افتح الطلب مباشرة: " + _appLink(m.biz, "s-pfeat", rec.id) : ""]);
+  if (kind === "prod" || kind === "edit") _mailOwner("", (kind === "prod" ? "🆕 منتج جديد من الشريك " : "✏️ طلب تعديل من الشريك ") + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "افتح «إدارة أعمالي» ← المنصة العائلية ← الموافقات.", _appLink(m.biz, "s-psub", rec.id) ? "👉 افتح الموافقة مباشرة: " + _appLink(m.biz, "s-psub", rec.id) : ""]);
   return _json({ ok: true, id: rec.id });
 }
 function _msubs(p) {
@@ -2107,7 +2110,7 @@ function _cmp(b) { _maybeGc();
     const rec = { id: Utilities.getUuid(), no: no, ts: Date.now(), who: who, ref: ref, biz: _clean(a.biz, 40), name: name, phone: phone, cat: _clean(a.cat, 40), order: _clean(a.order, 40), text: text };
     _shN("الشكاوى", ["رقم الشكوى", "التاريخ", "النوع", "الاسم", "الهاتف", "التصنيف", "رقم الطلب", "النص", "id", "json"]).appendRow([no, new Date(), who === "customer" ? "زبون" : who === "partner" ? "شريك" : "مستثمر", name, "'" + phone, rec.cat, rec.order, text, rec.id, JSON.stringify(rec)]);
     pr.setProperty("CT_" + no, JSON.stringify({ s: "new", r: "", p4: phone.slice(-4), at: Date.now() }));
-    try { const cat = _catalog(rec.biz); const to = cat.notifyTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, "⚠️ شكوى جديدة " + no + " — " + name, [ "من: " + name + " (" + phone + ")", "التصنيف: " + rec.cat, rec.order ? "الطلب: " + rec.order : "", "", text, "", "افتح «إدارة أعمالي» ← الشكاوى للرد."].filter(String).join("\n")); } catch (e) {}
+    try { const cat = _catalog(rec.biz); const to = cat.notifyTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, "⚠️ شكوى جديدة " + no + " — " + name, [ "من: " + name + " (" + phone + ")", "التصنيف: " + rec.cat, rec.order ? "الطلب: " + rec.order : "", "", text, "", "افتح «إدارة أعمالي» ← الشكاوى للرد.", _appLink(rec.biz, who === "customer" ? "s-cx" : "s-pcx", rec.no) ? "👉 افتح الشكوى مباشرة: " + _appLink(rec.biz, who === "customer" ? "s-cx" : "s-pcx", rec.no) : ""].filter(String).join("\n")); } catch (e) {}
     return _json({ ok: true, no: no });
   } finally { lock.releaseLock(); }
 }
@@ -2209,7 +2212,7 @@ function _ordDirect(o, ord, cat, byId) {
   if (o.ful !== "direct" || cat.kind !== "platform") return;
   const ms = []; ord.items.forEach(function (i) { const p = byId[i.id]; const m = p && p.m; if (m && ms.indexOf(m) < 0) ms.push(m); });
   if (ms.length !== 1) return;
-  const st = (cat.stores || []).filter(function (s) { return s.id === ms[0]; })[0]; if (!st || !st.direct) return;
+  const st0 = (cat.stores || []).filter(function (s) { return s.id === ms[0]; })[0]; if (!st0) return; const st = JSON.parse(JSON.stringify(st0)); const mm = _mmOf(st.id); if (mm.mode) st.direct = mm.mode !== "pf" && !st.noDirect; if (!st.direct) return;
   ord.ful = "direct"; ord.mid = ms[0]; ord.dcode = String(Math.floor(1000 + Math.random() * 9000));
   const pr = _props(); pr.setProperty("DC_" + ord.number, ord.dcode + "|" + ms[0] + "|" + ord.ts);
   const tok = pr.getProperty("MI_" + ms[0]); if (!tok) return;
@@ -2236,8 +2239,9 @@ function _dstat(p) {
 /* the public catalog never carries owner-only fields (e-mail for notifications, internal ids) */
 function _pubCat(c) {
   if (!c) return c; const o = JSON.parse(JSON.stringify(c));
-  ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons"].forEach(function (k) { delete o[k]; });
+  ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons", "appUrl"].forEach(function (k) { delete o[k]; });
   if (o.coupons0) delete o.coupons0;
+  _mmApply(o);
   if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
   try { const lk = _lkAgg(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c && (c[0] || c[1])) p.lk = c; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c && (c[0] || c[1])) s.lk = c; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
@@ -2415,6 +2419,7 @@ function _qadd(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, 
     _qIdx(function (I) { I.l.unshift({ t: t, id: x.id, ts: x.ts, mid: mid, ans: false }); });
     a.qs = [{ t: t, id: x.id, ts: x.ts }].concat((a.qs || []).filter(function (q) { return q.id !== x.id; })).slice(0, 30); _jput("A_", ph, a);
   } finally { lock.releaseLock(); }
+  try { const c = CacheService.getScriptCache(); if (!c.get("QMAIL")) { c.put("QMAIL", "1", 1800); _mailOwner(_clean(b.b, 40), "💬 سؤال جديد من زبون — " + x.n, ["«" + text + "»", "", _appLink(_clean(b.b, 40), "s-pqa", "") ? "👉 افتح الأسئلة والتعليقات: " + _appLink(_clean(b.b, 40), "s-pqa", "") : "افتح «إدارة أعمالي» ← المنصة العائلية ← الأسئلة والتعليقات."]); } } catch (e) {}
   return _json({ ok: true, q: _qPub(x, ph) }); }
 /* the customer's own questions, with replies */
 function _qmy(p) { const ph = _acSess(p.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph) || {}; const out = [];
@@ -2493,6 +2498,18 @@ function _prate(b) { const who = _lkVoter(b); if (who.length < 9 || !_rate("pr_"
 function _prates(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const R = (_jget("PR_", "all") || { l: [] }).l; const d = [0, 0, 0, 0, 0]; R.forEach(function (x) { d[x.st - 1]++; });
   return _json({ ok: true, n: R.length, avg: R.length ? Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 : 0, dist: d, l: R.filter(function (x) { return x.t; }).slice(0, 100).map(function (x) { return { st: x.st, t: x.t, n: x.n, ts: x.ts }; }), lk: _lkAgg() }); }
 function _prpub() { const R = (_jget("PR_", "all") || { l: [] }).l; return R.length ? { n: R.length, avg: Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 } : null; }
+/* ---------- العضو يختار طريقة البيع وطريقة تواصل الزبائن معه (الإصدار 14 من الخادم) ---------- */
+function _mmOf(mid) { const P = _props(); let ct = null; try { ct = JSON.parse(P.getProperty("MC_" + mid) || "null"); } catch (e) {} return { mode: P.getProperty("MM_" + mid) || "", ct: ct }; }
+function _mmget(p) { const m = _mget(_clean(p.m, 40)); if (!m || !m.mid) return _json({ ok: false, error: "token" }); const x = _mmOf(m.mid); return _json({ ok: true, mode: x.mode, ct: x.ct, blocked: !!m.noDirect }); }
+function _mmode(b) { const m = _mget(_clean(b.token, 40)); if (!m || !m.mid) return _json({ ok: false, error: "token" }); const v = ["pf", "direct", "both"].indexOf(b.mode) >= 0 ? b.mode : "pf";
+  if (v !== "pf" && m.noDirect) return _json({ ok: false, error: "blocked" }); _props().setProperty("MM_" + m.mid, v); return _json({ ok: true, mode: v }); }
+function _mcset(b) { const m = _mget(_clean(b.token, 40)); if (!m || !m.mid) return _json({ ok: false, error: "token" }); const c = b.ct || {};
+  const wa = String(c.wa || "").replace(/\D/g, "").slice(0, 15), em = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.em || "").trim()) ? _clean(c.em, 80) : "";
+  const hh = function (x) { return /^\d{1,2}:\d{2}$/.test(String(x || "")) ? String(x) : ""; };
+  const o = { on: !!c.on && !!(wa || em), wa: wa, em: em, from: hh(c.from), to: hh(c.to), days: (Array.isArray(c.days) ? c.days : []).filter(function (d) { return d >= 0 && d <= 6; }).slice(0, 7), note: _clean(c.note, 80) };
+  _props().setProperty("MC_" + m.mid, JSON.stringify(o)); return _json({ ok: true, ct: o }); }
+function _appLink(biz, view, id) { try { let u = (_catalog(biz || "") || {}).appUrl || (_catalog("") || {}).appUrl || ""; if (!u) return ""; return String(u).split("#")[0].split("?")[0] + "?go=" + view + (id ? "&rq=" + encodeURIComponent(id) : "") + "#" + view; } catch (e) { return ""; } }
+function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _mmOf(s.id); if (x.mode) { s.mode = x.mode; s.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) s.ct = x.ct; }); } catch (e) {} }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -2522,6 +2539,7 @@ function doGet(e) {
     if (p.action === "qadm") return _qadm(p);
     if (p.action === "media") return _media(p);
     if (p.action === "prates") return _prates(p);
+    if (p.action === "mmget") return _mmget(p);
     if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
@@ -2580,6 +2598,8 @@ function doPost(e) {
     if (b.action === "qmod") return _qmod(b);
     if (b.action === "mdput") return _mdput(b);
     if (b.action === "vote") return _vote(b);
+    if (b.action === "mmode") return _mmode(b);
+    if (b.action === "mcset") return _mcset(b);
     if (b.action === "prate") return _prate(b);
     if (b.action === "mddel") return _mddel(b);
     if (b.action === "order") return _order(b.order || {});
@@ -2644,7 +2664,7 @@ function _notify(cat, o) {
     L.push("", o.items.map(function (i, n) { return (n + 1) + ") " + i.name + " × " + i.qty + " " + i.unit + " = " + _r3(i.qty * i.price).toFixed(3); }).join("\n"), "");
     if (o.fee) L.push("التوصيل: " + o.fee.toFixed(3)); L.push("الإجمالي: " + o.total.toFixed(3) + " ر.ع", "الدفع: " + o.pay);
     if (o.notes) L.push("ملاحظات: " + o.notes); if (o.skipped.length) L.push("أصناف لم تُضف لنفاد المخزون: " + o.skipped.join("، "));
-    L.push("", "افتح «إدارة أعمالي» ← المبيعات ← طلبات الكتالوج لتأكيده.");
+    L.push("", "افتح «إدارة أعمالي» ← المبيعات ← طلبات الكتالوج لتأكيده."); try { const lk = _appLink(o.biz, o.biz === "souq" ? "s-pord" : "s-web", o.number); if (lk) L.push("👉 افتح الطلب مباشرة: " + lk); } catch (e) {}
     MailApp.sendEmail(to, "🛒 طلب جديد " + o.number + " — " + (o.shop || o.name) + " — " + o.total.toFixed(3) + " ر.ع", L.join("\n"));
   } catch (e) {}
 }
@@ -5880,7 +5900,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=14;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=15;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -6899,15 +6919,15 @@ const FEATS=[["direct","🚚","البيع والتوصيل المباشر","يد
 const pkList=()=>{const l=(pfCfg().plans||[]);return l.length?l:PK_DEF};
 const pkOf=m=>m&&m.plan?pkList().find(p=>p.k===m.plan)||null:null;
 const pkUsed=m=>(S.db.products||[]).filter(p=>p.merchantId===m.id&&!p.archived).length;
-const fxOn=(m,k)=>{if(!m)return false;if(k==="direct")return!!m.direct;if(k==="qa")return!(qaCfg().off||[]).includes(m.id);const ov=m.ov||{};if(k in ov)return!!ov[k];const p=pkOf(m);if(p)return(p.feats||[]).includes(k);return k==="video"};
+const fxOn=(m,k)=>{if(!m)return false;if(k==="direct")return!!m.direct||!!(m.ov&&m.ov.direct===true);if(k==="qa")return!(qaCfg().off||[]).includes(m.id);const ov=m.ov||{};if(k in ov)return!!ov[k];const p=pkOf(m);if(p)return(p.feats||[]).includes(k);return k==="video"};
 const fxList=m=>FEATS.map(f=>f[0]).filter(k=>fxOn(m,k));
 async function fxSet(m,k,on){m=mById(m.id);if(!m||fxOn(m,k)===on)return;
- if(k==="direct"){await ACT2.spDir({id:m.id});return}
+ if(k==="direct"){upsert("merchants",{...m,ov:{...(m.ov||{}),direct:on}});await save();const was=mkSigned(mById(m.id));if(!!mById(m.id).direct!==on){await ACT2.spDir({id:m.id});const x=mById(m.id);if(was&&!mkSigned(x)){upsert("merchants",{...x,accepted:{...(x.accepted||{}),ver:mkVer(x),auto:true,autoAt:now()}});await save();mkPortalSync(true);try{pfPublish(true)}catch(e){}}}else mkPortalSync(true);return}
  if(k==="qa"){const o=new Set(qaCfg().off||[]);on?o.delete(m.id):o.add(m.id);await qaSet({off:[...o]});return}
  upsert("merchants",{...m,ov:{...(m.ov||{}),[k]:on}});await save();mkPortalSync(true)}
 /* what the member's page receives */
-{const _st=mkStatement;mkStatement=function(m){const r=_st.apply(this,arguments);try{const p=pkOf(m);r.plan=p?p.k:"";r.lim=p?+p.lim||0:0;r.feats=fxList(m);r.plans=pkList().map(x=>({k:x.k,n:x.n,lim:+x.lim||0,fee:+x.fee||0,feats:x.feats||[],d:x.d||""}));r.freq=L_("mfreq").filter(x=>x.merchantId===m.id).slice(0,10).map(x=>({k:x.k,st:x.status,ts:x.ts}))}catch(e){}return r}}
-{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);try{c.plans=pkList().map(x=>({k:x.k,n:x.n,lim:+x.lim||0,fee:+x.fee||0,feats:x.feats||[],d:x.d||"",def:!!x.def}));c.soon=PK_SOON;const a=c.autoJoin;if(a&&a.tpl){const d=pkList().find(x=>x.def);if(d){a.tpl.plan=d.k;a.tpl.lim=+d.lim||0;a.tpl.feats=d.feats||[]}}}catch(e){}return c}}
+{const _st=mkStatement;mkStatement=function(m){const r=_st.apply(this,arguments);try{const p=pkOf(m);r.plan=p?p.k:"";r.lim=p?+p.lim||0:0;r.feats=fxList(m);r.noDirect=!!(m.ov&&m.ov.direct===false);r.plans=pkList().map(x=>({k:x.k,n:x.n,lim:+x.lim||0,fee:+x.fee||0,feats:x.feats||[],d:x.d||""}));r.freq=L_("mfreq").filter(x=>x.merchantId===m.id).slice(0,10).map(x=>({k:x.k,st:x.status,ts:x.ts}))}catch(e){}return r}}
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);try{c.plans=pkList().map(x=>({k:x.k,n:x.n,lim:+x.lim||0,fee:+x.fee||0,feats:x.feats||[],d:x.d||"",def:!!x.def}));c.soon=PK_SOON;(c.stores||[]).forEach(s=>{const m=mById(s.id);if(m&&m.ov&&m.ov.direct===false){s.noDirect=true;s.direct=false}});const a=c.autoJoin;if(a&&a.tpl){const d=pkList().find(x=>x.def);if(d){a.tpl.plan=d.k;a.tpl.lim=+d.lim||0;a.tpl.feats=d.feats||[]}}}catch(e){}return c}}
 /* requests from members (services or a bigger package) arrive with the other submissions */
 {const _f=mkFetch;mkFetch=async function(){const r=await _f.apply(this,arguments);try{let n=0;for(const s of (S.db.msubs||[])){if(!["feat","plan"].includes(s.kind)||s.status!=="new")continue;upsert("mfreq",{id:s.id,ts:s.ts,merchantId:s.merchantId,kind:s.kind,k:s.name,note:s.about||s.desc||"",status:"new"});upsert("msubs",{...s,status:"auto"});n++}
  if(n){await save();try{render()}catch(e){}try{ntAdd([{k:"sub",t:"طلب خدمة من عضو",s:n+" طلب جديد",ref:"fr"+Date.now(),go:"s-pfeat"}])}catch(e){}toast(`🧩 ${n} طلب خدمة أو باقة من الأعضاء`,4500)}}catch(e){}return r}}
@@ -6991,6 +7011,18 @@ Object.assign(ACT2,{prLoad:()=>{S.prData=null;render()}});
  ${P.sort((a,b)=>(b.u+b.dn+b.q)-(a.u+a.dn+a.q)).slice(0,60).map(r=>{const t=r.u+r.dn;const m=r.p.merchantId&&mById(r.p.merchantId);return`<tr><td><b>${esc(r.p.name)}</b></td><td>${m?esc(mkName(m)):"متجري"}</td><td class="n">${r.u}</td><td class="n">${r.dn}</td><td class="n"${t&&r.u/t<.5?' style="color:var(--bad)"':""}>${t?Math.round(100*r.u/t)+"%":"—"}</td><td class="n">${r.q}</td><td class="n">${r.s}</td><td style="font-size:12.5px">${tip(r)}</td></tr>`}).join("")}</table></div>
  <p class="muted" style="font-size:12.5px;margin:8px 0 0">يرى كل عضو رأي الزبائن في منتجاته من «💬 الأسئلة» في لوحته، ليحسّن منتجاته ويعرف ما يحبه الزبائن.</p></section>`;
  const i=h.indexOf('<section class="panel"><h2>👍 الأكثر إعجابًا');return i>0?h.slice(0,i)+box+h.slice(i):h+box}}
+/* ===== links in your notification e-mails open the right page here directly ===== */
+const appUrlNow=()=>location.origin+location.pathname;
+{const _b=buildCatalog;buildCatalog=async function(){const c=await _b.apply(this,arguments);try{c.appUrl=appUrlNow()}catch(e){}return c}}
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);try{c.appUrl=appUrlNow()}catch(e){}return c}}
+{const _ws=webSig;webSig=function(){return _ws.apply(this,arguments)+"|"+appUrlNow()}}
+(()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return}const v=q.get("go"),id=q.get("rq");if(!v)return;
+ try{history.replaceState(history.state,"",location.pathname+"#"+v)}catch(e){}
+ let n=0;const t=async()=>{if(!S.db||!VIEWS[v]){if(++n<40)setTimeout(t,250);return}if(S.view!==v)go(v);
+  try{if(["s-preq","s-psub","s-pfeat"].includes(v)&&webOn())await mkFetch(false);if(v==="s-pqa")await qaLoad();if((v==="s-cx"||v==="s-pcx")&&typeof cxFetch==="function")await cxFetch(false)}catch(e){}render();
+  if(id)setTimeout(()=>{const el=document.querySelector(`[data-id="${CSS.escape(id)}"]`);const card=el&&(el.closest(".panel,.item,.qa-i")||el);if(card){card.scrollIntoView({block:"center",behavior:"smooth"});card.classList.add("rq-hl");setTimeout(()=>card.classList.remove("rq-hl"),3500)}},400);
+  toast("📬 فتحنا لك الصفحة من رابط الإيميل",3000)};setTimeout(t,1200)})();
+document.head.insertAdjacentHTML("beforeend",`<style>.rq-hl{box-shadow:0 0 0 3px var(--brand)!important;transition:box-shadow .3s}</style>`);
 
 /* ===== independent companies (workspaces): each one has its own data, finances, backups, Drive file, store, platform and Google server.
    Switching loads that company alone, so nothing from one company can appear in another. ===== */

@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 14 (Server v14)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 15 (Server v15)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 14; // server version — every reply reports this one number
+const SRV_V = 15; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -132,7 +132,7 @@ function _apply(a) {
     .appendRow([new Date(), type === "investor" ? "مستثمر" : type === "driver" ? "مندوب" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
   try { _jput("PQ_", rec.ref, { ph: _ph8(phone), ts: rec.ts, st: auto ? "approved" : "new", link: auto ? auto.link : "", name: name, type: type }); } catch (e) {}
   try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
-    if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المبيعات ← الشركاء والتجار للموافقة." ].filter(String).join("\n")); } } catch (e) {}
+    if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : type === "driver" ? "🚗 طلب انضمام مندوب — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المنصة العائلية ← طلبات الانضمام للموافقة.", _appLink(rec.biz, "s-preq", rec.id) ? "👉 افتح الطلب مباشرة: " + _appLink(rec.biz, "s-preq", rec.id) : "" ].filter(String).join("\n")); } } catch (e) {}
   return _json(auto ? { ok: true, auto: true, link: auto.link, ref: rec.ref } : { ok: true, ref: rec.ref, codeBad: !!rec.codeBad });
 }
 function _mget(token) { return _jget("M_", token); }
@@ -148,7 +148,7 @@ function _mreg(b) {
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
-    o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
+    o.noDirect = !!m.noDirect; o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
     o.dord = (prev.dord || []).slice(0, 80); if (m.mid) _props().setProperty("MI_" + _clean(m.mid, 40), t);
     if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 120); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
     _jput("M_", t, o);
@@ -173,7 +173,8 @@ function _msub(b) {
   if (kind === "accept" && rec.ver && rec.ver === cur.ver) { const at = Utilities.formatDate(new Date(), "Asia/Muscat", "dd/MM/yyyy, HH:mm");
     cur.acc = true; cur.accAt = at; cur.accBy = name; const P = _props(); P.setProperty("MA_" + t, rec.ver); P.setProperty("MAT_" + t, at); P.setProperty("MAB_" + t, name.slice(0, 80)); }
   _jput("M_", t, cur);
-  if (kind === "prod" || kind === "edit") _mailOwner("", (kind === "prod" ? "🆕 منتج جديد من الشريك " : "✏️ طلب تعديل من الشريك ") + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "افتح «إدارة أعمالي» ← منصة الشركاء ← الموافقات."]);
+  if (kind === "feat" || kind === "plan") _mailOwner(m.biz, "🧩 طلب " + (kind === "plan" ? "باقة" : "خدمة") + " من " + (m.brand || m.name), ["العضو: " + (m.brand || m.name), "الطلب: " + name, rec.about ? "ملاحظة: " + rec.about : "", _appLink(m.biz, "s-pfeat", rec.id) ? "👉 افتح الطلب مباشرة: " + _appLink(m.biz, "s-pfeat", rec.id) : ""]);
+  if (kind === "prod" || kind === "edit") _mailOwner("", (kind === "prod" ? "🆕 منتج جديد من الشريك " : "✏️ طلب تعديل من الشريك ") + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "افتح «إدارة أعمالي» ← المنصة العائلية ← الموافقات.", _appLink(m.biz, "s-psub", rec.id) ? "👉 افتح الموافقة مباشرة: " + _appLink(m.biz, "s-psub", rec.id) : ""]);
   return _json({ ok: true, id: rec.id });
 }
 function _msubs(p) {
@@ -211,7 +212,7 @@ function _cmp(b) { _maybeGc();
     const rec = { id: Utilities.getUuid(), no: no, ts: Date.now(), who: who, ref: ref, biz: _clean(a.biz, 40), name: name, phone: phone, cat: _clean(a.cat, 40), order: _clean(a.order, 40), text: text };
     _shN("الشكاوى", ["رقم الشكوى", "التاريخ", "النوع", "الاسم", "الهاتف", "التصنيف", "رقم الطلب", "النص", "id", "json"]).appendRow([no, new Date(), who === "customer" ? "زبون" : who === "partner" ? "شريك" : "مستثمر", name, "'" + phone, rec.cat, rec.order, text, rec.id, JSON.stringify(rec)]);
     pr.setProperty("CT_" + no, JSON.stringify({ s: "new", r: "", p4: phone.slice(-4), at: Date.now() }));
-    try { const cat = _catalog(rec.biz); const to = cat.notifyTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, "⚠️ شكوى جديدة " + no + " — " + name, [ "من: " + name + " (" + phone + ")", "التصنيف: " + rec.cat, rec.order ? "الطلب: " + rec.order : "", "", text, "", "افتح «إدارة أعمالي» ← الشكاوى للرد."].filter(String).join("\n")); } catch (e) {}
+    try { const cat = _catalog(rec.biz); const to = cat.notifyTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, "⚠️ شكوى جديدة " + no + " — " + name, [ "من: " + name + " (" + phone + ")", "التصنيف: " + rec.cat, rec.order ? "الطلب: " + rec.order : "", "", text, "", "افتح «إدارة أعمالي» ← الشكاوى للرد.", _appLink(rec.biz, who === "customer" ? "s-cx" : "s-pcx", rec.no) ? "👉 افتح الشكوى مباشرة: " + _appLink(rec.biz, who === "customer" ? "s-cx" : "s-pcx", rec.no) : ""].filter(String).join("\n")); } catch (e) {}
     return _json({ ok: true, no: no });
   } finally { lock.releaseLock(); }
 }
@@ -313,7 +314,7 @@ function _ordDirect(o, ord, cat, byId) {
   if (o.ful !== "direct" || cat.kind !== "platform") return;
   const ms = []; ord.items.forEach(function (i) { const p = byId[i.id]; const m = p && p.m; if (m && ms.indexOf(m) < 0) ms.push(m); });
   if (ms.length !== 1) return;
-  const st = (cat.stores || []).filter(function (s) { return s.id === ms[0]; })[0]; if (!st || !st.direct) return;
+  const st0 = (cat.stores || []).filter(function (s) { return s.id === ms[0]; })[0]; if (!st0) return; const st = JSON.parse(JSON.stringify(st0)); const mm = _mmOf(st.id); if (mm.mode) st.direct = mm.mode !== "pf" && !st.noDirect; if (!st.direct) return;
   ord.ful = "direct"; ord.mid = ms[0]; ord.dcode = String(Math.floor(1000 + Math.random() * 9000));
   const pr = _props(); pr.setProperty("DC_" + ord.number, ord.dcode + "|" + ms[0] + "|" + ord.ts);
   const tok = pr.getProperty("MI_" + ms[0]); if (!tok) return;
@@ -340,8 +341,9 @@ function _dstat(p) {
 /* the public catalog never carries owner-only fields (e-mail for notifications, internal ids) */
 function _pubCat(c) {
   if (!c) return c; const o = JSON.parse(JSON.stringify(c));
-  ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons"].forEach(function (k) { delete o[k]; });
+  ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons", "appUrl"].forEach(function (k) { delete o[k]; });
   if (o.coupons0) delete o.coupons0;
+  _mmApply(o);
   if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
   try { const lk = _lkAgg(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c && (c[0] || c[1])) p.lk = c; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c && (c[0] || c[1])) s.lk = c; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
@@ -519,6 +521,7 @@ function _qadd(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, 
     _qIdx(function (I) { I.l.unshift({ t: t, id: x.id, ts: x.ts, mid: mid, ans: false }); });
     a.qs = [{ t: t, id: x.id, ts: x.ts }].concat((a.qs || []).filter(function (q) { return q.id !== x.id; })).slice(0, 30); _jput("A_", ph, a);
   } finally { lock.releaseLock(); }
+  try { const c = CacheService.getScriptCache(); if (!c.get("QMAIL")) { c.put("QMAIL", "1", 1800); _mailOwner(_clean(b.b, 40), "💬 سؤال جديد من زبون — " + x.n, ["«" + text + "»", "", _appLink(_clean(b.b, 40), "s-pqa", "") ? "👉 افتح الأسئلة والتعليقات: " + _appLink(_clean(b.b, 40), "s-pqa", "") : "افتح «إدارة أعمالي» ← المنصة العائلية ← الأسئلة والتعليقات."]); } } catch (e) {}
   return _json({ ok: true, q: _qPub(x, ph) }); }
 /* the customer's own questions, with replies */
 function _qmy(p) { const ph = _acSess(p.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph) || {}; const out = [];
@@ -597,6 +600,18 @@ function _prate(b) { const who = _lkVoter(b); if (who.length < 9 || !_rate("pr_"
 function _prates(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const R = (_jget("PR_", "all") || { l: [] }).l; const d = [0, 0, 0, 0, 0]; R.forEach(function (x) { d[x.st - 1]++; });
   return _json({ ok: true, n: R.length, avg: R.length ? Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 : 0, dist: d, l: R.filter(function (x) { return x.t; }).slice(0, 100).map(function (x) { return { st: x.st, t: x.t, n: x.n, ts: x.ts }; }), lk: _lkAgg() }); }
 function _prpub() { const R = (_jget("PR_", "all") || { l: [] }).l; return R.length ? { n: R.length, avg: Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 } : null; }
+/* ---------- العضو يختار طريقة البيع وطريقة تواصل الزبائن معه (الإصدار 14 من الخادم) ---------- */
+function _mmOf(mid) { const P = _props(); let ct = null; try { ct = JSON.parse(P.getProperty("MC_" + mid) || "null"); } catch (e) {} return { mode: P.getProperty("MM_" + mid) || "", ct: ct }; }
+function _mmget(p) { const m = _mget(_clean(p.m, 40)); if (!m || !m.mid) return _json({ ok: false, error: "token" }); const x = _mmOf(m.mid); return _json({ ok: true, mode: x.mode, ct: x.ct, blocked: !!m.noDirect }); }
+function _mmode(b) { const m = _mget(_clean(b.token, 40)); if (!m || !m.mid) return _json({ ok: false, error: "token" }); const v = ["pf", "direct", "both"].indexOf(b.mode) >= 0 ? b.mode : "pf";
+  if (v !== "pf" && m.noDirect) return _json({ ok: false, error: "blocked" }); _props().setProperty("MM_" + m.mid, v); return _json({ ok: true, mode: v }); }
+function _mcset(b) { const m = _mget(_clean(b.token, 40)); if (!m || !m.mid) return _json({ ok: false, error: "token" }); const c = b.ct || {};
+  const wa = String(c.wa || "").replace(/\D/g, "").slice(0, 15), em = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.em || "").trim()) ? _clean(c.em, 80) : "";
+  const hh = function (x) { return /^\d{1,2}:\d{2}$/.test(String(x || "")) ? String(x) : ""; };
+  const o = { on: !!c.on && !!(wa || em), wa: wa, em: em, from: hh(c.from), to: hh(c.to), days: (Array.isArray(c.days) ? c.days : []).filter(function (d) { return d >= 0 && d <= 6; }).slice(0, 7), note: _clean(c.note, 80) };
+  _props().setProperty("MC_" + m.mid, JSON.stringify(o)); return _json({ ok: true, ct: o }); }
+function _appLink(biz, view, id) { try { let u = (_catalog(biz || "") || {}).appUrl || (_catalog("") || {}).appUrl || ""; if (!u) return ""; return String(u).split("#")[0].split("?")[0] + "?go=" + view + (id ? "&rq=" + encodeURIComponent(id) : "") + "#" + view; } catch (e) { return ""; } }
+function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _mmOf(s.id); if (x.mode) { s.mode = x.mode; s.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) s.ct = x.ct; }); } catch (e) {} }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -626,6 +641,7 @@ function doGet(e) {
     if (p.action === "qadm") return _qadm(p);
     if (p.action === "media") return _media(p);
     if (p.action === "prates") return _prates(p);
+    if (p.action === "mmget") return _mmget(p);
     if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
@@ -684,6 +700,8 @@ function doPost(e) {
     if (b.action === "qmod") return _qmod(b);
     if (b.action === "mdput") return _mdput(b);
     if (b.action === "vote") return _vote(b);
+    if (b.action === "mmode") return _mmode(b);
+    if (b.action === "mcset") return _mcset(b);
     if (b.action === "prate") return _prate(b);
     if (b.action === "mddel") return _mddel(b);
     if (b.action === "order") return _order(b.order || {});
@@ -748,7 +766,7 @@ function _notify(cat, o) {
     L.push("", o.items.map(function (i, n) { return (n + 1) + ") " + i.name + " × " + i.qty + " " + i.unit + " = " + _r3(i.qty * i.price).toFixed(3); }).join("\n"), "");
     if (o.fee) L.push("التوصيل: " + o.fee.toFixed(3)); L.push("الإجمالي: " + o.total.toFixed(3) + " ر.ع", "الدفع: " + o.pay);
     if (o.notes) L.push("ملاحظات: " + o.notes); if (o.skipped.length) L.push("أصناف لم تُضف لنفاد المخزون: " + o.skipped.join("، "));
-    L.push("", "افتح «إدارة أعمالي» ← المبيعات ← طلبات الكتالوج لتأكيده.");
+    L.push("", "افتح «إدارة أعمالي» ← المبيعات ← طلبات الكتالوج لتأكيده."); try { const lk = _appLink(o.biz, o.biz === "souq" ? "s-pord" : "s-web", o.number); if (lk) L.push("👉 افتح الطلب مباشرة: " + lk); } catch (e) {}
     MailApp.sendEmail(to, "🛒 طلب جديد " + o.number + " — " + (o.shop || o.name) + " — " + o.total.toFixed(3) + " ر.ع", L.join("\n"));
   } catch (e) {}
 }
