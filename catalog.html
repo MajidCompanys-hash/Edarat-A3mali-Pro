@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.30.0";
+const CAT_VER="3.31.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -1130,18 +1130,25 @@ header.top{-webkit-backface-visibility:hidden;backface-visibility:hidden;transfo
  const SKIP=/^(INPUT|SELECT|TEXTAREA|OPTION|SCRIPT|STYLE|SVG|svg|IMG|CANVAS|VIDEO|IFRAME)$/;
  const unwrap=el=>{const sp=el.querySelector(":scope>.mq-in");if(sp){while(sp.firstChild)el.insertBefore(sp.firstChild,sp);sp.remove()}el.classList.remove("mq-on","mq-vis");if(io)io.unobserve(el)};
  const inlineOnly=el=>{for(const c of el.children){if(c.classList.contains("mq-in"))continue;const d=getComputedStyle(c).display;if(!/^inline|contents|none/.test(d))return false}return true};
- const fit=el=>{const cs=getComputedStyle(el);const inner=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const sp=el.querySelector(":scope>.mq-in");const dist=sp.offsetWidth-inner;
-  if(dist<=2||inner<24){unwrap(el);return}
-  el.style.setProperty("--mqx",(cs.direction==="rtl"?dist:-dist)+"px");el.style.setProperty("--mqd",Math.max(4,Math.min(16,dist/28))+"s");if(io)io.observe(el)};
- let busy=0,mo;
- function scan(){busy=1;try{
-  for(const el of D.querySelectorAll(".mq-on")){if(!el.querySelector(":scope>.mq-in")){el.classList.remove("mq-on","mq-vis");continue}fit(el)}
-  for(const el of D.body.querySelectorAll("*")){if(SKIP.test(el.tagName)||el.classList.contains("mq-on")||el.classList.contains("mq-in"))continue;
+ /* (3.31) measure first, then change — and the page scan runs in small slices during idle time, so a page with
+    thousands of rows never freezes */
+ const meas=el=>{const cs=getComputedStyle(el);const sp=el.querySelector(":scope>.mq-in");if(!sp)return null;const inner=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);return{el,inner,dist:sp.offsetWidth-inner,rtl:cs.direction==="rtl"}};
+ const apply=m=>{if(!m)return;const el=m.el;if(m.dist<=2||m.inner<24){unwrap(el);return}el.style.setProperty("--mqx",(m.rtl?m.dist:-m.dist)+"px");el.style.setProperty("--mqd",Math.max(4,Math.min(16,m.dist/28))+"s");if(io)io.observe(el)};
+ const fit=el=>apply(meas(el));
+ let busy=0,mo,queue=null,qi=0;
+ const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(()=>f({timeRemaining:()=>8}),16));
+ function scan(dl){busy=1;try{
+  if(!queue){const on=[...D.querySelectorAll(".mq-on")];const gone=on.filter(el=>!el.querySelector(":scope>.mq-in"));gone.forEach(el=>el.classList.remove("mq-on","mq-vis"));
+   on.filter(el=>!gone.includes(el)).map(meas).forEach(apply);queue=D.body.querySelectorAll("*");qi=0}
+  const cand=[];const t0=performance.now();const budget=Math.max(6,Math.min(12,(dl&&dl.timeRemaining?dl.timeRemaining():8)));
+  while(qi<queue.length&&performance.now()-t0<budget){const el=queue[qi++];if(!el.isConnected||SKIP.test(el.tagName)||el.classList.contains("mq-on")||el.classList.contains("mq-in"))continue;
    const w=el.clientWidth;if(w<24||el.scrollWidth<=w+1)continue;const cs=getComputedStyle(el);
-   if(cs.textOverflow!=="ellipsis"||!/^(nowrap|pre)$/.test(cs.whiteSpace)||cs.overflowX==="visible")continue;if(!el.textContent.trim()||!inlineOnly(el))continue;
-   const sp=D.createElement("span");sp.className="mq-in";while(el.firstChild)sp.appendChild(el.firstChild);el.appendChild(sp);el.classList.add("mq-on");if(!el.title)el.title=el.textContent.trim().slice(0,200);fit(el)}
- }catch(e){}finally{if(mo)mo.takeRecords();busy=0}}
- let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>(window.requestIdleCallback||setTimeout)(scan),260)};
+   if(cs.textOverflow!=="ellipsis"||!/^(nowrap|pre)$/.test(cs.whiteSpace)||cs.overflowX==="visible")continue;if(!el.textContent.trim()||!inlineOnly(el))continue;cand.push(el)}
+  cand.forEach(el=>{const sp=D.createElement("span");sp.className="mq-in";while(el.firstChild)sp.appendChild(el.firstChild);el.appendChild(sp);el.classList.add("mq-on");if(!el.title)el.title=el.textContent.trim().slice(0,200)});
+  cand.map(meas).forEach(apply);
+  if(qi<queue.length)idle(scan);else queue=null;
+ }catch(e){queue=null}finally{if(mo)mo.takeRecords();busy=0}}
+ let tm=0;const later=()=>{clearTimeout(tm);queue=null;tm=setTimeout(()=>idle(scan),260)};
  const go=()=>{mo=new MutationObserver(()=>{if(!busy)later()});mo.observe(D.body,{childList:true,subtree:true,characterData:true});later()};
  if(D.body)go();else D.addEventListener("DOMContentLoaded",go);
  {let st=0;addEventListener("scroll",()=>{D.documentElement.classList.add("is-scr");clearTimeout(st);st=setTimeout(()=>D.documentElement.classList.remove("is-scr"),180)},{passive:true})}
@@ -1824,7 +1831,7 @@ html.px-on .tools{position:relative!important;top:auto!important}
 img.px-im{opacity:0;transition:opacity .4s ease}img.px-im.px-ok{opacity:1}
 ::view-transition-group(hdr){animation-duration:0s}`;document.head.appendChild(st)}
 {let y0=scrollY,acc=0,tm=0;const H=document.documentElement;
- const fl=()=>{for(const el of document.querySelectorAll("body *")){if(el.classList.contains("px-fl")||el.id==="px-top"||el.closest("#scrim,#mn,.scrim,[role=dialog],header"))continue;const cs=getComputedStyle(el);if(cs.position==="fixed"&&cs.bottom!=="auto"&&parseFloat(cs.bottom)<160&&el.offsetHeight<130&&el.offsetWidth<innerWidth*.9)el.classList.add("px-fl")}};
+ const fl=()=>{/* (3.31) floating bars live near the top of the page tree — no need to measure every element */for(const el of document.querySelectorAll("body>*,body>*>*,body>*>*>*,body>*>*>*>*:not(.card):not(.card *)")){if(el.classList.contains("px-fl")||el.id==="px-top"||el.closest("#scrim,#mn,.scrim,[role=dialog],header"))continue;const cs=getComputedStyle(el);if(cs.position==="fixed"&&cs.bottom!=="auto"&&parseFloat(cs.bottom)<160&&el.offsetHeight<130&&el.offsetWidth<innerWidth*.9)el.classList.add("px-fl")}};
  let tick=false,lastT=0;const onS=()=>{tick=false;if(!proFx()){H.classList.remove("px-on","px-hide","px-mini","px-scroll");return}H.classList.add("px-on");
   const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);const y=Math.min(Math.max(0,scrollY),max),d=y-y0;y0=y;
   if(document.body.classList.contains("ux-lock")||document.querySelector("#scrim .sheet"))return;
@@ -1839,7 +1846,7 @@ document.addEventListener("focusin",e=>{if(e.target.closest&&e.target.closest("h
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#px-top")){scrollTo({top:0,behavior:"smooth"})}
   const s=e.target.closest&&e.target.closest('[data-a="st"],[data-a="fsDept"]');if(s){S._vt=1;setTimeout(()=>{const t=document.getElementById("pfs")||document.querySelector("main");if(t&&scrollY>200)scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-90),behavior:"smooth"})},380)}},true);
  const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("px-in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"}):null;
- const tag=()=>{if(!proFx()||!io)return;const vh=innerHeight;for(const el of document.querySelectorAll("main .card:not(.px-rv),#pfs .st-c:not(.px-rv),#fs-home section:not(.px-rv),#bq-fam:not(.px-rv)")){if(el.getBoundingClientRect().top>vh){el.classList.add("px-rv");io.observe(el)}}
+ const tag=()=>{if(!proFx()||!io)return;const vh=innerHeight;/* (3.31) read all positions, then change once */const L=[...document.querySelectorAll("main .card:not(.px-rv):not(.px-in),#pfs .st-c:not(.px-rv):not(.px-in),#fs-home section:not(.px-rv):not(.px-in),#bq-fam:not(.px-rv):not(.px-in)")].slice(0,150);const tops=L.map(el=>el.getBoundingClientRect().top);L.forEach((el,i)=>{if(tops[i]>vh){el.classList.add("px-rv");io.observe(el)}})
   for(const im of document.querySelectorAll("main .card img:not(.px-im),#pfs img:not(.px-im)")){im.classList.add("px-im");if(im.complete&&im.naturalWidth)im.classList.add("px-ok");else{im.addEventListener("load",()=>im.classList.add("px-ok"),{once:true});im.addEventListener("error",()=>im.classList.add("px-ok"),{once:true})}}};
  let t2=0;new MutationObserver(()=>{clearTimeout(t2);t2=setTimeout(()=>{try{proTitle()}catch(e){}try{proNoProd()}catch(e){}try{tag()}catch(e){}try{fl()}catch(e){}},90)}).observe(document.body,{childList:true,subtree:true});
  addEventListener("load",()=>{try{proNoProd();tag();fl()}catch(e){}})}
@@ -2144,12 +2151,13 @@ function xlGrid(o){XL[o.id]=o;const s=XLS[o.id]||{};const cols=o.cols;let rows=o
  return`<div class="xl" data-xl="${xlE(o.id)}"><div class="xl-bar"><input class="xl-q" type="search" placeholder="فلترة سريعة…" value="${xlE(s.q||"")}" data-xlq="${xlE(o.id)}" aria-label="فلترة الجدول"><span class="xl-n num">${rows.length}${rows.length!==o.rows.length?" / "+o.rows.length:""} صف</span><span class="xl-sp"></span>
   <button type="button" class="xl-b" data-xlcopy="${xlE(o.id)}" title="نسخ الجدول — الصقه في Excel أو Google Sheets">⧉ نسخ</button><button type="button" class="xl-b" data-xlcsv="${xlE(o.id)}" title="تنزيل ملف CSV يفتح في Excel">⬇ CSV</button>${o.extra||""}</div>
  <div class="xl-w"><table class="xl-t"><thead><tr><th class="xl-rn">#</th>${cols.map(c=>`<th data-xls="${xlE(o.id)}|${xlE(c.k)}" class="${c.num?"xl-num ":""}${s.k===c.k?"on":""}"${c.w?` style="min-width:${c.w}px"`:""}><span>${xlE(c.t)}</span><i>${s.k===c.k?(s.d?"▼":"▲"):"↕"}</i></th>`).join("")}</tr></thead>
- <tbody>${rows.length?rows.map((r,i)=>`<tr${r._attr?" "+r._attr:""} tabindex="0"><td class="xl-rn num">${i+1}</td>${cols.map(c=>`<td class="${c.num?"xl-num num":""}${c.wrap?" xl-wr":""}" title="${xlE(txt(c,r))}">${cell(c,r)}</td>`).join("")}</tr>`).join(""):`<tr><td class="xl-empty" colspan="${cols.length+1}">${xlE(o.empty||"لا توجد بيانات")}</td></tr>`}</tbody>
+ <tbody>${rows.length?rows.slice(0,s.n||300).map((r,i)=>`<tr${r._attr?" "+r._attr:""} tabindex="0"><td class="xl-rn num">${i+1}</td>${cols.map(c=>`<td class="${c.num?"xl-num num":""}${c.wrap?" xl-wr":""}" title="${xlE(txt(c,r))}">${cell(c,r)}</td>`).join("")}</tr>`).join("")+(rows.length>(s.n||300)?`<tr class="xl-more"><td colspan="${cols.length+1}"><button type="button" class="xl-b" data-xlmore="${xlE(o.id)}">عرض المزيد — ${(rows.length-(s.n||300)).toLocaleString("en")} صف آخر</button></td></tr>`:""):`<tr><td class="xl-empty" colspan="${cols.length+1}">${xlE(o.empty||"لا توجد بيانات")}</td></tr>`}</tbody>
  ${sums.some(x=>x!=null)&&rows.length>1?`<tfoot><tr><td class="xl-rn">∑</td>${cols.map((c,i)=>`<td class="${c.num?"xl-num num":""}">${sums[i]!=null?(c.fmt?c.fmt(sums[i],{}):sums[i]):""}</td>`).join("")}</tr></tfoot>`:""}</table></div></div>`}
 const xlRe=id=>{const el=document.querySelector(`[data-xl="${CSS.escape(id)}"]`);if(!el||!XL[id])return;const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(".xl-q")?document.activeElement.selectionStart:null;const sc=el.querySelector(".xl-w");const st=sc?[sc.scrollTop,sc.scrollLeft]:null;
  el.outerHTML=xlGrid(XL[id]);const n=document.querySelector(`[data-xl="${CSS.escape(id)}"]`);if(st){const w=n.querySelector(".xl-w");w.scrollTop=st[0];w.scrollLeft=st[1]}if(f!=null){const i=n.querySelector(".xl-q");i.focus();try{i.setSelectionRange(f,f)}catch(e){}}};
 const xlRows=id=>{const o=XL[id];if(!o)return[];const cols=o.cols;const txt=(c,r)=>{const v=c.v?c.v(r):r[c.k];return v==null?"":String(c.csv?c.csv(v,r):v)};return[cols.map(c=>c.t),...(o._shown||o.rows).map(r=>cols.map(c=>txt(c,r)))]};
 document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;const h=t.closest("[data-xls]");if(h){e.preventDefault();e.stopPropagation();const[id,k]=h.dataset.xls.split("|");const s=XLS[id]=XLS[id]||{};if(s.k===k){if(s.d){s.k=null;s.d=false}else s.d=true}else{s.k=k;s.d=false}xlRe(id);return}
+ const mr=t.closest("[data-xlmore]");if(mr){e.preventDefault();e.stopPropagation();const id=mr.dataset.xlmore;const s=XLS[id]=XLS[id]||{};s.n=(s.n||300)+1000;xlRe(id);return}
  const cp=t.closest("[data-xlcopy]");if(cp){e.preventDefault();const tsv=xlRows(cp.dataset.xlcopy).map(r=>r.map(v=>v.replace(/[\t\n\r]+/g," ")).join("\t")).join("\n");(navigator.clipboard?navigator.clipboard.writeText(tsv):Promise.reject()).then(()=>{cp.textContent="✓ نُسخ";setTimeout(()=>cp.textContent="⧉ نسخ",1600)}).catch(()=>{const a=document.createElement("textarea");a.value=tsv;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove();cp.textContent="✓ نُسخ"});return}
  const cv=t.closest("[data-xlcsv]");if(cv){e.preventDefault();const id=cv.dataset.xlcsv;const csv="﻿"+xlRows(id).map(r=>r.map(v=>/[",\n\r;]/.test(v)||/^[=+\-@]/.test(v)?`"${(/^[=+\-@]/.test(v)?"'":"")+v.replace(/"/g,'""')}"`:v).join(",")).join("\r\n");
   const b=new Blob([csv],{type:"text/csv;charset=utf-8"});const n=((XL[id]||{}).title||id)+"-"+new Date().toISOString().slice(0,10)+".csv";if(typeof shareOrDownload==="function"){try{shareOrDownload(b,n);return}catch(_){}}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return}
