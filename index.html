@@ -680,11 +680,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.29.0";
+const APP_VER="3.30.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.29.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.30.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1835,6 +1835,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.30.0","الأمان ودخول التجار وإشعارات الزبائن (يحتاج تحديث خادم Google إلى الإصدار 20 مرة واحدة): (1) دخول التاجر من أعلى المنصة: حسابي ← «🏪 التاجر» برقمه أو إيميله ورمز سري يختاره من صفحته (الحساب ← «🔐 الدخول برقمك أو إيميلك»)، والرمز يُحفظ مشفّرًا. (2) نسيت الرمز — للزبائن والتجار: تختار من «🛡️ الأمان ودخول التجار» طريقة الإرسال: واتساب عن طريقك (يصلك الطلب فترسل الرمز بضغطة)، أو إيميل تلقائي لمن سجّل إيميله (مجاني حتى 100 رسالة يوميًا)، أو الاثنين؛ وصار للزبون حقل إيميل اختياري عند التسجيل. (3) إيميل تنبيه عند نشاط غريب: محاولات رمز خاطئة كثيرة، مفتاح خادم خاطئ، أو طلبات كثيرة جدًا — مع سجل آخر الأحداث. (4) سجل دخول التجار: متى فُتحت صفحة كل تاجر، وزر «🔄 رابط جديد» يوقف الرابط القديم ويبقى دخوله بالرمز. (5) نسخة أسبوعية تلقائية مشفّرة من كل بياناتك على Google Drive (آخر 8 نسخ) مع تنزيل أي نسخة كملف. (6) إشعارات على هاتف الزبون (لمن فعّلها في المتجر): تأكيد الطلب، خروجه للتوصيل، تسليمه، وإلغاؤه — و«🔁 عاد للمخزون» لمن حفظ المنتج في مفضلته."],
  ["3.29.0","واجهة المندوب كاملة: في صفحة المندوب — رقم لكل طلب وترتيبه بالأسهم ↑↓ (يُحفظ في هاتفه)، «🗺️ ابدأ جولة التوصيل» تفتح كل العناوين بالترتيب في خرائط Google، «🚗 أنا في الطريق» رسالة واتساب للزبون تذكّره برمز الاستلام، «⚠️ تعذّر التسليم» مع السبب تصل للإدارة على واتساب، شريط التقدم «2 من 3»، و«💵 النقد معي» بما حصّله منذ آخر تسليم وزر «سلّمت النقد — أبلغ الإدارة». وفي البرنامج (المندوبون): «📊 يوم المندوبين» لكل مندوب (مسند الآن، سُلّم اليوم، كل التسليمات، النقد معه)، «📦 إسناد الطلبات» لعدة طلبات دفعة واحدة، «💵 استلمت النقد» بسجل لا يحسب الطلب مرتين، و«📋 السجل» لكل مندوب. وإصلاح: سجل التدقيق صار يسجّل تغيير الإعدادات وتسويات التسليم واستلام النقد (كانت تُتجاهل)."],
  ["3.28.1","«✏️ أسماء البطاقات والأقسام» (المنصة العائلية ← المزيد): غيّر بنفسك اسم أي بطاقة أو قسم في صفحة التاجر والمنصة — مثل «قابل للصرف الآن» و«قيد فترة الضمان» و«تم تحويله لك» و«بوابة العضو» و«عضو الأسبوع» و«شركاء المتجر» — مع أسماء مقترحة أوضح بضغطة، وزر «استخدم الأسماء المقترحة» و«إرجاع الأصل». و«التسميات» (عضو ← تاجر…) صارت تعمل في صفحة التاجر أيضًا."],
  ["3.28.0","ملاحظات المتجر: (1) الكتابة المعكوسة: خانة رفع الملفات (مثل وثائق الشريك) كانت تعرض نص المتصفح الإنجليزي «No file chosen / Choose File» معكوسًا داخل الصفحة العربية — صارت زرًا عربيًا واضحًا «📎 اختر صورة أو ملف PDF» مع اسم الملف المختار، في المتجر والمنصة وصفحة الشريك والبرنامج. (2) طريقتان للشراء في صفحة كل منتج بالمنصة: «🛡️ عبر المنصة — وسيط آمن» مع «كيف تعمل؟» (تطلب ← تحوّل لحساب المنصة أو تدفع عند الاستلام ← نستلم من البائع ← نسلّمك برمز الاستلام ← يُحوَّل للبائع بعد استلامك)، و«💬 تواصل مع البائع على واتساب» للبائع الذي يبيع مباشرة. (3) بعد طلب بالتحويل البنكي: رقم الحساب مع زر نسخ، وخطوات قصيرة، وزر «📤 أرسل إيصال التحويل على واتساب» — لحساب المنصة، أو لحساب البائع في الطلب المباشر. (4) البائع يضيف في «معلومات صفحتك» رقم واتساب وحسابه البنكي للبيع المباشر (يظهران فقط إن اختار البيع المباشر)، ويستطيع في الطلب المباشر الضغط على «🚚 سلّموه عن طريق المنصة وحصّلوا المبلغ». (5) «🏁 العدد محدود»: شريط «بقي X متجرًا من أصل Y — احجز متجرك» في المنصة وصفحة الانضمام، يُضبط من المنصة العائلية ← المزيد ← «الشراء والتحويل وحجز المتاجر» (ومنها أيضًا حساب التحويل للزبائن). (6) ردود جاهزة تحت الخانات: نوع المنتجات، المدينة، القسم، الوحدة، عبارة المتجر، الاسترجاع، التوصيل، أوقات العمل، اسم الوثيقة، ملاحظات الطلب، الشكاوى… بضغطة، وما يكتبه الشخص يُحفظ كرد جاهز له (★). (7) إعادة المخزون من التاجر تُطبَّق فورًا افتراضيًا لأن البضاعة غالبًا معه (ويمكن جعل تاجر معيّن «أراجعه أولًا»)، و«التسميات» صارت مربوطة بإعداد «واجهة FamilySouq» القديم. (8) «👤 عن البائع»: يكتب التاجر تعريفًا بنفسه وحساب إنستغرام وواتساب، فيراها الزبون المسجّل فقط في صفحة المتجر مع زرّي واتساب وإنستغرام — بدون أن يظهر أي رقم مكتوب (تُحذف الأرقام من التعريف تلقائيًا)، وزر التواصل في صفحة المنتج يطلب تسجيل الدخول أولًا."],
@@ -1914,13 +1915,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 19 (Server v19)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 20 (Server v20)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 19; // server version — every reply reports this one number
+const SRV_V = 20; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2304,17 +2305,17 @@ function _coupon(p) {
 function _acGet(ph) { return _jget("A_", ph); }
 function _acSess(s) { const v = _props().getProperty("CS_" + _clean(s, 40)); if (!v) return null; const a = v.split("|"); if (+a[1] < _now()) return null; return a[0]; }
 function _acNewSess(ph) { const t = Utilities.getUuid().replace(/-/g, "").slice(0, 32); _props().setProperty("CS_" + t, ph + "|" + (_now() + 180 * 864e5)); return t; }
-function _acPub(a, sess) { return { ok: true, s: sess, name: a.name || "", phone: a.phone, addr: a.addr || [], pts: +a.pts || 0, orders: (a.orders || []).slice(0, 40), since: a.ts }; }
+function _acPub(a, sess) { return { ok: true, s: sess, name: a.name || "", phone: a.phone, email: a.email || "", fav: a.fav || [], addr: a.addr || [], pts: +a.pts || 0, orders: (a.orders || []).slice(0, 40), since: a.ts }; }
 function _acreg(b) {
   const ph = _ph8(b.phone), pin = String(b.pin || "").replace(/\D/g, ""); if (ph.length < 8) return _json({ ok: false, error: "phone" }); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" });
   if (!_rate("ar_" + ph, 6, 3600) || !_rate("g_acreg", 60, 3600)) return _json({ ok: false, error: "rate" });
   if (_acGet(ph)) return _json({ ok: false, error: "exists" });
-  const a = { phone: ph, name: _clean(b.name, 60), pin: _hpin(ph, pin), ts: _now(), addr: [], pts: 0, orders: [] }; _jput("A_", ph, a);
+  const em = _lgN(b.email || ""); const a = { phone: ph, name: _clean(b.name, 60), pin: _hpin(ph, pin), ts: _now(), addr: [], pts: 0, orders: [], email: em.indexOf("@") > 0 ? em : "" }; _jput("A_", ph, a);
   return _json(_acPub(a, _acNewSess(ph)));
 }
 function _aclogin(b) {
   const ph = _ph8(b.phone), pin = String(b.pin || "").replace(/\D/g, ""); if (!_rate("al_" + ph, 8, 3600)) return _json({ ok: false, error: "rate" });
-  const a = _acGet(ph); if (!a || a.pin !== _hpin(ph, pin)) return _json({ ok: false, error: "login" });
+  const a = _acGet(ph); if (!a || a.pin !== _hpin(ph, pin)) { if (a) _secBad("cpin", ph); return _json({ ok: false, error: "login" }); }
   return _json(_acPub(a, _acNewSess(ph)));
 }
 function _acme(p) { const ph = _acSess(p.s); if (!ph) return _json({ ok: false, error: "session" }); const a = _acGet(ph); if (!a) return _json({ ok: false, error: "session" }); return _json(_acPub(a, p.s)); }
@@ -2323,6 +2324,7 @@ function _acsave(b) {
   if (b.name !== undefined) a.name = _clean(b.name, 60);
   if (Array.isArray(b.addr)) a.addr = b.addr.slice(0, 5).map(function (x) { return { t: _clean(x.t, 30), area: _clean(x.area, 60), address: _clean(x.address, 200) }; });
   if (b.pin) { const pin = String(b.pin).replace(/\D/g, ""); if (pin.length >= 4 && pin.length <= 6) a.pin = _hpin(ph, pin); }
+  if (b.email !== undefined) { const em = _lgN(b.email); a.email = em.indexOf("@") > 0 ? em : ""; }
   _jput("A_", ph, a); return _json(_acPub(a, b.s));
 }
 function _acout(b) { const t = _clean(b.s, 40); if (t) _props().deleteProperty("CS_" + t); return _json({ ok: true }); }
@@ -2638,11 +2640,89 @@ function _qseen(b) { const items = (b.items || []).slice(0, 40); if (!items.leng
         if (ph && x.ph === ph && (x.rep || []).length) { const last = x.rep[x.rep.length - 1].ts; if (!x.rs || x.rs < last) { x.rs = now; ch = true; } } });
       if (ch) { _jput("Q_", t, T); _qvBump(t, mid || _qMid(cat || _catalog(_clean(b.b, 40)) || {}, t)); } }); } finally { lock.releaseLock(); }
   return _json({ ok: true }); }
+/* ===== (v20) security & sign-in:
+   • sellers sign in from the platform with their phone or e-mail + a PIN they choose (the PIN is stored hashed, never readable);
+   • forgotten PIN — for customers and sellers: by WhatsApp through the management (b), by e-mail automatically (a), or both —
+     the owner chooses in the app;
+   • the seller's page opens are logged (time + device type) and the owner can move a seller to a new link (the old one stops);
+   • an e-mail to the owner on unusual activity (many wrong PINs, wrong server keys, floods) — at most one per kind per hour;
+   • phone notifications for customers: their order's progress, and favourites that are back in stock. ===== */
+function _secCfg() { try { return JSON.parse(_props().getProperty("SEC_CFG") || "{}"); } catch (e) { return {}; } }
+function _seccfg(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const c = { via: ["wa", "email", "both"].indexOf(b.via) >= 0 ? b.via : "wa", alert: b.alert !== false, alertTo: _clean(b.alertTo, 120) };
+  _props().setProperty("SEC_CFG", JSON.stringify(c)); return _json({ ok: true, cfg: c }); }
+/* unusual activity → one e-mail per kind per hour */
+function _secBad(kind, who) { try { const c = CacheService.getScriptCache(); const k = "SB_" + kind; const n = +(c.get(k) || 0) + 1; c.put(k, String(n), 3600);
+  const L = JSON.parse(_props().getProperty("SEC_LOG") || "[]"); L.unshift({ k: kind, w: _clean(who, 60), ts: _now() }); _props().setProperty("SEC_LOG", JSON.stringify(L.slice(0, 60)));
+  const lim = { key: 5, mpin: 5, cpin: 8, flood: 1 }[kind] || 5; if (n !== lim) return; const cfg = _secCfg(); if (cfg.alert === false) return;
+  const T = { key: "محاولات بمفتاح خادم خاطئ", mpin: "محاولات دخول خاطئة لحساب تاجر", cpin: "محاولات دخول خاطئة لحساب زبون", flood: "طلبات كثيرة جدًا خلال وقت قصير" };
+  const to = cfg.alertTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, "⚠️ نشاط غير معتاد — " + (T[kind] || kind), [T[kind] || kind, "العدد خلال ساعة: " + n, who ? "الحساب / المصدر: " + who : "", "الوقت: " + new Date().toLocaleString("en-GB"), "", "إن لم تكن أنت: غيّر رابط التاجر من البرنامج، أو مفتاح الخادم، وفعّل التحقق بخطوتين في حساب Google."].filter(String).join("\n")); } catch (e) {} }
+function _seclog(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, l: JSON.parse(_props().getProperty("SEC_LOG") || "[]"), cfg: _secCfg() }); }
+/* a login is a phone (last 8 digits) or an e-mail */
+function _lgN(x) { x = String(x || "").trim().toLowerCase().replace(/[٠-٩۰-۹]/g, function (d) { return String(d.charCodeAt(0) & 15); }); if (x.indexOf("@") > 0) return /^[^\s@]{1,64}@[^\s@]{2,120}\.[a-z]{2,}$/.test(x) ? x : ""; const d = x.replace(/\D/g, ""); return d.length >= 8 ? d.slice(-8) : ""; }
+function _lgH(lg, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "mlg|" + OWNER_KEY.slice(0, 8) + "|" + lg + "|" + pin)); }
+function _mpwGet(t) { try { return JSON.parse(_props().getProperty("MPW_" + t) || "null"); } catch (e) { return null; } }
+function _mpwset(b) { const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" }); if (!_rate("mps_" + t, 10, 3600)) return _json({ ok: false, error: "rate" });
+  const lg = _lgN(b.login); const pin = String(b.pin || "").replace(/\D/g, ""); if (!lg) return _json({ ok: false, error: "login" }); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" });
+  const P = _props(); const other = P.getProperty("MLG_" + lg); if (other && other !== t) return _json({ ok: false, error: "taken" });
+  const em0 = _lgN(b.email || (lg.indexOf("@") > 0 ? lg : "")); const em = em0.indexOf("@") > 0 ? em0 : ""; if (em) { const o2 = P.getProperty("MLG_" + em); if (o2 && o2 !== t) return _json({ ok: false, error: "taken" }); }
+  const prev = _mpwGet(t); if (prev) { [prev.l, prev.e].forEach(function (x) { if (x && x !== lg && x !== em && P.getProperty("MLG_" + x) === t) P.deleteProperty("MLG_" + x); }); }
+  P.setProperty("MLG_" + lg, t); if (em) P.setProperty("MLG_" + em, t); P.setProperty("MPW_" + t, JSON.stringify({ l: lg, h: _lgH(lg, pin), e: em, ts: _now() }));
+  return _json({ ok: true, login: lg }); }
+function _mlogin(b) { const lg = _lgN(b.login); const pin = String(b.pin || "").replace(/\D/g, ""); if (!lg) return _json({ ok: false, error: "login" });
+  if (!_rate("mli_" + lg, 8, 3600) || !_rate("g_mli", 300, 3600)) { _secBad("flood", "دخول تاجر " + lg); return _json({ ok: false, error: "rate" }); }
+  const t = _props().getProperty("MLG_" + lg); const r = t && _mpwGet(t); const m = t && _mget(t);
+  if (!r || !m || m.active === false || r.h !== _lgH(r.l, pin)) { _secBad("mpin", lg); return _json({ ok: false, error: "pin" }); }
+  _malLog(t, "دخول بالرمز"); return _json({ ok: true, m: t }); }
+/* forgotten PIN — sellers */
+function _mforgot(b) { const lg = _lgN(b.login); if (!lg) return _json({ ok: false, error: "login" }); if (!_rate("mf_" + lg, 3, 3600)) return _json({ ok: false, error: "rate" });
+  const t = _props().getProperty("MLG_" + lg); const r = t && _mpwGet(t); const m = t && _mget(t); const via = _secCfg().via || "wa"; if (!r || !m) return _json({ ok: true, via: via === "email" ? "email" : "wa" });
+  let sent = false; if ((via === "email" || via === "both") && r.e) { const code = String(Math.floor(100000 + Math.random() * 900000)); _props().setProperty("MR_" + t, code + "|" + (_now() + 30 * 60000));
+    try { MailApp.sendEmail(r.e, "رمز استعادة الدخول لمتجرك", "رمز الاستعادة: " + code + "\nصالح 30 دقيقة. إن لم تطلبه فتجاهل هذه الرسالة."); sent = true; } catch (e) {} }
+  if (!sent || via === "both") { const L = JSON.parse(_props().getProperty("MRQ") || "[]").filter(function (x) { return x.t !== t && _now() - x.ts < 2 * 864e5; }); L.unshift({ t: t, lg: r.l || lg, name: m.brand || m.name || "", ts: _now() }); _props().setProperty("MRQ", JSON.stringify(L.slice(0, 50))); }
+  return _json({ ok: true, via: sent ? (via === "both" ? "both" : "email") : "wa" }); }
+function _mreqs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, l: JSON.parse(_props().getProperty("MRQ") || "[]").map(function (x) { return { lg: x.lg, name: x.name, ts: x.ts, mid: (_mget(x.t) || {}).mid || "" }; }) }); }
+function _mcode(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const lg = _lgN(b.login); const t = lg && _props().getProperty("MLG_" + lg); if (!t) return _json({ ok: false, error: "login" });
+  const code = String(Math.floor(100000 + Math.random() * 900000)); _props().setProperty("MR_" + t, code + "|" + (_now() + 30 * 60000));
+  _props().setProperty("MRQ", JSON.stringify(JSON.parse(_props().getProperty("MRQ") || "[]").filter(function (x) { return x.t !== t; }))); return _json({ ok: true, code: code }); }
+function _mreset(b) { const lg = _lgN(b.login); const t = lg && _props().getProperty("MLG_" + lg); if (!t) return _json({ ok: false, error: "code" }); if (!_rate("mrx_" + lg, 6, 3600)) return _json({ ok: false, error: "rate" });
+  const v = String(_props().getProperty("MR_" + t) || "").split("|"); if (!v[0] || +v[1] < _now() || v[0] !== String(b.code || "").replace(/\D/g, "")) { _secBad("mpin", lg + " (رمز استعادة)"); return _json({ ok: false, error: "code" }); }
+  const pin = String(b.pin || "").replace(/\D/g, ""); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" }); const r = _mpwGet(t) || { l: lg, e: "" }; r.h = _lgH(r.l || lg, pin); r.ts = _now();
+  _props().setProperty("MPW_" + t, JSON.stringify(r)); _props().deleteProperty("MR_" + t); _malLog(t, "استعادة الرمز"); return _json({ ok: true, m: t }); }
+/* forgotten PIN — customers: e-mail automatically when the owner allows it and the account has an e-mail */
+function _acforgot2(b) { const ph = _ph8(b.phone); const via = _secCfg().via || "wa"; const a = _acGet(ph);
+  if (a && a.email && (via === "email" || via === "both") && _rate("afm_" + ph, 3, 3600)) { const code = String(Math.floor(100000 + Math.random() * 900000)); _props().setProperty("AR_" + ph, code + "|" + (_now() + 30 * 60000));
+    let ok = false; try { MailApp.sendEmail(a.email, "رمز استعادة حسابك", "رمز الاستعادة: " + code + "\nصالح 30 دقيقة. إن لم تطلبه فتجاهل هذه الرسالة."); ok = true; } catch (e) {}
+    if (ok && via === "email") return _json({ ok: true, via: "email" }); if (ok) { _acforgot(b); return _json({ ok: true, via: "both" }); } }
+  _acforgot(b); return _json({ ok: true, via: "wa" }); }
+/* the seller's page opens: time + device type, the last 40 */
+function _malLog(t, what) { try { const k = "MAL_" + t; const L = JSON.parse(_props().getProperty(k) || "[]"); const last = L[0]; if (last && _now() - last.ts < 10 * 60000 && last.w === what) return;
+  L.unshift({ ts: _now(), w: _clean(what, 30) }); _props().setProperty(k, JSON.stringify(L.slice(0, 40))); } catch (e) {} }
+function _malog(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const PA = _props().getProperties(); const out = {};
+  Object.keys(PA).forEach(function (k) { if (k.indexOf("MAL_") !== 0) return; const m = _mget(k.slice(4)); if (!m || !m.mid) return; try { out[m.mid] = JSON.parse(PA[k]).slice(0, 20); } catch (e) {} });
+  return _json({ ok: true, l: out }); }
+/* a seller moves to a new link: the sign-in and the log follow, the old link stops at the next sync */
+function _mrekey(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const o = _clean(b.old, 40), n = _clean(b.new, 40); if (o.length < 16 || n.length < 16) return _json({ ok: false, error: "token" });
+  const P = _props(); const r = _mpwGet(o); if (r) { P.setProperty("MPW_" + n, JSON.stringify(r)); P.deleteProperty("MPW_" + o); if (r.l) P.setProperty("MLG_" + r.l, n); if (r.e) P.setProperty("MLG_" + r.e, n); }
+  const l = P.getProperty("MAL_" + o); if (l) { P.setProperty("MAL_" + n, l); P.deleteProperty("MAL_" + o); } P.deleteProperty("MR_" + o); _jdel("M_", o); return _json({ ok: true }); }
+/* phone notifications for customers */
+function _pushc(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const ph = _ph8(b.ph); if (ph.length < 8) return _json({ ok: false, error: "phone" });
+  return _json({ ok: true, n: _push("c:" + ph, { t: b.t, b: b.b, u: b.u || {}, tag: _clean(b.tag, 40) }) }); }
+function _favsync(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, error: "session" }); if (!_rate("fv_" + ph, 60, 3600)) return _json({ ok: false, error: "rate" });
+  const a = _acGet(ph); if (!a) return _json({ ok: false, error: "session" }); const now = (Array.isArray(b.ids) ? b.ids : []).slice(0, 60).map(function (x) { return _clean(x, 60); }).filter(String); const before = a.fav || [];
+  const P = _props(); const upd = function (pid, add) { const k = "FX_" + pid; let l = []; try { l = JSON.parse(P.getProperty(k) || "[]"); } catch (e) {} l = l.filter(function (x) { return x !== ph; }); if (add) l.unshift(ph); if (l.length) P.setProperty(k, JSON.stringify(l.slice(0, 300))); else P.deleteProperty(k); };
+  before.filter(function (x) { return now.indexOf(x) < 0; }).forEach(function (x) { upd(x, false); }); now.filter(function (x) { return before.indexOf(x) < 0; }).forEach(function (x) { upd(x, true); });
+  a.fav = now; _jput("A_", ph, a); return _json({ ok: true, n: now.length }); }
+function _pushfav(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const pid = _clean(b.pid, 60); let l = []; try { l = JSON.parse(_props().getProperty("FX_" + pid) || "[]"); } catch (e) {}
+  let n = 0; l.slice(0, 200).forEach(function (ph) { n += _push("c:" + ph, { t: b.t, b: b.b, u: b.u || {}, tag: "rs_" + pid }); }); return _json({ ok: true, to: l.length, n: n }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.action === "catalog") return _json({ ok: true, catalog: _pubCat(_catalog(_clean(p.b, 40))) });
+    if (p.key && p.key !== OWNER_KEY) _secBad("key", p.action || "");
+    if (p.action === "seclog") return _seclog(p);
+    if (p.action === "mreqs") return _mreqs(p);
+    if (p.action === "malog") return _malog(p);
     if (p.action === "live") return _live(p);
     if (p.action === "usage") return _usage(p);
     if (p.action === "dstat") return _dstat(p);
@@ -2653,7 +2733,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); _malLog(tk, "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmps") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, list: _rows(_shN("الشكاوى", ["رقم الشكوى"]), 10, +p.since || 0, 800) }); }
@@ -2702,6 +2782,17 @@ function doPost(e) {
       try { CacheService.getScriptCache().removeAll(["OVL_" + biz, "OVL_"]); } catch (x) {}
       return _json({ ok: true, at: Date.now(), v: SRV_V });
     }
+    if (b.key && b.key !== OWNER_KEY) _secBad("key", b.action || "");
+    if (b.action === "seccfg") return _seccfg(b);
+    if (b.action === "mpwset") return _mpwset(b);
+    if (b.action === "mlogin") return _mlogin(b);
+    if (b.action === "mforgot") return _mforgot(b);
+    if (b.action === "mcode") return _mcode(b);
+    if (b.action === "mreset") return _mreset(b);
+    if (b.action === "mrekey") return _mrekey(b);
+    if (b.action === "pushc") return _pushc(b);
+    if (b.action === "favsync") return _favsync(b);
+    if (b.action === "pushfav") return _pushfav(b);
     if (b.action === "hb") return _hb(b);
     if (b.action === "gc") return _gcApi(b);
     if (b.action === "mdeliv") return _mdeliv(b);
@@ -2709,7 +2800,7 @@ function doPost(e) {
     if (b.action === "aclogin") return _aclogin(b);
     if (b.action === "acsave") return _acsave(b);
     if (b.action === "acout") return _acout(b);
-    if (b.action === "acforgot") return _acforgot(b);
+    if (b.action === "acforgot") return _acforgot2(b);
     if (b.action === "accode") return _accode(b);
     if (b.action === "acreset") return _acreset(b);
     if (b.action === "rvadd") return _rvadd(b);
@@ -6110,7 +6201,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=19;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=20;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -7872,6 +7963,68 @@ Object.assign(ACT2,{
   ${hs.length?`<h3>💵 سجل استلام النقد</h3><div class="list">${hs.map(x=>`<div class="item"><span class="main"><span class="t">${M(x.amount)}</span><div class="s">${new Date(x.at).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"})} · ${x.orders.length} طلب: <span dir="ltr">${esc(x.orders.slice(0,6).join("، "))}${x.orders.length>6?"…":""}</span></div></span></div>`).join("")}</div>`:""}<div class="row-end"><button class="btn" data-act="close">إغلاق</button></div>`)}});
 {const st=document.createElement("style");st.textContent=`.dv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.dv-card{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}.dv-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .dv-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.dv-k div{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:10px;padding:6px 2px}.dv-k b{display:block;font-size:15px}.dv-k span{font-size:11px;color:var(--muted)}.dv-k .due{background:color-mix(in srgb,#C9A24A 18%,transparent)}`;document.head.appendChild(st)}
+
+/* (3.30.0) «🛡️ الأمان» — needs the server's version 20:
+   • how a forgotten PIN is sent: WhatsApp through you (b), e-mail automatically (a), or both;
+   • an e-mail to you on unusual activity, and the latest security events;
+   • each seller's page opens, and «🔄 a new link» for any seller (the old link stops);
+   • sellers' sign-in recovery requests — one tap sends the code on WhatsApp;
+   • a weekly encrypted copy of all your data on Google Drive, made by itself;
+   • phone notifications to customers: order progress, and favourites back in stock. */
+const SEC_SV=20;const secOn=()=>webOn()&&+(wcfg().sv||0)>=SEC_SV;
+const secCfg=()=>({via:"wa",alert:true,alertTo:"",wk:true,...((S.db.settings.sec)||{})});
+const secSet=o=>{S.db.settings={...S.db.settings,sec:{...secCfg(),...o},u:now()}};
+{const _m=VIEWS["s-pmore"];if(_m)VIEWS["s-pmore"]=function(){const h=_m.apply(this,arguments);if(h.includes('data-go="s-psec"'))return h;const n=(S.mReqs||[]).length;
+ const item=`<button class="item" data-go="s-psec"><span class="ico">🛡️</span><span class="main"><span class="t">الأمان ودخول التجار${n?` <span class="pill warn num">${n}</span>`:""}</span><div class="s">إرسال رموز الاستعادة، تنبيهات النشاط الغريب، سجل دخول التجار، النسخة الأسبوعية</div></span></button>`;
+ const i=h.indexOf('<button class="item"');return i>=0?h.slice(0,i)+item+h.slice(i):h+item}}
+async function secLoad(){if(!secOn())return;try{const[a,b,c]=await Promise.all([wGet({action:"seclog",key:wcfg().key}),wGet({action:"malog",key:wcfg().key}),wGet({action:"mreqs",key:wcfg().key})]);S.secLog=(a&&a.ok&&a.l)||[];S.malog=(b&&b.ok&&b.l)||{};S.mReqs=(c&&c.ok&&c.l)||[]}catch(e){}}
+VIEWS["s-psec"]=function(){const k=secCfg();if(!S._secL&&secOn()){S._secL=1;secLoad().then(()=>{if(S.view==="s-psec")render()})}
+ if(!secOn())return`<div class="page-h"><div><h1>🛡️ الأمان ودخول التجار</h1></div></div><section class="panel"><div class="demo-note" style="border-style:solid">🔄<span class="sp">هذه الصفحة تحتاج تحديث خادم Google إلى الإصدار ${SEC_SV}. افتح «البيانات والنسخ» ← «خادم الطلبات» واضغط «نسخ كود الخادم الجديد» ثم الصقه في Apps Script وانشره.</span></div></section>`;
+ const ms=(S.db.merchants||[]).filter(m=>!m.archived);const RQ=S.mReqs||[];const LG=S.secLog||[];const wk=S.local.wkBk||0;
+ const T={key:"مفتاح خادم خاطئ",mpin:"رمز تاجر خاطئ",cpin:"رمز زبون خاطئ",flood:"طلبات كثيرة"};
+ return`<div class="page-h"><div><h1>🛡️ الأمان ودخول التجار</h1><div class="sub">التاجر يدخل من أعلى المنصة برقمه أو إيميله ورمز سري يختاره من صفحته — وتبقى بياناتك الإدارية منفصلة تمامًا</div></div><button class="btn" data-act="secRe">🔄 تحديث</button></div>
+ ${RQ.length?`<section class="panel"><h2 style="margin-top:0">🔑 طلبات استعادة دخول التجار <span class="pill warn num">${RQ.length}</span></h2><div class="list">${RQ.map(r=>{const m=(S.db.merchants||[]).find(x=>x.id===r.mid);return`<div class="item"><span class="main"><span class="t">${esc(r.name||"تاجر")}</span><div class="s" dir="ltr" style="text-align:start">${esc(r.lg)} · ${new Date(r.ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"})}</div></span><button class="btn sm primary" data-act="secCode" data-lg="${esc(r.lg)}" data-mid="${esc(r.mid)}">💬 إرسال رمز${m&&m.phone?"":" (انسخه)"}</button></div>`}).join("")}</div></section>`:""}
+ <section class="panel"><h2 style="margin-top:0">📩 إرسال رمز الاستعادة عند نسيان الرمز</h2><p class="muted" style="margin:0 0 8px">للزبائن والتجار. الإيميل يُرسل تلقائيًا من خادمك (حتى 100 رسالة يوميًا مجانًا) لمن سجّل إيميله؛ ومن لا إيميل له يصلك طلبه هنا لترسل له الرمز على واتساب.</p>
+ <div class="trm-g">${[["wa","💬 واتساب عن طريقي","يصلك الطلب فترسل الرمز بضغطة"],["email","📧 إيميل تلقائي","يصل الرمز وحده لمن له إيميل"],["both","💬📧 الاثنان","إيميل تلقائي + طلب يصلك"]].map(([v,t,d])=>`<label class="trm-o${k.via===v?" on":""}"><input type="radio" name="sec_via" value="${v}"${k.via===v?" checked":""}><b>${t}</b><small>${d}</small></label>`).join("")}</div></section>
+ <section class="panel"><h2 style="margin-top:0">🚨 تنبيه بالإيميل عند نشاط غريب</h2><label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="sec_al"${k.alert?" checked":""}> <span>أرسل لي إيميلًا عند: محاولات رمز خاطئة كثيرة، مفتاح خادم خاطئ، أو طلبات كثيرة جدًا</span></label>
+ <div class="fld" style="margin-top:8px"><label>الإيميل (اتركه فارغًا لإيميل حساب Google صاحب الخادم)</label><input id="sec_to" dir="ltr" value="${esc(k.alertTo)}" placeholder="name@gmail.com"></div>
+ ${LG.length?`<details><summary class="muted">آخر الأحداث (${LG.length})</summary><div class="list">${LG.slice(0,25).map(x=>`<div class="item"><span class="main"><span class="t">${esc(T[x.k]||x.k)}</span><div class="s">${new Date(x.ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"})}${x.w?` · <span dir="ltr">${esc(x.w)}</span>`:""}</div></span></div>`).join("")}</div></details>`:`<p class="muted" style="margin:6px 0 0">لا أحداث غريبة ✓</p>`}
+ <div class="row-end"><button class="btn primary" data-act="secSave">حفظ</button></div></section>
+ <section class="panel"><h2 style="margin-top:0">👁️ سجل دخول التجار وتغيير روابطهم</h2><p class="muted" style="margin:0 0 8px">متى فُتحت صفحة كل تاجر. إن رأيت فتحًا لا تعرفه، أو أُرسل الرابط لشخص آخر، اضغط «رابط جديد» فيتوقف القديم فورًا بعد المزامنة ويبقى دخوله بالرمز كما هو.</p>
+ <div class="list">${ms.map(m=>{const L=(S.malog||{})[m.id]||[];const wk7=L.filter(x=>now()-x.ts<7*864e5).length;return`<div class="item"><span class="main"><span class="t">${esc(mkName(m))}</span><div class="s">${L[0]?`آخر فتح ${new Date(L[0].ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"})} (${esc(L[0].w)}) · ${wk7} مرة هذا الأسبوع`:"لم تُفتح صفحته بعد"}</div>${L.length?`<details><summary class="muted" style="font-size:12px">السجل</summary>${L.map(x=>`<div class="s">${new Date(x.ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"})} — ${esc(x.w)}</div>`).join("")}</details>`:""}</span><button class="btn sm" data-act="secReKey" data-id="${m.id}">🔄 رابط جديد</button></div>`}).join("")||`<p class="muted">لا تجار بعد.</p>`}</div></section>
+ <section class="panel"><h2 style="margin-top:0">🗓️ نسخة أسبوعية تلقائية على Google Drive</h2><label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="sec_wk"${k.wk?" checked":""}> <span>احفظ نسخة كاملة مشفّرة من بياناتك كل أسبوع (تُحفظ آخر 8 نسخ)</span></label>
+ <p class="muted" style="margin:8px 0">${S.sync&&S.sync.connected?(wk?`آخر نسخة: ${new Date(wk).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})}`:"لم تُحفظ نسخة أسبوعية بعد"):"⚠️ اربط Google Drive أولًا من «البيانات والنسخ» ← المزامنة."}</p>
+ <div class="row-end">${S.sync&&S.sync.connected?`<button class="btn" data-act="secWkList">📂 النسخ المحفوظة</button><button class="btn" data-act="secWkNow">احفظ نسخة الآن</button>`:""}<button class="btn primary" data-act="secSave">حفظ</button></div></section>`};
+document.addEventListener("change",e=>{if(e.target&&e.target.name==="sec_via")document.querySelectorAll('[name=sec_via]').forEach(r=>r.closest(".trm-o").classList.toggle("on",r.checked))});
+Object.assign(ACT2,{
+ secRe:async()=>{S._secL=0;await secLoad();render()},
+ secSave:async()=>{const via=(document.querySelector("[name=sec_via]:checked")||{}).value||"wa";const alert=!!(document.getElementById("sec_al")||{}).checked;const alertTo=((document.getElementById("sec_to")||{}).value||"").trim();const wk=!!(document.getElementById("sec_wk")||{}).checked;
+  secSet({via,alert,alertTo,wk});await save();let ok=false;try{const j=await wPost({action:"seccfg",key:wcfg().key,via,alert,alertTo});ok=!!(j&&j.ok)}catch(e){}try{logIt("إعدادات الأمان","settings",{id:"sec",name:via+(alert?" + تنبيهات":"")})}catch(e){}render();toast(ok?"تم الحفظ":"حُفظ في البرنامج — تعذّر الوصول للخادم، أعد المحاولة")},
+ secCode:async ds=>{let j=null;try{j=await wPost({action:"mcode",key:wcfg().key,login:ds.lg})}catch(e){}if(!j||!j.ok)return toast("تعذّر إنشاء الرمز");const m=(S.db.merchants||[]).find(x=>x.id===ds.mid);
+  const txt=`رمز استعادة الدخول لمتجرك: ${j.code}\nصالح 30 دقيقة. افتح المنصة ← حسابي ← دخول التاجر ← نسيت الرمز، واكتب الرمز ورمزك السري الجديد.`;const ph=String((m&&m.phone)||(/^\d{8}$/.test(ds.lg)?ds.lg:"")).replace(/\D/g,"");
+  try{logIt("رمز استعادة لتاجر","settings",{id:"mcode",name:m?mkName(m):ds.lg})}catch(e){}if(ph){window.open(`https://wa.me/${ph.length===8?"968"+ph:ph}?text=${encodeURIComponent(txt)}`,"_blank")}else{try{await copyText(txt)}catch(e){}toast("نُسخ الرمز — أرسله للتاجر")}S.mReqs=(S.mReqs||[]).filter(x=>x.lg!==ds.lg);render()},
+ secReKey:async ds=>{const m=mById(ds.id);if(!m)return;if(!confirm(`إنشاء رابط جديد لـ «${mkName(m)}»؟ الرابط القديم يتوقف، وأرسل له الرابط الجديد. دخوله برقمه ورمزه يبقى كما هو.`))return;const nt=mkTok();let j=null;
+  try{j=await wPost({action:"mrekey",key:wcfg().key,old:m.token,new:nt})}catch(e){}if(!j||!j.ok)return toast("تعذّر الوصول للخادم — لم يتغير شيء");upsert("merchants",{...m,token:nt});await save();try{await mkPortalSync(true)}catch(e){}
+  try{logIt("رابط جديد لتاجر","merchants",{id:m.id,name:mkName(m)})}catch(e){}render();toast("تم — أرسل للتاجر رابطه الجديد");try{mkLinkUI(m.id,true)}catch(e){}},
+ secWkNow:async()=>{const r=await wkBackup(true);toast(r?"✅ حُفظت النسخة على Drive":"تعذّر الحفظ — تأكد من ربط Drive")},
+ secWkList:async()=>{let L=[];try{await getToken(false);L=await wkList()}catch(e){}modal(`<h2>📂 النسخ الأسبوعية على Drive</h2>${L.length?`<div class="list">${L.map(f=>`<div class="item"><span class="main"><span class="t">${esc(f.name.replace(/^weekly-|\.enc$/g,""))}</span></span><button class="btn sm" data-act="secWkGet" data-id="${f.id}" data-n="${esc(f.name)}">⬇️ تنزيل كملف</button></div>`).join("")}</div>`:`<p class="muted">لا توجد نسخ بعد.</p>`}<p class="muted" style="font-size:12.5px">الملف المنزَّل نسخة احتياطية عادية تستعيدها من «البيانات والنسخ» ← استيراد.</p><div class="row-end"><button class="btn" data-act="close">إغلاق</button></div>`)},
+ secWkGet:async ds=>{try{await getToken(false);const raw=JSON.parse(new TextDecoder().decode(await dec(await download(ds.id))));const blob=new Blob([JSON.stringify({app:"idarat-a3mali",at:raw.at,db:raw.db,files:{}})],{type:"application/json"});
+  shareSheet("نسخة أسبوعية","نسخة أسبوعية من إدارة أعمالي",[new File([blob],ds.n.replace(/\.enc$/,".json"),{type:"application/json"})])}catch(e){toast("تعذّر التنزيل — تحقق من كلمة التشفير والاتصال")}}});
+/* weekly copy: on opening the app and every few hours, if a week has passed */
+async function wkList(){const q=encodeURIComponent("name contains 'weekly-'");const r=await gfetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,createdTime)&orderBy=createdTime desc&pageSize=50`);return((await r.json()).files||[])}
+async function wkBackup(force){try{if(!S.sync||!S.sync.connected||!S.sync.pass)return false;if(!force&&!secCfg().wk)return false;if(!force&&now()-(+S.local.wkBk||0)<7*864e5)return false;
+  await getToken(false);const name="weekly-"+today()+".enc";const body=await enc(new TextEncoder().encode(JSON.stringify({at:new Date().toISOString(),db:S.db})));await uploadFile(name,body);
+  S.local.wkBk=now();await saveLocal();try{const L=await wkList();for(const f of L.slice(8))await gfetch(`https://www.googleapis.com/drive/v3/files/${f.id}`,{method:"DELETE"})}catch(e){}
+  try{logIt("نسخة أسبوعية على Drive","settings",{id:"wk",name})}catch(e){}return true}catch(e){if(!force&&now()-(+S.local.wkNag||0)>864e5){S.local.wkNag=now();try{ntAdd([{k:"app",t:"النسخة الأسبوعية تنتظر",s:"افتح «البيانات والنسخ» واضغط «مزامنة الآن» لتسجيل الدخول إلى Google",ref:"wk"+today(),go:"s-psec"}])}catch(_){}}return false}}
+setTimeout(()=>wkBackup(false),20000);setInterval(()=>wkBackup(false),3*3600e3);
+/* sellers' recovery requests arrive with the orders */
+if(typeof fetchOrders==="function"){const _f=fetchOrders;fetchOrders=async function(){const r=await _f.apply(this,arguments);try{if(secOn()){const j=await wGet({action:"mreqs",key:wcfg().key});if(j&&j.ok){const was=JSON.stringify(S.mReqs||[]);S.mReqs=j.l||[];if(S.view==="s-psec"&&was!==JSON.stringify(S.mReqs))render();if(S.mReqs.length)ntAdd(S.mReqs.map(x=>({k:"app",t:"طلب استعادة دخول تاجر",s:(x.name||"")+" "+x.lg,ref:"mr"+x.lg+x.ts,go:"s-psec"})))}}}catch(e){}return r}}
+/* customers' phones: the order's progress */
+const SEC_OST={confirmed:["✅ تم تأكيد طلبك","طلبك {n} مؤكد وسنجهّزه الآن."],out:["🚗 طلبك في الطريق","طلبك {n} خرج للتوصيل — جهّز رمز الاستلام."],delivered:["🎉 تم تسليم طلبك","شكرًا لك! طلبك {n} سُلّم. نسعد بتقييمك."],cancelled:["طلبك أُلغي","أُلغي الطلب {n}. للاستفسار راسلنا."]};
+{const _s=setOst;setOst=function(o,st){const prev=o&&o.status;const r=_s.apply(this,arguments);try{if(secOn()&&o&&o.phone&&prev!==st&&SEC_OST[st]&&!o.noPush){const[t,b]=SEC_OST[st];wPost({action:"pushc",key:wcfg().key,ph:o.phone,t,b:b.replace("{n}",o.number||""),tag:"o_"+(o.number||""),u:{p:"orders"}}).catch(()=>{})}}catch(e){}return r}}
+/* favourites back in stock → the customers who saved them */
+{const _u=upsert;upsert=function(coll,rec0){const rec=_u.apply(this,arguments);try{if(coll==="products"&&rec&&rec.restockAt&&now()-rec.restockAt<5000&&rec.web!==false&&secOn()&&S._rsPushed!==rec.id+rec.restockAt){S._rsPushed=rec.id+rec.restockAt;
+  wPost({action:"pushfav",key:wcfg().key,pid:rec.id,t:"🔁 عاد للمخزون",b:`«${rec.name}» من مفضلتك متوفر الآن`,u:{pd:rec.id}}).catch(()=>{})}}catch(e){}return rec}}
 
 /* ===== the family platform, management side:
    (1) packages: each member has a package with a number of products and its services; members can join by package
