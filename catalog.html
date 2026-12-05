@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.25.1";
+const CAT_VER="3.26.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -2666,6 +2666,60 @@ function psBadge(n){try{if("setAppBadge"in navigator){n?navigator.setAppBadge(n)
 .qa-rd{font-size:11px;opacity:.55;margin-inline-start:4px}.qa-rd.on{color:#1e88e5;opacity:1;font-weight:700}.qa-fresh{animation:qafr 2.4s ease}@keyframes qafr{0%,30%{background:color-mix(in srgb,#f0b429 22%,transparent)}100%{background:transparent}}.qa-nb{font-size:10.5px;font-weight:800;background:#f0b429;color:#3a2a00;border-radius:999px;padding:1px 8px}
 .ps-new{position:fixed;inset-inline:0;margin:auto;bottom:86px;width:max-content;z-index:450;border:0;border-radius:999px;padding:10px 18px;background:#1f4d45;color:#fff;font:inherit;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
 .ps-ios ol{line-height:2;padding-inline-start:20px}`;document.head.appendChild(st)}
+
+/* (3.26.0) one tidy toolbar on every store page: search · filter · view on a single row, same height and corners.
+   On phones the five view buttons fold into one button that opens a small labelled menu. */
+const TB_L={grid:["شبكة","Grid"],list:["قائمة","List"],small:["صغير","Small"],large:["كبير","Large"],shelf:["بوتيك","Boutique"]};
+function tbClose(){const p=document.getElementById("vt-pop");if(p)p.remove();document.querySelectorAll(".vt.open").forEach(v=>v.classList.remove("open"))}
+function tbOpen(vt){tbClose();vt.classList.add("open");const r=vt.getBoundingClientRect();const en=S.lang==="en";
+ const p=document.createElement("div");p.id="vt-pop";p.setAttribute("role","menu");
+ p.innerHTML=`<div class="vt-h">${en?"Show products as":"طريقة عرض المنتجات"}</div>`+[...vt.querySelectorAll("button[data-v]")].map(b=>`<button role="menuitemradio" aria-checked="${b.classList.contains("on")}" data-a="view" data-v="${b.dataset.v}" class="${b.classList.contains("on")?"on":""}">${b.innerHTML}<span>${(TB_L[b.dataset.v]||[b.dataset.v,b.dataset.v])[en?1:0]}</span></button>`).join("");
+ document.body.appendChild(p);tbPlace(p,vt);p.dataset.y=scrollY;const f=p.querySelector("button.on")||p.querySelector("button");if(f)f.focus({preventScroll:true})}
+const tbNarrow=()=>matchMedia("(max-width:760px)").matches;
+document.addEventListener("click",e=>{const t=e.target;const pop=document.getElementById("vt-pop");
+ if(pop&&!pop.contains(t)&&!(t.closest&&t.closest(".vt"))){tbClose();return}
+ if(pop&&pop.contains(t)&&t.closest("[data-a=view]")){setTimeout(tbClose,0);return}
+ const b=t.closest&&t.closest(".vt button");if(!b||!tbNarrow()||!b.offsetWidth)return;const vt=b.closest(".vt");
+ e.preventDefault();e.stopPropagation();vt.classList.contains("open")?tbClose():tbOpen(vt)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("vt-pop"))tbClose()});
+{let w0=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-w0)>40){w0=innerWidth;tbClose()}})}function tbPlace(p,vt){const r=vt.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return tbClose();const w=p.offsetWidth;const rtl=getComputedStyle(vt).direction==="rtl";
+ p.style.top=Math.min(r.bottom+6,innerHeight-p.offsetHeight-8)+"px";p.style.left=(rtl?Math.min(Math.max(8,r.left),innerWidth-w-8):Math.min(Math.max(8,r.right-w),innerWidth-w-8))+"px"}
+{let _sp=0;addEventListener("scroll",()=>{if(_sp)return;_sp=requestAnimationFrame(()=>{_sp=0;const p=document.getElementById("vt-pop");const vt=document.querySelector(".vt.open");if(p&&vt)tbPlace(p,vt);else if(p)tbClose()})},{passive:true})}
+/* the view button tells what it is */
+{let _tr=0;new MutationObserver(()=>{if(_tr)return;_tr=requestAnimationFrame(()=>{_tr=0;const vt=document.querySelector(".tools .vt");if(!vt)return;const en=S.lang==="en";
+ vt.querySelectorAll("button[data-v]").forEach(b=>{const l=(TB_L[b.dataset.v]||[b.dataset.v,b.dataset.v])[en?1:0];if(b.title!==l){b.title=l;b.setAttribute("aria-label",l)}});
+ const on=vt.querySelector("button.on");if(on)on.setAttribute("aria-haspopup",tbNarrow()?"menu":"false")})}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true})}
+{const st=document.createElement("style");st.id="tb-css";st.textContent=`
+.tools .wrap{gap:8px!important;padding-block:8px!important}
+.tools .srch{display:flex!important;flex-wrap:nowrap!important;align-items:stretch;gap:6px!important}
+.tools .srch #q{flex:1 1 auto!important;min-width:0!important;height:44px;box-sizing:border-box;padding-inline:40px 12px!important;border-radius:12px!important;font-size:16px;
+ background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat;background-size:18px;background-position:right 13px center}
+html[dir=ltr] .tools .srch #q,body[dir=ltr] .tools .srch #q,.tools .srch #q:dir(ltr){background-position:left 13px center}
+.tools .srch #q:focus{outline:2px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:1px}
+.tools .srch .fs-fb{flex:0 0 44px!important;width:44px!important;height:44px;min-height:44px!important;border-radius:12px!important}
+.tools .vt{flex:0 0 auto!important;height:44px;box-sizing:border-box;border-radius:12px!important;justify-content:flex-start!important}
+.tools .vt button{flex:0 0 auto!important;width:42px;min-height:0!important;height:100%;display:grid;place-items:center;padding:0!important}
+.tools .chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}.tools .chips::-webkit-scrollbar{display:none}.tools .chips .chip{flex:0 0 auto}
+.strip .wrap{padding-block:5px!important;font-size:12.5px;gap:6px 14px!important;flex-wrap:wrap}
+@media(max-width:760px){
+ .tools .vt{width:44px;overflow:hidden}
+ .tools .vt button{display:none!important}
+ .tools .vt button.on{display:grid!important;width:100%;position:relative}
+ .tools .vt button.on::after{content:"";position:absolute;bottom:5px;inset-inline-end:5px;border:3.5px solid transparent;border-top-color:currentColor;opacity:.8}
+ .tools .vt.open{outline:2px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:1px}
+}
+#vt-pop{position:fixed;z-index:60;min-width:190px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.18);animation:vtp .16s ease-out}
+#vt-pop .vt-h{font-size:12px;color:var(--muted);padding:6px 10px 4px}
+#vt-pop button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;font-size:14.5px;padding:10px;border-radius:10px;cursor:pointer;text-align:start}
+#vt-pop button svg{width:20px;height:20px;flex:0 0 20px}
+#vt-pop button.on{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand);font-weight:700}
+#vt-pop button:focus-visible{outline:2px solid var(--brand)}
+@keyframes vtp{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){#vt-pop{animation:none}}`;document.head.appendChild(st)}
+
+
+
+
 
 load();
 }
