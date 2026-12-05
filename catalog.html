@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.28.1";
+const CAT_VER="3.29.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -3012,6 +3012,53 @@ function lblWatch(getMap){let f=0;const run=()=>{f=0;const m=getMap();if(m&&Obje
 const trmGetAny=()=>(S.cat&&S.cat.terms)||(window._pfc&&window._pfc.terms)||{};
 lblWatch(()=>(S.cat&&S.cat.labels)||(window._pfc&&window._pfc.labels)||null);
 if(Q.get("m")||Q.get("d"))setTimeout(()=>{try{if(!window._pfcT&&typeof appPfc==="function")appPfc()}catch(e){}},300);
+
+/* (3.29.0) the driver's page, complete:
+   🗺️ one tap opens the whole route in Google Maps (orders in the driver's chosen order, ↑↓ to rearrange);
+   🚗 «on my way» tells the customer on WhatsApp and reminds them of the receiving code;
+   ⚠️ «couldn't deliver» with a reason goes to the management on WhatsApp;
+   💵 «cash with me»: what was collected since the last handover, and a handover message to the management.
+   Everything extra is kept on the driver's phone; the delivery itself is still confirmed by the customer's code on the server. */
+if(Q.get("d")){
+const DV_T=String(Q.get("d")).slice(0,40);const dvK=k=>"dv_"+k+"_"+DV_T.slice(-10);
+const dvGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(dvK(k))||"null")??d}catch(e){return d}};const dvSet=(k,v)=>{try{localStorage.setItem(dvK(k),JSON.stringify(v))}catch(e){}};
+const dvWa=ph=>{const d=String(ph||"").replace(/[٠-٩۰-۹]/g,x=>x.charCodeAt(0)&15).replace(/\D/g,"");return d.length===8?"968"+d:d};
+const dvAddr=o=>[o.area,o.address].filter(Boolean).join(" ");
+let dvAdmin=null;async function dvAdminWa(){if(dvAdmin!==null)return dvAdmin;try{const j=await(await fetch(apiU("action=catalog"))).json();dvAdmin=dvWa((j&&j.catalog&&j.catalog.wa)||"")}catch(e){dvAdmin=""}return dvAdmin}
+const dvOpen=(to,text)=>window.open((to?"https://wa.me/"+to:"https://wa.me/")+"?text="+encodeURIComponent(text),"_blank","noopener");
+{const _d=drvDraw;drvDraw=function(){const d=S.drv;if(!d)return _d.apply(this,arguments);
+ const ord=dvGet("ord",[]);d.orders.sort((a,b)=>{const i=ord.indexOf(a.no),j=ord.indexOf(b.no);return(i<0?1e9:i)-(j<0?1e9:j)});
+ const hist=dvGet("hist",{});d.orders.filter(o=>o.s==="done"&&!hist[o.no]).forEach(o=>{hist[o.no]={no:o.no,name:o.name,total:+o.total||0,pay:o.pay,at:+o.at||Date.now(),h:0}});dvSet("hist",hist);
+ const r=_d.apply(this,arguments);try{dvDecorate()}catch(e){}return r}}
+function dvDecorate(){const d=S.drv;const main=document.querySelector("main.drv");if(!main)return;const open=d.orders.filter(o=>o.s!=="done");const way=dvGet("way",{}),fail=dvGet("fail",{});const total=d.orders.length;const doneN=total-open.length;
+ const hist=Object.values(dvGet("hist",{}));const cash=hist.filter(x=>!x.h&&(x.pay==="cash"||x.pay==="card"));const cashT=cash.reduce((a,x)=>a+x.total,0);
+ const k=main.querySelector(".drv-k");if(k&&!main.querySelector(".dv-top"))k.insertAdjacentHTML("afterend",`<div class="dv-top">${total?`<div class="dv-pg"><i style="width:${Math.round(100*doneN/total)}%"></i></div><small>${doneN} من ${total} تم تسليمها</small>`:""}
+  <div class="dv-btns">${open.length?`<a class="btn primary" target="_blank" rel="noopener" href="${dvRoute(open)}">🗺️ ابدأ جولة التوصيل (${open.length})</a>`:""}<button class="btn" data-a="dvCash">💵 النقد معي: <b class="num">${money(cashT)}</b></button></div></div>`);
+ main.querySelectorAll(".drv-o").forEach((sec,i)=>{const no=(sec.querySelector("b.num")||{}).textContent;const o=open.find(x=>x.no===no);if(!o||sec.querySelector(".dv-x"))return;
+  const pill=sec.querySelector(".row .pill");if(way[no]&&pill)pill.insertAdjacentHTML("beforebegin",`<span class="pill info">🚗 في الطريق</span>`);if(fail[no]&&pill)pill.insertAdjacentHTML("beforebegin",`<span class="pill bad">⚠️ ${esc(fail[no])}</span>`);
+  const a=sec.querySelector(".drv-a");if(a)a.insertAdjacentHTML("afterend",`<div class="dv-x"><button class="btn sm" data-a="dvWay" data-v="${esc(no)}">🚗 أنا في الطريق</button><button class="btn sm" data-a="dvFail" data-v="${esc(no)}">⚠️ تعذّر التسليم</button><span class="sp"></span>${i>0?`<button class="btn sm dv-mv" data-a="dvUp" data-v="${esc(no)}" aria-label="قبل">↑</button>`:""}${i<open.length-1?`<button class="btn sm dv-mv" data-a="dvDn" data-v="${esc(no)}" aria-label="بعد">↓</button>`:""}</div>`);
+  sec.insertAdjacentHTML("afterbegin",`<span class="dv-n num">${i+1}</span>`)})}
+function dvRoute(open){const L=open.map(dvAddr).filter(Boolean);if(!L.length)return"https://www.google.com/maps";const dest=L[L.length-1],wp=L.slice(0,-1).slice(0,9);
+ return"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(dest)+(wp.length?"&waypoints="+encodeURIComponent(wp.join("|")):"")}
+function dvMove(no,dir){const open=S.drv.orders.filter(o=>o.s!=="done").map(o=>o.no);const i=open.indexOf(no),j=i+dir;if(i<0||j<0||j>=open.length)return;[open[i],open[j]]=[open[j],open[i]];dvSet("ord",open);drvDraw()}
+const DV_WHY=["الزبون لا يرد","العنوان غير واضح","الزبون رفض الاستلام","الزبون طلب موعدًا آخر","الزبون غير موجود"];
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-a^="dv"]');if(!b)return;const a=b.dataset.a,no=b.dataset.v;const o=no&&S.drv.orders.find(x=>x.no===no);e.preventDefault();
+ if(a==="dvUp")return dvMove(no,-1);if(a==="dvDn")return dvMove(no,1);
+ if(a==="dvWay"&&o){const w=dvGet("way",{});w[no]=Date.now();dvSet("way",w);dvOpen(dvWa(o.phone),`مرحبًا ${o.name||""}، أنا ${S.drv.name} مندوب التوصيل. طلبك ${no} في الطريق إليك الآن 🚗\nجهّز رمز الاستلام المكوّن من 4 أرقام لتعطيه لي عند التسليم.`);drvDraw();return}
+ if(a==="dvFail"&&o){sheet(`<h2>⚠️ تعذّر تسليم <span class="num" dir="ltr">${esc(no)}</span></h2><p class="note" style="margin:0 0 8px">اختر السبب — تصل رسالة للإدارة على واتساب.</p><div class="dv-why">${DV_WHY.map(x=>`<button class="btn" data-a="dvFailGo" data-v="${esc(no)}" data-r="${esc(x)}">${esc(x)}</button>`).join("")}</div><label class="pf"><span>سبب آخر</span><input id="dv_r" maxlength="120"></label><button class="btn primary" data-a="dvFailGo" data-v="${esc(no)}" data-r="">إرسال</button>`);return}
+ if(a==="dvFailGo"&&o){const r=b.dataset.r||(document.getElementById("dv_r")||{}).value||"";if(!r.trim())return;const f=dvGet("fail",{});f[no]=r.trim().slice(0,60);dvSet("fail",f);closeS();
+  dvOpen(await dvAdminWa(),`⚠️ تعذّر تسليم الطلب ${no}\nالزبون: ${o.name||""}\nالعنوان: ${dvAddr(o)}\nالسبب: ${r.trim()}\nالمندوب: ${S.drv.name}`);drvDraw();return}
+ if(a==="dvCash"){const hist=Object.values(dvGet("hist",{})).sort((x,y)=>y.at-x.at);const cash=hist.filter(x=>!x.h&&(x.pay==="cash"||x.pay==="card"));const t=cash.reduce((s,x)=>s+x.total,0);
+  sheet(`<h2>💵 النقد معي</h2><p class="note" style="margin:0 0 8px">ما حصّلته منذ آخر تسليم للإدارة. تؤكد الإدارة الاستلام من برنامجها.</p>${cash.length?`<div class="dv-cl">${cash.map(x=>`<div class="row" style="justify-content:space-between"><span><b class="num" dir="ltr">${esc(x.no)}</b> — ${esc(x.name||"")}</span><b class="num">${money(x.total)}</b></div>`).join("")}</div><div class="row" style="justify-content:space-between;margin:10px 0;font-size:17px"><b>المجموع</b><b class="num">${money(t)}</b></div><button class="btn primary" data-a="dvHand" style="width:100%">📤 سلّمت النقد — أبلغ الإدارة</button>`:`<div class="empty">لا يوجد نقد معك الآن 👍</div>`}
+  ${hist.filter(x=>x.h).length?`<details style="margin-top:12px"><summary class="note">تسليمات سابقة (${hist.filter(x=>x.h).length})</summary>${hist.filter(x=>x.h).slice(0,30).map(x=>`<div class="note"><span class="num" dir="ltr">${esc(x.no)}</span> — ${money(x.total)} ✓</div>`).join("")}</details>`:""}`);return}
+ if(a==="dvHand"){const H=dvGet("hist",{});const L=Object.values(H).filter(x=>!x.h&&(x.pay==="cash"||x.pay==="card"));if(!L.length)return;const t=L.reduce((s,x)=>s+x.total,0);if(!confirm(`تأكيد تسليم ${money(t)} للإدارة؟`))return;
+  L.forEach(x=>{H[x.no].h=Date.now()});dvSet("hist",H);closeS();dvOpen(await dvAdminWa(),`💵 تسليم نقد من المندوب ${S.drv.name}\nالمبلغ: ${t.toFixed(3)} ر.ع\nالطلبات (${L.length}): ${L.map(x=>x.no).join("، ")}`);drvDraw();return}},true);
+{const st=document.createElement("style");st.textContent=`.dv-top{margin:10px 0;display:flex;flex-direction:column;gap:8px}.dv-top small{color:var(--muted)}.dv-pg{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden;display:flex}.dv-pg i{display:block;background:var(--ok,#2e7d4f);border-radius:inherit}
+.dv-btns{display:flex;gap:8px;flex-wrap:wrap}.dv-btns>*{flex:1 1 200px;text-align:center;text-decoration:none}
+.drv-o{position:relative}.dv-n{position:absolute;top:-10px;inset-inline-start:-6px;width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.dv-x{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.dv-x .sp{flex:1}.dv-mv{min-width:40px}.dv-why{display:grid;gap:8px;margin-bottom:10px}.dv-cl{display:flex;flex-direction:column;gap:6px;max-height:45vh;overflow:auto}
+.drv .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.pill.info{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)}`;document.head.appendChild(st)}
+}
 
 load();
 }
