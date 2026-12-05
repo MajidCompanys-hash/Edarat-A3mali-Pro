@@ -450,11 +450,11 @@ const piGet=()=>{const g=id=>{const e=document.getElementById(id);return e?e.val
  const o={short:g("pi_short").slice(0,160),feats:g("pi_feats").split("\n").map(x=>x.trim().slice(0,120)).filter(Boolean).slice(0,10),specs:g("pi_specs").split("\n").map(x=>{const i=x.indexOf(":");return i>0?[x.slice(0,i).trim().slice(0,40),x.slice(i+1).trim().slice(0,100)]:null}).filter(Boolean).slice(0,12),material:g("pi_material").slice(0,160),origin:g("pi_origin").slice(0,60),warranty:g("pi_warranty").slice(0,160),care:g("pi_care").slice(0,400),prep:g("pi_prep").slice(0,4)};
  Object.keys(o).forEach(k=>{if(!o[k]||(Array.isArray(o[k])&&!o[k].length))delete o[k]});return Object.keys(o).length?o:null};
 const poFields=(p)=>{p=p||{};const i=(id,l,v,ph)=>`<label class="pf"><span>${l}</span><input id="${id}" value="${esc(v||"")}" placeholder="${esc(ph||"")}" maxlength="200"></label>`;
- return`<details class="pi-d" open><summary>🏷️ معلومات صفحتك للزبائن</summary>${i("po_tag","عبارة متجرك",p.tag,"مثال: عطور شرقية مصنوعة بحب في مسقط")}${i("po_ret","سياسة الاسترجاع والاستبدال",p.ret,"استبدال خلال 7 أيام بشرط عدم الاستخدام")}${i("po_ship","التوصيل ومدة التجهيز",p.ship,"تجهيز خلال يوم — التوصيل عن طريق المنصة")}${i("po_hours","أوقات العمل",p.hours,"يوميًا 9 ص – 10 م")}</details>`};
+ return`<details class="pi-d" open><summary>🏷️ معلومات صفحتك للزبائن</summary>${i("po_tag","عبارة متجرك",p.tag,"مثال: عطور شرقية مصنوعة بحب في مسقط")}${i("po_ret","سياسة الاسترجاع والاستبدال",p.ret,"استبدال خلال 7 أيام بشرط عدم الاستخدام")}${i("po_ship","التوصيل ومدة التجهيز",p.ship,"تجهيز خلال يوم — التوصيل عن طريق المنصة")}${i("po_hours","أوقات العمل",p.hours,"يوميًا 9 ص – 10 م")}</details><details class="pi-d"${p.wa||p.acc||p.intro?" open":""}><summary>🤝 التعريف بك والتواصل (اختياري)</summary><p class="note" style="margin:4px 0 8px">يراها الزبائن المسجّلون فقط في صفحة متجرك، مع زرّي واتساب وإنستغرام — ولا يظهر رقمك مكتوبًا. الحساب البنكي يظهر للزبون فقط بعد طلب مباشر بالتحويل.</p><label class="pf"><span>عرّف بنفسك (بدون أرقام)</span><textarea id="po_intro" rows="3" maxlength="400" placeholder="مثال: أم أحمد، أصنع العطور في بيتي منذ 10 سنوات">${esc(p.intro||"")}</textarea></label>${i("po_ig","حساب إنستغرام",p.ig,"@اسم_الحساب")}${i("po_wa","رقم واتساب للتواصل",p.wa,"9XXXXXXX")}${i("po_bank","اسم البنك",p.bank,"مثال: بنك مسقط")}${i("po_holder","اسم صاحب الحساب",p.holder,"كما هو في البنك")}${i("po_acc","رقم الحساب أو IBAN",p.acc,"OM…")}</details>`};
 if(typeof ptForm==="function"){const _f=ptForm;ptForm=function(){const h=_f.apply(this,arguments);const k=h.indexOf('<div id="pp_msg"');return k>0?h.slice(0,k)+piFields()+h.slice(k):h}}
 if(typeof ptStore==="function"){const _s=ptStore;ptStore=function(){const h=_s.apply(this,arguments);const k=h.indexOf('<div id="sp_msg"');return k>0?h.slice(0,k)+poFields(PT.m.pol)+h.slice(k):h}}
 if(typeof ptSend==="function"){const _p=ptSend;ptSend=function(prod){try{if(prod&&(prod.kind==="prod"||prod.kind==="edit")&&!prod.info){const o=piGet();if(o)prod.info=o}
- if(prod&&prod.kind==="profile"&&document.getElementById("po_tag")){const g=id=>document.getElementById(id).value.trim();const o={tag:g("po_tag"),ret:g("po_ret"),ship:g("po_ship"),hours:g("po_hours")};prod.info=o}}catch(e){}return _p.apply(this,arguments)}}
+ if(prod&&prod.kind==="profile"&&document.getElementById("po_tag")){const g=id=>document.getElementById(id).value.trim();const g2=id=>{const e=document.getElementById(id);return e?e.value.trim():""};const o={tag:g("po_tag"),ret:g("po_ret"),ship:g("po_ship"),hours:g("po_hours"),wa:g2("po_wa").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/[^\d+]/g,"").slice(0,16),intro:g2("po_intro").replace(/[0-9٠-٩۰-۹][0-9٠-٩۰-۹\s\-+]{5,}/g,"").slice(0,400),ig:g2("po_ig").replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/[^\w.]/g,"").slice(0,40),bank:g2("po_bank").slice(0,60),holder:g2("po_holder").slice(0,80),acc:g2("po_acc").replace(/\s+/g," ").slice(0,40)};prod.info=o}}catch(e){}return _p.apply(this,arguments)}}
 /* "edit description" for an existing product in the portal */
 if(typeof ptDraw==="function"){const _pd2=ptDraw;ptDraw=function(){const r=_pd2.apply(this,arguments);try{document.querySelectorAll('[data-a="ptEdit"]').forEach(b=>{if(b.nextElementSibling&&b.nextElementSibling.dataset.a==="ptDesc")return;b.insertAdjacentHTML("afterend",`<button class="lnk" data-a="ptDesc" data-v="${esc(b.dataset.v)}">تعديل الوصف</button>`)})}catch(e){}return r}}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.27.0";
+const CAT_VER="3.28.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -2816,7 +2816,7 @@ if(typeof ptDraw==="function"){const _d=ptDraw;ptDraw=function(){const r=_d.appl
  b.insertAdjacentHTML("afterend",`<button class="lnk rs-pt" data-a="ptRs" data-v="${esc(b.dataset.v)}">📦 ${LL("توفّر المخزون","Back in stock")}</button>`)})}catch(e){}return r}}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-a="ptRs"],[data-a="ptRsGo"]');if(!b||!Q.get("m"))return;e.preventDefault();
  const it=((typeof PT!=="undefined"&&PT.m&&PT.m.items)||[]).find(x=>x.id===b.dataset.v)||{};
- if(b.dataset.a==="ptRs"){sheet(`<h2>📦 ${LL("توفّر المخزون","Stock is available")}</h2><p style="margin:0 0 6px"><b>${esc(it.n||"")}</b></p><p class="note" style="margin:0 0 10px">${LL("اكتب الكمية المتوفرة الآن. تصل للإدارة لتعتمدها، ثم يظهر المنتج للزبائن «عاد للمخزون».","Enter the quantity available now. The platform approves it, then customers see «Back in stock».")}</p>
+ if(b.dataset.a==="ptRs"){sheet(`<h2>📦 ${LL("توفّر المخزون","Stock is available")}</h2><p style="margin:0 0 6px"><b>${esc(it.n||"")}</b></p><p class="note" style="margin:0 0 10px">${LL("اكتب الكمية المتوفرة الآن. تصل للمنصة، ويظهر المنتج للزبائن «عاد للمخزون».","Enter the quantity available now. The platform approves it, then customers see «Back in stock».")}</p>
   <label class="pf"><span>${LL("الكمية المتوفرة الآن","Quantity available now")}</span><input id="rs_q" type="text" inputmode="numeric" dir="ltr" value="${+it.k>0?+it.k:""}" autocomplete="off"></label><div id="rs_msg"></div><button class="btn primary" data-a="ptRsGo" data-v="${esc(b.dataset.v)}" style="width:100%;margin-top:8px">${LL("إرسال","Send")}</button>`);setTimeout(()=>{const q=document.getElementById("rs_q");if(q)q.focus()},60);return}
  const q=Math.floor(+String(document.getElementById("rs_q").value||"").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632));const m=document.getElementById("rs_msg");
  if(!(q>0)){m.innerHTML=`<div class="err">${LL("اكتب كمية أكبر من صفر.","Enter a quantity above zero.")}</div>`;return}
@@ -2854,6 +2854,144 @@ function trmWatch(getT,rootSel){let q=new Set(),f=0;const run=()=>{f=0;const t=g
 
 /* (3.27.0) the names the owner chose (تاجر / محل …) on every store page */
 trmWatch(()=>(S.cat&&S.cat.terms)||{},"#app");
+
+/* (3.28.0) every file box speaks Arabic: the browser's own «Choose File / No file chosen» (English, and reversed inside
+   an Arabic page) becomes one clear button + the chosen file's name. Shared by the app and the store pages. */
+const FPK_T=a=>{const ac=String(a||"");const en=document.documentElement.lang==="en"||document.dir==="ltr"&&!/[؀-ۿ]/.test(document.title);
+ if(/pdf/.test(ac)&&/image/.test(ac))return en?["Choose a photo or PDF","No file chosen"]:["اختر صورة أو ملف PDF","لم يُختر ملف بعد"];
+ if(/image/.test(ac))return en?["Choose a photo","No photo chosen"]:["اختر صورة","لم تُختر صورة بعد"];if(/video/.test(ac))return en?["Choose a video","No video chosen"]:["اختر فيديو","لم يُختر فيديو بعد"];
+ return en?["Choose a file","No file chosen"]:["اختر ملفًا","لم يُختر ملف بعد"]};
+const FPK_I='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>';
+let fpkN=0;
+function fpkOne(inp){if(inp.dataset.fpk||inp.closest("[data-fpk-skip]"))return;const cs=getComputedStyle(inp);
+ if(cs.display==="none"||cs.visibility==="hidden"||(+cs.opacity===0)||inp.hidden||inp.offsetWidth<40)return;
+ inp.dataset.fpk=1;if(!inp.id)inp.id="fpk"+(++fpkN);const[t,none]=FPK_T(inp.accept);
+ inp.classList.add("fpk-in");inp.insertAdjacentHTML("afterend",`<span class="fpk" data-for="${inp.id}"><label class="fpk-b" for="${inp.id}">${FPK_I}<span>${t}</span></label><span class="fpk-n" aria-live="polite">${none}</span></span>`);
+ const upd=()=>{const box=inp.nextElementSibling;if(!box||!box.classList.contains("fpk"))return;const n=box.querySelector(".fpk-n");const f=[...(inp.files||[])];
+  n.textContent=f.length?(f.length>1?f.length+(document.dir==="ltr"?" files":" ملفات")+" — "+f.map(x=>x.name).slice(0,2).join("، ")+(f.length>2?"…":""):f[0].name):none;n.classList.toggle("on",!!f.length);n.dir=f.length?"ltr":""};
+ inp.addEventListener("change",upd);upd()}
+function fpkScan(root){(root&&root.querySelectorAll?root:document).querySelectorAll('input[type=file]:not([data-fpk])').forEach(fpkOne)}
+{let _f=0;new MutationObserver(()=>{if(_f)return;_f=requestAnimationFrame(()=>{_f=0;fpkScan(document)})}).observe(document.documentElement,{childList:true,subtree:true})}
+{const st=document.createElement("style");st.textContent=`input.fpk-in{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important;border:0!important}
+.fpk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}
+.fpk-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px dashed color-mix(in srgb,var(--brand,#1f5f4f) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--brand,#1f5f4f) 6%,transparent);color:var(--brand,#1f5f4f);font-weight:600;font-size:14.5px;cursor:pointer}
+.fpk-b:hover{background:color-mix(in srgb,var(--brand,#1f5f4f) 11%,transparent)}input.fpk-in:focus-visible+.fpk .fpk-b{outline:2px solid var(--brand,#1f5f4f);outline-offset:2px}
+.fpk-n{font-size:13px;color:var(--muted,#777);overflow-wrap:anywhere;min-width:0;flex:1 1 140px;unicode-bidi:isolate}.fpk-n[dir=ltr]{text-align:end}.fpk-n.on{color:var(--ink,#222);font-weight:600}`;document.head.appendChild(st)}
+document.addEventListener("toggle",()=>fpkScan(document),true);
+
+/* (3.28.0) how to buy — said plainly on every product of the platform:
+   🛡️ through the platform (the trusted middle: you pay the platform → it collects the item from the seller → hands it to you
+      with your receiving code → then pays the seller), or 💬 straight to the seller on WhatsApp (sellers who sell directly).
+   After a bank-transfer order: the account to transfer to, one-tap copy, and «send the receipt on WhatsApp».
+   «Limited places — reserve your store»: a live count on the platform and the join page. */
+const byWa=n=>{const d=String(n||"").replace(/[٠-٩۰-۹]/g,x=>x.charCodeAt(0)&15).replace(/\D/g,"");return d.length===8?"968"+d:d};
+const byStore=p=>p&&p.m&&(S.cat.stores||[]).find(s=>s.id===p.m);
+const byLink=p=>{try{const u=new URL(location.href);u.search="";const q=new URLSearchParams(location.search);["s","api","b"].forEach(k=>{if(q.get(k))u.searchParams.set(k,q.get(k))});u.searchParams.set("p",p.id);return u.toString()}catch(e){return location.href}};
+const byMe=()=>{try{return!!(typeof acGet==="function"&&acGet())}catch(e){return false}};
+function byBox(p){const c=S.cat||{};if(c.kind!=="platform"||!p||p.demo)return"";const st=byStore(p);const direct=st&&st.wa;const en=S.lang==="en";
+ const steps=en?["Order here and choose «through the platform».",c.bank?"Transfer the amount to the platform's account (shown after ordering) — or pay on delivery if offered.":"Pay on delivery, or as agreed with the platform.","We collect the item from the seller and check it.","We hand it to you — you give the delivery person your receiving code.","Only then is the seller paid. Your money is kept safe until you receive."]
+  :["اطلب من هنا واختر «عبر المنصة».",c.bank?"حوّل المبلغ إلى حساب المنصة (يظهر لك بعد الطلب) — أو ادفع عند الاستلام إن كان متاحًا.":"ادفع عند الاستلام، أو كما تتفق مع الإدارة.","نستلم الغرض من البائع ونتأكد منه.","نسلّمك الغرض، وتعطي المندوب رمز الاستلام.","بعدها فقط يُحوَّل المبلغ للبائع — مالك محفوظ حتى تستلم."];
+ const msg=(en?"Hello, I'd like «":"السلام عليكم، أرغب في «")+(en&&p.nameEn||p.name)+(en?"» from your store on ":"» من متجركم في ")+(c.store||"FamilySouq")+"\n"+byLink(p);
+ return`<div class="by-w"><div class="by-h">${en?"Two ways to buy":"طريقتان للشراء"}</div>
+ <div class="by-o pf"><div class="by-t">🛡️ <b>${en?"Through the platform — safe middle":"عبر المنصة — وسيط آمن"}</b></div><small>${en?"You pay the platform, we collect from the seller and deliver to you, then pay the seller.":"تدفع للمنصة، نستلم من البائع ونسلّمك، ثم نحوّل للبائع."}</small>
+  <details class="by-how"><summary>${en?"How does it work?":"كيف تعمل؟"}</summary><ol>${steps.map(x=>`<li>${x}</li>`).join("")}</ol></details></div>
+ ${direct&&!byMe()?`<button type="button" class="by-o wa by-lock" data-a="acOpen"><div class="by-t">💬 <b>${en?"Talk to the seller":"تواصل مع البائع"}</b></div><small>🔒 ${en?"Sign in to see the seller's WhatsApp and introduction.":"سجّل الدخول لتتواصل مع البائع على واتساب وتقرأ تعريفه."}</small></button>`:""}
+ ${direct&&byMe()?`<a class="by-o wa" href="https://wa.me/${byWa(st.wa)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><div class="by-t">💬 <b>${en?"Talk to the seller on WhatsApp":"تواصل مع البائع على واتساب"}</b></div><small>${en?`Agree directly with ${esc(st.name)} on payment and pickup. For protection, buy through the platform.`:`تتفق مباشرة مع ${esc(st.name)} على الدفع والاستلام. للحماية اشترِ عبر المنصة.`}</small></a>`:""}</div>`}
+{const _p=pdOpen;pdOpen=function(id){const r=_p.apply(this,arguments);try{const p=(S.cat.products||[]).find(x=>x.id===id);const sh=document.querySelector("#scrim .sheet");if(p&&sh&&!sh.querySelector(".by-w")){const h=byBox(p);if(h){const at=sh.querySelector(".qa-box,.rv-l");at?at.insertAdjacentHTML("beforebegin",h):sh.insertAdjacentHTML("beforeend",h)}}}catch(e){}return r}}
+/* after the order: where to transfer, and the receipt on WhatsApp */
+function byCopy(t,b){try{navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent=S.lang==="en"?"Copied ✓":"نُسخ ✓";setTimeout(()=>b.textContent=o,1600)})}catch(e){}}
+{const _s=send;send=async function(){const pay=(document.querySelector('input[name="pay"]:checked')||{}).value||"";const ful=S.ful||"";const st=typeof dirStoreOfCart==="function"?dirStoreOfCart():null;
+ const r=await _s.apply(this,arguments);try{const sh=document.querySelector("#scrim .sheet");if(pay!=="transfer"||!sh||!sh.querySelector(".ok-ico")||sh.querySelector(".by-tr"))return r;const c=S.cat||{};const en=S.lang==="en";
+  const direct=ful==="direct"&&st&&st.bank;const bk=direct?st.bank:c.bank;const to=direct?byWa(st.wa):byWa(c.wa);const last=S.last||{};if(!bk&&!to)return r;
+  const txt=(en?"Bank transfer for order ":"تحويل بنكي للطلب ")+(last.number||"")+(en?" — amount ":" — المبلغ ")+((+last.total||0).toFixed(3))+(en?" OMR. Receipt attached.":" ر.ع. أرفقت إيصال التحويل.");
+  const html=`<div class="by-tr"><b>🏦 ${en?"Transfer to":"حوّل المبلغ إلى"} ${direct?esc(st.name):(en?"the platform":"حساب المنصة")}</b>${bk?`<div class="by-acc">${bk.b?`<div>${esc(bk.b)}</div>`:""}${bk.h?`<div>${esc(bk.h)}</div>`:""}<div class="by-n" dir="ltr">${esc(bk.a)}</div><button type="button" class="by-cp" data-a="byCopy" data-v="${esc(bk.a)}">${en?"Copy account number":"نسخ رقم الحساب"}</button></div>`:""}
+   <ol class="by-st"><li>${en?"Transfer the amount above.":"حوّل المبلغ أعلاه."}</li><li>${en?"Send the receipt on WhatsApp.":"أرسل إيصال التحويل على واتساب."}</li><li>${direct?(en?"The seller contacts you and hands over the order with your receiving code.":"يتواصل معك البائع ويسلّمك الطلب برمز الاستلام."):(en?"We collect the item from the seller and deliver it to you; the seller is paid after you receive.":"نستلم الغرض من البائع ونسلّمك إياه، ويُحوَّل للبائع بعد استلامك.")}</li></ol>
+   ${to?`<a class="btn wa center" style="text-decoration:none;display:block" target="_blank" rel="noopener" href="https://wa.me/${to}?text=${encodeURIComponent(txt)}">📤 ${en?"Send the receipt on WhatsApp":"أرسل إيصال التحويل على واتساب"}</a>`:""}</div>`;
+  const anchor=sh.querySelector(".center .num")?sh.querySelector(".center .num").closest(".center"):sh.querySelector("h2");anchor.insertAdjacentHTML("afterend",html)}catch(e){}return r}}
+/* ---- the seller introduces themself: registered customers read it and reach them on WhatsApp / Instagram (no number shown) ---- */
+function byMeCard(st){const en=S.lang==="en";if(!st||!(st.intro||st.wa||st.ig))return"";
+ if(!byMe())return`<div class="by-me lock"><b>👤 ${en?"About the seller":"عن البائع"}</b><p>🔒 ${en?"Sign in to read the seller's introduction and contact them.":"سجّل الدخول لتقرأ تعريف البائع وتتواصل معه."}</p><button class="by-cp" data-a="acOpen">${en?"Sign in":"تسجيل الدخول"}</button></div>`;
+ const msg=(en?"Hello, I found your store «":"السلام عليكم، وجدت متجركم «")+st.name+(en?"» on ":"» في ")+((S.cat||{}).store||"FamilySouq");
+ return`<div class="by-me"><b>👤 ${en?"About the seller":"عن البائع"}</b>${st.intro?`<p>${esc(st.intro)}</p>`:""}<div class="by-ct">${st.wa?`<a class="by-cb wa" target="_blank" rel="noopener" href="https://wa.me/${byWa(st.wa)}?text=${encodeURIComponent(msg)}">💬 ${en?"WhatsApp":"واتساب"}</a>`:""}${st.ig?`<a class="by-cb ig" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(st.ig)}">📸 ${en?"Instagram":"إنستغرام"}</a>`:""}</div></div>`}
+if(typeof pfStrip==="function"){const _f=pfStrip;pfStrip=function(){const r=_f.apply(this,arguments);try{const h=document.querySelector("#pfs .st-h");const st=S.st&&(S.cat.stores||[]).find(x=>x.id===S.st);if(h&&st&&!document.querySelector("#pfs .by-me")){const x=byMeCard(st);if(x)h.insertAdjacentHTML("afterend",x)}}catch(e){}return r}}
+/* ---- limited places ---- */
+function bySlots(where){const c=S.cat||{};const k=c.slots;if(!k||!(+k.max>0))return"";const left=Math.max(0,k.max-(+k.used||0));const en=S.lang==="en";const pc=Math.min(100,Math.round(100*(+k.used||0)/k.max));
+ const tx=k.tx||(en?"Limited places in the family market — reserve your store before they're gone":"أماكن محدودة في السوق العائلي — احجز متجرك قبل اكتمال العدد");
+ return`<div class="by-sl${left<=Math.max(3,k.max*.1)?" hot":""}" data-sl="${where}"><div class="by-sl-t"><b>🏁 ${left?(en?`${left} of ${k.max} stores left`:`بقي ${left} ${left>10?"متجرًا":"متاجر"} من أصل ${k.max}`):(en?"All stores are taken — join the waiting list":"اكتمل العدد — سجّل في قائمة الانتظار")}</b><small>${esc(tx)}</small></div>
+  <div class="by-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${k.max}" aria-valuenow="${+k.used||0}"><i style="width:${pc}%"></i></div>${where==="home"?`<button class="by-go" data-a="ptnOpen" data-v="merchant">${left?(en?"Reserve your store":"احجز متجرك"):(en?"Join the list":"سجّل اهتمامك")}</button>`:""}</div>`}
+{let _sl=0;new MutationObserver(()=>{if(_sl)return;_sl=requestAnimationFrame(()=>{_sl=0;try{const c=S.cat;if(!c||!c.slots||Q.get("m")||Q.get("d"))return;
+ if(S.st){const o=document.querySelector('[data-sl="home"]');if(o)o.remove()}const jp=document.querySelector("#jp .jp-card");if(jp&&!document.querySelector('[data-sl="join"]'))jp.insertAdjacentHTML("afterbegin",bySlots("join"));
+ const home=document.getElementById("fs-home")||document.getElementById("pfs");if(home&&!jp&&!document.querySelector('[data-sl="home"]')&&c.kind==="platform"&&!Q.get("st")&&!S.st)home.insertAdjacentHTML("beforebegin",bySlots("home"))}catch(e){}})}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true})}
+/* ---- partner page: a direct order the seller wants the platform to deliver and collect ---- */
+if(typeof ptDir==="function"){const _d=ptDir;ptDir=function(){let h=_d.apply(this,arguments);try{(PT.m.dord||[]).filter(o=>o.s!=="done").forEach(o=>{const k=`<b class="num">${esc(o.no)}</b>`;const i=h.indexOf(k);if(i<0)return;const j=h.indexOf('<ul class="dir-i">',i);if(j<0)return;
+  h=h.slice(0,j)+`<button class="btn sec by-via" data-a="byVia" data-v="${esc(o.no)}">🚚 سلّموه عن طريق المنصة وحصّلوا المبلغ</button>`+h.slice(j)})}catch(e){}return h}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-a="byCopy"],[data-a="byVia"]');if(!b)return;e.preventDefault();
+ if(b.dataset.a==="byCopy")return byCopy(b.dataset.v,b);
+ const o=(PT.m.dord||[]).find(x=>x.no===b.dataset.v);if(!o)return;if(!confirm("نرسل للإدارة طلب استلام هذا الطلب منك وتسليمه للزبون وتحصيل المبلغ ثم تحويله لك. إرسال؟"))return;
+ const ok=await ptSend({kind:"feat",name:"تسليم وتحصيل عبر المنصة — "+o.no,about:`الطلب ${o.no} · الزبون ${o.name||""} ${o.phone||""} · ${[o.area,o.address].filter(Boolean).join(" — ")} · الإجمالي ${(+o.total||0).toFixed(3)} ر.ع`},null,b);
+ if(ok){b.textContent="✓ وصل طلبك للإدارة";b.disabled=true}});
+{const st=document.createElement("style");st.textContent=`
+.by-w{margin:14px 0;display:flex;flex-direction:column;gap:8px}.by-h{font-weight:700;font-size:15px}
+.by-o{display:block;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);color:var(--ink);text-decoration:none}
+.by-o.pf{border-color:color-mix(in srgb,var(--brand) 45%,transparent);background:color-mix(in srgb,var(--brand) 5%,var(--card))}.by-o.wa{border-color:color-mix(in srgb,#1fa855 50%,transparent)}
+.by-t{display:flex;gap:6px;align-items:center;font-size:15px}.by-o small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.6}
+.by-how{margin-top:6px}.by-how summary{cursor:pointer;color:var(--brand);font-weight:600;font-size:13.5px;min-height:32px;display:flex;align-items:center}.by-how ol{margin:6px 0 0;padding-inline-start:20px;font-size:13.5px;line-height:1.8}
+.by-tr{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;display:flex;flex-direction:column;gap:8px;text-align:start}
+.by-acc{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;font-size:14px}.by-n{font-family:ui-monospace,monospace;font-size:16px;font-weight:700;letter-spacing:.04em;margin:4px 0;overflow-wrap:anywhere;text-align:left}
+.by-cp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:38px;padding:0 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.by-st{margin:0;padding-inline-start:20px;font-size:13.5px;line-height:1.8}
+.by-sl{margin:12px auto;max-width:1100px;border:1px solid color-mix(in srgb,#C9A24A 55%,transparent);background:linear-gradient(135deg,color-mix(in srgb,#C9A24A 14%,var(--card)),var(--card));border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}
+.by-sl-t b{display:block;font-size:15.5px}.by-sl-t small{color:var(--muted);font-size:13px}.by-bar{grid-column:1/-1;display:flex;justify-content:flex-start;height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.by-bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A24A,#B58B43);border-radius:inherit}
+.by-sl.hot{border-color:#c0392b}.by-sl.hot .by-bar i{background:linear-gradient(90deg,#e67e22,#c0392b)}
+.by-go{grid-row:1;grid-column:2;border:0;border-radius:12px;min-height:42px;padding:0 16px;background:var(--brand);color:var(--on);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+#jp .by-sl{margin:0 0 14px}@media(max-width:480px){.by-sl{grid-template-columns:1fr}.by-go{grid-row:auto;grid-column:1}}
+.by-via{width:100%;margin:8px 0}
+button.by-o{width:100%;text-align:start;font:inherit;cursor:pointer}.by-lock{opacity:.92}
+.by-me{margin:10px 0 0;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.by-me p{margin:6px 0;font-size:14px;line-height:1.8;white-space:pre-line}.by-me.lock p{color:var(--muted);font-size:13.5px}
+.by-ct{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.by-cb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:600;font-size:14px;color:#fff}.by-cb.wa{background:#1fa855}.by-cb.ig{background:linear-gradient(45deg,#f09433,#dc2743 55%,#bc1888)}`;document.head.appendChild(st)}
+
+/* (3.28.0) ready replies under the fields people fill: tap to fill (or add, where a field takes several), and whatever a
+   person types is kept as their own ready reply for next time (on their phone only). Sellers, the join form, the cart,
+   complaints — every free-text box that benefits from it. */
+const QR_CITY=["مسقط — السيب","مسقط — بوشر","مسقط — العامرات","مطرح","قريات","بركاء","صحار","نزوى","صور","صلالة","عبري","البريمي","الرستاق","إبراء"];
+const QR_CATS=["عطور","بخور ودخون","حلويات","مخبوزات","أطعمة منزلية","تمور","عسل","قهوة وبهارات","عبايات وملابس","أزياء أطفال","إكسسوارات","مستحضرات تجميل","هدايا ومناسبات","ديكور منزلي","أعمال يدوية","مستلزمات أطفال"];
+const QR={
+ pt_cat:{m:1,l:QR_CATS},pt_city:{l:QR_CITY},sp_city:{l:QR_CITY},
+ pt_about:{m:1,l:["أصنع منتجاتي في البيت بمكونات طبيعية.","خبرة أكثر من 5 سنوات.","أقبل الطلبات الخاصة للمناسبات.","أوصّل داخل مسقط."]},
+ sp_about:{m:1,l:["أصنع منتجاتي في البيت بمكونات طبيعية.","كل طلب يُجهَّز طازجًا.","أقبل الطلبات الخاصة للمناسبات.","جودة عائلية وأسعار مناسبة."]},
+ pp_cat:{dyn:1,l:QR_CATS},pp_unit:{l:["حبة","علبة","كرتون","كيلو","نصف كيلو","لتر","زجاجة","طقم","قطعة","دزينة"]},
+ pp_desc:{m:1,l:["صناعة منزلية.","مكونات طبيعية 100٪.","مناسب للهدايا.","الحجم:","مدة الصلاحية:","يُحفظ في مكان بارد."]},
+ po_tag:{l:["صناعة منزلية بحب","جودة عائلية وأسعار مناسبة","طازج كل يوم","لمسة عُمانية أصيلة"]},
+ po_ret:{l:["استبدال خلال 7 أيام بشرط عدم الاستخدام","استرجاع كامل خلال 3 أيام إذا كان المنتج معيبًا","المنتجات الغذائية لا تُسترجع بعد الاستلام","لا استرجاع للطلبات الخاصة"]},
+ po_ship:{l:["تجهيز خلال يوم — التوصيل عن طريق المنصة","تجهيز خلال 2–3 أيام","توصيل داخل مسقط خلال يومين","استلام من البيت بعد التنسيق"]},
+ po_hours:{l:["يوميًا 9 ص – 10 م","الأحد – الخميس 8 ص – 5 م","مساءً فقط 4 م – 10 م","على مدار الساعة"]},
+ po_intro:{m:1,l:["أصنع منتجاتي في بيتي بحب وإتقان.","خبرة سنوات في هذا المجال.","أحرص على الجودة والنظافة في كل طلب.","يسعدني تواصلكم لأي طلب خاص."]},
+ po_bank:{l:["بنك مسقط","البنك الوطني العُماني","بنك ظفار","بنك صحار الدولي","بنك نزوى","البنك الأهلي","بنك العز الإسلامي"]},
+ doc_t:{l:["السجل التجاري","البطاقة الشخصية","شهادة صحية","ترخيص البلدية","شهادة الحلال","شهادة منشأ"]},
+ pr_note:{l:["التحويل إلى حسابي البنكي المسجّل","نقدًا عند الاستلام من الإدارة"]},
+ ed_d:{l:["تحديث السعر حسب التكلفة الجديدة","عرض خاص لمدة محدودة","تعديل وصف المنتج"]},
+ f_notes:{m:1,l:["اتصل قبل الوصول","اترك الطلب عند الباب","التوصيل بعد العصر","التوصيل صباحًا","الطلب هدية — بدون فاتورة"]},
+ cx_text:{m:1,l:["تأخر الطلب","المنتج وصل تالفًا","ناقص صنف من الطلب","المنتج يختلف عن الصورة","أريد استرجاع المبلغ"]},
+ pi_care:{l:["يُحفظ في مكان بارد وجاف","يُغسل يدويًا بماء بارد","بعيدًا عن أشعة الشمس"]},pi_origin:{l:["صناعة عُمانية","صناعة منزلية","مستورد"]},pi_warranty:{l:["ضمان 7 أيام","بدون ضمان","ضمان استبدال عند العيب"]}};
+const qrKey=id=>"qr_my_"+id;
+const qrMine=id=>{try{return JSON.parse(localStorage.getItem(qrKey(id))||"[]")}catch(e){return[]}};
+function qrKeep(id,v){v=String(v||"").trim();if(v.length<2||v.length>80)return;const def=qrList(id,true);if(def.includes(v))return;const l=[v,...qrMine(id).filter(x=>x!==v)].slice(0,6);try{localStorage.setItem(qrKey(id),JSON.stringify(l))}catch(e){}}
+function qrList(id,defOnly){const c=QR[id];if(!c)return[];let l=[...c.l];if(c.dyn&&typeof S!=="undefined"&&S.cat){const have=[...new Set((S.cat.products||[]).map(p=>p.cat).filter(Boolean))];l=[...have,...l.filter(x=>!have.includes(x))]}
+ return defOnly?l:[...qrMine(id),...l.filter(x=>!qrMine(id).includes(x))].slice(0,14)}
+function qrOne(el){const id=el.id;if(!QR[id]||el.dataset.qr||el.disabled||el.readOnly)return;const l=qrList(id);if(!l.length)return;el.dataset.qr=1;const mine=qrMine(id);
+ const box=document.createElement("div");box.className="qr";box.setAttribute("role","group");box.setAttribute("aria-label","ردود جاهزة");
+ box.innerHTML=l.map(v=>`<button type="button" class="qr-c${mine.includes(v)?" my":""}" data-qr="${esc(v)}">${mine.includes(v)?"★ ":""}${esc(v)}</button>`).join("");
+ const host=el.closest("label.pf,.fld,.jp-f");if(host)host.appendChild(box);else el.insertAdjacentElement("afterend",box);
+ box.addEventListener("click",e=>{const b=e.target.closest(".qr-c");if(!b)return;e.preventDefault();const v=b.dataset.qr;const multi=QR[id].m;
+  if(multi&&el.value.trim()){const sep=el.tagName==="TEXTAREA"?" ":"، ";if(!el.value.includes(v))el.value=el.value.replace(/[\s،,]*$/,"")+sep+v}else el.value=v;
+  el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));b.classList.add("on");setTimeout(()=>b.classList.remove("on"),400);el.focus({preventScroll:true})});
+ el.addEventListener("blur",()=>{if(!QR[id].m)qrKeep(id,el.value);else if(el.tagName!=="TEXTAREA")String(el.value).split(/[،,]/).forEach(x=>qrKeep(id,x))})}
+function qrScan(){document.querySelectorAll(Object.keys(QR).map(k=>"#"+k).join(",")).forEach(qrOne)}
+{let _q=0;new MutationObserver(()=>{if(_q)return;_q=requestAnimationFrame(()=>{_q=0;try{qrScan()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})}
+document.addEventListener("toggle",()=>{try{qrScan()}catch(e){}},true);
+{const st=document.createElement("style");st.textContent=`.qr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0 4px;-webkit-overflow-scrolling:touch}.qr::-webkit-scrollbar{display:none}
+.qr-c{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 12px;min-height:34px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.qr-c.my{border-color:color-mix(in srgb,#C9A24A 60%,transparent)}.qr-c.on,.qr-c:active{background:var(--brand);color:var(--on);border-color:var(--brand)}.qr-c:focus-visible{outline:2px solid var(--brand)}`;document.head.appendChild(st)}
 
 load();
 }

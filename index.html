@@ -680,11 +680,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.27.0";
+const APP_VER="3.28.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.27.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.28.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1835,6 +1835,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.28.0","ملاحظات المتجر: (1) الكتابة المعكوسة: خانة رفع الملفات (مثل وثائق الشريك) كانت تعرض نص المتصفح الإنجليزي «No file chosen / Choose File» معكوسًا داخل الصفحة العربية — صارت زرًا عربيًا واضحًا «📎 اختر صورة أو ملف PDF» مع اسم الملف المختار، في المتجر والمنصة وصفحة الشريك والبرنامج. (2) طريقتان للشراء في صفحة كل منتج بالمنصة: «🛡️ عبر المنصة — وسيط آمن» مع «كيف تعمل؟» (تطلب ← تحوّل لحساب المنصة أو تدفع عند الاستلام ← نستلم من البائع ← نسلّمك برمز الاستلام ← يُحوَّل للبائع بعد استلامك)، و«💬 تواصل مع البائع على واتساب» للبائع الذي يبيع مباشرة. (3) بعد طلب بالتحويل البنكي: رقم الحساب مع زر نسخ، وخطوات قصيرة، وزر «📤 أرسل إيصال التحويل على واتساب» — لحساب المنصة، أو لحساب البائع في الطلب المباشر. (4) البائع يضيف في «معلومات صفحتك» رقم واتساب وحسابه البنكي للبيع المباشر (يظهران فقط إن اختار البيع المباشر)، ويستطيع في الطلب المباشر الضغط على «🚚 سلّموه عن طريق المنصة وحصّلوا المبلغ». (5) «🏁 العدد محدود»: شريط «بقي X متجرًا من أصل Y — احجز متجرك» في المنصة وصفحة الانضمام، يُضبط من المنصة العائلية ← المزيد ← «الشراء والتحويل وحجز المتاجر» (ومنها أيضًا حساب التحويل للزبائن). (6) ردود جاهزة تحت الخانات: نوع المنتجات، المدينة، القسم، الوحدة، عبارة المتجر، الاسترجاع، التوصيل، أوقات العمل، اسم الوثيقة، ملاحظات الطلب، الشكاوى… بضغطة، وما يكتبه الشخص يُحفظ كرد جاهز له (★). (7) إعادة المخزون من التاجر تُطبَّق فورًا افتراضيًا لأن البضاعة غالبًا معه (ويمكن جعل تاجر معيّن «أراجعه أولًا»)، و«التسميات» صارت مربوطة بإعداد «واجهة FamilySouq» القديم. (8) «👤 عن البائع»: يكتب التاجر تعريفًا بنفسه وحساب إنستغرام وواتساب، فيراها الزبون المسجّل فقط في صفحة المتجر مع زرّي واتساب وإنستغرام — بدون أن يظهر أي رقم مكتوب (تُحذف الأرقام من التعريف تلقائيًا)، وزر التواصل في صفحة المنتج يطلب تسجيل الدخول أولًا."],
  ["3.27.0","ثلاث إضافات: (1) نافذة تعليقات موحّدة — زر «⤢ كل التعليقات» يفتح الأسئلة والتعليقات والتقييمات معًا في نافذة كبيرة (الأحدث أولًا، مع تصفية: الكل / أسئلة وتعليقات / تقييمات)، وزرّا «إلى الأعلى» و«إلى الأسفل» للتنقل، ويمكن الكتابة من داخلها؛ والقائمة القصيرة تحت المنتج صارت تتمرر داخل مكانها. (2) إعادة المخزون — زر «📦 توفّر المخزون» في نافذة المنتج لك، وفي صفحة التاجر لكل منتج: يكتب الكمية المتوفرة فيصلك «طلب إعادة مخزون» تعتمده بضغطة (ويمكنك جعل طلبات تاجر معيّن تُطبَّق تلقائيًا). الزبون يرى على المنتج «جديد» أو «عاد للمخزون» (10 أيام) أو «نفد»، وصفًّا «🔁 عاد للمخزون» في الرئيسية، وتنبيهًا مرة واحدة إذا عاد منتج من مفضلته. (3) «🏷️ التسميات» في المنصة العائلية ← المزيد: اختر عضو / تاجر / شريك / بائع، ومتجر / محل / ركن / بوتيك؛ تتغير الكلمة بكل صيغها في صفحات المنصة والمتاجر والبرنامج، ولا تتغير أسماء المتاجر والمنتجات والتعليقات."],
  ["3.26.0","قواعد تصميم SQL صارت تعمل على كل طلب جديد داخل البرنامج (مجانًا، بدون تحديث للخادم): (1) حجز المخزون — عند وصول الطلب تُحجز كمياته، فيظهر «🔒 محجوز · متاح» في المنتجات والطلب، وتظهر السلعة «نفدت» للزبائن عندما تحجز الطلبات المفتوحة آخر قطعة، ويُلغى الحجز تلقائيًا عند الإلغاء أو التسليم، مع إشعار إذا جاء طلب أكبر من المتاح. (2) التسليم برمز من 4 أرقام — نافذة «التسليم وتوقيع الفاتورة» تطلب رمز الزبون (يظهر له في صفحة طلبه ولا يظهر في البرنامج)، تقبل الأرقام العربية، وتُقفل 30 دقيقة بعد 5 محاولات خاطئة، مع «تسليم بدون رمز» بسبب يُسجَّل في سجل التدقيق. (3) تسوية لكل طلب فرعي عند التسليم — سجل ثابت لكل بائع في الطلب: المبيعات والعمولة وحصة البائع ورسوم التوصيل وطريقة التسليم، لا يُعدَّل ولا يُحذف، ويظهر في الطلب وصفحة العضو وجدول جديد في «قاعدة البيانات الموحّدة» مع فحص سلامة. (4) واجهة المتجر والمنصة: البحث والتصفية وطريقة العرض في سطر واحد بنفس الارتفاع في كل الصفحات؛ على الهاتف تُطوى أزرار العرض الخمسة في زر واحد يفتح قائمة بأسمائها (شبكة، قائمة، صغير، كبير، بوتيك)، والأقسام في سطر واحد يتمرر، وشريط «الأسعار شاملة الضريبة» أنحف."],
  ["3.25.1","مراجعة شاملة: كل اختبارات البرنامج والمتجر والملفات والبيانات تعمل. إصلاحان: (1) «معاينة المتجر» داخل البرنامج صارت تملأ شاشة الهاتف (كانت تظهر صغيرة)، ونافذة كبيرة على الكمبيوتر. (2) المتجر لم يعد يبحث عن ملفات «النشر السريع» في كل زيارة عندما لا يكون مفعّلًا (كان يترك خطأ في سجل المتصفح ويؤخر الفتح قليلًا). قياس السرعة ببيانات كبيرة (3,000 منتج، 2,000 زبون، 6,000 فاتورة): كل الصفحات تفتح في أقل من ثانية، النسخة الاحتياطية الكاملة بالصور جاهزة فورًا، والاستعادة منها تعيد كل السجلات."],
@@ -5788,7 +5789,7 @@ function piHTML(o){if(!o)return"";const row=(k,v)=>v?`<dt>${PIL[k]}</dt><dd>${es
  return _up.call(this,coll,rec)}}
 /* send to the platform */
 {const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);(c.products||[]).forEach(x=>{const p=prodById(x.id);if(!p)return;if(p.info)x.info=p.info;if(p.desc)x.desc=String(p.desc).slice(0,600)});
- (c.stores||[]).forEach(s=>{const m=mById(s.id);if(m&&m.pol){s.tag=m.pol.tag||"";s.ret=m.pol.ret||"";s.ship=m.pol.ship||"";s.hours=m.pol.hours||""}});return c}}
+ (c.stores||[]).forEach(s=>{const m=mById(s.id);if(m&&m.pol){s.tag=m.pol.tag||"";s.ret=m.pol.ret||"";s.ship=m.pol.ship||"";s.hours=m.pol.hours||"";const w=String(m.pol.wa||"").replace(/\D/g,"");if(w.length>=8)s.wa=w.length===8?"968"+w:w;if(m.pol.acc)s.bank={b:m.pol.bank||"",h:m.pol.holder||"",a:m.pol.acc};const it=String(m.pol.intro||"").replace(/[0-9٠-٩۰-۹][0-9٠-٩۰-۹\s\-+]{5,}/g,"").trim();if(it)s.intro=it.slice(0,400);const ig=String(m.pol.ig||"").replace(/[^\w.]/g,"");if(ig)s.ig=ig.slice(0,40)}});return c}}
 const piPub=()=>{clearTimeout(S._piT);S._piT=setTimeout(()=>{try{if(pfCfg().publishedAt)pfPublish(true)}catch(e){}},1500)};
 /* partner statement: send current descriptions so the partner can edit them */
 {const _ms=mkStatement;mkStatement=function(m){const o=_ms.apply(this,arguments);try{o.pol=m.pol||null;const L=JSON.stringify(o).length;if(L<60000)o.items.forEach(it=>{const p=prodById(it.id);if(p&&p.info){const s=JSON.stringify(p.info);if(JSON.stringify(o).length+s.length<80000)it.i=p.info}})}catch(e){}return o}}
@@ -7652,7 +7653,7 @@ if(typeof rdbBuild==="function"){const _rb=rdbBuild;rdbBuild=function(){const T=
 /* (3.27.0) stock comes back:
    • the moment a product goes from 0 to available it's stamped «back in stock» (customers see the badge for 10 days);
    • you can do it from the product window («📦 توفّر المخزون») — or the seller asks from their partner page;
-   • a seller's request waits for your one-tap approval (their goods are with you), unless you let that seller's restocks apply automatically. */
+   • a seller's restock applies at once (the goods are usually with the seller); for a seller whose goods you hold, switch on «review first». */
 const RS_DAYS=10;
 const rsInfo=i=>{try{const o=typeof i==="string"?JSON.parse(i||"{}"):(i||{});return!!(o&&o.restock)}catch(e){return false}};
 {const _u=upsert;upsert=function(coll,rec){
@@ -7663,7 +7664,7 @@ const rsInfo=i=>{try{const o=typeof i==="string"?JSON.parse(i||"{}"):(i||{});ret
  if(coll==="msubs"&&rec&&rec.kind==="edit"&&rsInfo(rec.info)&&!(S.db.msubs||[]).some(x=>x.id===rec.id)){
   const m=mById(rec.merchantId);const p=prodById(rec.pid);const q=Math.max(0,Math.floor(+rec.qty||0));const own=!!(p&&m&&p.merchantId===m.id);
   rec={...rec,kind:"restock",price:0,qty:q,own};
-  if(own&&m.autoRs&&q>0){const r=_u.call(this,coll,{...rec,status:"auto",decided:today()});rsApply(p,q);try{ntAdd([{k:"sub",t:`${mkName(m)} أعاد مخزون «${p.name}»`,s:`الكمية المتوفرة الآن ${q} — يظهر للزبائن «عاد للمخزون»`,ref:"rs"+rec.id,go:"s-prod"}])}catch(e){}
+  if(own&&m.autoRs!==false&&q>0){const r=_u.call(this,coll,{...rec,status:"auto",decided:today()});rsApply(p,q);try{ntAdd([{k:"sub",t:`${mkName(m)} أعاد مخزون «${p.name}»`,s:`الكمية المتوفرة الآن ${q} — يظهر للزبائن «عاد للمخزون»`,ref:"rs"+rec.id,go:"s-prod"}])}catch(e){}
    setTimeout(()=>{try{mkPortalSync(true);pfAuto()}catch(e){}},400);return r}
   try{ntAdd([{k:"sub",t:`طلب إعادة مخزون من ${m?mkName(m):"شريك"}`,s:`«${p?p.name:rec.name}» — الكمية ${q}`,ref:"rs"+rec.id,go:"s-psub"}])}catch(e){}}
  return _u.call(this,coll,rec)}}
@@ -7679,8 +7680,8 @@ SUBK.restock=["إعادة مخزون","ok"];
  const other=rest.length?_m.call(this,{...o,subs:rest}):"";return`<div class="mk-cards">${cards}</div>${other}`}}
 {const _r=subReview;subReview=function(id){const r=(S.db.msubs||[]).find(x=>x.id===id);if(!r||r.kind!=="restock")return _r.apply(this,arguments);const m=mById(r.merchantId)||{};const p=prodById(r.pid);
  if(!p||p.merchantId!==m.id)return toast("المنتج غير موجود أو ليس لهذا الشريك — ارفض الطلب");
- return openForm({title:"إعادة مخزون «"+p.name+"»",fields:[{type:"html",html:`<div class="demo-note" style="border-style:solid">📦 <span class="sp">${esc(mkName(m))} يقول إن الكمية المتوفرة الآن <b>${r.qty||0}</b>. المخزون المسجّل لديك ${+p.stock||0}. اعتمد بعد استلام البضاعة إن كانت تُسلَّم إليك.</span></div>`},
-  {k:"qty",label:"الكمية المتوفرة الآن",type:"number",val:r.qty||0,req:1},{k:"auto",label:"اعتماد طلبات إعادة المخزون من هذا الشريك تلقائيًا مستقبلًا",type:"select",options:[["","لا — أراجعها أولًا"],["1","نعم — تُطبَّق فور وصولها"]],val:m.autoRs?"1":""}],
+ return openForm({title:"إعادة مخزون «"+p.name+"»",fields:[{type:"html",html:`<div class="demo-note" style="border-style:solid">📦 <span class="sp">${esc(mkName(m))} يقول إن الكمية المتوفرة الآن <b>${r.qty||0}</b>. المخزون المسجّل لديك ${+p.stock||0}. إن كانت بضاعته تُسلَّم إليك فاعتمد بعد استلامها.</span></div>`},
+  {k:"qty",label:"الكمية المتوفرة الآن",type:"number",val:r.qty||0,req:1},{k:"auto",label:"اعتماد طلبات إعادة المخزون من هذا الشريك تلقائيًا مستقبلًا",type:"select",options:[["1","نعم — تُطبَّق فور وصولها (البضاعة مع التاجر)"],["","لا — أراجعها أولًا (البضاعة تُسلَّم لي)"]],val:m.autoRs===false?"":"1"}],
   onSave:async v=>{const q=Math.max(0,Math.floor(+v.qty||0));rsApply(p,q);upsert("merchants",{...m,autoRs:v.auto==="1"});upsert("msubs",{...r,qty:q,status:"approved",decided:today()});await save();closeModal();render();try{mkPortalSync(true);pfAuto()}catch(e){}toast(q>0?"تم — يرى الزبائن «عاد للمخزون»":"تم تحديث المخزون")}})}}
 /* you, from the product window */
 if(typeof openProd==="function"){const _o=openProd;openProd=function(id){const r=_o.apply(this,arguments);try{const p=prodById(id);const box=document.querySelector("#scrim .modal")||document.querySelector("#scrim .sheet");
@@ -7733,12 +7734,67 @@ VIEWS["s-ptrm"]=function(){const t=trmGet();const m=t.m||"عضو",s=t.s||"متج
  <div class="row-end"><button class="btn" data-act="trmReset">إرجاع الأصل</button><button class="btn primary" data-act="trmSave">حفظ ونشر</button></div></section>`};
 document.addEventListener("change",e=>{if(!e.target||!/^trm_[ms]$/.test(e.target.name||""))return;const g=k=>(document.querySelector(`input[name=trm_${k}]:checked`)||{}).value;const t={m:g("m"),s:g("s")};
  document.querySelectorAll(".trm-g label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));document.querySelectorAll("#trmEx [data-trm-src]").forEach(d=>d.textContent=trmText(d.dataset.trmSrc,t))});
-ACT2.trmSave=async()=>{const g=k=>(document.querySelector(`input[name=trm_${k}]:checked`)||{}).value||"";S.db.settings.terms={m:g("m")==="عضو"?"":g("m"),s:g("s")==="متجر"?"":g("s")};
+ACT2.trmSave=async()=>{const g=k=>(document.querySelector(`input[name=trm_${k}]:checked`)||{}).value||"";S.db.settings.terms={m:g("m")==="عضو"?"":g("m"),s:g("s")==="متجر"?"":g("s")};try{const mw=g("m")||"عضو";const W=TRM_W.m[mw];const pf=pfCfg();S.db.settings.pf={...pf,term:{...(pf.term||{}),one:W[0],many:W[2],stTitle:((pf.term||{}).stTitle||"شركاء المتجر")}}}catch(e){}
  await save();try{logIt("تغيير التسميات","settings",{id:"terms",name:(g("m")||"عضو")+" / "+(g("s")||"متجر")})}catch(e){}render();trmRefresh();try{pfAuto()}catch(e){}try{webDirty()}catch(e){}toast("تم الحفظ — تظهر التسميات الجديدة في صفحات المنصة بعد النشر")};
-ACT2.trmReset=async()=>{S.db.settings.terms={};await save();render();toast("أُرجعت التسميات الأصلية — أعد فتح الصفحة ليظهر الأصل")};
+ACT2.trmReset=async()=>{S.db.settings.terms={};try{const pf=pfCfg();S.db.settings.pf={...pf,term:{...(pf.term||{}),one:"عضو",many:"أعضاء"}}}catch(e){}await save();render();toast("أُرجعت التسميات الأصلية — أعد فتح الصفحة ليظهر الأصل")};
 function trmRefresh(){const t=trmGet();if(trmCompile(t))trmApply(document.body,t)}
 trmWatch(trmGet,"body");
 {const st=document.createElement("style");st.textContent=`.trm-g{display:flex;flex-wrap:wrap;gap:8px}.trm-o{position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;min-width:110px}.trm-o input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.trm-o.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,transparent)}.trm-o small{color:var(--muted);font-size:12px}.trm-o:focus-within{outline:2px solid var(--brand)}.trm-ex{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px}`;document.head.appendChild(st)}
+
+/* (3.28.0) every file box speaks Arabic: the browser's own «Choose File / No file chosen» (English, and reversed inside
+   an Arabic page) becomes one clear button + the chosen file's name. Shared by the app and the store pages. */
+const FPK_T=a=>{const ac=String(a||"");const en=document.documentElement.lang==="en"||document.dir==="ltr"&&!/[؀-ۿ]/.test(document.title);
+ if(/pdf/.test(ac)&&/image/.test(ac))return en?["Choose a photo or PDF","No file chosen"]:["اختر صورة أو ملف PDF","لم يُختر ملف بعد"];
+ if(/image/.test(ac))return en?["Choose a photo","No photo chosen"]:["اختر صورة","لم تُختر صورة بعد"];if(/video/.test(ac))return en?["Choose a video","No video chosen"]:["اختر فيديو","لم يُختر فيديو بعد"];
+ return en?["Choose a file","No file chosen"]:["اختر ملفًا","لم يُختر ملف بعد"]};
+const FPK_I='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>';
+let fpkN=0;
+function fpkOne(inp){if(inp.dataset.fpk||inp.closest("[data-fpk-skip]"))return;const cs=getComputedStyle(inp);
+ if(cs.display==="none"||cs.visibility==="hidden"||(+cs.opacity===0)||inp.hidden||inp.offsetWidth<40)return;
+ inp.dataset.fpk=1;if(!inp.id)inp.id="fpk"+(++fpkN);const[t,none]=FPK_T(inp.accept);
+ inp.classList.add("fpk-in");inp.insertAdjacentHTML("afterend",`<span class="fpk" data-for="${inp.id}"><label class="fpk-b" for="${inp.id}">${FPK_I}<span>${t}</span></label><span class="fpk-n" aria-live="polite">${none}</span></span>`);
+ const upd=()=>{const box=inp.nextElementSibling;if(!box||!box.classList.contains("fpk"))return;const n=box.querySelector(".fpk-n");const f=[...(inp.files||[])];
+  n.textContent=f.length?(f.length>1?f.length+(document.dir==="ltr"?" files":" ملفات")+" — "+f.map(x=>x.name).slice(0,2).join("، ")+(f.length>2?"…":""):f[0].name):none;n.classList.toggle("on",!!f.length);n.dir=f.length?"ltr":""};
+ inp.addEventListener("change",upd);upd()}
+function fpkScan(root){(root&&root.querySelectorAll?root:document).querySelectorAll('input[type=file]:not([data-fpk])').forEach(fpkOne)}
+{let _f=0;new MutationObserver(()=>{if(_f)return;_f=requestAnimationFrame(()=>{_f=0;fpkScan(document)})}).observe(document.documentElement,{childList:true,subtree:true})}
+{const st=document.createElement("style");st.textContent=`input.fpk-in{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important;border:0!important}
+.fpk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}
+.fpk-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px dashed color-mix(in srgb,var(--brand,#1f5f4f) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--brand,#1f5f4f) 6%,transparent);color:var(--brand,#1f5f4f);font-weight:600;font-size:14.5px;cursor:pointer}
+.fpk-b:hover{background:color-mix(in srgb,var(--brand,#1f5f4f) 11%,transparent)}input.fpk-in:focus-visible+.fpk .fpk-b{outline:2px solid var(--brand,#1f5f4f);outline-offset:2px}
+.fpk-n{font-size:13px;color:var(--muted,#777);overflow-wrap:anywhere;min-width:0;flex:1 1 140px;unicode-bidi:isolate}.fpk-n[dir=ltr]{text-align:end}.fpk-n.on{color:var(--ink,#222);font-weight:600}`;document.head.appendChild(st)}
+document.addEventListener("toggle",()=>fpkScan(document),true);
+
+/* (3.28.0) «🛒 الشراء والتحويل وحجز المتاجر»:
+   • the account customers transfer to when they buy through the platform (the platform is the trusted middle: it receives
+     the money, collects the item from the seller, hands it over, then pays the seller);
+   • «limited stores — reserve yours»: a number of places, shown live on the platform and the join page. */
+const buyCfg=()=>({acc:"",bank:"",holder:"",iban:"",slots:false,max:50,slotTx:"",...((S.db.settings.pf||{}).buy||{})});
+const buySet=o=>{S.db.settings={...S.db.settings,pf:{...pfCfg(),buy:{...buyCfg(),...o}},u:now()}};
+function buyBank(){const c=buyCfg();const a=c.acc&&(S.db.accounts||[]).find(x=>x.id===c.acc);const iban=(a&&a.iban)||c.iban;if(!iban)return null;
+ return{b:c.bank||(a&&a.name)||"",h:c.holder||"",a:String(iban).trim()}}
+const buyUsed=()=>(S.db.merchants||[]).filter(m=>m.active!==false&&!m.archived).length;
+{const add=(c,pf)=>{try{const b=buyBank();if(b&&c&&(c.pay||[]).includes("transfer"))c.bank=b;const k=buyCfg();if(pf&&k.slots&&+k.max>0)c.slots={max:+k.max,used:Math.min(+k.max,buyUsed()),tx:String(k.slotTx||"").slice(0,140)}}catch(e){}return c};
+ const _b=buildCatalog;buildCatalog=async function(){return add(await _b.apply(this,arguments),false)};const _p=pfBuild;pfBuild=async function(){return add(await _p.apply(this,arguments),true)}}
+{const _m=VIEWS["s-pmore"];if(_m)VIEWS["s-pmore"]=function(){const h=_m.apply(this,arguments);if(h.includes('data-go="s-pbuy"'))return h;const k=buyCfg();const b=buyBank();
+ const item=`<button class="item" data-go="s-pbuy"><span class="ico">🛒</span><span class="main"><span class="t">الشراء والتحويل وحجز المتاجر</span><div class="s">${b?"حساب التحويل: "+esc(b.a.slice(-6)):"حدد حساب التحويل للزبائن"}${k.slots?` · المتاجر ${buyUsed()} من ${+k.max}`:""}</div></span></button>`;
+ const i=h.indexOf('<button class="item"');return i>=0?h.slice(0,i)+item+h.slice(i):h+item}}
+VIEWS["s-pbuy"]=function(){const k=buyCfg();const banks=(S.db.accounts||[]).filter(a=>a.kind!=="cash"&&a.iban);const used=buyUsed();const pay=(webCfgOf(pfCfg().co)||{}).pay||[];
+ return`<section class="panel"><h2 style="margin-top:0">🛡️ الشراء عبر المنصة (وسيط آمن)</h2>
+ <p class="muted" style="margin:0 0 10px">يظهر للزبون في صفحة كل منتج: يطلب من المتجر ← يحوّل المبلغ لحساب المنصة (أو يدفع عند الاستلام) ← تستلم الغرض من البائع ← تسلّمه للزبون برمز الاستلام ← تُحوّل للبائع حصته بعد التسليم. البائع الذي يبيع مباشرة يظهر رقمه وحسابه هو.</p>
+ <div class="fld"><label>حساب التحويل الذي يراه الزبون</label><select id="by_acc"><option value="">— اكتبه يدويًا —</option>${banks.map(a=>`<option value="${a.id}"${a.id===k.acc?" selected":""}>${esc(a.name||"حساب")} · ${esc(String(a.iban).slice(-6))}</option>`).join("")}</select></div>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><div class="fld" style="flex:1 1 160px"><label>اسم البنك</label><input id="by_bank" value="${esc(k.bank)}" placeholder="مثال: بنك مسقط"></div><div class="fld" style="flex:1 1 200px"><label>اسم صاحب الحساب</label><input id="by_holder" value="${esc(k.holder)}" placeholder="كما هو في البنك"></div></div>
+ <div class="fld" id="by_ibanW"${k.acc?" hidden":""}><label>رقم الحساب أو IBAN</label><input id="by_iban" dir="ltr" value="${esc(k.iban)}" placeholder="OM…"></div>
+ ${pay.includes("transfer")?"":`<div class="demo-note" style="border-style:solid">«تحويل بنكي» غير مفعّل في طرق الدفع لديك — فعّله من إعدادات الكتالوج ليظهر الحساب للزبون.</div>`}</section>
+ <section class="panel"><h2 style="margin-top:0">🏁 حجز المتاجر — العدد محدود</h2>
+ <p class="muted" style="margin:0 0 10px">يظهر في المنصة وصفحة الانضمام شريط «بقي X متجرًا من Y — احجز متجرك الآن» ليسارع البائعون في التسجيل. العدد الحالي: <b class="num">${used}</b> متجر.</p>
+ <label class="row" style="gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="by_slots"${k.slots?" checked":""}> <b>إظهار شريط «العدد محدود»</b></label>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><div class="fld" style="flex:0 0 140px"><label>العدد الكلي للمتاجر</label><input id="by_max" type="number" min="1" value="${+k.max||50}"></div><div class="fld" style="flex:1 1 240px"><label>عبارة الشريط (اختياري)</label><input id="by_tx" value="${esc(k.slotTx)}" placeholder="أماكن محدودة في السوق العائلي — احجز متجرك قبل اكتمال العدد"></div></div>
+ <div class="row-end"><button class="btn primary" data-act="buySave">حفظ ونشر</button></div></section>`};
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="by_acc"){const w=document.getElementById("by_ibanW");if(w)w.hidden=!!e.target.value}});
+ACT2.buySave=async()=>{const v=id=>(document.getElementById(id)||{}).value||"";const max=Math.max(1,Math.floor(+v("by_max")||50));
+ buySet({acc:v("by_acc"),bank:v("by_bank").trim().slice(0,60),holder:v("by_holder").trim().slice(0,80),iban:v("by_iban").trim().slice(0,40),slots:!!(document.getElementById("by_slots")||{}).checked,max,slotTx:v("by_tx").trim().slice(0,140)});
+ await save();try{logIt("إعدادات الشراء وحجز المتاجر","settings",{id:"buy",name:"حساب التحويل وحجز المتاجر"})}catch(e){}render();try{pfAuto()}catch(e){}try{webDirty()}catch(e){}toast("تم الحفظ — يظهر في المنصة بعد النشر")};
 
 /* ===== the family platform, management side:
    (1) packages: each member has a package with a number of products and its services; members can join by package
