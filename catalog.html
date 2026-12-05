@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.24.0";
+const CAT_VER="3.25.1";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -2540,7 +2540,8 @@ const ST_B=()=>(BZ||"main").replace(/[^\w-]/g,"")||"main";
 const stApply=o=>{if(!o||!o.ok||!S.cat)return;const c=S.cat;const P={};(c.products||[]).forEach(p=>P[p.id]=p);
  Object.entries(o.lk||{}).forEach(([t,v])=>{if(t.startsWith("p_")&&P[t.slice(2)])P[t.slice(2)].lk=v});Object.entries(o.qn||{}).forEach(([id,n])=>{if(P[id])P[id].qn=n});Object.entries(o.rv||{}).forEach(([id,v])=>{if(P[id])P[id].rv=v});
  (c.stores||[]).forEach(s=>{const x=(o.st||{})[s.id];if(x)Object.assign(s,x);const l=(o.lk||{})["s_"+s.id];if(l)s.lk=l});if(o.prate)c.prate=o.prate;if(o.closed)c.closed=o.closed;S._ovl=o};
-async function stLoad(_ld){let ix;try{const r=await fetch(`data/${ST_B()}/index.json?m=${Math.floor(Date.now()/60000)}`,{cache:"no-cache"});if(!r.ok)return false;ix=await r.json()}catch(e){return false}if(!ix||!Array.isArray(ix.pc))return false;
+async function stLoad(_ld){if(/catalog\.html$/.test(location.pathname))return false;const MK="st_miss_"+ST_B();try{if(+localStorage.getItem(MK)>Date.now())return false}catch(e){}
+ let ix;try{const r=await fetch(`data/${ST_B()}/index.json?m=${Math.floor(Date.now()/60000)}`,{cache:"no-cache"});if(!r.ok){try{localStorage.setItem(MK,String(Date.now()+3600e3))}catch(e){}return false}ix=await r.json()}catch(e){return false}try{localStorage.removeItem(MK)}catch(e){}if(!ix||!Array.isArray(ix.pc))return false;
  const cached=store.get("cat",null);const first=!S.cat;S.cat={...ix,products:cached&&cached.pubTs===ix.pubTs?cached.products:[]};S._stPart=!(cached&&cached.pubTs===ix.pubTs);if(first||!S._stPart)draw();
  /* the pieces: the store being viewed first, then the rest, four at a time */
  const want=[...ix.pc].sort((a,b)=>(b.k===S.st)-(a.k===S.st));const got={};let t=0;const redraw=()=>{clearTimeout(t);t=setTimeout(()=>{try{draw()}catch(e){}},250)};
