@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.26.0";
+const CAT_VER="3.27.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -2717,9 +2717,143 @@ html[dir=ltr] .tools .srch #q,body[dir=ltr] .tools .srch #q,.tools .srch #q:dir(
 @keyframes vtp{from{opacity:0;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){#vt-pop{animation:none}}`;document.head.appendChild(st)}
 
+/* (3.27.0) comments: every thread (a product's questions + its reviews, or a store's thread) can open in ONE large window —
+   newest first, filters, and two buttons to jump to the top / bottom. The short list under the product scrolls inside itself. */
+const cmT=k=>({all:LL("الكل","All"),qa:LL("أسئلة وتعليقات","Questions & comments"),rv:LL("تقييمات","Reviews"),open:LL("كل التعليقات","All comments"),top:LL("إلى الأعلى","To top"),bot:LL("إلى الأسفل","To bottom"),close:LL("إغلاق","Close"),none:LL("لا تعليقات بعد.","No comments yet.")})[k];
+const CM_UP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',CM_DN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const CM_EX='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+const cmNav=()=>`<div class="cm-nav"><button type="button" data-a="cmTop" aria-label="${cmT("top")}" title="${cmT("top")}">${CM_UP}</button><button type="button" data-a="cmBot" aria-label="${cmT("bot")}" title="${cmT("bot")}">${CM_DN}</button></div>`;
+function cmNavSync(list){const nav=list&&list.parentElement&&list.parentElement.querySelector(":scope>.cm-nav");if(!nav)return;const over=list.scrollHeight>list.clientHeight+8;nav.hidden=!over;if(!over)return;
+ const [u,d]=nav.querySelectorAll("button");u.disabled=list.scrollTop<8;d.disabled=list.scrollTop+list.clientHeight>=list.scrollHeight-8}
+/* the short list in the product sheet / store sheet: scrolls inside, with the two jump buttons and an «open all» button */
+function cmDecorate(){document.querySelectorAll(".qa-box:not(.cm-full)").forEach(box=>{const L=box.querySelector(".qa-list");if(!L||L.querySelector(":scope>.note:only-child:not(.qa-empty)"))return;
+ const hd=box.querySelector(".qa-hd");if(hd&&!hd.querySelector("[data-a=cmOpen]")){const n=L.querySelectorAll(".qa-i").length+cmReviews(box).length;
+  hd.insertAdjacentHTML("beforeend",`<button type="button" class="cm-open" data-a="cmOpen">${CM_EX}<span>${cmT("open")}</span>${n?`<i class="num">${n}</i>`:""}</button>`)}
+ if(!L.classList.contains("cm-inl")){L.classList.add("cm-inl");const w=document.createElement("div");w.className="cm-wrap";L.before(w);w.appendChild(L);w.insertAdjacentHTML("beforeend",cmNav());L.addEventListener("scroll",()=>cmNavSync(L),{passive:true})}
+ const i=hd&&hd.querySelector(".cm-open i");const n=L.querySelectorAll(".qa-i").length+cmReviews(box).length;if(hd&&n){if(i)i.textContent=n;else{const b=hd.querySelector(".cm-open");if(b)b.insertAdjacentHTML("beforeend",`<i class="num">${n}</i>`)}}
+ cmNavSync(L)})}
+function cmProd(box){const t=box&&box.dataset.t||"";return t.startsWith("p_")?(S.cat&&S.cat.products||[]).find(p=>p.id===t.slice(2)):null}
+const cmReviews=box=>{const p=cmProd(box);return p&&p.rv&&p.rv.l?p.rv.l:[]};
+let cmSrc=null;
+async function cmOpen(src){cmClose();cmSrc=src;const t=src.dataset.t;const p=cmProd(src);const title=p?p.name:(src.querySelector(".qa-hd b")||{}).textContent||"";
+ const ov=document.createElement("div");ov.id="cm-ov";ov.innerHTML=`<section class="qa-box cm-full" data-t="${esc(t)}" data-done="1" role="dialog" aria-modal="true" aria-label="${esc(cmT("open"))}">
+ <header class="cm-h"><div class="cm-tt"><b>💬 ${esc(String(title).replace(/^💬\s*/,""))}</b><span class="qa-rt"></span></div><button type="button" class="cm-x" data-a="cmClose" aria-label="${cmT("close")}">✕</button></header>
+ <div class="cm-f" role="tablist"></div><div class="cm-body"><div class="qa-list cm-list"><div class="note">${LL("جارٍ التحميل…","Loading…")}</div></div>${cmNav()}</div><div class="qa-new cm-new">${(src.querySelector(".qa-new")||{}).innerHTML||""}</div></section>`;
+ document.body.appendChild(ov);document.documentElement.classList.add("cm-lock");const box=ov.querySelector(".cm-full");const L=box.querySelector(".cm-list");const inp=box.querySelector(".qa-in");if(inp){inp.value="";inp.rows=2}const msg=box.querySelector(".qa-msg");if(msg)msg.innerHTML="";
+ L.addEventListener("scroll",()=>cmNavSync(L),{passive:true});box.querySelector(".cm-x").focus();
+ const j=await qaFetch(t);if(!document.body.contains(ov))return;const Q=(j&&j.ok&&j.l)||[];const R=cmReviews(src);const rt=j&&typeof qaRtTx==="function"?qaRtTx(j.rt):"";if(rt)box.querySelector(".qa-rt").textContent="⚡ "+rt;
+ const items=[...Q.map(x=>({k:"qa",ts:+x.ts||0,h:qaItem(x)})),...R.map(x=>({k:"rv",ts:+x.ts||0,h:`<div class="qa-i cm-rv"><div class="qa-w"><span class="qa-av">${esc((x.n||"★")[0])}</span><b>${esc(x.n||LL("زبون","Customer"))}</b><span class="rv-s">${typeof stars==="function"?stars(x.st):"★".repeat(+x.st||0)}</span>${x.ts&&typeof qaAgo==="function"?`<span class="qa-ago">${qaAgo(x.ts)}</span>`:""}</div>${x.t?`<p>${esc(x.t)}</p>`:""}</div>`}))].sort((a,b)=>b.ts-a.ts);
+ S._cm={items,f:"all"};const nq=items.filter(x=>x.k==="qa").length,nr=items.length-nq;
+ box.querySelector(".cm-f").innerHTML=nr?[["all",items.length],["qa",nq],["rv",nr]].map(([k,n])=>`<button type="button" role="tab" data-a="cmF" data-v="${k}" class="${k==="all"?"on":""}" aria-selected="${k==="all"}">${cmT(k)} <i class="num">${n}</i></button>`).join(""):`<span class="cm-n">${items.length} ${LL("تعليق","comments")}</span>`;
+ cmDraw()}
+function cmDraw(){const ov=document.getElementById("cm-ov");if(!ov||!S._cm)return;const L=ov.querySelector(".cm-list");const f=S._cm.f;const it=S._cm.items.filter(x=>f==="all"||x.k===f);
+ L.innerHTML=it.length?it.map(x=>x.h).join(""):`<p class="note qa-empty">${cmT("none")}</p>`;L.scrollTop=0;ov.querySelectorAll(".cm-f button").forEach(b=>{const on=b.dataset.v===f;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});requestAnimationFrame(()=>cmNavSync(L))}
+function cmClose(){const ov=document.getElementById("cm-ov");if(!ov)return;const posted=ov.querySelector(".cm-list").dataset.posted;ov.remove();document.documentElement.classList.remove("cm-lock");
+ if(cmSrc&&posted&&document.body.contains(cmSrc)){delete cmSrc.dataset.done;const h=cmSrc.querySelector("[data-a=cmOpen]");if(h)h.remove();qaFill(cmSrc)}cmSrc=null;S._cm=null}
+/* a new comment posted in the large window shows at the top of it */
+{const _s=qaSend;qaSend=async function(btn){const big=btn.closest(".cm-full");const r=await _s.apply(this,arguments);if(big){const L=big.querySelector(".cm-list");L.dataset.posted=1;L.scrollTop=0;cmNavSync(L)}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a^="cm"]');if(!b)return;const a=b.dataset.a;
+ const list=()=>{const box=b.closest(".qa-box")||document;return box.querySelector(".cm-list")||box.querySelector(".qa-list")};
+ if(a==="cmOpen"){e.preventDefault();cmOpen(b.closest(".qa-box"))}else if(a==="cmClose"){e.preventDefault();cmClose()}
+ else if(a==="cmF"){S._cm&&(S._cm.f=b.dataset.v);cmDraw()}
+ else if(a==="cmTop"||a==="cmBot"){e.preventDefault();const L=list();if(L)L.scrollTo({top:a==="cmTop"?0:L.scrollHeight,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("cm-ov")){e.stopPropagation();cmClose()}},true);
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="cm-ov")cmClose()});
+{let _c=0;new MutationObserver(()=>{if(_c)return;_c=requestAnimationFrame(()=>{_c=0;try{cmDecorate()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})}
+{const st=document.createElement("style");st.textContent=`
+.qa-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.qa-hd .qa-rt{flex:1}
+.cm-open{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:36px}
+.cm-open i{font-style:normal;background:var(--brand);color:var(--on);border-radius:999px;padding:0 7px;font-size:12px;line-height:20px}
+.qa-list.cm-inl{max-height:min(360px,45vh);overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px;scrollbar-width:thin}
+.cm-wrap{position:relative}.cm-nav{display:flex;flex-direction:column;gap:6px;position:absolute;bottom:10px;inset-inline-end:10px;z-index:2}
+.cm-nav[hidden]{display:none!important}
+.cm-nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.cm-nav button:disabled{opacity:.35;cursor:default}
+html.cm-lock{overflow:hidden}
+#cm-ov{position:fixed;inset:0;z-index:450;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:cmf .18s ease-out}
+.cm-full{margin:0!important;border:0!important;padding:0!important;background:var(--bg);color:var(--ink);width:min(760px,100%);height:min(92dvh,100%);border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:cmu .22s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:761px){#cm-ov{align-items:center}.cm-full{border-radius:20px;height:min(86vh,900px)}}
+.cm-h{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}.cm-tt{flex:1;min-width:0}.cm-tt b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cm-tt .qa-rt{font-size:12px;color:var(--muted)}
+.cm-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer;flex:0 0 40px}
+.cm-f{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;scrollbar-width:none}.cm-f button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13.5px;white-space:nowrap;cursor:pointer}.cm-f button i{font-style:normal;color:var(--muted);font-size:12px}.cm-f button.on{background:var(--brand);color:var(--on);border-color:var(--brand)}.cm-f button.on i{color:inherit;opacity:.8}.cm-n{font-size:13px;color:var(--muted)}
+.cm-body{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.cm-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 16px;-webkit-overflow-scrolling:touch}
+.cm-body>.cm-nav{bottom:14px;inset-inline-end:14px}
+.cm-new{border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card)}.cm-new:empty{display:none}.cm-new .qa-in{width:100%;box-sizing:border-box}
+.cm-rv .rv-s{color:#C9A24A;font-size:13px}
+@keyframes cmf{from{opacity:0}}@keyframes cmu{from{transform:translateY(24px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#cm-ov,.cm-full{animation:none}}`;document.head.appendChild(st)}
 
+/* (3.27.0) customers see where stock stands: «جديد» (new), «عاد للمخزون» (back in stock), «نفد» (sold out) —
+   a home row for products that just came back, and a quiet note when something in the customer's favourites is back. */
+{const _c=card;card=function(p){let h=_c.apply(this,arguments);try{if(p&&p.back&&!p.out&&h){h=h.replace(/<span class="fs-new">[^<]*<\/span>/,"");
+ h=h.replace(/(<div class="ph"[^>]*>)/,`$1<span class="fs-new rs-back">${LL("عاد للمخزون","Back in stock")}</span>`)}}catch(e){}return h}}
+if(typeof fsHome==="function"){const _h=fsHome;fsHome=function(){let h=_h.apply(this,arguments);try{const P=(S.cat.products||[]).filter(p=>p.back&&!p.out);if(P.length&&h&&!h.includes('data-rs="1"')){
+ const sec=`<section class="fs-sec" data-rs="1"><div class="fs-h"><h2>🔁 ${LL("عاد للمخزون","Back in stock")}</h2></div><div class="fs-row">${P.slice(0,12).map(p=>card(p)).join("")}</div></section>`;
+ const k=h.lastIndexOf("</div>");h=k>0?h.slice(0,k)+sec+h.slice(k):h+sec}}catch(e){}return h}}
+/* the product page says it too */
+{const _p=pdOpen;pdOpen=function(id){const r=_p.apply(this,arguments);try{const p=(S.cat.products||[]).find(x=>x.id===id);const sh=document.querySelector("#scrim .sheet");if(p&&sh&&!sh.querySelector(".rs-pd")){
+ const t=p.out?["out","⛔ "+LL("نفد المخزون — تابعه في مفضلتك ونُعلمك عند عودته","Sold out — add it to favourites and we'll tell you when it's back")]:p.back?["back","🔁 "+LL("عاد للمخزون","Back in stock")]:p.isNew?["new","✨ "+LL("منتج جديد","New product")]:null;
+ if(t){const h=sh.querySelector("h2")||sh.firstElementChild;if(h)h.insertAdjacentHTML("afterend",`<div class="rs-pd ${t[0]}">${t[1]}</div>`)}}}catch(e){}return r}}
+/* favourites that came back — told once per return */
+function rsFavNote(){try{if(!S.cat||Q.get("m")||Q.get("d"))return;const fav=(typeof favL==="function"?favL():store.get("fav",[]))||[];if(!fav.length)return;const seen=store.get("rs_seen",[])||[];
+ const back=(S.cat.products||[]).filter(p=>p.back&&!p.out&&fav.includes(p.id)&&!seen.includes(p.id));if(!back.length||document.getElementById("rs-note"))return;
+ store.set("rs_seen",[...seen,...back.map(p=>p.id)].slice(-200));const one=back[0];
+ document.body.insertAdjacentHTML("beforeend",`<div id="rs-note" role="status"><span>♥ ${back.length>1?LL(`${back.length} منتجات من مفضلتك عادت للمخزون`,`${back.length} of your favourites are back in stock`):LL(`«${esc(one.name)}» من مفضلتك عاد للمخزون`,`«${esc(one.name)}» from your favourites is back in stock`)}</span><button data-a="rsSee" data-id="${esc(one.id)}">${LL("عرض","View")}</button><button data-a="rsX" aria-label="${LL("إغلاق","Close")}">✕</button></div>`);
+ setTimeout(()=>{const n=document.getElementById("rs-note");if(n)n.remove()},15000)}catch(e){}}
+/* forget «told» when it sells out again, so the next return is announced */
+function rsSeenTidy(){try{const seen=store.get("rs_seen",[])||[];if(!seen.length||!S.cat)return;const keep=seen.filter(id=>{const p=(S.cat.products||[]).find(x=>x.id===id);return p&&!p.out});if(keep.length!==seen.length)store.set("rs_seen",keep)}catch(e){}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="rsSee"],[data-a="rsX"]');if(!b)return;e.preventDefault();const n=document.getElementById("rs-note");if(n)n.remove();
+ if(b.dataset.a==="rsSee"){const back=(S.cat.products||[]).filter(p=>p.back&&!p.out&&(typeof favL==="function"?favL():[]).includes(p.id));if(back.length>1&&typeof fsFavsOpen==="function")fsFavsOpen();else pdOpen(b.dataset.id)}});
+{let _t=0;new MutationObserver(()=>{if(_t||!S.cat)return;_t=setTimeout(()=>{rsSeenTidy();rsFavNote()},1200)}).observe(document.getElementById("app")||document.body,{childList:true})}
+{const st=document.createElement("style");st.textContent=`.fs-new.rs-back{background:#1f7a4d!important;color:#fff!important}
+.rs-pd{margin:6px 0 10px;padding:8px 12px;border-radius:12px;font-size:14px;font-weight:600}.rs-pd.back{background:color-mix(in srgb,#1f7a4d 12%,transparent);color:#1f7a4d}.rs-pd.out{background:color-mix(in srgb,#b3261e 9%,transparent);color:#b3261e}.rs-pd.new{background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--brand)}
+#rs-note{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:300;max-width:520px;margin-inline:auto;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;animation:rsn .25s ease-out}
+#rs-note span{flex:1}#rs-note button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:36px;padding:0 12px;font:inherit;cursor:pointer}#rs-note button[data-a=rsSee]{background:var(--brand);color:var(--on);border-color:var(--brand)}
+@keyframes rsn{from{transform:translateY(10px);opacity:0}}@media(prefers-reduced-motion:reduce){#rs-note{animation:none}}`;document.head.appendChild(st)}
+/* the seller, on their partner page: «📦 توفّر المخزون» next to each product → the quantity available now → sent to the platform */
+if(typeof ptDraw==="function"){const _d=ptDraw;ptDraw=function(){const r=_d.apply(this,arguments);try{document.querySelectorAll('[data-a="ptEdit"]').forEach(b=>{if(b.parentElement.querySelector('[data-a="ptRs"]'))return;
+ b.insertAdjacentHTML("afterend",`<button class="lnk rs-pt" data-a="ptRs" data-v="${esc(b.dataset.v)}">📦 ${LL("توفّر المخزون","Back in stock")}</button>`)})}catch(e){}return r}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-a="ptRs"],[data-a="ptRsGo"]');if(!b||!Q.get("m"))return;e.preventDefault();
+ const it=((typeof PT!=="undefined"&&PT.m&&PT.m.items)||[]).find(x=>x.id===b.dataset.v)||{};
+ if(b.dataset.a==="ptRs"){sheet(`<h2>📦 ${LL("توفّر المخزون","Stock is available")}</h2><p style="margin:0 0 6px"><b>${esc(it.n||"")}</b></p><p class="note" style="margin:0 0 10px">${LL("اكتب الكمية المتوفرة الآن. تصل للإدارة لتعتمدها، ثم يظهر المنتج للزبائن «عاد للمخزون».","Enter the quantity available now. The platform approves it, then customers see «Back in stock».")}</p>
+  <label class="pf"><span>${LL("الكمية المتوفرة الآن","Quantity available now")}</span><input id="rs_q" type="text" inputmode="numeric" dir="ltr" value="${+it.k>0?+it.k:""}" autocomplete="off"></label><div id="rs_msg"></div><button class="btn primary" data-a="ptRsGo" data-v="${esc(b.dataset.v)}" style="width:100%;margin-top:8px">${LL("إرسال","Send")}</button>`);setTimeout(()=>{const q=document.getElementById("rs_q");if(q)q.focus()},60);return}
+ const q=Math.floor(+String(document.getElementById("rs_q").value||"").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632));const m=document.getElementById("rs_msg");
+ if(!(q>0)){m.innerHTML=`<div class="err">${LL("اكتب كمية أكبر من صفر.","Enter a quantity above zero.")}</div>`;return}
+ const keep=typeof PT!=="undefined"?[PT.imgs,PT.vid]:null;if(keep){PT.imgs=[];PT.vid=""}
+ const ok=await ptSend({kind:"edit",pid:b.dataset.v,name:it.n||"",price:+it.p||+it.y||0,qty:q,desc:LL("توفّر المخزون: ","Back in stock: ")+q,info:{restock:1}},m,b);if(keep){PT.imgs=keep[0];PT.vid=keep[1]}
+ if(ok){m.innerHTML=`<div class="note">✓ ${LL("وصل طلبك للإدارة.","Sent to the platform.")}</div>`;setTimeout(()=>{try{closeS()}catch(_){const s=document.getElementById("scrim");if(s)s.remove()}try{ptDraw()}catch(_){}},900)}});
 
+/* (3.27.0) names you choose: «عضو» can read «تاجر» / «شريك» / «بائع», and «متجر» can read «محل» / «ركن» / «بوتيك» —
+   everywhere on the platform pages (and in this app), with the right Arabic forms: العضو→التاجر، الأعضاء→التجار، للأعضاء→للتجار، متجرك→محلك.
+   Names people typed (store names, products, comments, anything inside an input) are never touched. Shared by the app and the store. */
+const TRM_W={m:{"عضو":["عضو","العضو","أعضاء","الأعضاء","عضوًا","أعضائنا"],"تاجر":["تاجر","التاجر","تجار","التجار","تاجرًا","تجارنا"],"شريك":["شريك","الشريك","شركاء","الشركاء","شريكًا","شركائنا"],"بائع":["بائع","البائع","باعة","الباعة","بائعًا","باعتنا"]},
+ s:{"متجر":["متجر","المتجر","متاجر","المتاجر","متجرًا","متاجرنا"],"محل":["محل","المحل","محلات","المحلات","محلًا","محلاتنا"],"ركن":["ركن","الركن","أركان","الأركان","ركنًا","أركاننا"],"بوتيك":["بوتيك","البوتيك","بوتيكات","البوتيكات","بوتيكًا","بوتيكاتنا"]}};
+const TRM_SRC={m:{sg:["عضو"],pl:["أعضاء"],acc:["عضوًا","عضواً"],our:["أعضائنا","أعضاءنا","أعضاؤنا"]},s:{sg:["متجر"],pl:["متاجر"],acc:["متجرًا","متجراً"],our:["متاجرنا"]}};
+const TRM_SKIP="input,textarea,select,script,style,code,pre,[contenteditable],[data-trm-skip],.sname,.ssub,.pn,.st-l b,.qa-i p,.qa-i b,.rv-i p,.cm-rv p,.num,[dir=ltr]";
+let TRM_RX=null,TRM_CUR="";
+function trmCompile(t){const key=JSON.stringify(t||{});if(key===TRM_CUR)return TRM_RX;TRM_CUR=key;const L=[];
+ ["m","s"].forEach(k=>{const to=t&&t[k];if(!to||!TRM_W[k][to]||to===(k==="m"?"عضو":"متجر"))return;const W=TRM_W[k][to];const S0=TRM_SRC[k];
+  Object.entries(S0).forEach(([form,arr])=>arr.forEach(src=>L.push({src,form,W,k})))});
+ if(!L.length)return TRM_RX=null;L.sort((a,b)=>b.src.length-a.src.length);
+ const A="؀-ۿ";const stems=L.map(x=>x.src).join("|");
+ TRM_RX={L,rx:new RegExp(`(^|[^${A}])(و|ف)?(?:(لل)|(ب|ك|ل)?(ال)?)(${stems})(كما|كم|هم|ها|ك|ي|ه|نا)?(?=[^${A}]|$)`,"g"),test:new RegExp(stems)};return TRM_RX}
+function trmText(s,t){const R=trmCompile(t);if(!R||!s||!R.test.test(s))return s;
+ return s.replace(R.rx,(all,pre,wf,ll,bkl,al,stem,suf)=>{const x=R.L.find(y=>y.src===stem);if(!x)return all;const W=x.W;suf=suf||"";
+  const def=!!(ll||al);if((x.form==="acc"||x.form==="our")&&(def||suf))return all;
+  let w=x.form==="acc"?W[4]:x.form==="our"?W[5]:x.form==="pl"?(def?W[3]:W[2]):(def?W[1]:W[0]);
+  if(ll)w="لل"+w.replace(/^ال/,"");
+  return pre+(wf||"")+(bkl||"")+w+suf})}
+function trmApply(root,t){const R=trmCompile(t);if(!R||!root)return;const it=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>{
+  if(n.nodeType===1)return n.matches&&n.matches(TRM_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP;return R.test.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+ const L=[];let n;while(n=it.nextNode())L.push(n);L.forEach(n=>{const v=trmText(n.nodeValue,t);if(v!==n.nodeValue)n.nodeValue=v});
+ (root.querySelectorAll?root.querySelectorAll("[placeholder],[title],[aria-label]"):[]).forEach(e=>{if(e.closest(TRM_SKIP.replace(/input,textarea,select,/,"")))return;["placeholder","title","aria-label"].forEach(a=>{const v=e.getAttribute(a);if(v&&R.test.test(v)){const w=trmText(v,t);if(w!==v)e.setAttribute(a,w)}})})}
+function trmWatch(getT,rootSel){let q=new Set(),f=0;const run=()=>{f=0;const t=getT();if(!trmCompile(t)){q.clear();return}const L=[...q];q.clear();L.forEach(r=>{if(r.isConnected)trmApply(r,t)})};
+ new MutationObserver(ms=>{if(!trmCompile(getT()))return;ms.forEach(m=>{if(m.type==="characterData"){if(m.target.parentElement)q.add(m.target.parentElement)}else m.addedNodes.forEach(x=>{if(x.nodeType===1)q.add(x);else if(x.nodeType===3&&x.parentElement)q.add(x.parentElement)})});if(q.size&&!f)f=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ setTimeout(()=>{const t=getT();if(trmCompile(t))trmApply(document.querySelector(rootSel)||document.body,t)},0)}
 
+/* (3.27.0) the names the owner chose (تاجر / محل …) on every store page */
+trmWatch(()=>(S.cat&&S.cat.terms)||{},"#app");
 
 load();
 }
