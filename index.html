@@ -680,11 +680,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.31.0";
+const APP_VER="3.32.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.31.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.32.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -823,13 +823,13 @@ async function syncNow(silent){if(!S.sync.clientId||!S.sync.pass){if(!silent){S.
   try{await getToken(!silent);
     const f=await findFile(wsMain());let remote=null;
     if(f){try{remote=JSON.parse(new TextDecoder().decode(await dec(await download(f.id))))}catch(e){throw new Error("pass")}}
-    if(remote){const local=S.db.demo&&!remote.demo?stripDemo(S.db):S.db;S.db=mergeDB(local,normalizeDB(remote));if(!(local.demo&&remote.demo))delete S.db.demo;await kvSet("db",S.db)}
+    let changed=false;if(remote){const local=S.db.demo&&!remote.demo?stripDemo(S.db):S.db;const before=JSON.stringify(S.db);S.db=mergeDB(local,normalizeDB(remote));if(!(local.demo&&remote.demo))delete S.db.demo;/* (3.31.1) redraw only when the other device really changed something */changed=JSON.stringify(S.db)!==before;if(changed)await kvSet("db",S.db)}
     await uploadFile(wsMain(),await enc(new TextEncoder().encode(JSON.stringify(S.db))),f&&f.id);
     const used=allFileIds();const done=new Set(S.sync.synced);
     for(const k of await fileKeys()){if(!used.has(k)||done.has(k))continue;const b=await fileGet(k);if(!b)continue;const t=new TextEncoder().encode(b.type||"application/octet-stream");const raw=new Uint8Array(await b.arrayBuffer());const p=new Uint8Array(1+t.length+raw.length);p[0]=t.length;p.set(t,1);p.set(raw,1+t.length);
       const ex=await findFile("f_"+k+".enc");await uploadFile("f_"+k+".enc",await enc(p),ex&&ex.id);done.add(k)}
     S.sync.synced=[...done];S.sync.connected=true;S.sync.lastSync=now();await saveLocal();setSync("on");
-    if(!silent||remote)render();if(!silent)toast("تمت المزامنة مع Google Drive")}
+    if(!silent||changed)render();if(!silent)toast("تمت المزامنة مع Google Drive")}
   catch(e){setSync("err");const m=String(e.message||e);if(!silent)toast(m==="pass"?"كلمة التشفير لا تطابق البيانات المحفوظة في Drive":m==="gis"?"تعذر تحميل خدمة Google. هذه الميزة تعمل من نسخة GitHub Pages فقط.":m.includes("popup")?"تم إغلاق نافذة تسجيل الدخول":"تعذرت المزامنة: "+m)}}
 
 /* ========== feature cards & help ========== */
@@ -1836,6 +1836,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.32.0","(1) إصلاح «التطبيق يحدّث نفسه»: مع مزامنة Google Drive كان البرنامج يعيد رسم الصفحة كلها بعد كل مزامنة (كل حفظ تلقائي تتبعه مزامنة بعد ثوانٍ) حتى لو لم يتغير شيء، فتضيع الكتابة ويقفز المؤشر — صار يعيد الرسم فقط إذا جاء تغيير حقيقي من جهازك الآخر؛ وأي إعادة رسم تأتي في الخلفية (مزامنة، فحص الطلبات، النشر التلقائي) وأنت تكتب أو نافذة مفتوحة تنتظر حتى تنتهي ثم تتم مرة واحدة. (2) سياسة المنصة الجديدة: صاحب المتجر يدير متجره بنفسه — منتجاته وأسعاره وزبائنه والتواصل معهم والبيع والتوصيل والتحصيل — والإدارة تدير حسابه: الاشتراك الشهري بالباقة والفواتير والحسابات؛ وخدمات المنصة (البيع عبر المنصة، التوصيل، التحصيل) اختيارية. أُعيدت كتابة الاتفاق الرقمي وصفحة «سياسة المنصة» و«الخصوصية». من وقّع سابقًا يبقى متجره ظاهرًا وتظهر له الشروط الجديدة ليوقّعها. (3) منتجات التاجر وتعديلاته تُنشر فورًا ويصلك إشعار، ولكل تاجر تختار «أراجع منتجاته أولًا» من صفحته في البرنامج. (4) رقم الهاتف: بدل «لنتواصل معك / سنتصل بك» صارت «لتحديث بياناتك عند الحاجة إليها» في كل الصفحات، مع ملاحظة عند التسجيل أن الرقم لا يظهر لأحد. (5) التوصيل واستلام البضاعة — بقرار الإدارة أو التاجر: لكل تاجر (ولكل المتاجر كإعداد عام) تحدد من يقرّر: التاجر من صفحته، أو الإدارة. وعند قرار الإدارة تختار: 🛡️ المنصة تستلم من التاجر وتوصّل للزبون، أو 🤝 التاجر يوصّل بنفسه، أو ⚖️ الزبون يختار. وتحدد أين البضاعة: عند التاجر (يستلمها المندوب مع كل طلب) أو عند المنصة (أمانة بسند). الطلب الذي فيه بضاعة عند تاجر يظهر فيه «الاستلام من التاجر» مع اتصال وواتساب «اطلب تجهيزه» و«استلمتها منه»، وفي «طلبات المنصة» قائمة «بانتظار الاستلام من التجار»، وصفحة المندوب تبدأ بخطوة «استلم أولًا من…» مع اتصال بالمتجر، وصفحة التاجر فيها قسم «🚚 التوصيل» يرى فيه طريقته وطلباته للتجهيز (بدون بيانات الزبون) وزر «جاهز للاستلام» يصلك إشعاره. صفحة المنتج تُظهر للزبون طريقة توصيله، وسلة متجر «يوصّل بنفسه» تعرض التسليم المباشر فقط. وأضيف بند التوصيل للاتفاق (بند ثابت — تغيير طريقة التاجر أو باقته لا يطلب منه التوقيع من جديد)، وتحدّثت صفحة الانضمام وسياسة المنصة وسياسة التجارة."],
  ["3.31.0","فحص شامل وتحسين السرعة على الهاتف (قيس بمعالج أبطأ 4 مرات، مثل هاتف متوسط، وبيانات كبيرة: 3,000 منتج، 2,000 زبون، 6,000 فاتورة، 1,500 طلب): صفحة المنتجات كانت تحتاج 70.9 ثانية وصارت 0.4 ثانية (كانت حركة «الظهور التدريجي» تقيس كل عنصر ثم تغيّره واحدًا واحدًا فتعيد حساب الصفحة آلاف المرات — صارت تقيس الكل أولًا ثم تغيّر مرة واحدة)، وقاعدة البيانات الموحّدة من 3.8 إلى 0.8 ثانية، والطلبات من 1.3 إلى 0.3 ثانية؛ القوائم الطويلة تُرسم 150 منتجًا ثم المزيد تلقائيًا عند النزول، والجداول 300 صف مع «عرض المزيد» (البحث والمجاميع والنسخ وCSV تشمل كل الصفوف)؛ البحث عن المنتج صار فوريًا بفهرس؛ حركة النص الطويل تعمل على دفعات صغيرة وقت الفراغ فلا تجمّد الصفحة؛ وفي المتجر والمنصة نفس الإصلاح للبطاقات وفحص الأزرار العائمة. فحص الشاشات صار يشمل اللابتوب (1366) والشاشة الكبيرة (1920) مع الهواتف والأجهزة اللوحية — بلا مشاكل."],
  ["3.30.0","الأمان ودخول التجار وإشعارات الزبائن (يحتاج تحديث خادم Google إلى الإصدار 20 مرة واحدة): (1) دخول التاجر من أعلى المنصة: حسابي ← «🏪 التاجر» برقمه أو إيميله ورمز سري يختاره من صفحته (الحساب ← «🔐 الدخول برقمك أو إيميلك»)، والرمز يُحفظ مشفّرًا. (2) نسيت الرمز — للزبائن والتجار: تختار من «🛡️ الأمان ودخول التجار» طريقة الإرسال: واتساب عن طريقك (يصلك الطلب فترسل الرمز بضغطة)، أو إيميل تلقائي لمن سجّل إيميله (مجاني حتى 100 رسالة يوميًا)، أو الاثنين؛ وصار للزبون حقل إيميل اختياري عند التسجيل. (3) إيميل تنبيه عند نشاط غريب: محاولات رمز خاطئة كثيرة، مفتاح خادم خاطئ، أو طلبات كثيرة جدًا — مع سجل آخر الأحداث. (4) سجل دخول التجار: متى فُتحت صفحة كل تاجر، وزر «🔄 رابط جديد» يوقف الرابط القديم ويبقى دخوله بالرمز. (5) نسخة أسبوعية تلقائية مشفّرة من كل بياناتك على Google Drive (آخر 8 نسخ) مع تنزيل أي نسخة كملف. (6) إشعارات على هاتف الزبون (لمن فعّلها في المتجر): تأكيد الطلب، خروجه للتوصيل، تسليمه، وإلغاؤه — و«🔁 عاد للمخزون» لمن حفظ المنتج في مفضلته."],
  ["3.29.0","واجهة المندوب كاملة: في صفحة المندوب — رقم لكل طلب وترتيبه بالأسهم ↑↓ (يُحفظ في هاتفه)، «🗺️ ابدأ جولة التوصيل» تفتح كل العناوين بالترتيب في خرائط Google، «🚗 أنا في الطريق» رسالة واتساب للزبون تذكّره برمز الاستلام، «⚠️ تعذّر التسليم» مع السبب تصل للإدارة على واتساب، شريط التقدم «2 من 3»، و«💵 النقد معي» بما حصّله منذ آخر تسليم وزر «سلّمت النقد — أبلغ الإدارة». وفي البرنامج (المندوبون): «📊 يوم المندوبين» لكل مندوب (مسند الآن، سُلّم اليوم، كل التسليمات، النقد معه)، «📦 إسناد الطلبات» لعدة طلبات دفعة واحدة، «💵 استلمت النقد» بسجل لا يحسب الطلب مرتين، و«📋 السجل» لكل مندوب. وإصلاح: سجل التدقيق صار يسجّل تغيير الإعدادات وتسويات التسليم واستلام النقد (كانت تُتجاهل)."],
@@ -5110,20 +5111,23 @@ const pfLink=()=>webOn()?webLinkFor(PFB):"";
 const mkPortal=m=>{const l=pfLink();return l?l+"&m="+m.token:""};
 const ivPortal=v=>{const l=webLinkFor(v.companyId||webMain()||wcfg().biz);return l?l+(l.includes("?")?"&":"?")+"i="+v.token:""};
 /* ---- contract: generated from the agreement; any change in terms needs a new signature ---- */
-function mkTerms(m){const pf=pfCfg();const nm=pf.name||"المنصة";const t=[
- `تعرض «${nm}» منتجاتك في صفحة متجرك باسمك، وتتولى البيع والتحصيل من الزبائن والتوصيل.`,
- m.model==="price"?"تحدد أنت السعر الذي تستلمه لكل قطعة مباعة، وتحدد المنصة سعر البيع للزبون وتحتفظ بالفرق.":`تحصل المنصة على عمولة ${+m.rate||0}% من سعر البيع (بدون الضريبة) والباقي لك.`,
- m.ship==="merchant"?"تكلفة شركة النقل لطلبات منتجاتك تُخصم من حصتك بنسبة قيمة منتجاتك في الطلب.":m.ship==="split"?`تتحمل ${+m.shipPct||50}% من تكلفة شركة النقل لطلبات منتجاتك، والباقي على المنصة.`:"تتحمل المنصة تكلفة شركة النقل.",
- "تُسلَّم البضاعة للمنصة بسند استلام موقّع، وتبقى ملكًا لك حتى بيعها (بيع بالأمانة)، ويمكنك استرجاع غير المباع بسند إرجاع.",
- `حصتك من كل بيع تُحتسب لحظة البيع، وتُصرف بعد انتهاء فترة ضمان مدتها ${+m.hold||0} يومًا لتغطية المرتجعات${m.cycle?`، بتسوية ${m.cycle}`:""}.`,
- "المرتجعات المقبولة من الزبائن تُخصم من حصتك بنفس قيمتها.",
+function mkTerms(m){const pf=pfCfg();const nm=pf.name||"المنصة";const pk=typeof pkOf==="function"?pkOf(m):null;const pkN=pk?String(pk.n||"").replace(/^\S+\s/,""):"";const hold=+m.hold||0;
+ /* (3.31.1) the policy: the seller runs the store; the platform runs the seller's account */
+ const t=[
+ `«${nm}» منصة تعرض متجرك ومنتجاتك باسمك للزبائن، وتدير حسابك فيها: الاشتراك الشهري والفواتير والحسابات وكشف الحساب.`,
+ "تدير متجرك بنفسك: تضيف منتجاتك وتعدّل أسعارها وكمياتها وتتحكم في ظهورها، وتتواصل مع زبائنك مباشرة، وتبيع وتحصّل بنفسك دون الرجوع إلى الإدارة، وتوصّل طلباتك بنفسك أو تستلمها المنصة منك وتوصّلها حسب بند التوصيل.",
+ `تشترك شهريًا في باقة${pkN?` «${pkN}»`:" من باقات المنصة"}${pk&&+pk.fee>0?` بقيمة ${money(+pk.fee)} ر.ع شهريًا`:" — والاشتراك مجاني في الفترة التجريبية"}، وتصدر لك الإدارة فاتورة بكل اشتراك تجدها في صفحتك، ويمكنك تغيير باقتك في أي وقت.`,
+ `خدمات المنصة اختيارية عند طلبك: البيع عبر المنصة (وسيط آمن)، والتوصيل، والتحصيل. في الطلبات التي تتم عبر المنصة ${m.model==="price"?"تستلم السعر الذي حددته لكل قطعة ويبقى الفرق للمنصة":`تحصل المنصة على عمولة ${+m.rate||0}% من سعر البيع (بدون الضريبة) والباقي لك`}، وتُحوَّل لك حصتك بعد التسليم${hold?` وانتهاء فترة ضمان مدتها ${hold} يومًا`:""}.`,
+ m.ship==="merchant"?"في الطلبات التي توصّلها المنصة تُخصم تكلفة شركة النقل من حصتك بنسبة قيمة منتجاتك في الطلب.":m.ship==="split"?`في الطلبات التي توصّلها المنصة تتحمل ${+m.shipPct||50}% من تكلفة النقل، والباقي على المنصة.`:"في الطلبات التي توصّلها المنصة تتحمل المنصة تكلفة النقل.",
+ "إن سلّمت بضاعة للمنصة لتبيعها عنك، تُسلَّم بسند استلام موقّع وتبقى ملكًا لك حتى بيعها، ويمكنك استرجاع غير المباع بسند إرجاع.",
  ...(+m.dep>0?[`يُحتجز تأمين قدره ${money(+m.dep)} ر.ع من مستحقاتك، ويُعاد عند انتهاء الاتفاق بعد تسوية الحساب.`]:[]),
- "لا تُعدَّل الأسعار أو بيانات المنتجات أو صفحة المتجر إلا بموافقة الإدارة، والكميات تُعدَّل بسندات الاستلام والإرجاع فقط.",
- "التواصل مع زبائن المنصة وبيع طلباتهم يتم عبر المنصة فقط، ولا يجوز تحويلهم للشراء خارجها.",
- "تتحمل مسؤولية جودة منتجاتك وصحة بياناتها وصلاحيتها، ويحق للإدارة إيقاف أي منتج أو الحساب عند المخالفة مع تسوية المستحقات.",
+ "زبائنك أمانة: تستخدم بياناتهم لخدمة طلباتهم فقط، ولا تشاركها مع أحد، وتتعامل معهم باحترام ووضوح في السعر والتوصيل والاسترجاع.",
+ "تتحمل مسؤولية جودة منتجاتك وصحة بياناتها وصلاحيتها، ويحق للإدارة إيقاف أي منتج مخالف أو الحساب عند المخالفة أو عدم سداد الاشتراك، مع تسوية المستحقات.",
  ...String(m.terms||"").split("\n").map(x=>x.trim()).filter(Boolean)];return t}
-const mkVer=m=>{let h=0;const s=mkTerms(m).join("|");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
+const mkVer=m=>{let h=0;const s=mkTerms(m).map(x=>/^تشترك شهريًا في باقة/.test(x)?"PKG":x).join("|");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
 const mkSigned=m=>!!(m&&m.accepted&&m.accepted.ver===mkVer(m));
+/* (3.31.1) a seller who signed before the new policy stays visible while their page asks them to sign the updated terms */
+const MK_POL=2;const mkListed=m=>mkSigned(m)||!!(m&&m.accepted&&m.accepted.ver&&(+m.accepted.pol||1)<MK_POL);
 /* ---- snapshot the merchant share on every sale line ---- */
 function mkAnnot(s){const items=s.items||[];const t=saleTot(s);const df=t.sub>0?t.disc/t.sub:0;const vf=s.vatInc?1+(+s.vatRate||0)/100:1;
  items.forEach(it=>{if(it.mid!==undefined)return;const p=it.productId&&prodById(it.productId);const m=p&&p.merchantId&&mById(p.merchantId);if(!m){it.mid="";return}
@@ -5168,12 +5172,12 @@ function mkOv({ms,reqs,subs}){const[a,b]=monthRange(0);const rows=ms.map(m=>({m,
  <div class="quick"><button data-act="mkIntake">${I.in||I.box}استلام بضاعة</button><button data-act="mkPayAll">${MKI.coin}تسوية المستحقات</button><button data-act="mkShipNew">${MKI.truck}شحنة جديدة</button><button data-act="mkTab" data-v="pf">${I.globe}رابط المنصة</button></div>
  <section class="panel"><h2>${MKI.hand} الشركاء هذا الشهر</h2>${rows.length?`<div class="tblw"><table class="fin mk-t"><tr class="h"><td>الشريك</td><td>الاتفاق</td><td class="n">قطع</td><td class="n">المبيعات</td><td class="n">ربحك</td><td class="n">المستحق</td><td class="n">قابل للصرف</td><td></td></tr>${rows.map(({m,s})=>`<tr><td><button class="mk-l" data-act="mkOpen" data-id="${m.id}">${esc(mkName(m))}</button>${m.active===false?` <span class="pill">موقوف</span>`:!mkSigned(m)?` <span class="pill warn">لم يوقّع</span>`:""}</td><td class="muted" style="font-size:12.5px">${m.model==="price"?"سعر الشريك":`عمولة ${+m.rate||0}%`} · ضمان ${+m.hold||0} يوم</td><td class="n">${s.units}</td><td class="n">${money(s.gross)}</td><td class="n" style="color:var(--ok)">${money(s.profit)}</td><td class="n">${money(s.due)}</td><td class="n"><b>${money(s.avail)}</b></td><td>${s.avail>0.0005?`<button class="btn sm" data-act="mkPay" data-id="${m.id}">دفع</button>`:""}</td></tr>`).join("")}</table></div>`:`<div class="empty">لا يوجد تجار بعد. يصلك طلب الانضمام من زر «انضم كشريك» في كتالوجك أو في المنصة، أو أضف شريكًا بنفسك.</div>`}</section>
  ${mkAdvTop()}<section class="panel"><h2>${MKI.shield} ضمان حقوقك</h2><ul class="mk-g"><li><b>عقد رقمي:</b> لا تظهر منتجات الشريك قبل توقيعه على البنود، وأي تغيير في الاتفاق يتطلب توقيعًا جديدًا.</li><li><b>موافقتك أولًا:</b> كل منتج جديد أو تعديل سعر أو صفحة متجر لا يظهر إلا بعد موافقتك.</li><li><b>البضاعة بسندات:</b> الكميات لا تتغير إلا بسند استلام أو إرجاع، ويؤكده الشريك من بوابته.</li><li><b>التحصيل عندك:</b> الزبون يدفع للمنصة، وحصة الشريك محفوظة لحظة البيع وتُصرف بعد فترة الضمان.</li><li><b>التأمين والتسويات:</b> تأمين اختياري يُحتجز من المستحقات، وكل تسوية بسببها في كشف الحساب.</li><li><b>عدم التحويل:</b> بند يمنع الشريك من سحب زبائن المنصة للشراء خارجها.</li></ul></section>`}
-function mkPf(){const pf=pfCfg();const l=pf.publishedAt?pfLink():"";const n=S.db.products.filter(p=>{const m=p.merchantId&&mById(p.merchantId);return m&&m.active!==false&&mkSigned(m)&&p.active!==false&&p.web!==false&&+p.price>0}).length;const th=pf.theme?ctTokens({...CT0,...pf.theme}).L:THEMES.emerald.L;
+function mkPf(){const pf=pfCfg();const l=pf.publishedAt?pfLink():"";const n=S.db.products.filter(p=>{const m=p.merchantId&&mById(p.merchantId);return m&&m.active!==false&&mkListed(m)&&p.active!==false&&p.web!==false&&+p.price>0}).length;const th=pf.theme?ctTokens({...CT0,...pf.theme}).L:THEMES.emerald.L;
  return`<section class="panel"><div class="row"><span class="mc-sw" style="background:${th.brand}">${esc((pf.name||"م").trim()[0])}</span><div class="sp" style="min-width:0"><b>${esc(pf.name||"لم تُسمَّ بعد")}</b><div class="muted" style="font-size:12.5px">${pf.publishedAt?`منشورة · ${pf.pubCount||0} منتج من ${pf.stores||0} متجر · ${new Date(pf.publishedAt).toLocaleString("ar-OM",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}`:"غير منشورة"} · ${n} منتج جاهز للعرض</div></div></div>
  ${l?`<div class="muted num" style="font-size:12px;overflow-wrap:anywhere;text-align:left;direction:ltr;margin-top:8px">${esc(l)}</div>`:""}
  <div class="row-end"><button class="btn sm" data-act="pfSet">${I.gear} إعدادات المنصة</button><button class="btn sm" data-act="pfLook">${UI_I.palette} الألوان</button>${l?`<button class="btn sm" data-act="pfCopy">نسخ الرابط</button><button class="btn sm" data-act="pfShare">إرسال للزبائن</button>`:""}<span class="sp"></span><button class="btn sm primary" data-act="pfPub">${pf.publishedAt?"تحديث النشر":"نشر المنصة"}</button></div></section>
  <section class="panel"><h2>${I.globe} الربط مع كتالوجك</h2><p class="muted" style="margin:0 0 8px;font-size:13px">يظهر أسفل كتالوجك: «تسوّق من متاجر شركائنا» (رابط المنصة)، و«انضم كشريك»، و«استثمر معنا» (فرص الاستثمار من صفحة «المستثمرون»).</p><div class="seg"><button class="${pf.cta!==false?"on":""}" data-act="pfCta" data-v="1">ظاهر في الكتالوج</button><button class="${pf.cta===false?"on":""}" data-act="pfCta" data-v="0">مخفي</button></div></section>
- <section class="panel"><h2>${MKI.hand} المتاجر في المنصة</h2>${(S.db.merchants||[]).length?`<div class="list">${S.db.merchants.map(m=>{const k=S.db.products.filter(p=>p.merchantId===m.id&&p.active!==false&&p.web!==false).length;return`<div class="item" style="cursor:default"><span class="ico mlg-ico">${mkLogo(m)}</span><span class="main"><span class="t">${esc(mkName(m))}</span><div class="s">${m.active===false?"موقوف":!mkSigned(m)?"بانتظار توقيع العقد — لا يظهر":"يظهر"} · ${k} منتج</div></span>${l&&mkSigned(m)&&m.active!==false?`<button class="btn sm" data-act="pfStoreLink" data-id="${m.id}">رابط متجره</button>`:""}</div>`}).join("")}</div>`:`<div class="empty">لا توجد متاجر بعد.</div>`}</section>`}
+ <section class="panel"><h2>${MKI.hand} المتاجر في المنصة</h2>${(S.db.merchants||[]).length?`<div class="list">${S.db.merchants.map(m=>{const k=S.db.products.filter(p=>p.merchantId===m.id&&p.active!==false&&p.web!==false).length;return`<div class="item" style="cursor:default"><span class="ico mlg-ico">${mkLogo(m)}</span><span class="main"><span class="t">${esc(mkName(m))}</span><div class="s">${m.active===false?"موقوف":!mkSigned(m)?(mkListed(m)?"يظهر — بانتظار توقيع الشروط المحدثة":"بانتظار توقيع العقد — لا يظهر"):"يظهر"} · ${k} منتج</div></span>${l&&mkListed(m)&&m.active!==false?`<button class="btn sm" data-act="pfStoreLink" data-id="${m.id}">رابط متجره</button>`:""}</div>`}).join("")}</div>`:`<div class="empty">لا توجد متاجر بعد.</div>`}</section>`}
 function mkReqs(){const all=(S.db.preqs||[]).filter(r=>r.type!=="investor").sort((a,b)=>(a.status==="new"?0:1)-(b.status==="new"?0:1)||b.ts-a.ts);return all.length?`<div class="mk-cards">${all.map(reqCard).join("")}</div>`:`<div class="empty panel">لا توجد طلبات بعد. تظهر هنا طلبات «انضم كشريك» من كتالوجك ومن المنصة.</div>`}
 function reqCard(r){return`<section class="panel mk-req${r.status!=="new"?" done":""}"><div class="row"><span class="pill ${r.type==="investor"?"info":"ok"}">${r.type==="investor"?"مستثمر":"شريك"}</span><b style="flex:1">${esc(r.name)}${r.brand?` · ${esc(r.brand)}`:""}</b><span class="muted num" style="font-size:12px">${new Date(r.ts).toLocaleDateString("en-GB")}</span></div>
  <dl class="kv">${r.ref?`<dt>رقم الطلب</dt><dd class="num" dir="ltr" style="text-align:right;letter-spacing:1px">${esc(r.ref)}</dd>`:""}${r.codeBad?`<dt>رمز الدعوة</dt><dd style="color:var(--warn)">كتب رمزًا غير صحيح — ينتظر قرارك</dd>`:""}<dt>الهاتف</dt><dd class="num" style="text-align:right">${esc(r.phone)}</dd>${r.city?`<dt>العنوان</dt><dd>${esc(r.city)}</dd>`:""}${r.category?`<dt>المنتجات</dt><dd>${esc(r.category)}</dd>`:""}${r.opp?`<dt>الفرصة</dt><dd>${esc(((S.db.opps||[]).find(o=>o.id===r.opp)||{}).title||r.opp)}</dd>`:""}${+r.amount?`<dt>المبلغ المقترح</dt><dd>${money(r.amount)} ر.ع</dd>`:""}${r.email?`<dt>البريد</dt><dd>${esc(r.email)}</dd>`:""}${r.link?`<dt>الرابط</dt><dd style="direction:ltr;text-align:right">${esc(r.link)}</dd>`:""}${r.about?`<dt>نبذة</dt><dd>${esc(r.about)}</dd>`:""}</dl>
@@ -5368,14 +5372,14 @@ function carForm(c){c=c||{};openForm({title:c.id?"تعديل شركة النقل
 {const _fp=formProd;formProd=function(p){const _of=openForm;openForm=function(o){try{const ms=S.db.merchants||[];if(ms.length){o.fields=[...o.fields,{type:"row",items:[{k:"merchantId",label:"منتج شريك في المنصة",type:"select",options:[["","لا — منتجي"],...ms.map(m=>[m.id,mkName(m)])],val:(p||{}).merchantId||""},{k:"mPrice",label:"سعر الشريك للقطعة (لنظام سعر الشريك)",type:"number",val:(p||{}).mPrice||""}]}];
  const sv=o.onSave;o.onSave=async v=>{v.mPrice=r3(+v.mPrice||0);const m=v.merchantId&&mById(v.merchantId);if(m&&m.model==="price"){if(!(v.mPrice>0))return toast("أدخل سعر الشريك للقطعة");if(!(+v.cost>0))v.cost=v.mPrice}return sv(v)}}}catch(e){}return _of.apply(this,arguments)};try{return _fp.apply(this,arguments)}finally{openForm=_of}}}
 /* ---------- the platform: build & publish (separate storefront on the same server) ---------- */
-function pfProducts(){return S.db.products.filter(p=>{const m=p.merchantId&&mById(p.merchantId);return m&&m.active!==false&&mkSigned(m)&&p.active!==false&&p.web!==false&&+p.price>0})}
+function pfProducts(){return S.db.products.filter(p=>{const m=p.merchantId&&mById(p.merchantId);return m&&m.active!==false&&mkListed(m)&&p.active!==false&&p.web!==false&&+p.price>0})}
 async function pfBuild(){const pf=pfCfg();const base=webCfgOf(pf.co)||{};const main=webCfgOf(webMain())||{};const prods=[];
  for(const p of pfProducts())prods.push({id:p.id,name:p.name,nameEn:p.nameEn||"",cat:p.category||"",catEn:(typeof CAT_EN!=="undefined"&&CAT_EN[p.category])||"",unit:p.unit||"",price:+p.price,piecePrice:+p.piecePrice||0,pieceUnit:+p.piecePrice?"حبة":"",packQty:+p.packQty||0,out:p.track!=="no"&&(+p.stock||0)<=0,pop:0,img:p.img?await thumb(p.img):"",m:p.merchantId});
- const stores=[];for(const m of (S.db.merchants||[]).filter(m=>m.active!==false&&mkSigned(m))){const n=prods.filter(x=>x.m===m.id).length;if(!n)continue;stores.push({id:m.id,name:mkName(m),about:m.about||"",city:m.city||"",links:m.links||"",logo:m.logo?await thumb(m.logo):"",n})}
+ const stores=[];for(const m of (S.db.merchants||[]).filter(m=>m.active!==false&&mkListed(m))){const n=prods.filter(x=>x.m===m.id).length;if(!n)continue;stores.push({id:m.id,name:mkName(m),about:m.about||"",city:m.city||"",links:m.links||"",logo:m.logo?await thumb(m.logo):"",n})}
  const src=base.url?base:main;
  return{kind:"platform",biz:PFB,co:pf.co,store:pf.name||"منصة الشركاء",storeEn:pf.nameEn||"",wa:pf.wa||src.wa||"",welcome:pf.welcome||"متاجر مختارة — نستلم ونوصل لك",welcomeEn:pf.welcomeEn||"",deliveryNote:pf.deliveryNote||src.deliveryNote||"",deliveryNoteEn:src.deliveryNoteEn||"",minOrder:+pf.minOrder||0,notify:true,notifyTo:src.notifyTo||"",areas:src.areas||[],areasOnly:!!src.areasOnly,pay:src.pay&&src.pay.length?src.pay:["cash"],showOut:"mark",view:"grid",vatInc:sset().vatInc!==false,tz:"Asia/Muscat",updated:Date.now(),products:prods,stores,
   ...(pf.theme?{theme:ctTokens({...CT0,...pf.theme})}:{}),partner:{on:true,merchant:true,investor:false}}}
-const pfSig=()=>{const p=pfProducts().map(x=>[x.id,x.name,x.price,x.stock>0,x.img,x.category].join("~")).join("|");const m=(S.db.merchants||[]).map(x=>[x.id,x.brand,x.about,x.city,x.logo,x.active,mkSigned(x)].join("~")).join("|");const c=JSON.stringify(pfCfg());let h=0;const s=p+m+c;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
+const pfSig=()=>{const p=pfProducts().map(x=>[x.id,x.name,x.price,x.stock>0,x.img,x.category].join("~")).join("|");const m=(S.db.merchants||[]).map(x=>[x.id,x.brand,x.about,x.city,x.logo,x.active,mkListed(x)].join("~")).join("|");const c=JSON.stringify(pfCfg());let h=0;const s=p+m+c;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 async function pfPublish(silent){if(!webOn())return!silent&&toast("أكمل إعداد الكتالوج أولًا (المبيعات ← طلبات الكتالوج)");if(+(wcfg().sv||0)<5){const v=await srvVer();if(v<5){if(!silent){S.f.mk="ov";go("s-mk");render();toast("حدّث خادم الطلبات أولًا (الخطوات في أعلى الصفحة)",4500)}return}}
  try{if(!silent)toast("جارٍ نشر المنصة…",8000);const cat=await pfBuild();const j=await wPost({action:"publish",key:wcfg().key,catalog:cat});if(!j.ok)throw new Error(j.error);
   S.db.settings={...S.db.settings,pf:{...pfCfg(),on:true,publishedAt:now(),pubCount:cat.products.length,stores:cat.stores.length,sig:pfSig()},u:now()};await save();if(!silent){render();toast(`نُشرت المنصة: ${cat.products.length} منتج من ${cat.stores.length} متجر`)}return true}
@@ -5392,8 +5396,8 @@ function pfSettings(){const pf=pfCfg();openForm({title:"إعدادات المن�
 async function mkFetch(manual){mkEnsure();if(!webOn())return;const w=wcfg();if(+(w.sv||0)<5){if(manual||!S._svChk){S._svChk=1;const v=await srvVer();if(v>=5){await save();publishCatalog(true);if(isP(S.view)||S.view==="investors")render()}else{if(manual){render();toast("حدّث خادم الطلبات أولًا (الخطوات في أعلى الصفحة)",4000)}return}}else return}
  let n1=0,n2=0,auto=0;try{const j=await wGet({action:"partners",key:w.key,since:S.local.mkA||0});if(j.ok){(j.apps||[]).forEach(a=>{S.local.mkA=Math.max(S.local.mkA||0,a.ts);if((S.db.preqs||[]).some(x=>x.id===a.id)||S.db.del[a.id])return;upsert("preqs",{...a,biz:a.biz===PFB?pfCfg().co:a.biz,status:"new"});n1++})}}catch(e){}
  try{const j=await wGet({action:"msubs",key:w.key,since:S.local.mkS||0});if(j.ok){(j.subs||[]).forEach(r=>{S.local.mkS=Math.max(S.local.mkS||0,r.ts);if((S.db.msubs||[]).some(x=>x.id===r.id)||S.db.del[r.id])return;const m=(S.db.merchants||[]).find(x=>x.token===r.token);if(!m)return;
-  if(r.kind==="accept"){upsert("merchants",{...m,accepted:{at:new Date(r.ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"}),by:r.name,ver:r.ver}});upsert("msubs",{id:r.id,ts:r.ts,kind:"accept",merchantId:m.id,status:"auto"});auto++;return}
-  if(r.kind==="conf"){const x=(S.db.mintake||[]).find(y=>y.id===r.pid&&y.merchantId===m.id);if(x)upsert("mintake",{...x,confirmed:{at:new Date(r.ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"}),by:m.name}});upsert("msubs",{id:r.id,ts:r.ts,kind:"conf",merchantId:m.id,status:"auto"});auto++;return}
+  if(r.kind==="accept"){upsert("merchants",{...m,accepted:{at:new Date(r.ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"}),by:r.name,ver:r.ver,pol:r.ver===mkVer(m)?MK_POL:1}});upsert("msubs",{id:r.id,ts:r.ts,kind:"accept",merchantId:m.id,status:"auto"});auto++;return}
+  if(r.kind==="conf"){const x=(S.db.mintake||[]).find(y=>y.id===r.pid&&y.merchantId===m.id);if(x)upsert("mintake",{...x,confirmed:{at:new Date(r.ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"}),by:m.name}});upsert("msubs",{id:r.id,ts:r.ts,kind:"conf",pid:r.pid||"",merchantId:m.id,status:"auto"});auto++;return}
   upsert("msubs",{id:r.id,ts:r.ts,kind:r.kind||"prod",pid:r.pid||"",merchantId:m.id,name:r.name,nameEn:r.nameEn,price:r.price,qty:r.qty,unit:r.unit,category:r.category,desc:r.desc,sku:r.sku,info:r.info||"",about:r.about,city:r.city,links:r.links,img:r.img||"",imgId:r.imgId||"",imgIds:r.imgIds||[],vidId:r.vidId||"",status:"new"});n2++})}}catch(e){}
  saveLocal();if(n1||n2||auto){await save();render();if(n1||n2)toast([n1?`${n1} طلب انضمام جديد`:"",n2?`${n2} طلب من الشركاء بانتظار موافقتك`:""].filter(Boolean).join(" · "),5000);if(auto){mkPortalSync(true);pfAuto()}}else if(manual){render();toast("لا يوجد جديد")}
  if(S.mkDirty)mkPortalSync();if(S.ivDirty)ivSync()}
@@ -5404,7 +5408,7 @@ function mkStatement(m){const[a,b]=monthRange(0);const s=mkSum(m),sm=mkSum(m,a,b
  const pays=(S.db.mpay||[]).filter(p=>p.merchantId===m.id&&p.kind==="pay").sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,12).map(p=>({d:p.date,a:+p.amount}));
  const intakes=(S.db.mintake||[]).filter(x=>x.merchantId===m.id).sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,15).map(x=>({id:x.id,no:x.no,d:x.date,k:x.kind,s:x.lines.slice(0,3).map(l=>l.name).join("، ")+(x.lines.length>3?"…":""),q:x.lines.reduce((t,l)=>t+(+l.qty||0),0),c:!!x.confirmed}));
  const seen=Math.max(0,...(S.db.msubs||[]).filter(r=>r.merchantId===m.id).map(r=>r.ts||0));const pl=pfLink();
- return{token:m.token,name:m.name,brand:m.brand,biz:m.companyId,active:m.active!==false,model:m.model||"commission",rate:+m.rate||0,seen,acc:mkSigned(m),ver:mkVer(m),accAt:m.accepted?m.accepted.at:"",accBy:m.accepted?m.accepted.by:"",terms:mkTerms(m),link:pl&&mkSigned(m)?pl+"&st="+m.id:"",
+ return{token:m.token,name:m.name,brand:m.brand,biz:m.companyId,active:m.active!==false,model:m.model||"commission",rate:+m.rate||0,seen,acc:mkSigned(m),ver:mkVer(m),accAt:m.accepted?m.accepted.at:"",accBy:m.accepted?m.accepted.by:"",terms:mkTerms(m),link:pl&&mkListed(m)?pl+"&st="+m.id:"",
   store:{brand:mkName(m),about:m.about||"",city:m.city||"",links:m.links||""},intakes,st:{due:s.due,avail:s.avail,hold:s.hold,hd:+m.hold||0,dep:s.dep,paid:r3((S.db.mpay||[]).filter(p=>p.merchantId===m.id&&p.kind==="pay").reduce((t,p)=>t+ +p.amount,0)),mSales:sm.gross,mUnits:sm.units},items,pays}}
 async function mkPortalSync(now){if(!webOn()||+(wcfg().sv||0)<4)return;clearTimeout(S._mkT);const go=async()=>{try{const j=await wPost({action:"mreg",key:wcfg().key,merchants:(S.db.merchants||[]).filter(m=>m.token).map(mkStatement)});if(j.ok)S.mkDirty=0}catch(e){}};if(now)S._mkT=setTimeout(go,600);else go()}
 function ivStatement(v){const rows=invMonths(v).map(k=>invRow(v,k));const o=(S.db.opps||[]).find(x=>x.id===v.oppId);
@@ -6355,7 +6359,7 @@ function applyMode(before){let n=0;for(const m of (S.db.merchants||[])){const ex
  return n}
 async function modeSet(md){const pf=pfCfg();const bf=signedSet();S.db.settings.pf={...pf,mode:md};const n=applyMode(bf);await save();mkPortalSync(true);if(pf.publishedAt)pfPublish(true);render();toast(md==="trial"?"المنصة الآن في الفترة التجريبية: صفر رسوم وعمولات للجميع ✓":md==="family"?"نظام عائلي: العائلة معفاة، وغيرهم بالرسوم الافتراضية":"نظام تجاري: يطبَّق اتفاق كل شريك",5000);return n}
 /* featured ads */
-function featForm(){const st=(S.db.merchants||[]).filter(m=>m.active!==false&&mkSigned(m));const pr=pfProducts();
+function featForm(){const st=(S.db.merchants||[]).filter(m=>m.active!==false&&mkListed(m));const pr=pfProducts();
  openForm({title:"إعلان مميز في المنصة",fields:[{k:"kind",label:"نوع الإعلان",type:"select",options:[["store","متجر شريك"],["product","منتج"]]},
   {k:"sid",label:"المتجر (إن كان الإعلان لمتجر)",type:"select",options:[["","—"],...st.map(m=>[m.id,mkName(m)])]},
   {k:"pid",label:"المنتج (إن كان الإعلان لمنتج)",type:"select",options:[["","—"],...pr.map(p=>[p.id,p.name])]},
@@ -7794,6 +7798,32 @@ ACT2.rsOwn=ds=>{const p=prodById(ds.id);if(!p)return;openForm({title:"توفّر
  onSave:async v=>{const q=Math.max(0,+v.qty||0);rsApply(p,q);await save();closeModal();render();try{if(p.merchantId){mkPortalSync(true);pfAuto()}}catch(e){}toast(q>0?"تم تحديث المخزون":"المنتج الآن «نفد» عند الزبائن")}})};
 {const st=document.createElement("style");st.textContent=`.rs-own{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px}.rs-own span{flex:1;min-width:180px}.rs-own.out{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 6%,transparent)}`;document.head.appendChild(st)}
 
+/* (3.31.1) the new policy, in practice: a seller controls their own products — a new product or a price/description
+   change they send goes live by itself (their goods, their stock), and you get a notice. For any seller you can switch
+   to «review first». Their page shows the updated terms to sign; meanwhile they stay visible. */
+const polAuto=m=>m&&m.autoProd!==false;
+async function polApply(r){try{const m=mById(r.merchantId);if(!m||!polAuto(m))return;const cur=(S.db.msubs||[]).find(x=>x.id===r.id);if(!cur||cur.status!=="new")return;
+ const pr=m.model==="price";const vf=sset().vatInc!==false?1+vatR()/100:1;
+ if(r.kind==="edit"){const p=prodById(r.pid);if(!p||p.merchantId!==m.id)return;const np={...p,desc:r.desc||p.desc};
+  if(+r.price>0){if(pr){np.mPrice=r3(+r.price);np.cost=np.mPrice;np.price=r3(np.mPrice*(1+(+m.margin||25)/100)*vf)}else{np.price=r3(+r.price);np.cost=r3(np.price/vf*(1-(+m.rate||0)/100))}}
+  upsert("products",np);upsert("msubs",{...cur,status:"approved",auto:true,decided:today()});try{ntAdd([{k:"sub",t:`${mkName(m)} عدّل «${p.name}»`,s:"طُبّق التعديل تلقائيًا حسب سياسة المنصة",ref:"pa"+r.id,go:"s-psub"}])}catch(e){}}
+ else if((r.kind||"prod")==="prod"){const price=pr?r3((+r.price||0)*(1+(+m.margin||25)/100)*vf):r3(+r.price||0);if(!(price>0)||!r.name)return;const mp=pr?r3(+r.price):0;const cost=pr?mp:r3(price/vf*(1-(+m.rate||0)/100));
+  let img="";if(r.img){try{img=await fileOfData(r.img,"merchant.jpg")}catch(e){}}
+  const p=upsert("products",{id:uid(),name:r.name,nameEn:r.nameEn||"",category:r.category||"",unit:r.unit||"حبة",price,cost,mPrice:mp,merchantId:m.id,companyId:m.companyId||defCo(),track:"yes",stock:Math.max(0,Math.floor(+r.qty||0)),minStock:2,active:true,web:true,sku:r.sku||"",desc:r.desc||"",img,created:today(),selfStock:true});
+  upsert("msubs",{...cur,img:"",status:"approved",auto:true,productId:p.id,decided:today()});try{ntAdd([{k:"sub",t:`منتج جديد من ${mkName(m)}: «${p.name}»`,s:"نُشر تلقائيًا حسب سياسة المنصة — تستطيع إيقافه من المنتجات",ref:"pa"+r.id,go:"s-psub"}])}catch(e){}}
+ else return;
+ try{logIt("اعتماد تلقائي لطلب شريك","msubs",{id:r.id,name:mkName(m)+" — "+(r.name||"")})}catch(e){}await save();try{render()}catch(e){}clearTimeout(S._polT);S._polT=setTimeout(()=>{try{mkPortalSync(true);pfAuto()}catch(e){}},800)}catch(e){}}
+{const _u=upsert;upsert=function(coll,rec){const isNew=coll==="msubs"&&rec&&rec.status==="new"&&["prod","edit"].includes(rec.kind||"prod")&&!(S.db.msubs||[]).some(x=>x.id===rec.id);const r=_u.apply(this,arguments);
+ if(isNew)setTimeout(()=>polApply(r||rec),50);return r}}
+try{LBL.msubs=LBL.msubs||"طلب شريك"}catch(e){}
+/* the owner's switch, on each seller's page */
+if(VIEWS["s-mrc"]){const _v=VIEWS["s-mrc"];VIEWS["s-mrc"]=function(){const h=_v.apply(this,arguments);const m=mById(S.f&&S.f.mrc);if(!m)return h;const on=polAuto(m);
+ const sg=mkSigned(m),lst=mkListed(m);
+ return h+`<section class="panel"><h2 style="margin-top:0">🧭 إدارة منتجات المتجر</h2><p class="muted" style="margin:0 0 8px">حسب سياسة المنصة يدير التاجر منتجاته بنفسه: ما يضيفه أو يعدّله يُنشر فورًا ويصلك إشعار. اختر «أراجع أولًا» لتاجر تريد مراجعة منتجاته قبل النشر.</p>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn${on?" primary":""}" data-act="polSet" data-id="${m.id}" data-v="1">✅ ينشر بنفسه فورًا</button><button class="btn${on?"":" primary"}" data-act="polSet" data-id="${m.id}" data-v="0">🔍 أراجع منتجاته أولًا</button></div>
+ ${!sg&&lst?`<div class="demo-note" style="margin-top:10px">📜 الشروط تحدّثت (سياسة المنصة الجديدة) — يظهر متجره كالمعتاد، وتظهر له الشروط الجديدة في صفحته ليوقّعها.</div>`:""}</section>`}}
+ACT2.polSet=async ds=>{const m=mById(ds.id);if(!m)return;upsert("merchants",{...m,autoProd:ds.v==="1"});await save();try{logIt("طريقة اعتماد منتجات تاجر","merchants",{id:m.id,name:mkName(m)+(ds.v==="1"?" — ينشر بنفسه":" — مراجعة أولًا")})}catch(e){}render();toast(ds.v==="1"?"يُنشر ما يضيفه فورًا":"ستراجع منتجاته قبل النشر")};
+
 /* (3.27.0) names you choose: «عضو» can read «تاجر» / «شريك» / «بائع», and «متجر» can read «محل» / «ركن» / «بوتيك» —
    everywhere on the platform pages (and in this app), with the right Arabic forms: العضو→التاجر، الأعضاء→التجار، للأعضاء→للتجار، متجرك→محلك.
    Names people typed (store names, products, comments, anything inside an input) are never touched. Shared by the app and the store. */
@@ -8035,10 +8065,6 @@ const SEC_OST={confirmed:["✅ تم تأكيد طلبك","طلبك {n} مؤكد 
 /* favourites back in stock → the customers who saved them */
 {const _u=upsert;upsert=function(coll,rec0){const rec=_u.apply(this,arguments);try{if(coll==="products"&&rec&&rec.restockAt&&now()-rec.restockAt<5000&&rec.web!==false&&secOn()&&S._rsPushed!==rec.id+rec.restockAt){S._rsPushed=rec.id+rec.restockAt;
   wPost({action:"pushfav",key:wcfg().key,pid:rec.id,t:"🔁 عاد للمخزون",b:`«${rec.name}» من مفضلتك متوفر الآن`,u:{pd:rec.id}}).catch(()=>{})}}catch(e){}return rec}}
-
-/* (3.31.0) speed on phones with big data: long product lists draw 150 at a time, the next batch comes as you scroll near the end */
-ACT2.prodMore=()=>{S.f.prodN=(S.f.prodN||150)+300;const y=scrollY;render();requestAnimationFrame(()=>scrollTo(0,y))};
-{let io=null;const _r=render;render=function(){const r=_r.apply(this,arguments);try{const b=document.getElementById("prodMore");if(b&&"IntersectionObserver"in window){if(io)io.disconnect();io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();ACT2.prodMore()}},{rootMargin:"600px 0px"});io.observe(b)}}catch(e){}return r}}
 
 /* ===== the family platform, management side:
    (1) packages: each member has a package with a number of products and its services; members can join by package
@@ -8405,6 +8431,113 @@ document.head.insertAdjacentHTML("beforeend",`<style>.navrow{display:flex;align-
 /* computer: Alt+← / Alt+→ are the browser's own back/forward (the app follows them); Alt+Home goes to the main page */
 addEventListener("keydown",e=>{if(!e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
  if(e.key==="Home"){e.preventDefault();S.navStack=[];go("home")}});
+
+/* (3.32.0) Delivery & pickup from the seller — decided by the platform or by the seller.
+   • per seller (and a platform default): who decides the delivery method — the seller (from their page) or you;
+     when you decide: 🛡️ the platform picks the order up from the seller and delivers it, 🤝 the seller delivers it, ⚖️ the customer chooses;
+   • where the goods are: with the seller (picked up per order) or with the platform (held under a receipt);
+   • a platform order with goods held by a seller shows «pick up from…» in the order, in «platform orders», on the driver's page,
+     and on the seller's page («ready for pickup» button → you get a notice). */
+const DLV={pf:["🛡️","المنصة تستلم من التاجر وتوصّل للزبون","يستلم مندوب المنصة الطلب من التاجر ويسلّمه للزبون برمز الاستلام، والضمان والاسترجاع على المنصة."],
+ direct:["🤝","التاجر يوصّل لزبائنه بنفسه","يصل الطلب للتاجر ببيانات التوصيل فقط، ويسلّمه بنفسه برمز الاستلام، والطلب مسجّل في المنصة."],
+ both:["⚖️","الزبون يختار عند الطلب","يظهر للزبون الخياران: توصيل المنصة (تستلم من التاجر) أو التسليم المباشر من التاجر."]};
+const dlvCfg=()=>({by:"seller",mode:"both",...(((S.db.settings||{}).dlv)||{})});
+/* "" = the seller chooses; otherwise the method you fixed for this seller */
+const dlvLock=m=>{if(!m)return"";const c=dlvCfg();const by=m.dlvBy||c.by;if(by!=="admin")return"";const v=m.dlvBy==="admin"?m.dlv:c.mode;return DLV[v]?v:"pf"};
+const dlvHeld=(p,m)=>!!p&&(m&&m.goods==="plat"?false:m&&m.goods==="seller"?true:!!p.selfStock);
+function dlvParts(o){if(!o||!o.pf||o.ful==="direct"||o.status==="cancelled")return[];const g={};
+ (o.items||[]).forEach(i=>{const p=prodById(i.id||i.productId);if(!p||!p.merchantId)return;const m=mById(p.merchantId);if(!m||!dlvHeld(p,m))return;(g[m.id]=g[m.id]||{m,items:[]}).items.push({n:i.name||p.name,q:+i.qty||0,u:i.unit||p.unit||""})});
+ return Object.values(g)}
+const dlvPicked=(o,mid)=>!!((o.pk||{})[mid]);
+const dlvReady=(o,mid)=>+((o.pkR||{})[mid])||0;
+const dlvOpenO=o=>["new","confirmed","preparing","out"].includes(o.status);
+const dlvPend=()=>(S.db.orders||[]).filter(dlvOpenO).flatMap(o=>dlvParts(o).filter(x=>!dlvPicked(o,x.m.id)).map(x=>({o,...x})));
+const dlvItemsTxt=L=>L.map(i=>`${i.n} × ${i.q}`).join("، ");
+const dlvWord=m=>{const k=dlvLock(m);return k?DLV[k][0]+" "+DLV[k][1]:"👤 يختارها التاجر من صفحته"};
+const dlvBtn=(act,attrs,on,label)=>`<button class="btn${on?" primary":""}" data-act="${act}" ${attrs}>${label}</button>`;
+
+/* 1) the seller's page in the app */
+if(VIEWS["s-mrc"]){const _v=VIEWS["s-mrc"];VIEWS["s-mrc"]=function(){const h=_v.apply(this,arguments);const m=mById(S.f&&S.f.mrc);if(!m)return h;const c=dlvCfg();const by=m.dlvBy||"";const eff=by||c.by;const lk=dlvLock(m);const id=`data-id="${m.id}"`;
+ const pend=dlvPend().filter(x=>x.m.id===m.id);
+ return h+`<section class="panel dlv-p"><h2 style="margin-top:0">🚚 التوصيل واستلام البضاعة</h2>
+ <p class="muted" style="margin:0 0 6px">من يقرّر طريقة توصيل طلبات هذا المتجر؟</p>
+ <div class="row" style="gap:8px;flex-wrap:wrap">${dlvBtn("dlvBy",id+' data-v=""',!by,`⚙️ حسب الإعداد العام (${c.by==="admin"?"الإدارة":"التاجر"})`)}${dlvBtn("dlvBy",id+' data-v="seller"',by==="seller","👤 التاجر يختار")}${dlvBtn("dlvBy",id+' data-v="admin"',by==="admin","🏢 الإدارة تحدد")}</div>
+ ${eff==="admin"?(by==="admin"?`<p class="muted" style="margin:10px 0 6px">الطريقة التي تحددها:</p><div class="dlv-l">${Object.entries(DLV).map(([k,v])=>`<button class="dlv-o${lk===k?" on":""}" data-act="dlvMode" ${id} data-v="${k}"><b>${v[0]} ${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>`:`<div class="demo-note" style="margin-top:10px">الإعداد العام: ${esc(dlvWord(m))} — غيّره من «طلبات المنصة».</div>`)
+  :`<div class="demo-note" style="margin-top:10px">👤 يختار التاجر من صفحته: يوصّل بنفسه، أو تستلم المنصة منه وتوصّل، أو يختار الزبون. ويتغيّر في المنصة فورًا.</div>`}
+ <p class="muted" style="margin:12px 0 6px">أين البضاعة؟</p>
+ <div class="row" style="gap:8px;flex-wrap:wrap">${dlvBtn("dlvGoods",id+' data-v=""',!m.goods,"حسب المنتج")}${dlvBtn("dlvGoods",id+' data-v="seller"',m.goods==="seller","🏠 عند التاجر — يستلمها المندوب مع كل طلب")}${dlvBtn("dlvGoods",id+' data-v="plat"',m.goods==="plat","📦 عند المنصة — أمانة بسند استلام")}</div>
+ ${pend.length?`<div class="demo-note" style="margin-top:10px;display:block">📦 بانتظار الاستلام منه: ${pend.map(x=>`<button class="btn sm" data-act="openOrder" data-id="${x.o.id}"><span class="num">${esc(x.o.number||"")}</span>${dlvReady(x.o,m.id)?" ✅ جاهز":""}</button>`).join(" ")}</div>`:""}</section>`}}
+
+/* 2) platform default + pickups waiting, on «platform orders» */
+if(VIEWS["s-pord"]){const _v=VIEWS["s-pord"];VIEWS["s-pord"]=function(){let h=_v.apply(this,arguments);try{const c=dlvCfg();const L=dlvPend();
+ const panel=`<section class="panel dlv-p"><h2 style="margin-top:0">🚚 التوصيل واستلام البضاعة</h2>
+ <p class="muted" style="margin:0 0 6px">الإعداد العام لكل المتاجر (ولكل متجر إعداده الخاص من صفحته):</p>
+ <div class="row" style="gap:8px;flex-wrap:wrap">${dlvBtn("dlvDef",'data-k="by" data-v="seller"',c.by!=="admin","👤 كل تاجر يختار طريقته")}${dlvBtn("dlvDef",'data-k="by" data-v="admin"',c.by==="admin","🏢 الإدارة تحدد")}</div>
+ ${c.by==="admin"?`<div class="dlv-l" style="margin-top:8px">${Object.entries(DLV).map(([k,v])=>`<button class="dlv-o${c.mode===k?" on":""}" data-act="dlvDef" data-k="mode" data-v="${k}"><b>${v[0]} ${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div>`:""}
+ ${L.length?`<h3 style="margin:14px 0 6px">📦 بانتظار الاستلام من التجار (${L.length})</h3><div class="list">${L.map(x=>`<div class="item" style="cursor:default;gap:8px;flex-wrap:wrap"><span class="main"><span class="t"><span class="num">${esc(x.o.number||"")}</span> · ${esc(mkName(x.m))} ${dlvReady(x.o,x.m.id)?`<span class="pill ok">جاهز للاستلام ✓</span>`:`<span class="pill warn">بانتظار التجهيز</span>`}</span><div class="s">${esc(dlvItemsTxt(x.items))}${x.m.city?" · "+esc(x.m.city):""}</div></span><span class="row" style="gap:6px"><button class="btn sm" data-act="dlvAsk" data-id="${x.o.id}" data-m="${x.m.id}">💬 التاجر</button><button class="btn sm primary" data-act="dlvPick" data-id="${x.o.id}" data-m="${x.m.id}">✅ استُلمت</button></span></div>`).join("")}</div>`:""}</section>`;
+ const i=h.indexOf('<div class="grid g4">');h=i>0?h.slice(0,i)+panel+h.slice(i):h+panel}catch(e){}return h}}
+
+/* 3) the order itself */
+{const _oo=openOrder;openOrder=function(id){const r=_oo.apply(this,arguments);try{const o=S.db.orders.find(x=>x.id===id);const P=dlvParts(o);const sh=$("#scrim .sheet");if(P.length&&sh&&!sh.querySelector(".dlv-pk")){const h=sh.querySelector("h2");const at=h?h.closest(".row")||h:sh.firstElementChild;
+ at.insertAdjacentHTML("afterend",`<div class="dlv-pk demo-note" style="border-style:solid;display:block"><b>📦 الاستلام من ${P.length>1?"التجار":"التاجر"} قبل التوصيل</b>${P.map(x=>{const pk=(o.pk||{})[x.m.id];return`<div class="dlv-r" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)"><div class="row" style="gap:6px;flex-wrap:wrap"><b>${esc(mkName(x.m))}</b>${pk?`<span class="pill ok">استُلمت ✓</span>`:dlvReady(o,x.m.id)?`<span class="pill ok">جاهز للاستلام ✓</span>`:`<span class="pill warn">بانتظار التجهيز</span>`}</div>
+  <div class="muted" style="font-size:13px">${esc(dlvItemsTxt(x.items))}${x.m.city?" · 📍 "+esc(x.m.city):""}</div>
+  ${pk?"":`<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${x.m.phone?`<a class="btn sm" href="tel:${esc(x.m.phone)}">📞 اتصال</a>`:""}<button class="btn sm" data-act="dlvAsk" data-id="${o.id}" data-m="${x.m.id}">💬 اطلب تجهيزه</button><button class="btn sm primary" data-act="dlvPick" data-id="${o.id}" data-m="${x.m.id}">✅ استلمتها منه</button></div>`}</div>`}).join("")}</div>`)}}catch(e){}return r}}
+
+/* 4) the driver gets the pickup first */
+const dlvNote=o=>{const pre=dlvParts(o).filter(x=>!dlvPicked(o,x.m.id)).map(x=>`📦 استلم أولًا من ${mkName(x.m)} — ${x.m.phone||""} — ${x.m.city||""}`).join("\n");return((pre?pre+(o.notes?"\n":""):"")+(o.notes||"")).slice(0,300)};
+if(typeof drvSync==="function"){drvSync=async function(){const w=wcfg();if(!w.key||!w.url)return;const open=o=>o.driverId&&!["delivered","cancelled"].includes(o.status);
+ const drivers=L_("drivers").map(d=>({token:d.token,name:d.name,active:d.active!==false,orders:S.db.orders.filter(o=>open(o)&&o.driverId===d.id).map(o=>({no:o.number,name:o.shop||o.name,phone:o.phone,area:o.area,address:o.address,total:o.total,pay:o.pay,notes:dlvNote(o),items:(o.items||[]).map(i=>i.name+" × "+i.qty).join("\n")}))}));
+ try{await wPost({action:"dreg",key:w.key,drivers})}catch(e){}}}
+
+/* 5) what the seller's page receives (through the statement: the method, and the pickups waiting) */
+{const _st=mkStatement;mkStatement=function(m){const r=_st.apply(this,arguments);try{const lk=dlvLock(m);if(lk==="pf")r.noDirect=true;else if(lk)r.noDirect=false;
+ const pk=(S.db.orders||[]).filter(o=>dlvOpenO(o)||(o.pk||{})[m.id]&&Date.now()-(o.pk[m.id]||0)<3*864e5).slice(-80).flatMap(o=>dlvParts(o).filter(x=>x.m.id===m.id).map(x=>({k:"pick",id:o.id,no:o.number||"",d:new Date(o.ts||Date.now()).toLocaleDateString("en-GB"),s:dlvItemsTxt(x.items).slice(0,200),q:x.items.reduce((a,i)=>a+i.q,0),c:dlvPicked(o,m.id),r:dlvReady(o,m.id)?1:0}))).slice(-20);
+ r.intakes=[{k:"dlv",id:"dlv",s:lk,c:m.goods||""},...pk,...(r.intakes||[])].slice(0,40)}catch(e){}return r}}
+
+/* 6) the store/platform knows each store's method */
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);try{(c.stores||[]).forEach(s=>{const m=mById(s.id);const lk=dlvLock(m);if(!lk)return;s.dlv=lk;if(lk==="pf"){s.direct=false;s.noDirect=true}else{s.direct=true;s.noDirect=false;s.mode=lk}})}catch(e){}return c}}
+
+/* 7) the agreement says it (one fixed line for every seller — so changing a seller's method never asks them to sign again) */
+{const _t=mkTerms;mkTerms=function(m){const t=_t.apply(this,arguments);try{const L="التوصيل واستلام البضاعة: يوصَّل الطلب بإحدى طريقتين — توصّله أنت لزبونك بنفسك، أو تستلمه المنصة منك بمندوبها وتوصّله للزبون — وتُحدَّد الطريقة لمتجرك من الإدارة أو تختارها أنت من صفحتك حسب ما تقرره الإدارة، وتظهر لك دائمًا في صفحتك. في الطريقتين يُسلَّم الطلب للزبون برمز الاستلام، وعند توصيل المنصة تجهّز الطلب عند إشعارك وتضغط «جاهز للاستلام» ثم تسلّمه للمندوب.";
+ if(!t.some(x=>/^التوصيل واستلام البضاعة/.test(x))){const i=t.findIndex(x=>/^خدمات المنصة اختيارية/.test(x));t.splice(i>=0?i+1:t.length,0,L)}}catch(e){}return t}}
+
+/* 8) the seller says «ready for pickup» (arrives as a confirmation with pid pk:<order>) */
+{const _u=upsert;upsert=function(coll,rec){const isNew=coll==="msubs"&&rec&&rec.kind==="conf"&&/^pk:/.test(rec.pid||"")&&!(S.db.msubs||[]).some(x=>x.id===rec.id);const r=_u.apply(this,arguments);
+ if(isNew)try{const o=(S.db.orders||[]).find(x=>x.id===rec.pid.slice(3));const m=mById(rec.merchantId);if(o&&m){_u("orders",{...o,pkR:{...(o.pkR||{}),[m.id]:rec.ts||now()},u:now()});
+  try{ntAdd([{k:"sub",t:`📦 ${mkName(m)} جهّز الطلب ${o.number||""}`,s:"جاهز للاستلام — أرسل المندوب",ref:"pk"+rec.id,go:"s-pord"}])}catch(e){}try{logIt("التاجر جهّز طلبًا للاستلام","orders",{id:o.id,name:(o.number||"")+" — "+mkName(m)})}catch(e){}}}catch(e){}
+ return r}}
+
+Object.assign(ACT2,{
+ dlvBy:async ds=>{const m=mById(ds.id);if(!m)return;const u={...m,dlvBy:ds.v||""};if(ds.v==="admin"&&!DLV[u.dlv])u.dlv=dlvCfg().mode||"pf";upsert("merchants",u);await dlvSaved(u,"من يقرّر التوصيل: "+(ds.v==="admin"?"الإدارة":ds.v==="seller"?"التاجر":"حسب الإعداد العام"))},
+ dlvMode:async ds=>{const m=mById(ds.id);if(!m||!DLV[ds.v])return;const u={...m,dlvBy:"admin",dlv:ds.v};upsert("merchants",u);await dlvSaved(u,"طريقة التوصيل: "+DLV[ds.v][1])},
+ dlvGoods:async ds=>{const m=mById(ds.id);if(!m)return;const u={...m,goods:ds.v||""};upsert("merchants",u);await dlvSaved(u,"مكان البضاعة: "+(ds.v==="seller"?"عند التاجر":ds.v==="plat"?"عند المنصة":"حسب المنتج"))},
+ dlvDef:async ds=>{const c=dlvCfg();const n={...c,[ds.k]:ds.v};S.db.settings={...S.db.settings,dlv:n,u:now()};await dlvSaved(null,"الإعداد العام للتوصيل: "+(n.by==="admin"?"الإدارة تحدد — "+DLV[n.mode][1]:"كل تاجر يختار"))},
+ dlvPick:async ds=>{const o=S.db.orders.find(x=>x.id===ds.id);const m=mById(ds.m);if(!o||!m)return;upsert("orders",{...o,pk:{...(o.pk||{}),[m.id]:now()},u:now()});await save();
+  try{logIt("استلام طلب من التاجر","orders",{id:o.id,name:(o.number||"")+" — "+mkName(m)})}catch(e){}try{mkPortalSync(true);drvSync()}catch(e){}
+  if($("#scrim .sheet .dlv-pk")){try{closeModal()}catch(e){}openOrder(o.id)}else render();toast(`✅ استُلم الطلب ${o.number||""} من ${mkName(m)}`)},
+ dlvAsk:ds=>{const o=S.db.orders.find(x=>x.id===ds.id);const m=mById(ds.m);if(!o||!m)return;const P=dlvParts(o).find(x=>x.m.id===m.id);
+  waOpen(m.phone,`مرحبًا ${m.name||""}،\nطلب جديد عبر المنصة رقم ${o.number||""}:\n${(P?P.items:[]).map(i=>`• ${i.n} × ${i.q} ${i.u||""}`).join("\n")}\nنرجو تجهيزه — سيمرّ المندوب لاستلامه. اضغط «جاهز للاستلام» من صفحتك عند التجهيز.`)}});
+async function dlvSaved(m,what){await save();try{logIt("إعداد التوصيل","merchants",{id:m?m.id:"settings",name:(m?mkName(m)+" — ":"")+what})}catch(e){}render();toast("✓ "+what);await dlvPush(m?[m]:(S.db.merchants||[]))}
+/* the seller's page and the order server follow your decision at once (not only when the seller next opens their page) */
+async function dlvPush(ms){try{if(!webOn())return;const w=wcfg();if(!w.key||+(w.sv||0)<4)return;
+ try{await wPost({action:"mreg",key:w.key,merchants:(S.db.merchants||[]).filter(m=>m.token).map(mkStatement)});S.mkDirty=0}catch(e){}
+ for(const x of ms){const m=mById(x.id);const lk=dlvLock(m);if(!lk||!m.token)continue;try{await wPost({action:"mmode",token:m.token,mode:lk})}catch(e){}}
+ pfAuto()}catch(e){}}
+try{if(!document.getElementById("dlv-css")){const st=document.createElement("style");st.id="dlv-css";st.textContent=`.dlv-l{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.dlv-o{display:flex;flex-direction:column;gap:4px;text-align:start;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card,transparent);color:inherit;font:inherit;cursor:pointer}.dlv-o small{color:var(--muted);font-size:12.5px;line-height:1.6}.dlv-o.on{border-color:var(--pri,#2563eb);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri,#2563eb) 22%,transparent)}`;document.head.appendChild(st)}}catch(e){}
+
+/* (3.31.0) speed on phones with big data: long product lists draw 150 at a time, the next batch comes as you scroll near the end */
+ACT2.prodMore=()=>{S.f.prodN=(S.f.prodN||150)+300;const y=scrollY;render();requestAnimationFrame(()=>scrollTo(0,y))};
+{let io=null;const _r=render;render=function(){const r=_r.apply(this,arguments);try{const b=document.getElementById("prodMore");if(b&&"IntersectionObserver"in window){if(io)io.disconnect();io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();ACT2.prodMore()}},{rootMargin:"600px 0px"});io.observe(b)}}catch(e){}return r}}
+/* (3.31.1) never pull the page from under the user: a redraw that comes from the background (sync, order checks,
+   auto-publish…) while you are typing or have a window open waits until you finish, then runs once.
+   Redraws you cause yourself (a tap, a key, choosing something) run at once, as before. */
+{let uAt=0,kAt=0,pend=false,tm=0;const mark=()=>{uAt=Date.now()};
+ ["pointerdown","click","change","submit","input"].forEach(t=>document.addEventListener(t,mark,true));document.addEventListener("keydown",e=>{kAt=uAt=Date.now()},true);
+ const editing=()=>{const a=document.activeElement;return!!(a&&(a.matches&&a.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select,[contenteditable=''],[contenteditable=true]")))};
+ const busy=()=>editing()||!!document.querySelector("#scrim .modal,#scrim .sheet")||Date.now()-kAt<4000;
+ const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!pend)return;if(busy())return later();pend=false;try{_rg.call(window)}catch(e){}},1200)};
+ const _rg=render;render=function(){if(Date.now()-uAt<1500||!busy()){pend=false;return _rg.apply(this,arguments)}pend=true;S._rPend=(S._rPend||0)+1;later()};
+ document.addEventListener("focusout",()=>{if(pend)later()},true)}
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
