@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.28.0";
+const CAT_VER="3.28.1";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -2852,8 +2852,8 @@ function trmWatch(getT,rootSel){let q=new Set(),f=0;const run=()=>{f=0;const t=g
  new MutationObserver(ms=>{if(!trmCompile(getT()))return;ms.forEach(m=>{if(m.type==="characterData"){if(m.target.parentElement)q.add(m.target.parentElement)}else m.addedNodes.forEach(x=>{if(x.nodeType===1)q.add(x);else if(x.nodeType===3&&x.parentElement)q.add(x.parentElement)})});if(q.size&&!f)f=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,characterData:true});
  setTimeout(()=>{const t=getT();if(trmCompile(t))trmApply(document.querySelector(rootSel)||document.body,t)},0)}
 
-/* (3.27.0) the names the owner chose (تاجر / محل …) on every store page */
-trmWatch(()=>(S.cat&&S.cat.terms)||{},"#app");
+/* (3.27.0) the names the owner chose (تاجر / محل …) on every store page — and on the seller's page */
+trmWatch(()=>(S.cat&&S.cat.terms)||(window._pfc&&window._pfc.terms)||{},"#app");
 
 /* (3.28.0) every file box speaks Arabic: the browser's own «Choose File / No file chosen» (English, and reversed inside
    an Arabic page) becomes one clear button + the chosen file's name. Shared by the app and the store pages. */
@@ -2992,6 +2992,26 @@ document.addEventListener("toggle",()=>{try{qrScan()}catch(e){}},true);
 {const st=document.createElement("style");st.textContent=`.qr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 0 4px;-webkit-overflow-scrolling:touch}.qr::-webkit-scrollbar{display:none}
 .qr-c{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 12px;min-height:34px;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
 .qr-c.my{border-color:color-mix(in srgb,#C9A24A 60%,transparent)}.qr-c.on,.qr-c:active{background:var(--brand);color:var(--on);border-color:var(--brand)}.qr-c:focus-visible{outline:2px solid var(--brand)}`;document.head.appendChild(st)}
+
+/* (3.28.1) «✏️ أسماء البطاقات والأقسام» — you rename any card or section title on the seller's page and the platform,
+   with suggested better names; the pages follow after publishing. Shared list used by the app (editor) and the store (apply). */
+const LBL_G=[["صفحة التاجر",[["بوابة العضو",["لوحة متجري","بوابة التاجر","مركز متجري"]],["قابل للصرف الآن",["رصيدك الجاهز للتحويل","جاهز للسحب","أرباحك المتاحة"]],["قيد فترة الضمان",["رصيد محجوز مؤقتًا","قيد الانتظار","يُصرف قريبًا"]],["تم تحويله لك",["ما استلمته","المبالغ المحوّلة","تم صرفه لك"]],["مبيعات هذا الشهر",["مبيعات الشهر","مبيعاتك هذا الشهر"]],
+  ["منتجاتي",["منتجاتي المعروضة","بضاعتي"]],["إضافة",["منتج جديد","أضف منتجًا"]],["متجري",["واجهة متجري","ملف متجري"]],["الحساب",["أرباحي","حسابي المالي"]],["صفحة متجري",["واجهة متجري","تعريف متجري"]],["باقتي وخدماتي",["خدمات متجري","باقتي"]],["الاستلامات",["تسليم البضاعة","سندات الاستلام"]],["الدعم والشكاوى",["تواصل مع الإدارة","المساعدة"]],["الطلبات المباشرة",["طلباتي المباشرة","طلبات زبائني"]],["إدارة متجري",["لوحة التحكم"]],["متجري للزبائن",["معاينة متجري","كما يراه الزبون"]],["المستشار",["المساعد","مساعدك الذكي"]]]],
+ ["المنصة والمتاجر",[["عضو الأسبوع",["متجر الأسبوع","نجم الأسبوع","متجر مميز"]],["شركاء المتجر",["متاجرنا","متاجر العائلة","تسوّق من متاجرنا"]],["وصل حديثًا",["جديدنا","أحدث المنتجات"]],["الأكثر مبيعًا",["الأكثر طلبًا","المفضّل عند الزبائن"]],["عاد للمخزون",["متوفر من جديد","رجع المخزون"]],["حسابي",["حسابي ومشترياتي","دخول"]],["المفضلة",["محفوظاتي","قائمتي"]],["الألوان",["المظهر","شكل الصفحة"]],
+  ["طريقتان للشراء",["كيف تشتري؟","طرق الشراء"]],["عن البائع",["تعرّف على البائع","صاحب المتجر"]],["احجز متجرك",["سجّل متجرك الآن","افتح متجرك"]],["الأسعار شاملة الضريبة",["الأسعار تشمل الضريبة","السعر نهائي شامل الضريبة"]]]]];
+const LBL_DONE=new WeakSet();
+const lblCore=s=>{const m=String(s).match(/^([^؀-ۿA-Za-z]*)(.*?)(\s*)$/s);return m?[m[1],m[2],m[3]]:["",s,""]};
+function lblApply(root,map){if(!map||!root)return;const keys=Object.keys(map);if(!keys.length)return;const alt={};keys.forEach(k=>{alt[k]=map[k];try{if(typeof trmText==="function"&&typeof trmGetAny==="function"){const t=trmText(k,trmGetAny());if(t!==k)alt[t]=map[k]}}catch(e){}});
+ const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest("input,textarea,select,script,style,[contenteditable],[data-lbl-skip],.pn,.qa-i p,.cm-rv p"))return NodeFilter.FILTER_REJECT;
+  const c=lblCore(n.nodeValue)[1];return c&&alt[c]?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});const L=[];let n;while(n=tw.nextNode())L.push(n);
+ L.forEach(n=>{if(LBL_DONE.has(n))return;const[a,c,z]=lblCore(n.nodeValue);if(alt[c]){n.nodeValue=a+alt[c]+z;LBL_DONE.add(n)}})}
+function lblWatch(getMap){let f=0;const run=()=>{f=0;const m=getMap();if(m&&Object.keys(m).length)lblApply(document.body,m)};
+ new MutationObserver(()=>{if(!f)f=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true,characterData:true});setTimeout(run,0)}
+
+/* (3.28.1) the owner's names for cards and section titles, on the platform, the stores and the seller's page */
+const trmGetAny=()=>(S.cat&&S.cat.terms)||(window._pfc&&window._pfc.terms)||{};
+lblWatch(()=>(S.cat&&S.cat.labels)||(window._pfc&&window._pfc.labels)||null);
+if(Q.get("m")||Q.get("d"))setTimeout(()=>{try{if(!window._pfcT&&typeof appPfc==="function")appPfc()}catch(e){}},300);
 
 load();
 }
