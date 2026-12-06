@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 20 (Server v20)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 21 (Server v21)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 20; // server version — every reply reports this one number
+const SRV_V = 21; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -799,9 +799,62 @@ function _favsync(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: fals
 function _pushfav(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const pid = _clean(b.pid, 60); let l = []; try { l = JSON.parse(_props().getProperty("FX_" + pid) || "[]"); } catch (e) {}
   let n = 0; l.slice(0, 200).forEach(function (ph) { n += _push("c:" + ph, { t: b.t, b: b.b, u: b.u || {}, tag: "rs_" + pid }); }); return _json({ ok: true, to: l.length, n: n }); }
 
+/* ===== (v21) moving the server to another Google account =====
+   mvstat  — counts (owner key): how many settings, records, catalogs, order rows; and whether this server has moved.
+   mvexp   — export one page (owner key): settings (page 0), JSON records and catalogs, then the orders sheet; byte-budgeted pages.
+   mvimp   — import one page (owner key) into THIS server.
+   mvset   — (owner key) mark this server as moved to a new address (or undo with to=""). While moved, every request
+             gets {moved: <new address>} so customers' pages and your app follow to the new server by themselves. */
+const MV_SKIP = { SS: 1, DATA_FOLDER: 1, MOVED_TO: 1 };
+function _mvKeys() { return Object.keys(_props().getProperties()).sort(); }
+function _mvStat(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const all = _props().getProperties(); let props = 0, recs = 0, cats = 0, bytes = 0;
+  Object.keys(all).forEach(function (k) { bytes += k.length + String(all[k]).length; if (k.charAt(0) === "F" && /^F[A-Z]+_/.test(k)) recs++; else if (k.indexOf("CAT_FILE") === 0) cats++; else if (!MV_SKIP[k]) props++; });
+  let rows = 0; try { const ssId = all.SS; if (ssId) { const sh = SpreadsheetApp.openById(ssId).getSheetByName(SHEET_NAME); if (sh) rows = Math.max(0, sh.getLastRow() - 1); } } catch (e) {}
+  return _json({ ok: true, v: SRV_V, props: props, recs: recs, cats: cats, rows: rows, bytes: bytes, moved: all.MOVED_TO || "", owner: (function () { try { return Session.getEffectiveUser().getEmail(); } catch (e) { return ""; } })() });
+}
+function _mvExp(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const all = _props().getProperties(); const keys = Object.keys(all).sort(); const cur = Math.max(0, +p.c || 0); const out = { ok: true, v: SRV_V, props: null, recs: [], cats: [], rows: null, next: null };
+  if (cur === 0) { out.props = {}; keys.forEach(function (k) { if (MV_SKIP[k] || /^F[A-Z]+_/.test(k) || k.indexOf("CAT_FILE") === 0) return; out.props[k] = all[k]; }); }
+  const recKeys = keys.filter(function (k) { return /^F[A-Z]+_/.test(k); }); const catKeys = keys.filter(function (k) { return k.indexOf("CAT_FILE") === 0; });
+  const list = recKeys.concat(catKeys); let i = cur, budget = 3500000, t0 = Date.now();
+  while (i < list.length && budget > 0 && Date.now() - t0 < 200000) {
+    const k = list[i]; const fid = String(all[k] || "").split("|")[0]; let s = "";
+    try { s = DriveApp.getFileById(fid).getBlob().getDataAsString(); } catch (e) { s = ""; }
+    if (s) { if (k.indexOf("CAT_FILE") === 0) out.cats.push({ k: k, v: s }); else out.recs.push({ k: k.slice(1), v: s }); budget -= s.length; }
+    i++;
+  }
+  if (i < list.length) { out.next = i; out.total = list.length; return _json(out); }
+  /* last page: the orders sheet (history), when asked */
+  if (p.rows === "1") { try { const ssId = all.SS; if (ssId) { const sh = SpreadsheetApp.openById(ssId).getSheetByName(SHEET_NAME); if (sh && sh.getLastRow() > 1) out.rows = sh.getRange(2, 1, Math.min(sh.getLastRow() - 1, 20000), sh.getLastColumn()).getValues(); } } catch (e) {} }
+  out.total = list.length; return _json(out);
+}
+function _mvImp(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const pr = _props(); let n = 0;
+  if (b.props && typeof b.props === "object") { const o = {}; Object.keys(b.props).forEach(function (k) { if (!MV_SKIP[k] && !/^F[A-Z]+_/.test(k) && k.indexOf("CAT_FILE") !== 0) o[k] = String(b.props[k]); }); pr.setProperties(o, false); n += Object.keys(o).length; }
+  (b.recs || []).forEach(function (r) { const ck = String(r.k || ""); const i = ck.indexOf("_"); if (i < 1) return; let obj = null; try { obj = JSON.parse(r.v); } catch (e) { return; } _jput(ck.slice(0, i + 1), ck.slice(i + 1), obj); n++; });
+  (b.cats || []).forEach(function (c) { const biz = String(c.k || "") === "CAT_FILE" ? "" : String(c.k || "").replace(/^CAT_FILE_/, ""); try { _catFile(biz).setContent(String(c.v || "{}")); _catDrop(biz); n++; } catch (e) {} });
+  if (b.rows && b.rows.length) { try { const sh = _sheet(); const w = b.rows[0].length; sh.getRange(sh.getLastRow() + 1, 1, b.rows.length, w).setValues(b.rows); n += b.rows.length; } catch (e) {} }
+  return _json({ ok: true, v: SRV_V, n: n });
+}
+function _mvSet(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const to = _clean(b.to, 300);
+  if (to && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(to) && !/^http:\/\/localhost:\d+\/$/.test(to)) return _json({ ok: false, error: "url" });
+  if (to) _props().setProperty("MOVED_TO", to); else _props().deleteProperty("MOVED_TO");
+  return _json({ ok: true, v: SRV_V, moved: to });
+}
+function _mvGate(a) { const to = _props().getProperty("MOVED_TO"); if (!to) return null; if (a === "mvstat" || a === "mvexp" || a === "mvset") return null; return _json({ ok: false, error: "moved", moved: to, v: SRV_V }); }
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
+    { const mg = _mvGate(p.action); if (mg) return mg; }
+    if (p.action === "mvstat") return _mvStat(p);
+    if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "catalog") return _json({ ok: true, catalog: _pubCat(_catalog(_clean(p.b, 40))) });
     if (p.key && p.key !== OWNER_KEY) _secBad("key", p.action || "");
     if (p.action === "seclog") return _seclog(p);
@@ -855,6 +908,9 @@ function doPost(e) {
   let b = {};
   try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return _json({ ok: false, error: "json" }); }
   try {
+    { const mg = _mvGate(b.action); if (mg) return mg; }
+    if (b.action === "mvimp") return _mvImp(b);
+    if (b.action === "mvset") return _mvSet(b);
     if (b.action === "publish") {
       if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const s = JSON.stringify(b.catalog || {});

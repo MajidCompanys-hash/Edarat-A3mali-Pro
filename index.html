@@ -680,11 +680,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.33.0";
+const APP_VER="3.34.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.33.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.34.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1836,6 +1836,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.34.0","(1) فصل الصور — مع النشر السريع (GitHub) تُرفع كل صورة مرة واحدة ملفًا مستقلًا على موقعك والكتالوج يحمل عنوانها فقط، فيبقى خفيفًا ويتسع لآلاف المنتجات. الجديد: إعداد النشر السريع صار يتبعك على كل أجهزتك (فالنشر من الهاتف يفصل الصور أيضًا)، والصور الموجودة على موقعك لا تُرفع مرة ثانية من أي جهاز، والصور المنفصلة أوضح (440 بكسل بدل 280)، وفي «السعة والتوسّع» سطر يبيّن عدد الصور المنفصلة وزر «📷 افصل الصور الآن». (2) معالج «🚚 نقل الخادم إلى حساب Google جديد» — ثماني خطوات مشروحة: إنشاء الحساب، وتحديث الخادم الحالي، وإنشاء الخادم في الحساب الجديد، ونشره، وفحص رابطه (يتأكد أنه على حساب مختلف وبنفس المفتاح)، ثم ينقل البرنامج بنفسه كل البيانات (الإعدادات، والتجار ودخولهم، وحسابات الزبائن ونقاطهم، والتعليقات، والكوبونات، والمندوبين، والروابط، والكتالوجات، وسجل الطلبات) ويقارن الأعداد في الخادمين، ثم يحوّل المنصة ويعيد النشر، ويجعل الخادم القديم يحوّل كل زائر للجديد تلقائيًا — فكل رابط وQR نشرته سابقًا يبقى يعمل. ويمكن التراجع. يحتاج تحديث خادم Google إلى الإصدار 21 (الخطوة 2 في المعالج)."],
  ["3.33.0","(1) «📢 شريط المنتجات» أعلى صفحة المنصة: منتجات عشوائية من كل المتاجر تتغير مع كل زيارة، بحجم يناسب الهاتف والحاسب، ويتحرك وحده بلطف. الضغط على المنتج يفتحه داخل متجر صاحبه ليقرأ عنه ويطلب. تُظهره أو تخفيه وتحدد عدد منتجاته من «الموقع الرئيسي (المنصة)»، وتُخرج أي متجر منه من صفحته. (2) «📕 كتالوجي» للتاجر: كتالوج PDF مصمم (غلاف باسم المتجر وشعاره ورمز QR لمتجره، وصفحات منظمة بالصورة والاسم والسعر) يُصنع على جهازه ويُحفظ فيه، ويُرسل الملف من الهاتف مباشرة لواتساب، أو يُرسل رابط متجره لأي زبون برسالة جاهزة — مع أزرار لزبائنه الذين طلبوا منه. خدمة تُفعّلها لكل تاجر أو ضمن الباقة. (3) «⚠️ الإنذارات والتنبيهات»: تنبيه ودي أو إنذار مع السبب والبند من السياسة، لا يراه إلا التاجر المعني: رسالة مهذبة وثلاث دوائر حمراء وزر «قرأت وفهمت» يُسجَّل عندك. يسقط الإنذار من صفحته بعد 90 يومًا ويبقى في سجلك، وعند 3 إنذارات تختار إيقافًا مؤقتًا 7/14/30 يومًا ينتهي وحده أو إيقافًا كاملًا. (4) «باقتي وخدماتي»: ملخص ما تسمح به باقته وما بقي له، وجدول مقارنة بكل الباقات، وطريقة الترقية. وطلب الترقية يفتح عندك بطاقة تسوية (الرسوم السابقة، رصيده، الباقة الجديدة) فتبدأ الجديدة من يوم الموافقة، وتصدر فاتورة اشتراك تظهر في حسابه، ويخرج له ملخص على واتساب مع بيانات التحويل."],
  ["3.32.2","فحص شامل للملفات والروابط: (1) كل روابط المشاركة جُرّبت فعليًا من البرنامج — الكتالوج، والمنصة، وصفحة كل تاجر، وصفحة المتجر، والانضمام، والشكاوى، والمندوب، ورابط الزبون، ورابط المنتج، والروابط المختصرة — على مجلد البرنامج وعلى الموقع المستقل، وكلها تفتح الصفحة الصحيحة. (2) إصلاح: رابط المنتج في رسالة «تواصل مع البائع» كان يفتح المتجر دون المنتج — صار يفتح المنتج نفسه، والروابط القديمة المرسلة سابقًا تعمل أيضًا. (3) إصلاح: زر «إزالة» شعار المنصة أو غلافها لم يكن يعمل. (4) كل أوامر البرنامج وصفحة المتجر موجودة في الخادم، وكل زر له عمل، والأيقونات وملفات التثبيت كاملة، وملفا الخادم متطابقان. (5) السرعة على هاتف متوسط: فتح البرنامج نحو ثانية، وكل صفحة أقل من ثانية، بما فيها «سجل التجار والزبائن» و«طلبات المنصة» مع آلاف السجلات. (6) ملف «خطوات التحديث» يتحدث رقم الإصدار والخادم فيه تلقائيًا. (7) الروابط الخارجية (مراجع الشركات والضريبة) تعمل."],
  ["3.32.1","(1) مراجعة كل النصوص: صفحة الانضمام، والاتفاق، وسياسة المنصة، وسياسة التجارة والخصوصية، وأسئلة صفحة التاجر وشروحاتها، والدليل، ورسائل واتساب الجاهزة — أُزيل كل ما يخالف السياسة الجديدة («يُنشر بعد الموافقة»، «سلّم الكمية للمنصة»، «عبر المنصة فقط»، «بلا كلمة مرور»…). (2) الاتفاق: بنود جديدة — المسؤولية أثناء التوصيل (لا تتحمل المنصة شيئًا إذا وصّل التاجر أو رتّب التوصيل بنفسه، وتتحملها من لحظة استلام مندوبها)، عمولة الطلبات المباشرة إن فعّلتها، إشعار 7 أيام قبل الإنهاء أو تغيير سعر الباقة، القانون العُماني، والمستندات ليست شرطًا. من وقّع سابقًا يبقى ظاهرًا وتظهر له الشروط ليوقّعها. (3) الاسترجاع: 7 أيام للمعيب أو المخالف للوصف، ولا تُسترجع المأكولات ولا العطور ومنتجات العناية بعد فتحها — ويظهر في صفحة المنتج إن لم يكتب المتجر سياسته. (4) الدفع: التحويل البنكي ومنه التحويل عبر رقم الهاتف المفعّل لدى البنك (حقل جديد في «الشراء والتحويل»)، وApple Pay عند تفعيله. زر «🏦 بيانات التحويل» يرسل للزبون أو التاجر رسالة واتساب جاهزة بالرقم والحساب والمبلغ وطلب الإيصال — داخل كل طلب، والبيع الآجل، وصفحة كل تاجر، ولأي رقم من «الشراء والتحويل». (5) لكل تاجر: «عمولة على الطلبات المباشرة» تشغّلها أو توقفها بنسبتها (تُخصم من رصيده، والطلب يحتفظ بنسبته يوم تسليمه)، و«رفع المستندات» اختياري تُظهره أو تخفيه. (6) «📋 سجل التجار والزبائن»: حالة توقيع كل تاجر على الشروط الحالية (باسمه وتاريخه) مع «ذكّره بالتوقيع»، وكل ما فعله التاجر أو الزبون بوقته ومصدر إثباته (🔐 الخادم، 🔢 رمز الزبون، 🛠️ إجراؤك)، ويُحدَّث تلقائيًا. (7) صفحة التاجر: القائمة الجانبية في الشاشات العريضة لم تعد تختفي تحت العنوان والشريط المتحرك. (8) «🏪 دخول التاجر» من كل الصفحات: أسفل كل صفحة، وقائمة ☰، وصفحة الانضمام، وحسابي."],
@@ -1921,13 +1922,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 20 (Server v20)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 21 (Server v21)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 20; // server version — every reply reports this one number
+const SRV_V = 21; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2721,9 +2722,62 @@ function _favsync(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: fals
 function _pushfav(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const pid = _clean(b.pid, 60); let l = []; try { l = JSON.parse(_props().getProperty("FX_" + pid) || "[]"); } catch (e) {}
   let n = 0; l.slice(0, 200).forEach(function (ph) { n += _push("c:" + ph, { t: b.t, b: b.b, u: b.u || {}, tag: "rs_" + pid }); }); return _json({ ok: true, to: l.length, n: n }); }
 
+/* ===== (v21) moving the server to another Google account =====
+   mvstat  — counts (owner key): how many settings, records, catalogs, order rows; and whether this server has moved.
+   mvexp   — export one page (owner key): settings (page 0), JSON records and catalogs, then the orders sheet; byte-budgeted pages.
+   mvimp   — import one page (owner key) into THIS server.
+   mvset   — (owner key) mark this server as moved to a new address (or undo with to=""). While moved, every request
+             gets {moved: <new address>} so customers' pages and your app follow to the new server by themselves. */
+const MV_SKIP = { SS: 1, DATA_FOLDER: 1, MOVED_TO: 1 };
+function _mvKeys() { return Object.keys(_props().getProperties()).sort(); }
+function _mvStat(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const all = _props().getProperties(); let props = 0, recs = 0, cats = 0, bytes = 0;
+  Object.keys(all).forEach(function (k) { bytes += k.length + String(all[k]).length; if (k.charAt(0) === "F" && /^F[A-Z]+_/.test(k)) recs++; else if (k.indexOf("CAT_FILE") === 0) cats++; else if (!MV_SKIP[k]) props++; });
+  let rows = 0; try { const ssId = all.SS; if (ssId) { const sh = SpreadsheetApp.openById(ssId).getSheetByName(SHEET_NAME); if (sh) rows = Math.max(0, sh.getLastRow() - 1); } } catch (e) {}
+  return _json({ ok: true, v: SRV_V, props: props, recs: recs, cats: cats, rows: rows, bytes: bytes, moved: all.MOVED_TO || "", owner: (function () { try { return Session.getEffectiveUser().getEmail(); } catch (e) { return ""; } })() });
+}
+function _mvExp(p) {
+  if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const all = _props().getProperties(); const keys = Object.keys(all).sort(); const cur = Math.max(0, +p.c || 0); const out = { ok: true, v: SRV_V, props: null, recs: [], cats: [], rows: null, next: null };
+  if (cur === 0) { out.props = {}; keys.forEach(function (k) { if (MV_SKIP[k] || /^F[A-Z]+_/.test(k) || k.indexOf("CAT_FILE") === 0) return; out.props[k] = all[k]; }); }
+  const recKeys = keys.filter(function (k) { return /^F[A-Z]+_/.test(k); }); const catKeys = keys.filter(function (k) { return k.indexOf("CAT_FILE") === 0; });
+  const list = recKeys.concat(catKeys); let i = cur, budget = 3500000, t0 = Date.now();
+  while (i < list.length && budget > 0 && Date.now() - t0 < 200000) {
+    const k = list[i]; const fid = String(all[k] || "").split("|")[0]; let s = "";
+    try { s = DriveApp.getFileById(fid).getBlob().getDataAsString(); } catch (e) { s = ""; }
+    if (s) { if (k.indexOf("CAT_FILE") === 0) out.cats.push({ k: k, v: s }); else out.recs.push({ k: k.slice(1), v: s }); budget -= s.length; }
+    i++;
+  }
+  if (i < list.length) { out.next = i; out.total = list.length; return _json(out); }
+  /* last page: the orders sheet (history), when asked */
+  if (p.rows === "1") { try { const ssId = all.SS; if (ssId) { const sh = SpreadsheetApp.openById(ssId).getSheetByName(SHEET_NAME); if (sh && sh.getLastRow() > 1) out.rows = sh.getRange(2, 1, Math.min(sh.getLastRow() - 1, 20000), sh.getLastColumn()).getValues(); } } catch (e) {} }
+  out.total = list.length; return _json(out);
+}
+function _mvImp(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const pr = _props(); let n = 0;
+  if (b.props && typeof b.props === "object") { const o = {}; Object.keys(b.props).forEach(function (k) { if (!MV_SKIP[k] && !/^F[A-Z]+_/.test(k) && k.indexOf("CAT_FILE") !== 0) o[k] = String(b.props[k]); }); pr.setProperties(o, false); n += Object.keys(o).length; }
+  (b.recs || []).forEach(function (r) { const ck = String(r.k || ""); const i = ck.indexOf("_"); if (i < 1) return; let obj = null; try { obj = JSON.parse(r.v); } catch (e) { return; } _jput(ck.slice(0, i + 1), ck.slice(i + 1), obj); n++; });
+  (b.cats || []).forEach(function (c) { const biz = String(c.k || "") === "CAT_FILE" ? "" : String(c.k || "").replace(/^CAT_FILE_/, ""); try { _catFile(biz).setContent(String(c.v || "{}")); _catDrop(biz); n++; } catch (e) {} });
+  if (b.rows && b.rows.length) { try { const sh = _sheet(); const w = b.rows[0].length; sh.getRange(sh.getLastRow() + 1, 1, b.rows.length, w).setValues(b.rows); n += b.rows.length; } catch (e) {} }
+  return _json({ ok: true, v: SRV_V, n: n });
+}
+function _mvSet(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const to = _clean(b.to, 300);
+  if (to && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(to) && !/^http:\/\/localhost:\d+\/$/.test(to)) return _json({ ok: false, error: "url" });
+  if (to) _props().setProperty("MOVED_TO", to); else _props().deleteProperty("MOVED_TO");
+  return _json({ ok: true, v: SRV_V, moved: to });
+}
+function _mvGate(a) { const to = _props().getProperty("MOVED_TO"); if (!to) return null; if (a === "mvstat" || a === "mvexp" || a === "mvset") return null; return _json({ ok: false, error: "moved", moved: to, v: SRV_V }); }
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
+    { const mg = _mvGate(p.action); if (mg) return mg; }
+    if (p.action === "mvstat") return _mvStat(p);
+    if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "catalog") return _json({ ok: true, catalog: _pubCat(_catalog(_clean(p.b, 40))) });
     if (p.key && p.key !== OWNER_KEY) _secBad("key", p.action || "");
     if (p.action === "seclog") return _seclog(p);
@@ -2777,6 +2831,9 @@ function doPost(e) {
   let b = {};
   try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return _json({ ok: false, error: "json" }); }
   try {
+    { const mg = _mvGate(b.action); if (mg) return mg; }
+    if (b.action === "mvimp") return _mvImp(b);
+    if (b.action === "mvset") return _mvSet(b);
     if (b.action === "publish") {
       if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const s = JSON.stringify(b.catalog || {});
@@ -2908,7 +2965,7 @@ async function wGet(params){const w=wcfg();const u=w.url+(w.url.includes("?")?"&
 async function wPost(body){const w=wcfg();const r=await fetch(w.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()}
 async function copyRaw(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"تم النسخ")}catch(e){modal(`<h2>انسخ النص</h2><textarea id="cpy" style="width:100%;min-height:45vh;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);direction:ltr;font-family:monospace;font-size:12px">${esc(t)}</textarea><div class="row-end"><span class="sp"></span><button class="btn primary" data-act="close">تم</button></div>`);const x=$("#cpy");x.focus();x.select()}}
 const THUMBS={};async function thumb(fid){if(THUMBS[fid]!==undefined)return THUMBS[fid];THUMBS[fid]=await thumb0(fid);return THUMBS[fid]}
-async function thumb0(fid){const b=await getBlob(fid);if(!b||!b.type.startsWith("image/"))return"";return new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const mx=280,r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.68))};im.onerror=()=>{URL.revokeObjectURL(u);res("")};im.src=u})}
+async function thumb0(fid){const b=await getBlob(fid);if(!b||!b.type.startsWith("image/"))return"";return new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const gq=typeof ghOn==="function"&&ghOn();const mx=gq?440:280,r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",gq?.76:.68))};im.onerror=()=>{URL.revokeObjectURL(u);res("")};im.src=u})}
 function webProducts(){const w=wcfg();return S.db.products.filter(p=>(!p.companyId||p.companyId===w.biz)&&p.active!==false&&p.web!==false&&+p.price>0)}
 async function buildCatalog(){const w=wcfg();const co=S.db.companies.find(c=>c.id===w.biz)||{};const since=addDays(-90);const pop={};S.db.sales.forEach(s=>{if(!s.cancelled&&s.date>=since)s.items.forEach(i=>{if(i.productId)pop[i.productId]=(pop[i.productId]||0)+(+i.qty||0)})});
  const prods=[];for(const p of webProducts()){prods.push({id:p.id,name:p.name,nameEn:p.nameEn||EN_NAMES[p.name]||"",cat:p.category||"",catEn:CAT_EN[p.category]||"",unit:p.unit||"",price:+p.price,piecePrice:+p.piecePrice||0,pieceUnit:+p.piecePrice?"حبة":"",packQty:+p.packQty||0,out:p.track==="bundle"?bundleAvail(p)<1:p.track!=="no"&&(+p.stock||0)<=0,pop:pop[p.id]||0,img:p.img?await thumb(p.img):""})}
@@ -6220,7 +6277,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=20;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=21;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -7442,7 +7499,7 @@ try{const v=["s-phub","مركز الإدارة",FBI('<path d="M3 11 12 4l9 7"/><
 
 /* ===== scale-up: (1) fast static publishing to your GitHub site, (2) photos as separate files, (3) the catalog in pieces per store,
    (4) a capacity meter with early warnings, (5) Google Workspace — prepared, switched on only when you need it. ===== */
-const ghC=()=>({branch:"main",dir:"data",...(S.local.gh||{})});
+const ghC=()=>({branch:"main",dir:"data",...((S.db&&S.db.settings&&S.db.settings.gh)||{}),...(S.local.gh||{})});
 const ghOn=()=>{const g=ghC();return!!(g.on&&g.token&&g.owner&&g.repo)};
 const ghPages=()=>{const g=ghC();return(g.pages||`https://${g.owner}.github.io/${g.repo}/`).replace(/\/?$/,"/")};
 async function ghApi(path,opt){opt=opt||{};const g=ghC();const r=await fetch("https://api.github.com/repos/"+encodeURIComponent(g.owner)+"/"+encodeURIComponent(g.repo)+path,{method:opt.method||"GET",body:opt.body,headers:{Authorization:"Bearer "+g.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}});
@@ -7455,7 +7512,7 @@ async function ghCommit(files,msg){if(!files.length)return 0;const g=ghC();const
  const t=await ghApi("/git/trees",{method:"POST",body:JSON.stringify({base_tree:cm.tree.sha,tree})});const c=await ghApi("/git/commits",{method:"POST",body:JSON.stringify({message:msg,tree:t.sha,parents:[base]})});
  await ghApi(`/git/refs/heads/${encodeURIComponent(g.branch)}`,{method:"PATCH",body:JSON.stringify({sha:c.sha})});return files.length}
 /* (2) every photo inside the catalog becomes its own file on your site, uploaded once (remembered by its fingerprint) */
-async function ghImages(c){const g=ghC();const up=new Set(S.local.ghUp||[]);const todo=[];const walk=async o=>{if(!o||typeof o!=="object")return;for(const k of Object.keys(o)){const v=o[k];
+async function ghImages(c){const g=ghC();const up=new Set(S.local.ghUp||[]);if(!S._ghTree){try{const t=await ghApi(`/git/trees/${encodeURIComponent(g.branch)}?recursive=1`);S._ghTree=new Set((t.tree||[]).map(x=>x.path));}catch(e){S._ghTree=new Set()}}S._ghTree.forEach(p=>{const m=p.match(/\/i\/([0-9a-f]{24})\.\w+$/);if(m)up.add(m[1])});const todo=[];const walk=async o=>{if(!o||typeof o!=="object")return;for(const k of Object.keys(o)){const v=o[k];
   if(typeof v==="string"&&v.startsWith("data:image/")&&v.length>300){const h=await ghHash(v);const ext=(v.match(/^data:image\/(png|jpeg|jpg|webp|gif)/)||[,"jpg"])[1].replace("jpeg","jpg");const path=`${g.dir}/i/${h}.${ext}`;if(!up.has(h)&&!todo.some(t=>t.h===h))todo.push({h,path,b64:v.slice(v.indexOf(",")+1)});o[k]=ghPages()+path}
   else if(v&&typeof v==="object")await walk(v)}};await walk(c);
  for(let i=0;i<todo.length;i+=60){const part=todo.slice(i,i+60);await ghCommit(part.map(({path,b64})=>({path,b64})),`صور المنتجات (${part.length})`);part.forEach(t=>up.add(t.h));S.local.ghUp=[...up].slice(-20000);await saveLocal()}return todo.length}
@@ -7481,11 +7538,11 @@ function ghSetup(){const g=ghC();modal(`<h2>⚡ النشر السريع على �
 Object.assign(ACT2,{ghSetup,ghTokOpen:()=>anchorOpen("https://github.com/settings/personal-access-tokens/new"),
  ghTest:async()=>{const v=id=>(($("#"+id)||{}).value||"").trim();const m=$("#gh_m");const n={owner:v("gh_o"),repo:v("gh_r"),token:v("gh_t"),branch:v("gh_b")||"main",pages:v("gh_p"),dir:"data"};
   if(!n.owner)return fixField($("#gh_o"),"اكتب اسم المستخدم");if(!n.repo)return fixField($("#gh_r"),"اكتب اسم المستودع");if(n.token.length<20)return fixField($("#gh_t"),"الصق المفتاح كاملًا");
-  m.innerHTML=`<div class="muted">جارٍ الاختبار…</div>`;const keep=S.local.gh;S.local.gh={...n,on:true};
+  m.innerHTML=`<div class="muted">جارٍ الاختبار…</div>`;const keep=S.local.gh;S.local.gh={...n,on:true};S.db.settings={...S.db.settings,gh:{...S.local.gh},u:now()};try{save()}catch(_){}
   try{const r=await ghApi("");if(!r.permissions||!r.permissions.push)throw new Error("صلاحية الكتابة غير مفعّلة على هذا المستودع");await ghApi(`/git/ref/heads/${encodeURIComponent(n.branch)}`);await saveLocal();closeModal();toast("⚡ فُعّل النشر السريع — ننشر الآن…",3500);
    await pfPublish(true).catch(()=>{});await publishCatalog(true).catch(()=>{});render();toast(S._ghErr?"تعذّر جزء من النشر: "+S._ghErr:"✅ الكتالوج والصور على موقعك — يظهر للزوار خلال دقيقة أو دقيقتين",5000)}
   catch(e){S.local.gh=keep;m.innerHTML=`<div style="color:var(--bad);font-weight:600">تعذّر: ${esc(String(e.message||e))}. تأكد من الاسمين ومن صلاحية (Contents: Read and write).</div>`}},
- ghOff:async()=>{if(!confirm("إيقاف النشر السريع؟ يعود الزوار لقراءة الكتالوج من خادم Google."))return;S.local.gh={...ghC(),on:false};await saveLocal();closeModal();render()}});
+ ghOff:async()=>{if(!confirm("إيقاف النشر السريع؟ يعود الزوار لقراءة الكتالوج من خادم Google."))return;S.local.gh={...ghC(),on:false};S.db.settings={...S.db.settings,gh:{...S.local.gh},u:now()};try{save()}catch(_){}await saveLocal();closeModal();render()}});
 
 /* ===== (4) capacity — what the server and the catalog are using now, with early warnings ===== */
 const CAP_MAIL=()=>(S.db.settings.gws?1500:100);
@@ -8753,6 +8810,102 @@ ACT2.upgPay=async ds=>{const m=mById(ds.id);const x=sinvAll(m).find(y=>y.id===ds
  upsert("tx",{id:uid(),companyId:m.companyId||pfCfg().co||"",projectId:"",kind:"in",category:"خدمات",amount:x.total,date:today(),note:`اشتراك ${x.plan} — ${mkName(m)} — فاتورة ${x.no}`,files:[]});
  const u={...m,sinv:sinvAll(m).map(y=>y.id===x.id?{...y,paid:today()}:y)};if(!u.feePaidTo||u.feePaidTo<x.ym)u.feePaidTo=x.ym;if(m.susp&&m.susp.r==="fees"){u.active=true;u.susp=null}upsert("merchants",u);await save();try{logIt("دفع فاتورة اشتراك","merchants",{id:m.id,name:mkName(m)+" — "+x.no})}catch(e){}try{mkPortalSync(true)}catch(e){}render();toast("✓ سُجّلت الفاتورة مدفوعة")};
 try{const st=document.createElement("style");st.textContent=`.upg-s{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft,#f8faf9)}.upg-s>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.upg-s span{color:var(--muted)}.upg-s b.bad{color:var(--bad,#b42318)}`;document.head.appendChild(st)}catch(e){}
+
+/* (3.34.0) photos as separate files — status and a one-tap «separate them all now».
+   With fast publishing (GitHub) on, every photo is uploaded once as its own file on your site and the catalog only carries its
+   address; the setting now follows you to every device (so publishing from the phone keeps photos separate too), photos already on
+   the site are never uploaded again, and separated photos are sharper (440px instead of 280px). */
+const imgCount=c=>{let f=0,d=0;const walk=o=>{if(!o||typeof o!=="object")return;for(const k in o){const v=o[k];if(typeof v==="string"){if(v.startsWith("data:image/")&&v.length>300)d++;else if(/\/i\/[0-9a-f]{24}\.\w+$/.test(v))f++}else if(v&&typeof v==="object")walk(v)}};walk(c);return{f,d}};
+if(typeof capRows==="function"){const _r=capRows;capRows=function(){const R=_r.apply(this,arguments);try{const L=S._ghLast||{};const a=imgCount(L.own),b=imgCount(L.pf);const f=a.f+b.f,d=a.d+b.d;const on=ghOn();
+ R.push(["📷",on?(f||d?`الصور: ${f} ملف منفصل${d?` · ${d} داخل الكتالوج`:""}`:"الصور: تُفصل عند النشر القادم"):"الصور داخل الكتالوج",null,null,on?(d?"بعض الصور لم تُرفع بعد — اضغط «افصل الصور الآن»":"كل صورة ملف مستقل على موقعك: الكتالوج خفيف ويتسع لآلاف المنتجات"):"فعّل النشر السريع لتصبح كل صورة ملفًا مستقلًا"])}catch(e){}return R}}
+if(typeof capPanel==="function"){const _p=capPanel;capPanel=function(){const h=_p.apply(this,arguments);if(!ghOn())return h;return h.replace('<div class="cap-l">',`<div class="row" style="gap:8px;margin:8px 0"><button class="btn sm" data-act="imgSep" ${S._imgRun?"disabled":""}>${S._imgRun?"⏳ جارٍ رفع الصور…":"📷 افصل الصور الآن"}</button><span class="muted" style="font-size:12.5px">يعيد نشر الكتالوج والمنصة، ويرفع كل صورة لم تُرفع بعد.</span></div><div class="cap-l">`)}}
+ACT2.imgSep=async()=>{if(!ghOn())return toast("فعّل النشر السريع أولًا");S._imgRun=1;render();try{await publishCatalog(true);if(pfCfg().publishedAt)await pfPublish(true);const L=S._ghLast||{};const a=imgCount(L.own),b=imgCount(L.pf);toast(S._ghErr?"⚠️ "+S._ghErr:`✅ ${a.f+b.f} صورة ملفات منفصلة${a.d+b.d?` · بقي ${a.d+b.d}`:""}`,5000)}catch(e){toast("❌ "+(e.message||e))}finally{S._imgRun=0;render()}};
+
+/* (3.34.0) «🚚 نقل الخادم إلى حساب Google جديد» — a step-by-step wizard.
+   Everything is explained screen by screen; the app copies the data itself (settings, sellers, customer accounts, comments,
+   coupons, drivers, catalogs and the orders history), checks the counts match, switches over, and leaves the old server
+   forwarding every visitor to the new one — so no link you've shared stops working. Reversible until you're sure. */
+const mvS=()=>({step:1,...(S.local.mv||{})});
+const mvSet=async p=>{S.local.mv={...mvS(),...p};await saveLocal()};
+const mvOk=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(String(u||"").trim())||/^http:\/\/localhost:\d+\/$/.test(String(u||"").trim());
+async function mvGet(url,params){const u=url+(url.includes("?")?"&":"?")+new URLSearchParams({...params,t:Date.now()});const r=await fetch(u);return r.json()}
+async function mvPost(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()}
+const MVSTEPS=[
+ ["حساب Google جديد للمنصة","👤"],["تحديث الخادم الحالي","🔄"],["الخادم في الحساب الجديد","🧩"],["نشره (Deploy)","🚀"],["رابط الخادم الجديد","🔗"],["نقل البيانات","📦"],["التحويل للخادم الجديد","🔁"],["بعد النقل","✅"]];
+function mvCard(n,body,done){const s=mvS();const cur=s.step===n;return`<section class="panel mv-c${cur?" cur":""}${done?" done":""}" id="mv${n}"><div class="mv-h"><span class="mv-n">${done?"✓":n}</span><b>${MVSTEPS[n-1][1]} ${MVSTEPS[n-1][0]}</b>${!cur?`<button class="btn sm ghost" data-act="mvGo" data-v="${n}">${done?"مراجعة":"فتح"}</button>`:""}</div>${cur?`<div class="mv-b">${body}</div>`:""}</section>`}
+VIEWS["s-move"]=function(){const s=mvS(),w=wcfg(),sv=+(w.sv||0);const key=!!w.key;
+ const head=sHead("نقل الخادم إلى حساب Google جديد","ثماني خطوات مشروحة، والبرنامج ينقل البيانات ويتحقق منها بنفسه. لا يتوقف شيء أثناء النقل، والروابط القديمة تبقى تعمل.");
+ if(!webOn())return head+`<section class="panel"><div class="empty">لا يوجد خادم مربوط بعد. اربط الخادم أولًا من «إدارة البيانات والنسخ» ← «الخادم والتخزين».</div></section>`;
+ const intro=`<section class="panel mv-i"><b>لماذا ننقل؟</b><p>ليكون للمنصة حساب Google خاص بها: مساحتها وحدودها اليومية مستقلة عن حسابك الشخصي وبرنامج «إدارة شؤوني»، وأمانها منفصل عن بريدك.</p>
+  <div class="mv-g"><div>📍 الخادم الحالي<small dir="ltr">${esc(String(w.url).replace(/^https:\/\/script\.google\.com\/macros\/s\//,"…/").slice(0,40))}</small>${s.oldOwner?`<small>${esc(s.oldOwner)}</small>`:""}</div><div>🎯 الخادم الجديد<small dir="ltr">${s.url?esc(s.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//,"…/").slice(0,40)):"—"}</small>${s.newOwner?`<small>${esc(s.newOwner)}</small>`:""}</div></div>
+  <p class="muted" style="font-size:12.5px;margin:8px 0 0">⏱️ حوالي 20 دقيقة. يُفضّل من الحاسب. لا تحذف الخادم القديم بعد النقل — يبقى يحوّل الزبائن للجديد.</p></section>`;
+ const c1=mvCard(1,`<ol class="steps"><li>افتح نافذة خاصة في المتصفح (أو من صورة حسابك في Google ← <b dir="ltr">(Add another account)</b>).</li><li>ادخل <b dir="ltr">accounts.google.com/signup</b> ← اختر <b dir="ltr">(For my personal use)</b>.</li><li>اختر اسمًا للمنصة، مثل <b dir="ltr">souq.alramimi@gmail.com</b>، وكلمة مرور قوية تحفظها في مكان آمن.</li><li>اربطه <b>برقم هاتفك</b> عندما يُطلب — بعض الحسابات الجديدة تبدأ بمساحة 5 جيجا ولا تُفتح الـ15 كاملة إلا بعد التحقق من الرقم.</li><li>فعّل التحقق بخطوتين: <b dir="ltr">myaccount.google.com</b> ← <b dir="ltr">(Security)</b> ← <b dir="ltr">(2-Step Verification)</b>.</li></ol>
+  <div class="fld"><label>بريد الحساب الجديد (للتذكير فقط)</label><input id="mv_mail" dir="ltr" value="${esc(s.mail||"")}" placeholder="souq.example@gmail.com"></div>
+  <button class="btn primary" data-act="mvNext" data-v="1">✓ أنشأته — التالي</button>`,s.step>1);
+ const c2=mvCard(2,`<p>لكي يستطيع الخادم الحالي تسليم بياناته، يجب أن يكون على الإصدار <b>21</b> على الأقل.</p><div class="mv-st ${sv>=21?"ok":"warn"}">${sv>=21?`✅ الخادم الحالي على الإصدار ${sv}`:`⏳ الخادم الحالي على الإصدار ${sv||"؟"} — يحتاج تحديثًا`}</div>
+  ${sv>=21?"":`<ol class="steps"><li>اضغط «📋 نسخ كود الخادم» بالأسفل.</li><li>في <b dir="ltr">script.google.com</b> <b>بحسابك الحالي</b> افتح مشروع الخادم ← امسح محتوى <b dir="ltr">Code.gs</b> والصق ← <b dir="ltr">(Save)</b>.</li><li><b dir="ltr">(Deploy) ← (Manage deployments)</b> ← ✏️ ← <b dir="ltr">(Version: New version)</b> ← <b dir="ltr">(Deploy)</b>.</li><li>ارجع واضغط «فحص».</li></ol>`}
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="lvCode">📋 نسخ كود الخادم</button><button class="btn" data-act="mvChk2">🔄 فحص</button>${sv>=21?`<button class="btn primary" data-act="mvNext" data-v="2">التالي</button>`:""}</div>`,s.step>2);
+ const c3=mvCard(3,`<ol class="steps"><li>افتح <b dir="ltr">script.google.com</b> <b>وأنت داخل بالحساب الجديد</b> (من صورة الحساب أعلى الصفحة اختر البريد الجديد، أو استخدم النافذة الخاصة).</li><li>اضغط <b dir="ltr">(New project)</b> ← غيّر الاسم أعلى الصفحة إلى «خادم المنصة».</li><li>امسح كل ما في <b dir="ltr">Code.gs</b> ← الصق الكود (زر النسخ بالأسفل — نفس الكود بمفتاحك) ← <b dir="ltr">(Save 💾)</b>.</li></ol>
+  <p class="muted" style="font-size:12.5px">المفتاح نفسه في الخادمين، فيتعرّف البرنامج على الجديد فورًا. لا ترسل هذا الكود لأحد.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="lvCode">📋 نسخ كود الخادم</button><button class="btn primary" data-act="mvNext" data-v="3">✓ لصقته وحفظته — التالي</button></div>`,s.step>3);
+ const c4=mvCard(4,`<ol class="steps"><li><b dir="ltr">(Deploy) ← (New deployment)</b>.</li><li>بجانب <b dir="ltr">(Select type)</b> اضغط ⚙️ ← <b dir="ltr">(Web app)</b>.</li><li><b dir="ltr">(Description)</b>: «المنصة» · <b dir="ltr">(Execute as): (Me)</b> — يجب أن يظهر البريد الجديد · <b dir="ltr">(Who has access): (Anyone)</b>.</li><li><b dir="ltr">(Deploy)</b> ← <b dir="ltr">(Authorize access)</b> ← اختر الحساب الجديد.</li><li>إن ظهرت <b dir="ltr">(Google hasn't verified this app)</b>: <b dir="ltr">(Advanced) ← (Go to … (unsafe))</b> ← <b dir="ltr">(Allow)</b>. هذا طبيعي لأنه خادمك أنت.</li><li>انسخ <b dir="ltr">(Web app URL)</b> — ينتهي بـ <b dir="ltr">/exec</b>.</li></ol>
+  <button class="btn primary" data-act="mvNext" data-v="4">✓ نسخت الرابط — التالي</button>`,s.step>4);
+ const c5=mvCard(5,`<div class="fld"><label>رابط الخادم الجديد (Web app URL)</label><input id="mv_url" dir="ltr" value="${esc(s.url||"")}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  ${s.chk?`<div class="mv-st ${s.chk.ok?"ok":"bad"}">${esc(s.chk.msg)}</div>`:""}
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="mvChk5">🔎 فحص الخادم الجديد</button>${s.chk&&s.chk.ok?`<button class="btn primary" data-act="mvNext" data-v="5">التالي</button>`:""}</div>`,s.step>5);
+ const R=s.res;const c6=mvCard(6,`<p>ينسخ البرنامج من الخادم الحالي إلى الجديد: الإعدادات، والتجار وصفحاتهم ودخولهم، وحسابات الزبائن ونقاطهم، والتعليقات والأسئلة، والكوبونات، والمندوبين، والروابط، والكتالوجات، وسجل الطلبات. الخادم الحالي يبقى يعمل أثناء النقل.</p>
+  <div class="mv-pr"><i style="width:${s.pct||0}%"></i></div><div class="muted" id="mv_pt" style="font-size:13px;margin:6px 0">${esc(s.ptxt||"")}</div>
+  ${R?`<div class="tbl-w"><table class="tbl"><thead><tr><th></th><th>الحالي</th><th>الجديد</th><th></th></tr></thead><tbody>${[["الإعدادات","props"],["السجلات (تجار، زبائن، تعليقات…)","recs"],["الكتالوجات","cats"],["صفوف سجل الطلبات","rows"]].map(([l,k])=>`<tr><td>${l}</td><td class="num">${R.a[k]}</td><td class="num">${R.b[k]}</td><td>${(k==="props"?R.b[k]>=R.a[k]-2:R.b[k]>=R.a[k])?"✅":"⚠️"}</td></tr>`).join("")}</tbody></table></div>`:""}
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="mvCopy" ${S._mvRun?"disabled":""}>${R?"🔁 انسخ مرة أخرى":"📦 ابدأ النقل"}</button>${R&&R.ok?`<button class="btn primary" data-act="mvNext" data-v="6">التالي</button>`:""}</div>`,s.step>6);
+ const c7=mvCard(7,`<p>عند الضغط: يعتمد البرنامج الخادم الجديد، ويعيد نشر الكتالوج والمنصة وصفحات التجار والمندوبين عليه، ثم يجعل الخادم القديم <b>يحوّل كل زائر إلى الجديد تلقائيًا</b> — فكل رابط أو QR نشرته سابقًا يبقى يعمل.</p>
+  <p class="muted" style="font-size:12.5px">⚠️ أي طلب أو تسجيل حدث بعد خطوة النقل السابقة: اضغط «انسخ مرة أخرى» في الخطوة 6 قبل التحويل، أو حوّل مباشرة بعد النقل.</p>
+  <button class="btn primary" data-act="mvSwitch" ${S._mvRun?"disabled":""}>🔁 حوّل المنصة للخادم الجديد</button>`,s.step>7);
+ const c8=mvCard(8,`<div class="mv-st ok">✅ المنصة تعمل الآن على الخادم الجديد${s.newOwner?` (${esc(s.newOwner)})`:""}.</div><ol class="steps">
+  <li>حدّث ملف الربط: <button class="btn sm" data-act="siteJson">⬇️ ملف الربط site.json</button> ثم ارفعه في مستودع الموقع على GitHub (<b dir="ltr">Add file ← Upload files ← Commit</b>).</li>
+  <li>جرّب: افتح المنصة وأرسل طلبًا تجريبيًا، وتأكد أنه وصل في «طلبات المنصة».</li>
+  <li>الروابط المختصرة القديمة تعمل عبر التحويل؛ ولتكون أسرع أعد إنشاءها من «روابط الشركاء».</li>
+  <li><b>لا تحذف</b> مشروع الخادم القديم ولا حسابه لمدة 30 يومًا على الأقل — هو من يحوّل الزبائن الذين يحملون روابط قديمة.</li>
+  <li>من الحساب القديم يمكنك تنزيل جدول «طلبات الكتالوج» للاحتفاظ به (نُسخ سجله إلى الجديد أيضًا).</li></ol>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="mvChk8">🔎 فحص الخادمين</button><button class="btn ghost" data-act="mvUndo">↩️ تراجع للخادم القديم</button></div>${s.chk8?`<div class="mv-st ${s.chk8.ok?"ok":"warn"}" style="margin-top:8px">${esc(s.chk8.msg)}</div>`:""}`,false);
+ return head+intro+c1+c2+c3+c4+c5+c6+c7+(s.step>=8?c8:"")};
+async function mvCopy(){const s=mvS(),w=wcfg();if(!mvOk(s.url))return toast("أدخل رابط الخادم الجديد في الخطوة 5");S._mvRun=1;render();const upd=async(pct,txt)=>{await mvSet({pct,ptxt:txt});const p=document.querySelector(".mv-pr i");if(p)p.style.width=pct+"%";const t=document.getElementById("mv_pt");if(t)t.textContent=txt};
+ try{await upd(2,"جارٍ قراءة الإعدادات من الخادم الحالي…");let c=0,page=0,done=0,total=0;
+  while(true){const ex=await mvGet(w.url,{action:"mvexp",key:w.key,c,rows:"1"});if(!ex||!ex.ok)throw new Error(ex&&ex.error==="auth"?"مفتاح الخادم الحالي لا يطابق":"تعذّر القراءة من الخادم الحالي");
+   total=ex.total||total;const im=await mvPost(s.url,{action:"mvimp",key:w.key,props:ex.props||undefined,recs:ex.recs,cats:ex.cats,rows:ex.rows||undefined});if(!im||!im.ok)throw new Error(im&&im.error==="auth"?"مفتاح الخادم الجديد لا يطابق — الصق الكود من زر النسخ":"تعذّر الكتابة في الخادم الجديد");
+   done+=(ex.recs||[]).length+(ex.cats||[]).length;page++;await upd(Math.min(92,5+Math.round(85*done/Math.max(1,total))),`نُقل ${done} من ${total} سجل${ex.rows?` · و${ex.rows.length} صف من سجل الطلبات`:""}…`);if(ex.next==null)break;c=ex.next}
+  await upd(95,"جارٍ التحقق من الأعداد في الخادمين…");const[a,b]=await Promise.all([mvGet(w.url,{action:"mvstat",key:w.key}),mvGet(s.url,{action:"mvstat",key:w.key})]);
+  const ok=a.ok&&b.ok&&b.recs>=a.recs&&b.cats>=a.cats&&b.rows>=a.rows&&b.props>=a.props-2;await mvSet({res:{a,b,ok,at:Date.now()},oldOwner:a.owner||mvS().oldOwner,newOwner:b.owner||mvS().newOwner});
+  await upd(100,ok?"✅ نُقلت كل البيانات وتطابقت الأعداد.":"⚠️ بعض الأعداد لا تتطابق — اضغط «انسخ مرة أخرى».");try{logIt("نقل بيانات الخادم","settings",{id:"mv",name:`${b.recs} سجل · ${b.rows} طلب`})}catch(e){}}
+ catch(e){await upd(mvS().pct||0,"❌ "+(e.message||e))}finally{S._mvRun=0;render()}}
+async function mvSwitch(){const s=mvS(),w=wcfg();if(!(s.res&&s.res.ok))return toast("أكمل نقل البيانات أولًا");if(!confirm("تحويل المنصة إلى الخادم الجديد الآن؟"))return;S._mvRun=1;render();const old=w.url;
+ try{const webs0=S.db.settings.webs||{};const webs={};Object.keys(webs0).forEach(k=>{webs[k]={...webs0[k]};if(webs[k].url===old)webs[k].url=s.url});S.db.settings={...S.db.settings,web:{...S.db.settings.web,url:s.url},webs,u:now()};await save();
+  try{await srvCheck(false,true)}catch(e){}toast("جارٍ إعادة النشر على الخادم الجديد…",4000);
+  try{await publishCatalog(true)}catch(e){}try{if(pfCfg().publishedAt)await pfPublish(true)}catch(e){}try{await mkPortalSync()}catch(e){}try{await drvSync()}catch(e){}
+  const r=await mvPost(old,{action:"mvset",key:w.key,to:s.url});await mvSet({step:8,oldUrl:old,switched:Date.now(),fwd:!!(r&&r.ok)});try{logIt("تحويل المنصة لخادم جديد","settings",{id:"mv",name:s.newOwner||s.url.slice(-20)})}catch(e){}toast(r&&r.ok?"✅ تم التحويل، والخادم القديم يحوّل الزوار للجديد":"✅ تم التحويل — تعذّر تفعيل التحويل في الخادم القديم، أعد المحاولة من «فحص الخادمين»",5000)}
+ catch(e){toast("❌ "+(e.message||e),5000)}finally{S._mvRun=0;render()}}
+Object.assign(ACT2,{
+ mvGo:async ds=>{await mvSet({step:+ds.v});render();setTimeout(()=>{const x=document.getElementById("mv"+ds.v);if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},60)},
+ mvNext:async ds=>{const n=+ds.v;const p={step:n+1};if(n===1)p.mail=($("#mv_mail")||{}).value||"";await mvSet(p);render();setTimeout(()=>{const x=document.getElementById("mv"+(n+1));if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},60)},
+ mvChk2:async()=>{try{await srvCheck(true,true)}catch(e){}render()},
+ mvChk5:async()=>{const u=String(($("#mv_url")||{}).value||"").trim().replace(/\/dev$/,"/exec");const w=wcfg();if(!mvOk(u)){await mvSet({url:u,chk:{ok:false,msg:"الرابط يجب أن يكون بالشكل https://script.google.com/macros/s/…/exec"}});return render()}
+  if(u===w.url){await mvSet({url:u,chk:{ok:false,msg:"هذا رابط الخادم الحالي نفسه — انسخ رابط النشر الجديد من الحساب الجديد"}});return render()}
+  let j=null,a=null;try{[j,a]=await Promise.all([mvGet(u,{action:"mvstat",key:w.key}),mvGet(w.url,{action:"mvstat",key:w.key}).catch(()=>null)])}catch(e){}
+  let chk;if(!j)chk={ok:false,msg:"تعذّر الوصول — تأكد من (Who has access: Anyone) ومن نسخ رابط (Web app URL)."};else if(j.error==="auth")chk={ok:false,msg:"الخادم يرد لكن المفتاح مختلف — الصق الكود من زر «نسخ كود الخادم» في هذا البرنامج."};else if(!j.ok||+j.v<21)chk={ok:false,msg:"الخادم يرد بإصدار قديم — الصق الكود الجديد ثم انشر من جديد."};
+  else if(a&&a.owner&&j.owner&&a.owner===j.owner)chk={ok:false,msg:`الخادم الجديد على نفس الحساب الحالي (${j.owner}). افتح script.google.com بالحساب الجديد وأنشئه هناك.`};else chk={ok:true,msg:`✅ الخادم الجديد جاهز${j.owner?` على الحساب ${j.owner}`:""} — الإصدار ${j.v}.`};
+  await mvSet({url:u,chk,newOwner:j&&j.owner||"",oldOwner:a&&a.owner||mvS().oldOwner});render()},
+ mvCopy:()=>mvCopy(),mvSwitch:()=>mvSwitch(),
+ mvChk8:async()=>{const s=mvS(),w=wcfg();let a=null,b=null;try{[a,b]=await Promise.all([s.oldUrl?mvGet(s.oldUrl,{action:"mvstat",key:w.key}):null,mvGet(w.url,{action:"mvstat",key:w.key})])}catch(e){}
+  let fix="";if(a&&a.ok&&!a.moved&&s.oldUrl){const r=await mvPost(s.oldUrl,{action:"mvset",key:w.key,to:w.url}).catch(()=>null);if(r&&r.ok)fix=" · فُعّل التحويل الآن"}
+  const ok=!!(b&&b.ok);await mvSet({chk8:{ok,msg:ok?`الجديد يعمل (${b.recs} سجل · ${b.rows} طلب)${a&&a.ok?` · القديم ${a.moved||fix?"يحوّل للجديد ✓":"لا يحوّل"}`:""}${fix}`:"تعذّر الوصول للخادم الجديد"}});render()},
+ mvUndo:async()=>{const s=mvS(),w=wcfg();if(!s.oldUrl||!confirm("الرجوع للخادم القديم؟ (البيانات الجديدة بعد التحويل تبقى في الخادم الجديد)"))return;await mvPost(s.oldUrl,{action:"mvset",key:w.key,to:""}).catch(()=>null);
+  S.db.settings={...S.db.settings,web:{...S.db.settings.web,url:s.oldUrl},u:now()};await save();try{await publishCatalog(true);if(pfCfg().publishedAt)await pfPublish(true);await mkPortalSync()}catch(e){}await mvSet({step:7,switched:0});toast("↩️ رجعت المنصة للخادم القديم");render()}});
+/* if the app ever reaches the old server after a move (another device, old settings), it follows to the new one by itself */
+{const _g=wGet,_p=wPost;const fol=async(j,again)=>{if(j&&j.error==="moved"&&mvOk(j.moved)&&wcfg().url!==j.moved){S.db.settings={...S.db.settings,web:{...S.db.settings.web,url:j.moved},u:now()};await save();toast("🔁 الخادم انتقل لعنوان جديد — تم التحديث تلقائيًا",4000);return again()}return j};
+ wGet=async function(p){const j=await _g.call(this,p);return fol(j,()=>_g.call(this,p))};wPost=async function(b){const j=await _p.call(this,b);return fol(j,()=>_p.call(this,b))}}
+/* entry points: the server panel and «more» */
+if(VIEWS.data){const _v=VIEWS.data;VIEWS.data=function(){const h=_v.apply(this,arguments);if(!webOn())return h;const s=mvS();return h.replace('<section class="panel cap-p"',`<section class="panel" style="margin-bottom:14px"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span style="font-size:22px">🚚</span><div style="flex:1;min-width:200px"><b>نقل الخادم إلى حساب Google جديد</b><div class="muted" style="font-size:13px">${s.step>=8?"✅ تم النقل — راجع خطوات ما بعد النقل":"حساب مستقل للمنصة: مساحة وحدود يومية وأمان منفصلة عن حسابك الشخصي"}</div></div><button class="btn" data-go="s-move">${s.step>1&&s.step<8?"متابعة النقل":"فتح المعالج"}</button></div></section><section class="panel cap-p"`)}}
+try{PSET.add("s-move")}catch(e){}
+try{const st=document.createElement("style");st.textContent=`.mv-c{padding:12px 14px}.mv-c.cur{border-color:var(--brand,#1e4b41);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand,#1e4b41) 18%,transparent)}.mv-h{display:flex;align-items:center;gap:10px}.mv-h b{flex:1}.mv-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft,#eef2ef);font-weight:700}.mv-c.done .mv-n{background:#dcfae6;color:#067647}.mv-c.cur .mv-n{background:var(--brand,#1e4b41);color:#fff}.mv-b{margin-top:10px}.mv-b .steps{line-height:1.9}.mv-st{padding:8px 12px;border-radius:10px;margin:8px 0;font-weight:600}.mv-st.ok{background:#ecfdf3;color:#067647}.mv-st.warn{background:#fffaeb;color:#93370d}.mv-st.bad{background:#fef3f2;color:#b42318}.mv-pr{height:10px;border-radius:6px;background:var(--soft,#eef2ef);overflow:hidden;margin-top:8px}.mv-pr i{display:block;height:100%;background:var(--brand,#1e4b41);transition:width .3s}.mv-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mv-g>div{padding:8px 10px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:2px}.mv-g small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}.mv-i p{margin:6px 0}`;document.head.appendChild(st)}catch(e){}
 
 /* (3.31.0) speed on phones with big data: long product lists draw 150 at a time, the next batch comes as you scroll near the end */
 ACT2.prodMore=()=>{S.f.prodN=(S.f.prodN||150)+300;const y=scrollY;render();requestAnimationFrame(()=>scrollTo(0,y))};

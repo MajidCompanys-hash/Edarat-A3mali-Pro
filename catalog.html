@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.33.0";
+const CAT_VER="3.34.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -3300,6 +3300,15 @@ if(typeof ptSvc==="function"){const _s=ptSvc;ptSvc=function(){try{upgX()}catch(e
 try{const st=document.createElement("style");st.textContent=`.up-sum{padding:12px 14px;border:1px solid var(--line,#e5e7eb);border-radius:14px;margin:10px 0}.up-sum ul{margin:6px 0 0;padding-inline-start:18px;line-height:1.9}
 .up-w{overflow-x:auto;border:1px solid var(--line,#e5e7eb);border-radius:14px}.up-t{width:100%;border-collapse:collapse;font-size:13.5px;min-width:420px}.up-t th,.up-t td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line,#eee)}.up-t td:first-child,.up-t th:first-child{text-align:start;white-space:nowrap}.up-t th small{display:block;font-weight:400;opacity:.7;font-size:11px}
 .up-t .cur{background:color-mix(in srgb,var(--brand,#1f6f5c) 9%,transparent)}.up-y{color:#067647;font-weight:700}.up-n{opacity:.35}.up-how{margin:12px 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--brand,#1f6f5c) 6%,transparent)}.up-how ol{margin:6px 0 0;padding-inline-start:20px;line-height:1.9}`;document.head.appendChild(st)}catch(e){}
+
+/* (3.34.0) after the platform moves to a new server, the old one answers {moved: <new address>} — every customer, seller
+   and driver page follows by itself (remembered on the device), so links and QR codes shared earlier keep working. */
+(function(){if(typeof API!=="string"||!API)return;const K="mv_map";const map=(()=>{try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return{}}})();
+ const go=to=>{try{if(!(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(to)||/^http:\/\/localhost:\d+\/$/.test(to))||to===API)return;map[API]=to;localStorage.setItem(K,JSON.stringify(map));const u=new URL(location.href);const id=(to.match(/\/macros\/s\/([\w-]+)\/exec/)||[])[1];
+  if(u.searchParams.has("s")&&id){u.searchParams.set("s",id)}else{u.searchParams.delete("s");u.searchParams.set("api",to)}try{sessionStorage.setItem("mv_note","1")}catch(e){}location.replace(u.toString())}catch(e){}};
+ if(map[API]&&map[API]!==API){go(map[API]);return}
+ const _f=window.fetch;window.fetch=async function(u,o){const r=await _f.apply(this,arguments);try{if(String(u&&u.url||u).indexOf(API)===0){const j=await r.clone().json();if(j&&j.error==="moved"&&j.moved)go(j.moved)}}catch(e){}return r};
+ try{if(sessionStorage.getItem("mv_note")){sessionStorage.removeItem("mv_note");setTimeout(()=>{try{toast(LL("تم تحديث عنوان المتجر — إن كنت أرسلت طلبًا للتو فأعد إرساله.","The store's address was updated — if you just sent an order, please send it again."),5000)}catch(e){}},1500)}}catch(e){}})();
 
 load();
 }
