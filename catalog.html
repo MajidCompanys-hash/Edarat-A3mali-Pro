@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.32.1";
+const CAT_VER="3.32.2";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -2653,7 +2653,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* keep the registration fresh (a phone can rotate its push address) */
 setTimeout(async()=>{try{if(!psOk()||Notification.permission!=="granted")return;for(const r of["c","m"])if(store.get("push_"+r,0)===1&&(r==="m"?MT:qaS()))await psSub(r)}catch(e){}},6000);
 /* opened from a notification: go straight to the product / the member's questions or orders */
-{let done=false;const pd=Q.get("pd"),tab=Q.get("tab");if(pd&&typeof draw==="function"){const _d=draw;draw=function(){const r=_d.apply(this,arguments);try{if(!done&&S.cat&&(S.cat.products||[]).some(p=>p.id===pd)){done=true;setTimeout(()=>pdOpen(pd),200)}}catch(e){}return r}}
+{let done=false;const pd=Q.get("pd")||Q.get("p"),tab=Q.get("tab");if(pd&&typeof draw==="function"){const _d=draw;draw=function(){const r=_d.apply(this,arguments);try{if(!done&&S.cat&&(S.cat.products||[]).some(p=>p.id===pd)){done=true;setTimeout(()=>pdOpen(pd),200)}}catch(e){}return r}}
  if(tab&&MT&&typeof ptDraw==="function"){let t2=false;const _p=ptDraw;ptDraw=function(){if(!t2&&PT.m&&PT.m.acc){t2=true;PT.tab=tab}return _p.apply(this,arguments)}}}
 /* ✓✓ marks */
 const psMark=x=>!x?"":x.mine?(x.sm?`<span class="qa-rd on" title="${LL("قرأه المتجر","Seen by the store")}">✓✓ ${LL("قرأه المتجر","seen")}</span>`:`<span class="qa-rd" title="${LL("أُرسل","Sent")}">✓</span>`):"";
@@ -2900,7 +2900,7 @@ document.addEventListener("toggle",()=>fpkScan(document),true);
    «Limited places — reserve your store»: a live count on the platform and the join page. */
 const byWa=n=>{const d=String(n||"").replace(/[٠-٩۰-۹]/g,x=>x.charCodeAt(0)&15).replace(/\D/g,"");return d.length===8?"968"+d:d};
 const byStore=p=>p&&p.m&&(S.cat.stores||[]).find(s=>s.id===p.m);
-const byLink=p=>{try{const u=new URL(location.href);u.search="";const q=new URLSearchParams(location.search);["s","api","b"].forEach(k=>{if(q.get(k))u.searchParams.set(k,q.get(k))});u.searchParams.set("p",p.id);return u.toString()}catch(e){return location.href}};
+const byLink=p=>{try{const u=new URL(location.href);u.search="";const q=new URLSearchParams(location.search);["s","api","b"].forEach(k=>{if(q.get(k))u.searchParams.set(k,q.get(k))});u.searchParams.set("pd",p.id);return u.toString()}catch(e){return location.href}};
 const byMe=()=>{try{return!!(typeof acGet==="function"&&acGet())}catch(e){return false}};
 function byBox(p){const c=S.cat||{};if(c.kind!=="platform"||!p||p.demo)return"";const st=byStore(p);const direct=st&&st.wa;const en=S.lang==="en";
  const steps=en?["Order here and choose «through the platform».",c.bank?"Transfer the amount to the platform's account (shown after ordering) — or pay on delivery if offered.":"Pay on delivery, or as agreed with the platform.","We collect the item from the seller and check it.","We hand it to you — you give the delivery person your receiving code.","Only then is the seller paid. Your money is kept safe until you receive."]
