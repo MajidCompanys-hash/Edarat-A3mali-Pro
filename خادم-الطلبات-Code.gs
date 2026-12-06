@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 21 (Server v21)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 22 (Server v22)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 21; // server version — every reply reports this one number
+const SRV_V = 22; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -755,8 +755,31 @@ function _mpwset(b) { const t = _clean(b.token, 40); const m = _mget(t); if (!m 
 function _mlogin(b) { const lg = _lgN(b.login); const pin = String(b.pin || "").replace(/\D/g, ""); if (!lg) return _json({ ok: false, error: "login" });
   if (!_rate("mli_" + lg, 8, 3600) || !_rate("g_mli", 300, 3600)) { _secBad("flood", "دخول تاجر " + lg); return _json({ ok: false, error: "rate" }); }
   const t = _props().getProperty("MLG_" + lg); const r = t && _mpwGet(t); const m = t && _mget(t);
-  if (!r || !m || m.active === false || r.h !== _lgH(r.l, pin)) { _secBad("mpin", lg); return _json({ ok: false, error: "pin" }); }
-  _malLog(t, "دخول بالرمز"); return _json({ ok: true, m: t }); }
+  if (r && m && m.active !== false && r.h === _lgH(r.l, pin)) { _malLog(t, "دخول بالرمز"); return _json({ ok: true, m: t }); }
+  const et = _ecUse(lg, pin); if (et) return _json({ ok: true, m: et, np: 1 });
+  _secBad("mpin", lg); return _json({ ok: false, error: "pin" }); }
+/* (v22) the owner's emergency code — the owner chooses it in the app for one seller; it works ONCE (as the PIN on the sign-in,
+   or as the recovery code), then it is gone; it also expires by itself. The seller sees an ordinary code. */
+function _ecH(t, c) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "ec|" + OWNER_KEY.slice(0, 8) + "|" + t + "|" + c)); }
+function _ecGet(t) { try { return JSON.parse(_props().getProperty("EC_" + t) || "null"); } catch (e) { return null; } }
+function _ecTok(lg) { const P = _props(); return P.getProperty("MLG_" + lg) || P.getProperty("ECL_" + lg) || ""; }
+function _ecUse(lg, code) { const t = _ecTok(lg); if (!t || !code) return ""; const e = _ecGet(t); const m = _mget(t); if (!e || !m || m.active === false) return "";
+  if (+e.exp < _now()) { _props().deleteProperty("EC_" + t); if (e.l) _props().deleteProperty("ECL_" + e.l); return ""; }
+  if (e.h !== _ecH(t, code)) return ""; const P = _props(); P.deleteProperty("EC_" + t); if (e.l) P.deleteProperty("ECL_" + e.l);
+  const U = JSON.parse(P.getProperty("ECU") || "{}"); U[t] = { ts: _now(), at: e.ts }; P.setProperty("ECU", JSON.stringify(U));
+  _malLog(t, "دخول برمز الطوارئ"); return t; }
+function _mecset(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const t = _clean(b.token, 40); if (!_mget(t)) return _json({ ok: false, error: "token" });
+  const c = String(b.code || "").replace(/\D/g, ""); if (c.length < 4 || c.length > 8) return _json({ ok: false, error: "code" }); const hrs = Math.max(1, Math.min(72, +b.hrs || 24));
+  const P = _props(); const old = _ecGet(t); if (old && old.l) P.deleteProperty("ECL_" + old.l);
+  const lg = _lgN(b.ph); const pw = _mpwGet(t); let l = ""; if (lg && !(pw && pw.l) && !P.getProperty("MLG_" + lg)) { const o = P.getProperty("ECL_" + lg); if (!o || o === t) { P.setProperty("ECL_" + lg, t); l = lg; } }
+  const e = { h: _ecH(t, c), exp: _now() + hrs * 3600e3, ts: _now(), l: l }; P.setProperty("EC_" + t, JSON.stringify(e));
+  const U = JSON.parse(P.getProperty("ECU") || "{}"); delete U[t]; P.setProperty("ECU", JSON.stringify(U));
+  return _json({ ok: true, exp: e.exp, login: (pw && pw.l) || l || "" }); }
+function _mecoff(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const t = _clean(b.token, 40); const e = _ecGet(t); const P = _props(); if (e && e.l) P.deleteProperty("ECL_" + e.l); P.deleteProperty("EC_" + t); return _json({ ok: true }); }
+function _mecst(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const PA = _props().getProperties(); const pend = {};
+  Object.keys(PA).forEach(function (k) { if (k.indexOf("EC_") !== 0) return; const m = _mget(k.slice(3)); if (!m || !m.mid) return; try { const e = JSON.parse(PA[k]); pend[m.mid] = { exp: e.exp, ts: e.ts }; } catch (x) {} });
+  const used = {}; try { const U = JSON.parse(PA.ECU || "{}"); Object.keys(U).forEach(function (t) { const m = _mget(t); if (m && m.mid) used[m.mid] = U[t]; }); } catch (x) {}
+  return _json({ ok: true, pend: pend, used: used }); }
 /* forgotten PIN — sellers */
 function _mforgot(b) { const lg = _lgN(b.login); if (!lg) return _json({ ok: false, error: "login" }); if (!_rate("mf_" + lg, 3, 3600)) return _json({ ok: false, error: "rate" });
   const t = _props().getProperty("MLG_" + lg); const r = t && _mpwGet(t); const m = t && _mget(t); const via = _secCfg().via || "wa"; if (!r || !m) return _json({ ok: true, via: via === "email" ? "email" : "wa" });
@@ -768,10 +791,12 @@ function _mreqs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "
 function _mcode(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const lg = _lgN(b.login); const t = lg && _props().getProperty("MLG_" + lg); if (!t) return _json({ ok: false, error: "login" });
   const code = String(Math.floor(100000 + Math.random() * 900000)); _props().setProperty("MR_" + t, code + "|" + (_now() + 30 * 60000));
   _props().setProperty("MRQ", JSON.stringify(JSON.parse(_props().getProperty("MRQ") || "[]").filter(function (x) { return x.t !== t; }))); return _json({ ok: true, code: code }); }
-function _mreset(b) { const lg = _lgN(b.login); const t = lg && _props().getProperty("MLG_" + lg); if (!t) return _json({ ok: false, error: "code" }); if (!_rate("mrx_" + lg, 6, 3600)) return _json({ ok: false, error: "rate" });
-  const v = String(_props().getProperty("MR_" + t) || "").split("|"); if (!v[0] || +v[1] < _now() || v[0] !== String(b.code || "").replace(/\D/g, "")) { _secBad("mpin", lg + " (رمز استعادة)"); return _json({ ok: false, error: "code" }); }
-  const pin = String(b.pin || "").replace(/\D/g, ""); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" }); const r = _mpwGet(t) || { l: lg, e: "" }; r.h = _lgH(r.l || lg, pin); r.ts = _now();
-  _props().setProperty("MPW_" + t, JSON.stringify(r)); _props().deleteProperty("MR_" + t); _malLog(t, "استعادة الرمز"); return _json({ ok: true, m: t }); }
+function _mreset(b) { const lg = _lgN(b.login); const t0 = lg && _ecTok(lg); if (!t0) return _json({ ok: false, error: "code" }); if (!_rate("mrx_" + lg, 6, 3600)) return _json({ ok: false, error: "rate" });
+  const pin = String(b.pin || "").replace(/\D/g, ""); const code = String(b.code || "").replace(/\D/g, ""); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" });
+  const P = _props(); let t = P.getProperty("MLG_" + lg) || ""; const v = t ? String(P.getProperty("MR_" + t) || "").split("|") : [];
+  if (t && v[0] && +v[1] >= _now() && v[0] === code) P.deleteProperty("MR_" + t); else { const et = _ecUse(lg, code); if (!et) { _secBad("mpin", lg + " (رمز استعادة)"); return _json({ ok: false, error: "code" }); } t = et; }
+  const r = _mpwGet(t) || { l: lg, e: "" }; if (!r.l) r.l = lg; r.h = _lgH(r.l, pin); r.ts = _now(); if (!P.getProperty("MLG_" + r.l)) P.setProperty("MLG_" + r.l, t);
+  P.setProperty("MPW_" + t, JSON.stringify(r)); _malLog(t, "استعادة الرمز"); return _json({ ok: true, m: t }); }
 /* forgotten PIN — customers: e-mail automatically when the owner allows it and the account has an e-mail */
 function _acforgot2(b) { const ph = _ph8(b.phone); const via = _secCfg().via || "wa"; const a = _acGet(ph);
   if (a && a.email && (via === "email" || via === "both") && _rate("afm_" + ph, 3, 3600)) { const code = String(Math.floor(100000 + Math.random() * 900000)); _props().setProperty("AR_" + ph, code + "|" + (_now() + 30 * 60000));
@@ -855,6 +880,7 @@ function doGet(e) {
     { const mg = _mvGate(p.action); if (mg) return mg; }
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
+    if (p.action === "mecst") return _mecst(p);
     if (p.action === "catalog") return _json({ ok: true, catalog: _pubCat(_catalog(_clean(p.b, 40))) });
     if (p.key && p.key !== OWNER_KEY) _secBad("key", p.action || "");
     if (p.action === "seclog") return _seclog(p);
@@ -910,6 +936,8 @@ function doPost(e) {
   try {
     { const mg = _mvGate(b.action); if (mg) return mg; }
     if (b.action === "mvimp") return _mvImp(b);
+    if (b.action === "mecset") return _mecset(b);
+    if (b.action === "mecoff") return _mecoff(b);
     if (b.action === "mvset") return _mvSet(b);
     if (b.action === "publish") {
       if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });

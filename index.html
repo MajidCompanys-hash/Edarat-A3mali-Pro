@@ -680,11 +680,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.34.0";
+const APP_VER="3.34.1";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.34.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.34.1</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1836,6 +1836,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.34.1","(1) بطاقة «🔑 أنشئ رمز دخولك» للتاجر — في أول زيارة لرابط متجره يختار رقمه (يأتي جاهزًا من رقم هاتفه) ورمزًا سريًا ويؤكده، ثم تظهر له بيانات الدخول مع زر «📋 نسخ» و«💬 أرسلها لنفسي على واتساب» ليحفظها، ومن بعدها يدخل متجره من أي صفحة في المنصة عبر «🏪 دخول التاجر» دون الحاجة للرابط. وفي نافذة دخول التاجر تلميح لمن يدخل أول مرة، ورسائل واتساب (الرابط والترحيب) ونص الانضمام تذكّره بإنشاء الرمز. وفي إدارتك: صفحة التاجر و«سجل التجار والزبائن» يبيّنان متى أنشأ كل تاجر رمز دخوله (🔑). (2) «🆘 رمز طوارئ لدخول تاجر» — تختار أنت الرمز من صفحة التاجر أو من «🛡️ الأمان ودخول التجار» وتحدد مدته (ساعة إلى 3 أيام)، وترسله له على واتساب. يكتبه التاجر في «🏪 دخول التاجر» كرمز عادي (أو في «نسيت الرمز؟»)، فيدخل متجره ويُطلب منه اختيار رمز سري جديد — ولا يظهر له أنه رمز طوارئ. يعمل مرة واحدة فقط ثم يُحذف من الخادم، وينتهي وحده بعد المدة، ولا يعمل لتاجر آخر، ويمكنك إلغاؤه؛ ويصلك تنبيه حين يُستخدم. يحتاج تحديث خادم Google إلى الإصدار 22."],
  ["3.34.0","(1) فصل الصور — مع النشر السريع (GitHub) تُرفع كل صورة مرة واحدة ملفًا مستقلًا على موقعك والكتالوج يحمل عنوانها فقط، فيبقى خفيفًا ويتسع لآلاف المنتجات. الجديد: إعداد النشر السريع صار يتبعك على كل أجهزتك (فالنشر من الهاتف يفصل الصور أيضًا)، والصور الموجودة على موقعك لا تُرفع مرة ثانية من أي جهاز، والصور المنفصلة أوضح (440 بكسل بدل 280)، وفي «السعة والتوسّع» سطر يبيّن عدد الصور المنفصلة وزر «📷 افصل الصور الآن». (2) معالج «🚚 نقل الخادم إلى حساب Google جديد» — ثماني خطوات مشروحة: إنشاء الحساب، وتحديث الخادم الحالي، وإنشاء الخادم في الحساب الجديد، ونشره، وفحص رابطه (يتأكد أنه على حساب مختلف وبنفس المفتاح)، ثم ينقل البرنامج بنفسه كل البيانات (الإعدادات، والتجار ودخولهم، وحسابات الزبائن ونقاطهم، والتعليقات، والكوبونات، والمندوبين، والروابط، والكتالوجات، وسجل الطلبات) ويقارن الأعداد في الخادمين، ثم يحوّل المنصة ويعيد النشر، ويجعل الخادم القديم يحوّل كل زائر للجديد تلقائيًا — فكل رابط وQR نشرته سابقًا يبقى يعمل. ويمكن التراجع. يحتاج تحديث خادم Google إلى الإصدار 21 (الخطوة 2 في المعالج)."],
  ["3.33.0","(1) «📢 شريط المنتجات» أعلى صفحة المنصة: منتجات عشوائية من كل المتاجر تتغير مع كل زيارة، بحجم يناسب الهاتف والحاسب، ويتحرك وحده بلطف. الضغط على المنتج يفتحه داخل متجر صاحبه ليقرأ عنه ويطلب. تُظهره أو تخفيه وتحدد عدد منتجاته من «الموقع الرئيسي (المنصة)»، وتُخرج أي متجر منه من صفحته. (2) «📕 كتالوجي» للتاجر: كتالوج PDF مصمم (غلاف باسم المتجر وشعاره ورمز QR لمتجره، وصفحات منظمة بالصورة والاسم والسعر) يُصنع على جهازه ويُحفظ فيه، ويُرسل الملف من الهاتف مباشرة لواتساب، أو يُرسل رابط متجره لأي زبون برسالة جاهزة — مع أزرار لزبائنه الذين طلبوا منه. خدمة تُفعّلها لكل تاجر أو ضمن الباقة. (3) «⚠️ الإنذارات والتنبيهات»: تنبيه ودي أو إنذار مع السبب والبند من السياسة، لا يراه إلا التاجر المعني: رسالة مهذبة وثلاث دوائر حمراء وزر «قرأت وفهمت» يُسجَّل عندك. يسقط الإنذار من صفحته بعد 90 يومًا ويبقى في سجلك، وعند 3 إنذارات تختار إيقافًا مؤقتًا 7/14/30 يومًا ينتهي وحده أو إيقافًا كاملًا. (4) «باقتي وخدماتي»: ملخص ما تسمح به باقته وما بقي له، وجدول مقارنة بكل الباقات، وطريقة الترقية. وطلب الترقية يفتح عندك بطاقة تسوية (الرسوم السابقة، رصيده، الباقة الجديدة) فتبدأ الجديدة من يوم الموافقة، وتصدر فاتورة اشتراك تظهر في حسابه، ويخرج له ملخص على واتساب مع بيانات التحويل."],
  ["3.32.2","فحص شامل للملفات والروابط: (1) كل روابط المشاركة جُرّبت فعليًا من البرنامج — الكتالوج، والمنصة، وصفحة كل تاجر، وصفحة المتجر، والانضمام، والشكاوى، والمندوب، ورابط الزبون، ورابط المنتج، والروابط المختصرة — على مجلد البرنامج وعلى الموقع المستقل، وكلها تفتح الصفحة الصحيحة. (2) إصلاح: رابط المنتج في رسالة «تواصل مع البائع» كان يفتح المتجر دون المنتج — صار يفتح المنتج نفسه، والروابط القديمة المرسلة سابقًا تعمل أيضًا. (3) إصلاح: زر «إزالة» شعار المنصة أو غلافها لم يكن يعمل. (4) كل أوامر البرنامج وصفحة المتجر موجودة في الخادم، وكل زر له عمل، والأيقونات وملفات التثبيت كاملة، وملفا الخادم متطابقان. (5) السرعة على هاتف متوسط: فتح البرنامج نحو ثانية، وكل صفحة أقل من ثانية، بما فيها «سجل التجار والزبائن» و«طلبات المنصة» مع آلاف السجلات. (6) ملف «خطوات التحديث» يتحدث رقم الإصدار والخادم فيه تلقائيًا. (7) الروابط الخارجية (مراجع الشركات والضريبة) تعمل."],
@@ -1922,13 +1923,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 21 (Server v21)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 22 (Server v22)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 21; // server version — every reply reports this one number
+const SRV_V = 22; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2678,8 +2679,31 @@ function _mpwset(b) { const t = _clean(b.token, 40); const m = _mget(t); if (!m 
 function _mlogin(b) { const lg = _lgN(b.login); const pin = String(b.pin || "").replace(/\D/g, ""); if (!lg) return _json({ ok: false, error: "login" });
   if (!_rate("mli_" + lg, 8, 3600) || !_rate("g_mli", 300, 3600)) { _secBad("flood", "دخول تاجر " + lg); return _json({ ok: false, error: "rate" }); }
   const t = _props().getProperty("MLG_" + lg); const r = t && _mpwGet(t); const m = t && _mget(t);
-  if (!r || !m || m.active === false || r.h !== _lgH(r.l, pin)) { _secBad("mpin", lg); return _json({ ok: false, error: "pin" }); }
-  _malLog(t, "دخول بالرمز"); return _json({ ok: true, m: t }); }
+  if (r && m && m.active !== false && r.h === _lgH(r.l, pin)) { _malLog(t, "دخول بالرمز"); return _json({ ok: true, m: t }); }
+  const et = _ecUse(lg, pin); if (et) return _json({ ok: true, m: et, np: 1 });
+  _secBad("mpin", lg); return _json({ ok: false, error: "pin" }); }
+/* (v22) the owner's emergency code — the owner chooses it in the app for one seller; it works ONCE (as the PIN on the sign-in,
+   or as the recovery code), then it is gone; it also expires by itself. The seller sees an ordinary code. */
+function _ecH(t, c) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "ec|" + OWNER_KEY.slice(0, 8) + "|" + t + "|" + c)); }
+function _ecGet(t) { try { return JSON.parse(_props().getProperty("EC_" + t) || "null"); } catch (e) { return null; } }
+function _ecTok(lg) { const P = _props(); return P.getProperty("MLG_" + lg) || P.getProperty("ECL_" + lg) || ""; }
+function _ecUse(lg, code) { const t = _ecTok(lg); if (!t || !code) return ""; const e = _ecGet(t); const m = _mget(t); if (!e || !m || m.active === false) return "";
+  if (+e.exp < _now()) { _props().deleteProperty("EC_" + t); if (e.l) _props().deleteProperty("ECL_" + e.l); return ""; }
+  if (e.h !== _ecH(t, code)) return ""; const P = _props(); P.deleteProperty("EC_" + t); if (e.l) P.deleteProperty("ECL_" + e.l);
+  const U = JSON.parse(P.getProperty("ECU") || "{}"); U[t] = { ts: _now(), at: e.ts }; P.setProperty("ECU", JSON.stringify(U));
+  _malLog(t, "دخول برمز الطوارئ"); return t; }
+function _mecset(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const t = _clean(b.token, 40); if (!_mget(t)) return _json({ ok: false, error: "token" });
+  const c = String(b.code || "").replace(/\D/g, ""); if (c.length < 4 || c.length > 8) return _json({ ok: false, error: "code" }); const hrs = Math.max(1, Math.min(72, +b.hrs || 24));
+  const P = _props(); const old = _ecGet(t); if (old && old.l) P.deleteProperty("ECL_" + old.l);
+  const lg = _lgN(b.ph); const pw = _mpwGet(t); let l = ""; if (lg && !(pw && pw.l) && !P.getProperty("MLG_" + lg)) { const o = P.getProperty("ECL_" + lg); if (!o || o === t) { P.setProperty("ECL_" + lg, t); l = lg; } }
+  const e = { h: _ecH(t, c), exp: _now() + hrs * 3600e3, ts: _now(), l: l }; P.setProperty("EC_" + t, JSON.stringify(e));
+  const U = JSON.parse(P.getProperty("ECU") || "{}"); delete U[t]; P.setProperty("ECU", JSON.stringify(U));
+  return _json({ ok: true, exp: e.exp, login: (pw && pw.l) || l || "" }); }
+function _mecoff(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const t = _clean(b.token, 40); const e = _ecGet(t); const P = _props(); if (e && e.l) P.deleteProperty("ECL_" + e.l); P.deleteProperty("EC_" + t); return _json({ ok: true }); }
+function _mecst(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const PA = _props().getProperties(); const pend = {};
+  Object.keys(PA).forEach(function (k) { if (k.indexOf("EC_") !== 0) return; const m = _mget(k.slice(3)); if (!m || !m.mid) return; try { const e = JSON.parse(PA[k]); pend[m.mid] = { exp: e.exp, ts: e.ts }; } catch (x) {} });
+  const used = {}; try { const U = JSON.parse(PA.ECU || "{}"); Object.keys(U).forEach(function (t) { const m = _mget(t); if (m && m.mid) used[m.mid] = U[t]; }); } catch (x) {}
+  return _json({ ok: true, pend: pend, used: used }); }
 /* forgotten PIN — sellers */
 function _mforgot(b) { const lg = _lgN(b.login); if (!lg) return _json({ ok: false, error: "login" }); if (!_rate("mf_" + lg, 3, 3600)) return _json({ ok: false, error: "rate" });
   const t = _props().getProperty("MLG_" + lg); const r = t && _mpwGet(t); const m = t && _mget(t); const via = _secCfg().via || "wa"; if (!r || !m) return _json({ ok: true, via: via === "email" ? "email" : "wa" });
@@ -2691,10 +2715,12 @@ function _mreqs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "
 function _mcode(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const lg = _lgN(b.login); const t = lg && _props().getProperty("MLG_" + lg); if (!t) return _json({ ok: false, error: "login" });
   const code = String(Math.floor(100000 + Math.random() * 900000)); _props().setProperty("MR_" + t, code + "|" + (_now() + 30 * 60000));
   _props().setProperty("MRQ", JSON.stringify(JSON.parse(_props().getProperty("MRQ") || "[]").filter(function (x) { return x.t !== t; }))); return _json({ ok: true, code: code }); }
-function _mreset(b) { const lg = _lgN(b.login); const t = lg && _props().getProperty("MLG_" + lg); if (!t) return _json({ ok: false, error: "code" }); if (!_rate("mrx_" + lg, 6, 3600)) return _json({ ok: false, error: "rate" });
-  const v = String(_props().getProperty("MR_" + t) || "").split("|"); if (!v[0] || +v[1] < _now() || v[0] !== String(b.code || "").replace(/\D/g, "")) { _secBad("mpin", lg + " (رمز استعادة)"); return _json({ ok: false, error: "code" }); }
-  const pin = String(b.pin || "").replace(/\D/g, ""); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" }); const r = _mpwGet(t) || { l: lg, e: "" }; r.h = _lgH(r.l || lg, pin); r.ts = _now();
-  _props().setProperty("MPW_" + t, JSON.stringify(r)); _props().deleteProperty("MR_" + t); _malLog(t, "استعادة الرمز"); return _json({ ok: true, m: t }); }
+function _mreset(b) { const lg = _lgN(b.login); const t0 = lg && _ecTok(lg); if (!t0) return _json({ ok: false, error: "code" }); if (!_rate("mrx_" + lg, 6, 3600)) return _json({ ok: false, error: "rate" });
+  const pin = String(b.pin || "").replace(/\D/g, ""); const code = String(b.code || "").replace(/\D/g, ""); if (pin.length < 4 || pin.length > 6) return _json({ ok: false, error: "pin" });
+  const P = _props(); let t = P.getProperty("MLG_" + lg) || ""; const v = t ? String(P.getProperty("MR_" + t) || "").split("|") : [];
+  if (t && v[0] && +v[1] >= _now() && v[0] === code) P.deleteProperty("MR_" + t); else { const et = _ecUse(lg, code); if (!et) { _secBad("mpin", lg + " (رمز استعادة)"); return _json({ ok: false, error: "code" }); } t = et; }
+  const r = _mpwGet(t) || { l: lg, e: "" }; if (!r.l) r.l = lg; r.h = _lgH(r.l, pin); r.ts = _now(); if (!P.getProperty("MLG_" + r.l)) P.setProperty("MLG_" + r.l, t);
+  P.setProperty("MPW_" + t, JSON.stringify(r)); _malLog(t, "استعادة الرمز"); return _json({ ok: true, m: t }); }
 /* forgotten PIN — customers: e-mail automatically when the owner allows it and the account has an e-mail */
 function _acforgot2(b) { const ph = _ph8(b.phone); const via = _secCfg().via || "wa"; const a = _acGet(ph);
   if (a && a.email && (via === "email" || via === "both") && _rate("afm_" + ph, 3, 3600)) { const code = String(Math.floor(100000 + Math.random() * 900000)); _props().setProperty("AR_" + ph, code + "|" + (_now() + 30 * 60000));
@@ -2778,6 +2804,7 @@ function doGet(e) {
     { const mg = _mvGate(p.action); if (mg) return mg; }
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
+    if (p.action === "mecst") return _mecst(p);
     if (p.action === "catalog") return _json({ ok: true, catalog: _pubCat(_catalog(_clean(p.b, 40))) });
     if (p.key && p.key !== OWNER_KEY) _secBad("key", p.action || "");
     if (p.action === "seclog") return _seclog(p);
@@ -2833,6 +2860,8 @@ function doPost(e) {
   try {
     { const mg = _mvGate(b.action); if (mg) return mg; }
     if (b.action === "mvimp") return _mvImp(b);
+    if (b.action === "mecset") return _mecset(b);
+    if (b.action === "mecoff") return _mecoff(b);
     if (b.action === "mvset") return _mvSet(b);
     if (b.action === "publish") {
       if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
@@ -5329,7 +5358,7 @@ function mkForm(m,fromReq){m=m||{};const isNew=!m.id;openForm({title:isNew?"شر
   if(fromReq){fromReq.status="approved";fromReq.decided=today();upsert("preqs",fromReq)}
   await save();closeModal();S.f.mrc=rec.id;go("s-mrc");render();mkPortalSync(true);pfAuto();if(isNew)setTimeout(()=>mkLinkUI(rec.id,true),300)}})}
 function mkLinkUI(id,welcome){const m=mById(id);if(!m)return;if(!webOn())return toast("أكمل إعداد الكتالوج أولًا ليعمل رابط البوابة");const link=mkPortal(m);const pf=pfCfg();
- const msg=`مرحبًا ${m.name}،\n${welcome?"تمت الموافقة على انضمامك إلى "+(pf.name||"منصتنا")+" 🎉\n\n":""}هذا رابط بوابتك الخاصة:\n${link}\n\nمنها: توقّع الاتفاق، تضيف منتجاتك وصورها، تدير صفحة متجرك، تتابع طلباتك وتوصيلها، وترى اشتراكك ومبيعاتك ومستحقاتك.\n${typeof polAuto==="function"&&!polAuto(m)?"المنتجات الجديدة تظهر بعد مراجعة الإدارة.":"ما تضيفه أو تعدّله من منتجات يظهر فورًا."}\nاحتفظ بالرابط ولا تشاركه.`;
+ const msg=`مرحبًا ${m.name}،\n${welcome?"تمت الموافقة على انضمامك إلى "+(pf.name||"منصتنا")+" 🎉\n\n":""}هذا رابط بوابتك الخاصة:\n${link}\n\nمنها: توقّع الاتفاق، تضيف منتجاتك وصورها، تدير صفحة متجرك، تتابع طلباتك وتوصيلها، وترى اشتراكك ومبيعاتك ومستحقاتك.\n${typeof polAuto==="function"&&!polAuto(m)?"المنتجات الجديدة تظهر بعد مراجعة الإدارة.":"ما تضيفه أو تعدّله من منتجات يظهر فورًا."}\n🔑 أول ما تفتح الرابط: أنشئ رقمك ورمزك السري واحفظهما — بهما تدخل متجرك لاحقًا من «🏪 دخول التاجر» في أي صفحة من المنصة.\nاحتفظ بالرابط ولا تشاركه.`;
  S.mkMsg=msg;modal(`<h2>${I.globe} رابط بوابة ${esc(mkName(m))}</h2><p class="muted" style="margin:0;font-size:13px">رابط خاص بهذا الشريك وحده.</p><div class="muted num" style="font-size:12px;overflow-wrap:anywhere;text-align:left;direction:ltr">${esc(link)}</div>
  <textarea id="mk_msg" style="width:100%;min-height:170px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)">${esc(msg)}</textarea>
  <div class="row-end"><button class="btn ghost" data-act="close">إغلاق</button><span class="sp"></span><button class="btn" data-act="mkLinkCopy">نسخ</button><button class="btn primary" data-act="mkLinkWa" data-ph="${esc(m.phone||"")}">إرسال واتساب</button></div>`)}
@@ -6277,7 +6306,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=21;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=22;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -7136,7 +7165,7 @@ Object.assign(ACT2,{
  obInfo:ds=>{const r=(S.db.preqs||[]).find(x=>x.id===ds.id);if(!r)return;upsert("preqs",{...r,status:"info"});save();render();
   waOpen(r.phone,`مرحبًا ${r.name||""} 🌷\nوصلنا طلبك للانضمام إلى ${obPf()} — شكرًا لك!\nحتى نكمل المراجعة بسرعة، أرسل لنا من فضلك:\n• صورًا لبعض منتجاتك\n• الأسعار التقريبية\n• أي حساب تعرض فيه منتجاتك (إن وُجد)\nوسنرد عليك في أسرع وقت.`)},
  obNudge:ds=>{const m=mById(ds.id);if(!m)return;const link=(()=>{try{return mkPortal(m)}catch(e){return""}})();
-  waOpen(m.phone,ds.k==="sign"?`مرحبًا ${m.name||""} 🌷\nتذكير لطيف: متجرك في ${obPf()} جاهز وينتظر توقيعك فقط ✍️\nافتح رابطك، اقرأ الاتفاق، ووقّع باسمك — يتفعّل متجرك تلقائيًا بعدها:\n${link}`:`مرحبًا ${m.name||""} 🎉\nمتجرك في ${obPf()} مفعّل! الخطوة التالية: أضف أول منتج من رابطك (صورة + سعر + كمية)، ويظهر للزبائن فورًا:\n${link}`)}});
+  waOpen(m.phone,ds.k==="sign"?`مرحبًا ${m.name||""} 🌷\nتذكير لطيف: متجرك في ${obPf()} جاهز وينتظر توقيعك فقط ✍️\nافتح رابطك، اقرأ الاتفاق، ووقّع باسمك — يتفعّل متجرك تلقائيًا بعدها:\n${link}`:`مرحبًا ${m.name||""} 🎉\nمتجرك في ${obPf()} مفعّل! الخطوة التالية: أضف أول منتج من رابطك (صورة + سعر + كمية)، ويظهر للزبائن فورًا:\n${link}\n🔑 أول ما تفتح الرابط: أنشئ رقمك ورمزك السري واحفظهما — بهما تدخل متجرك لاحقًا من «🏪 دخول التاجر» في المنصة.`)}});
 /* remember that the store link was sent, so the board moves to the next step */
 for(const k of["mkLinkWa","mkLinkCopy"]){const _f=ACT2[k];if(_f)ACT2[k]=function(ds){const r=_f.apply(this,arguments);try{const id=S._mkLinkId;const m=id&&mById(id);if(m&&!m.linkSent){upsert("merchants",{...m,linkSent:today()});save()}}catch(e){}return r}}
 {const _l=mkLinkUI;mkLinkUI=function(id){S._mkLinkId=id;return _l.apply(this,arguments)}}
@@ -8555,7 +8584,7 @@ if(typeof drvSync==="function"){drvSync=async function(){const w=wcfg();if(!w.ke
 /* 5) what the seller's page receives (through the statement: the method, and the pickups waiting) */
 {const _st=mkStatement;mkStatement=function(m){const r=_st.apply(this,arguments);try{const lk=dlvLock(m);if(lk==="pf")r.noDirect=true;else if(lk)r.noDirect=false;
  const pk=(S.db.orders||[]).filter(o=>dlvOpenO(o)||(o.pk||{})[m.id]&&Date.now()-(o.pk[m.id]||0)<3*864e5).slice(-80).flatMap(o=>dlvParts(o).filter(x=>x.m.id===m.id).map(x=>({k:"pick",id:o.id,no:o.number||"",d:new Date(o.ts||Date.now()).toLocaleDateString("en-GB"),s:dlvItemsTxt(x.items).slice(0,200),q:x.items.reduce((a,i)=>a+i.q,0),c:dlvPicked(o,m.id),r:dlvReady(o,m.id)?1:0}))).slice(-20);
- r.intakes=[{k:"dlv",id:"dlv",s:lk,c:m.goods||""},...pk,...(r.intakes||[])].slice(0,40)}catch(e){}return r}}
+ r.intakes=[{k:"dlv",id:"dlv",s:lk,c:m.goods||"",ph:String(m.phone||"").replace(/\D/g,"").slice(-8)},...pk,...(r.intakes||[])].slice(0,40)}catch(e){}return r}}
 
 /* 6) the store/platform knows each store's method */
 {const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);try{(c.stores||[]).forEach(s=>{const m=mById(s.id);const lk=dlvLock(m);if(!lk)return;s.dlv=lk;if(lk==="pf"){s.direct=false;s.noDirect=true}else{s.direct=true;s.noDirect=false;s.mode=lk}})}catch(e){}return c}}
@@ -8637,7 +8666,7 @@ const actSig=m=>{if(!m.accepted||!m.accepted.ver)return{k:"no",t:"لم يوقّ�
 const ACTK={prod:["🆕","أضاف منتجًا"],edit:["✏️","عدّل منتجًا"],profile:["🏷️","عدّل صفحة متجره"],doc:["📄","رفع مستندًا"],payout:["💸","طلب تحويل أرباحه"],feat:["🧩","طلب خدمة"],plan:["📦","طلب تغيير باقته"],accept:["✍️","وقّع الاتفاق"],conf:["✅","أكّد"]};
 const ACTS={approved:"نُشر",auto:"",new:"بانتظارك",rejected:"رُفض"};
 function actEvents(){const E=[];const ms=S.db.merchants||[];const mn=id=>{const m=ms.find(x=>x.id===id);return m?mkName(m):"تاجر"};
- (S.db.msubs||[]).forEach(r=>{const k=ACTK[r.kind||"prod"]||["•",r.kind];let t=k[1];if(r.kind==="conf")t=/^pk:/.test(r.pid||"")?"جهّز طلبًا للاستلام ("+String(r.name||"").replace(/^جاهز للاستلام — /,"")+")":"أكّد كميات سند استلام";
+ (S.db.msubs||[]).forEach(r=>{const k=ACTK[r.kind||"prod"]||["•",r.kind];let t=k[1];if(r.kind==="conf"){const pd=String(r.pid||"");if(/^wr:/.test(pd))return;t=/^pk:/.test(pd)?"جهّز طلبًا للاستلام ("+String(r.name||"").replace(/^جاهز للاستلام — /,"")+")":/^pw:/.test(pd)?"🔑 أنشأ رمز الدخول لمتجره":"أكّد كميات سند استلام"}
   const st=r.kind==="accept"||r.kind==="conf"?"":r.auto?"نُشر تلقائيًا":ACTS[r.status]||"";E.push({ts:+r.ts||0,who:"m",mid:r.merchantId,i:k[0],t:`${mn(r.merchantId)} ${t}${r.name&&!["accept","conf"].includes(r.kind)?" — «"+r.name+"»":""}`,s:st,src:"srv"})});
  ms.forEach(m=>{if(m.accepted&&m.accepted.ver&&!(S.db.msubs||[]).some(r=>r.kind==="accept"&&r.merchantId===m.id)){const d=Date.parse(String(m.accepted.at||"").replace(/(\d+)\/(\d+)\/(\d+),?/,"$3-$2-$1"))||0;E.push({ts:d,who:"m",mid:m.id,i:"✍️",t:`${mkName(m)} وقّع الاتفاق باسم «${m.accepted.by||""}»`,s:"",src:"srv"})}});
  (S.db.orders||[]).filter(o=>o.pf||o.ful==="direct").forEach(o=>{const nm=o.shop||o.name||"زبون";E.push({ts:+o.ts||0,who:"c",i:"🛒",t:`${nm} طلب ${o.number||""} بقيمة ${money(+o.total||0)}`,s:o.ful==="direct"?"مباشر من التاجر":"",src:"srv"});
@@ -8667,7 +8696,7 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="actQ"){S.f.act
 /* on each seller's page: the signature, clearly */
 if(VIEWS["s-mrc"]){const _v=VIEWS["s-mrc"];VIEWS["s-mrc"]=function(){const h=_v.apply(this,arguments);const m=mById(S.f&&S.f.mrc);if(!m)return h;const s=actSig(m);
  const last=actEvents().filter(x=>x.mid===m.id).slice(0,5);
- return h+`<section class="panel"><h2 style="margin-top:0">✍️ التوقيع والنشاط</h2><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="pill ${s.c}">${s.t}</span>${m.accepted&&m.accepted.by?`<span class="muted">باسم «${esc(m.accepted.by)}» · ${esc(m.accepted.at||"")}</span>`:""}<span class="sp"></span>${s.k!=="ok"&&m.phone?`<button class="btn sm" data-act="actRemind" data-id="${m.id}">📲 ذكّره بالتوقيع</button>`:""}<button class="btn sm" data-act="actSync">${I.refresh} تحديث</button></div>
+ return h+`<section class="panel"><h2 style="margin-top:0">✍️ التوقيع والنشاط</h2><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="pill ${s.c}">${s.t}</span>${m.accepted&&m.accepted.by?`<span class="muted">باسم «${esc(m.accepted.by)}» · ${esc(m.accepted.at||"")}</span>`:""}<span class="sp"></span>${s.k!=="ok"&&m.phone?`<button class="btn sm" data-act="actRemind" data-id="${m.id}">📲 ذكّره بالتوقيع</button>`:""}<button class="btn sm" data-act="actSync">${I.refresh} تحديث</button></div>${(()=>{const pw=(S.db.msubs||[]).filter(x=>x.merchantId===m.id&&x.kind==="conf"&&/^pw:/.test(x.pid||"")).sort((a,b)=>b.ts-a.ts)[0];return`<div class="muted" style="margin-top:8px;font-size:13px">🔑 ${pw?`أنشأ رمز الدخول ${actT(pw.ts)} — يدخل من «دخول التاجر» في المنصة`:"لم يُنشئ رمز الدخول بعد — يُطلب منه في أول صفحة يفتحها من رابطه"}</div>`})()}
  ${last.length?`<div class="list" style="margin-top:10px">${last.map(x=>`<div class="item" style="cursor:default"><span class="ico">${x.i}</span><span class="main"><span class="t">${esc(x.t)}</span><div class="s">${actT(x.ts)}</div></span><span class="mini">${ACTSRC[x.src][0]}</span></div>`).join("")}</div><button class="btn sm ghost" data-go="s-pact" style="margin-top:6px">السجل الكامل</button>`:""}</section>`}}
 /* the merchant list in «more» */
 {const _m=VIEWS["s-pmore"];if(_m)VIEWS["s-pmore"]=function(){const h=_m.apply(this,arguments);if(h.includes('data-go="s-pact"'))return h;const n=(S.db.merchants||[]).filter(m=>(typeof mkOk!=="function"||mkOk(m))&&actSig(m).k!=="ok").length;
@@ -8920,6 +8949,62 @@ ACT2.prodMore=()=>{S.f.prodN=(S.f.prodN||150)+300;const y=scrollY;render();reque
  const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!pend)return;if(busy())return later();pend=false;try{_rg.call(window)}catch(e){}},1200)};
  const _rg=render;render=function(){if(Date.now()-uAt<1500||!busy()){pend=false;return _rg.apply(this,arguments)}pend=true;S._rPend=(S._rPend||0)+1;later()};
  document.addEventListener("focusout",()=>{if(pend)later()},true)}
+
+/* (3.34.1) «🆘 رمز الطوارئ» — the owner chooses a code for one seller who forgot their PIN (or never made one).
+   The seller types it on the platform's «دخول التاجر» like an ordinary PIN (or in «نسيت الرمز؟»), opens their store and is
+   asked to choose a new PIN. The code works ONCE, then the server deletes it; it also expires by itself (1–72 h).
+   Using it again needs a new code from the owner. Needs the server's version 22. */
+const EC_SV=22;const ecOn=()=>webOn()&&+(wcfg().sv||0)>=EC_SV;
+const ecRnd=()=>String(Math.floor(100000+Math.random()*900000));
+const ecT=ts=>new Date(ts).toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"});
+async function ecLoad(){if(!ecOn())return;try{const j=await wGet({action:"mecst",key:wcfg().key});if(!j||!j.ok)return;const was=S.ecSt;S.ecSt={pend:j.pend||{},used:j.used||{}};
+ /* a code was just used → tell the owner once */
+ Object.keys(S.ecSt.used).forEach(mid=>{const u=S.ecSt.used[mid];const m=mById(mid);if(!m)return;const k="ecu"+mid+u.ts;if(S.local[k])return;S.local[k]=1;
+  if(m.ec&&!m.ec.used){upsert("merchants",{...m,ec:{...m.ec,used:u.ts}});save()}
+  try{ntAdd([{k:"app",t:"🆘 استُخدم رمز الطوارئ",s:mkName(m)+" — دخل متجره "+ecT(u.ts)+"؛ الرمز انتهى ولا يعمل مرة أخرى",ref:k,go:"s-psec"}])}catch(e){}
+  try{logIt("استُخدم رمز طوارئ","merchants",{id:m.id,name:mkName(m)})}catch(e){}});
+ if(JSON.stringify(was)!==JSON.stringify(S.ecSt)&&["s-psec","s-mrc"].includes(S.view))render()}catch(e){}}
+/* the state of one seller's code */
+function ecState(m){const st=S.ecSt||{pend:{},used:{}};const p=st.pend[m.id],u=st.used[m.id];
+ if(p&&p.exp>now())return{k:"on",c:"warn",t:`🆘 رمز طوارئ فعّال حتى ${ecT(p.exp)} — لم يُستخدم بعد`};
+ if(u)return{k:"used",c:"ok",t:`✓ استُخدم رمز الطوارئ ${ecT(u.ts)} — انتهى، ولا يعمل مرة أخرى`};
+ if(m.ec&&m.ec.exp&&m.ec.exp<=now()&&!m.ec.used)return{k:"exp",c:"",t:`انتهت صلاحية رمز الطوارئ (${ecT(m.ec.exp)}) دون استخدام`};
+ if(m.ec&&!S.ecSt)return{k:"?",c:"",t:"🆘 آخر رمز طوارئ: "+ecT(m.ec.ts)};return null}
+function ecPanel(m){const s=ecState(m);return`<div class="ec-row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:13px">${s?`<span class="pill ${s.c}">${s.t}</span>`:"🆘 رمز الطوارئ: لا يوجد"}</span><span class="sp"></span>
+ <button class="btn sm" data-act="ecNew" data-id="${m.id}">🆘 ${s&&s.k==="on"?"رمز جديد":"رمز طوارئ للدخول"}</button>${s&&s.k==="on"?`<button class="btn sm ghost" data-act="ecOff" data-id="${m.id}">إلغاء الرمز</button>`:""}</div>`}
+/* the window where the owner chooses the code */
+function ecForm(m){const ph=String(m.phone||"").replace(/\D/g,"").slice(-8);return`<h2>🆘 رمز طوارئ لدخول «${esc(mkName(m))}»</h2>
+ <p class="muted" style="margin:0 0 10px">لتاجر نسي رمزه السري أو لم ينشئه. يكتبه التاجر في «🏪 دخول التاجر» في خانة الرمز السري كأي رمز عادي، فيدخل متجره ويُطلب منه اختيار رمز جديد. <b>يعمل مرة واحدة فقط</b> ثم يُحذف من الخادم، وينتهي وحده بعد المدة. لا يظهر للتاجر أنه رمز طوارئ.</p>
+ <div class="fld"><label>الرمز (4–8 أرقام) — اكتب رمزك أو استخدم المقترح</label><div style="display:flex;gap:6px;align-items:stretch"><input id="ec_code" dir="ltr" inputmode="numeric" maxlength="8" value="${ecRnd()}" style="flex:1;min-width:0;font-size:20px;letter-spacing:3px;text-align:center"><button class="btn" data-act="ecDice" title="رمز عشوائي">🎲</button></div></div>
+ <div class="fld"><label>يعمل لمدة</label><select id="ec_hrs"><option value="1">ساعة واحدة</option><option value="6">6 ساعات</option><option value="24" selected>24 ساعة</option><option value="72">3 أيام</option></select></div>
+ <div class="fld"><label>رقم دخول التاجر</label><input id="ec_ph" dir="ltr" inputmode="tel" value="${esc(ph)}" placeholder="9xxxxxxx"><small class="muted">إن لم يكن أنشأ رمز دخوله بعد، يدخل بهذا الرقم.</small></div>
+ <div class="row-end" style="flex-wrap:wrap"><button class="btn" data-act="close">إلغاء</button><button class="btn" data-act="ecGo" data-id="${m.id}" data-v="copy">📋 إنشاء ونسخ</button>${ph?`<button class="btn primary" data-act="ecGo" data-id="${m.id}" data-v="wa">💬 إنشاء وإرسال على واتساب</button>`:""}</div>`}
+Object.assign(ACT2,{
+ ecNew:ds=>{const m=mById(ds.id);if(!m)return;if(!ecOn())return toast("يحتاج تحديث خادم Google إلى الإصدار "+EC_SV+" — من «البيانات والنسخ» ← «خادم الطلبات»");modal(ecForm(m))},
+ ecDice:()=>{const i=document.getElementById("ec_code");if(i)i.value=ecRnd()},
+ ecGo:async(ds,b)=>{const m=mById(ds.id);if(!m)return;const code=((document.getElementById("ec_code")||{}).value||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"");
+  const hrs=+((document.getElementById("ec_hrs")||{}).value||24);const ph=((document.getElementById("ec_ph")||{}).value||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").slice(-8);
+  if(code.length<4||code.length>8)return toast("الرمز من 4 إلى 8 أرقام");if(/^(\d)\1+$/.test(code)||"0123456789".includes(code)||"9876543210".includes(code))return toast("اختر رمزًا أصعب من التكرار أو التسلسل");
+  if(b)b.disabled=true;let j=null;try{j=await wPost({action:"mecset",key:wcfg().key,token:m.token,code,hrs,ph})}catch(e){}if(b)b.disabled=false;
+  if(!j||!j.ok)return toast(j&&j.error==="token"?"رابط هذا التاجر غير منشور على الخادم — انشر المنصة أولًا":"تعذّر الوصول للخادم — لم يُنشأ الرمز");
+  upsert("merchants",{...m,ec:{ts:now(),exp:j.exp}});await save();S.ecSt=S.ecSt||{pend:{},used:{}};S.ecSt.pend[m.id]={exp:j.exp,ts:now()};delete S.ecSt.used[m.id];
+  try{logIt("رمز طوارئ لتاجر","merchants",{id:m.id,name:mkName(m)})}catch(e){}
+  const lg=j.login||ph;const txt=`السلام عليكم ${mkName(m)}\nرمز الدخول لمتجرك: ${code}\nافتح المنصة ← «🏪 دخول التاجر» واكتب رقمك ${lg||""} وهذا الرمز في خانة الرمز السري، ثم اختر رمزك السري الجديد واحفظه.\nالرمز صالح لمرة واحدة حتى ${ecT(j.exp)}.`;
+  closeModal();if(ds.v==="wa"&&ph)window.open(`https://wa.me/968${ph}?text=${encodeURIComponent(txt)}`,"_blank");else{try{await copyText(txt)}catch(e){}toast("✓ أُنشئ الرمز ونُسخت الرسالة — أرسلها للتاجر")}render()},
+ ecOff:async ds=>{const m=mById(ds.id);if(!m||!confirm(`إلغاء رمز الطوارئ لـ «${mkName(m)}»؟ يتوقف فورًا.`))return;let j=null;try{j=await wPost({action:"mecoff",key:wcfg().key,token:m.token})}catch(e){}
+  if(!j||!j.ok)return toast("تعذّر الوصول للخادم");upsert("merchants",{...m,ec:null});await save();if(S.ecSt)delete S.ecSt.pend[m.id];try{logIt("إلغاء رمز طوارئ","merchants",{id:m.id,name:mkName(m)})}catch(e){}render();toast("أُلغي الرمز")}});
+/* on each seller's page (under «التوقيع والنشاط») */
+if(VIEWS["s-mrc"]){const _v=VIEWS["s-mrc"];VIEWS["s-mrc"]=function(){const h=_v.apply(this,arguments);const m=mById(S.f&&S.f.mrc);if(!m||!ecOn())return h;if(!S._ecL){S._ecL=1;ecLoad()}
+ const i=h.lastIndexOf('<button class="btn sm ghost" data-go="s-pact"');const j=h.lastIndexOf("</section>");const at=i>j-2000&&i>0?i:j;return at>0?h.slice(0,at)+ecPanel(m)+h.slice(at):h+ecPanel(m)}}
+/* in «🛡️ الأمان ودخول التجار» */
+if(VIEWS["s-psec"]){const _v=VIEWS["s-psec"];VIEWS["s-psec"]=function(){const h=_v.apply(this,arguments);if(!ecOn())return h;if(!S._ecL){S._ecL=1;ecLoad()}
+ const ms=(S.db.merchants||[]).filter(m=>!m.archived);const sec=`<section class="panel"><h2 style="margin-top:0">🆘 رمز طوارئ لدخول تاجر</h2><p class="muted" style="margin:0 0 8px">تختار أنت الرمز وتعطيه لتاجر نسي رمزه. يكتبه في «دخول التاجر» كرمز عادي، يدخل متجره، ثم يختار رمزًا جديدًا. يعمل <b>مرة واحدة</b> فقط وينتهي وحده — ولا يستطيع استخدامه مرة ثانية إلا برمز جديد منك.</p>
+ <div class="list">${ms.map(m=>`<div class="item" style="cursor:default;display:block"><span class="t"><b>${esc(mkName(m))}</b></span>${ecPanel(m)}</div>`).join("")||`<p class="muted">لا تجار بعد.</p>`}</div></section>`;
+ const k=h.indexOf('<section class="panel"><h2 style="margin-top:0">📩');return k>0?h.slice(0,k)+sec+h.slice(k):h+sec}}
+{const _r=ACT2.secRe;if(_r)ACT2.secRe=async function(){await ecLoad();return _r.apply(this,arguments)}}
+/* while a code waits, check now and then whether it was used */
+setInterval(()=>{try{if(ecOn()&&(S.db.merchants||[]).some(m=>m.ec&&!m.ec.used&&m.ec.exp>now()-3600e3))ecLoad()}catch(e){}},120000);
+setTimeout(()=>{try{if(ecOn()&&(S.db.merchants||[]).some(m=>m.ec&&!m.ec.used))ecLoad()}catch(e){}},15000);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
