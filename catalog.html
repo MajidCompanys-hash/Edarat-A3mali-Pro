@@ -211,7 +211,7 @@ const lvOS=(()=>{const u=navigator.userAgent||"";return/iPhone/.test(u)?"iPhone"
 const lvDev=()=>matchMedia("(pointer:coarse)").matches?(Math.min(innerWidth,innerHeight)<600?"phone":"tablet"):"desktop";
 function lvStep(){return document.getElementById("tot")?"checkout":document.getElementById("scrim")?"sheet":"browse"}
 function hb(ev){if(!API||!S.cat)return;let tt={n:0,total:0,l:[]};try{tt=totals()}catch(e){}
- const body={action:"hb",sid:LV.sid,biz:S.cat.biz||BZ||"",ev,first:ev==="open"&&lvFirst,ret:lvRet,shop:(S.me&&(S.me.shop||S.me.name))||"",lang:S.lang,dev:lvDev(),os:lvOS,cat:S.c||"",q:(S.q||"").trim().slice(0,60),step:lvStep(),n:tt.n||0,items:(tt.l||[]).length,tot:tt.total||0,adds:LV.adds.splice(0),qd:LV.qd,cartStart:LV.cs,src:Q.get("c")?"link":""};
+ const body={action:"hb",sid:LV.sid,biz:S.cat.biz||BZ||"",ev,first:ev==="open"&&lvFirst,ret:lvRet,shop:(S.me&&(S.me.shop||S.me.name))||"",lang:S.lang,dev:lvDev(),os:lvOS,cat:S.c||"",q:(S.q||"").trim().slice(0,60),step:lvStep(),n:tt.n||0,items:(tt.l||[]).length,tot:tt.total||0,adds:LV.adds.splice(0),qd:LV.qd,cartStart:LV.cs,src:(typeof igFrom!=="undefined"&&igFrom.now)?"ig":Q.get("c")?"link":""};
  LV.qd="";LV.cs=false;if(ev==="open"){store.set("lday",lvDay);store.set("seen",1)}
  try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),keepalive:ev==="leave"}).catch(()=>{})}catch(e){}}
 function lvSoon(ms){clearTimeout(LV.t);LV.t=setTimeout(()=>{if(document.visibilityState==="visible")hb("tick")},ms||2500)}
@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.35.0";
+const CAT_VER="3.36.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -3522,6 +3522,129 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.files||!
 .bk-x{position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:12px;cursor:pointer;line-height:24px;padding:0}
 .bk-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.bk-foot .sp{flex:1}.bk-go{min-width:170px}.bk-or{margin:8px 0 0;font-size:12px;color:var(--muted,#777)}
 @media(max-width:600px){.bk-g{grid-template-columns:1fr}.bk-go{width:100%}}`;document.head.appendChild(st)})();
+
+/* (3.36.0) «📣 الحالات» on the market page — circles like WhatsApp / Instagram status, and a full-screen viewer:
+   progress bars, 3/5/7 s per picture, tap left = next / right = back, hold to pause, swipe down or ✕ to close, «تسوّق الآن».
+   Sellers post a picture from their page (24 h) when the owner allows it. */
+const STOV={};
+const stOn=()=>{const c=S.cat||{};return c.kind==="platform"&&c.stories&&c.stories.on};
+const stWhere=()=>stOn()&&!Q.get("m")&&!Q.get("d")&&!Q.get("join")&&!S.st&&!new URLSearchParams(location.search).get("st")&&!S.q&&!S.dept&&!S.c&&!document.querySelector(".jp-hero,.jp");
+const stSeen=()=>{try{return JSON.parse(localStorage.getItem("st_seen")||"{}")}catch(e){return{}}};
+const stMark=id=>{try{const s=stSeen();s[id]=Date.now();const k=Object.keys(s);if(k.length>400)k.sort((a,b)=>s[a]-s[b]).slice(0,k.length-400).forEach(x=>delete s[x]);localStorage.setItem("st_seen",JSON.stringify(s))}catch(e){}};
+const stShuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* the circles: 📣 the platform first, then sellers (their own pictures first, then random products) */
+function stBuild(){const c=S.cat||{},o=c.stories||{};const now=Date.now();const L=(o.list||[]).filter(x=>!x.exp||x.exp>now);const stores=(c.stores||[]).filter(s=>!s.hidden&&!s.susp&&!s.demo);const sid=new Set(stores.map(s=>s.id));
+ const G=[];const adm=L.filter(x=>x.src!=="seller").map(x=>({id:"a"+x.id,img:x.img,cap:x.cap,ts:x.ts,lk:x.lk,m:x.m}));
+ if(adm.length)G.push({id:"pf",name:c.name||LL("المنصة","Market"),logo:c.logo||"",slides:adm,pf:1});
+ const by={};(c.products||[]).forEach(p=>{if(!p.m||!sid.has(p.m)||!p.img||p.out||p.hidden||(p.track&&p.stock!==undefined&&+p.stock<=0))return;(by[p.m]=by[p.m]||[]).push(p)});
+ const per=+o.per||4;const sel=[];stores.forEach(s=>{const own=L.filter(x=>x.src==="seller"&&x.m===s.id).map(x=>({id:"s"+x.id,img:x.img,cap:x.cap,ts:x.ts,lk:{t:"st",v:s.id},m:s.id}));
+  const pr=o.auto?stShuf((by[s.id]||[]).slice()).slice(0,per).map(p=>({id:"p"+p.id,img:p.img,pd:p,m:s.id,lk:{t:"pd",v:p.id,m:s.id}})):[];const sl=[...own,...pr];if(!sl.length)return;
+  sel.push({id:"m"+s.id,name:s.name||"",logo:s.logo||(own[0]||pr[0]).img,slides:sl,fresh:own.length?Math.max(...own.map(x=>+x.ts||0)):0})});
+ sel.sort((a,b)=>b.fresh-a.fresh||Math.random()-.5);return G.concat(sel)}
+function stBar(){const G=STOV.G=stBuild();if(!G.length)return"";const seen=stSeen();
+ return`<section class="sto" aria-label="${LL("الحالات","Stories")}"><div class="sto-row">${G.map((g,i)=>{const all=g.slides.every(s=>seen[s.id]);return`<button type="button" class="sto-c${all?" seen":""}${g.pf?" pf":""}" data-a="stOpen" data-v="${i}"><span class="sto-r"><span class="sto-i">${g.logo?`<img src="${g.logo}" alt="" loading="lazy" decoding="async">`:`<b>${esc((g.name||"؟").trim().slice(0,1))}</b>`}</span></span><span class="sto-n">${esc(g.pf?"📣 "+g.name:g.name)}</span></button>`}).join("")}</div></section>`}
+{let t=0;new MutationObserver(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;try{const has=document.querySelector(".sto");if(!stWhere()){if(has)has.remove();return}if(has)return;
+ const at=document.getElementById("fs-home")||document.getElementById("pfs");if(!at)return;const h=stBar();if(h)at.insertAdjacentHTML("beforebegin",h)}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
+/* ---------- the viewer ---------- */
+const stDur=()=>Math.max(2,+((S.cat||{}).stories||{}).dur||5)*1000;
+function stShow(gi,si){const G=STOV.G||[];const g=G[gi];if(!g){stClose();return}if(si<0){if(gi>0){const p=G[gi-1];return stShow(gi-1,p.slides.length-1)}si=0}if(si>=g.slides.length)return stShow(gi+1,0);
+ STOV.g=gi;STOV.i=si;STOV.t0=performance.now();STOV.el=0;STOV.pause=0;const s=g.slides[si];stMark(s.id);
+ let v=document.getElementById("stv");if(!v){document.body.insertAdjacentHTML("beforeend",`<div id="stv" role="dialog" aria-modal="true" aria-label="${LL("الحالات","Stories")}"><div class="stv-bg"></div><div class="stv-box"><div class="stv-bars"></div><div class="stv-hd"></div><div class="stv-im"><img alt=""></div><div class="stv-ft"></div><button class="stv-x" data-a="stClose" aria-label="${LL("إغلاق","Close")}">✕</button><div class="stv-tap stv-prev" aria-hidden="true"></div><div class="stv-tap stv-next" aria-hidden="true"></div></div></div>`);v=document.getElementById("stv");document.documentElement.classList.add("stv-on");stBind(v)}
+ v.querySelector(".stv-bars").innerHTML=g.slides.map((x,k)=>`<i><b style="width:${k<si?100:0}%"></b></i>`).join("");
+ const age=s.ts?stAgo(s.ts):"";v.querySelector(".stv-hd").innerHTML=`<span class="stv-av">${g.logo?`<img src="${g.logo}" alt="">`:esc((g.name||"").slice(0,1))}</span><b>${esc(g.name)}</b>${age?`<small>${age}</small>`:""}`;
+ const im=v.querySelector(".stv-im img");im.src=s.img;v.querySelector(".stv-bg").style.backgroundImage=`url("${s.img}")`;
+ const p=s.pd;const pr=p?+p.price||0:0;let cta="";
+ if(p)cta=`<button class="stv-go" data-a="stGo">${LL("🛍️ اطلب الآن","🛍️ Order now")}${pr?` · <b class="num">${pr.toFixed(3)}</b> ${LL("ر.ع","OMR")}`:""}</button>`;
+ else if(s.lk&&s.lk.t==="st")cta=`<button class="stv-go" data-a="stGo">${LL("🏪 زر المتجر","🏪 Visit store")}</button>`;else if(s.lk&&s.lk.t==="url")cta=`<button class="stv-go" data-a="stGo">${LL("🔗 اعرف أكثر","🔗 Learn more")}</button>`;else if(s.lk&&s.lk.t==="pf")cta=`<button class="stv-go" data-a="stGo">${LL("🛍️ تسوّق الآن","🛍️ Shop now")}</button>`;
+ v.querySelector(".stv-ft").innerHTML=`${p?`<div class="stv-cap"><b>${esc(S.lang==="en"&&p.nameEn||p.name||"")}</b></div>`:s.cap?`<div class="stv-cap">${esc(s.cap)}</div>`:""}${cta}`;
+ const nx=g.slides[si+1]||(G[gi+1]&&G[gi+1].slides[0]);if(nx){const pre=new Image();pre.src=nx.img}
+ cancelAnimationFrame(STOV.raf);let last=performance.now();const tick=t=>{const d=t-last;last=t;if(!STOV.pause&&im.complete)STOV.el+=d;const f=Math.min(1,STOV.el/stDur());const b=v.querySelector(`.stv-bars i:nth-child(${si+1}) b`);if(b)b.style.width=(f*100)+"%";if(f>=1)return stShow(gi,si+1);STOV.raf=requestAnimationFrame(tick)};STOV.raf=requestAnimationFrame(tick)}
+const stAgo=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<60?LL(`قبل ${Math.max(1,m)} د`,`${Math.max(1,m)}m`):m<1440?LL(`قبل ${Math.round(m/60)} س`,`${Math.round(m/60)}h`):LL(`قبل ${Math.round(m/1440)} يوم`,`${Math.round(m/1440)}d`)};
+function stClose(){cancelAnimationFrame(STOV.raf);const v=document.getElementById("stv");if(v)v.remove();document.documentElement.classList.remove("stv-on");const bar=document.querySelector(".sto");if(bar){const seen=stSeen();bar.querySelectorAll(".sto-c").forEach(b=>{const g=(STOV.G||[])[+b.dataset.v];if(g&&g.slides.every(s=>seen[s.id]))b.classList.add("seen")})}}
+function stBind(v){let x0=0,y0=0,t0=0,hold=0;const box=v.querySelector(".stv-box");
+ box.addEventListener("pointerdown",e=>{if(e.target.closest(".stv-go,.stv-x"))return;x0=e.clientX;y0=e.clientY;t0=Date.now();hold=setTimeout(()=>{STOV.pause=1;v.classList.add("paused")},220)});
+ box.addEventListener("pointerup",e=>{if(e.target.closest(".stv-go,.stv-x"))return;clearTimeout(hold);const dy=e.clientY-y0,dx=e.clientX-x0,dt=Date.now()-t0;const was=STOV.pause;STOV.pause=0;v.classList.remove("paused");
+  if(dy>90&&Math.abs(dx)<80)return stClose();if(Math.abs(dx)>60&&Math.abs(dy)<60){/* swipe → next / previous seller */const fwd=(dx<0)!==(document.dir==="rtl"||document.documentElement.dir==="rtl");return fwd?stShow(STOV.g+1,0):stShow(STOV.g-1,0)}
+  if(was&&dt>220)return;const r=box.getBoundingClientRect();const left=e.clientX<r.left+r.width*.4;const rtl=document.documentElement.dir!=="ltr";const next=rtl?left:!left;stShow(STOV.g,STOV.i+(next?1:-1))});
+ box.addEventListener("pointercancel",()=>{clearTimeout(hold);STOV.pause=0;v.classList.remove("paused")});
+ v.querySelector(".stv-bg").addEventListener("click",stClose)}
+document.addEventListener("keydown",e=>{if(!document.getElementById("stv"))return;const rtl=document.documentElement.dir!=="ltr";if(e.key==="Escape")stClose();else if(e.key==="ArrowLeft")stShow(STOV.g,STOV.i+(rtl?1:-1));else if(e.key==="ArrowRight")stShow(STOV.g,STOV.i+(rtl?-1:1));else if(e.key===" "){e.preventDefault();STOV.pause=!STOV.pause}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&document.getElementById("stv"))STOV.pause=1});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="stOpen"){e.preventDefault();stShow(+b.dataset.v,(()=>{const g=(STOV.G||[])[+b.dataset.v];const s=stSeen();const k=g?g.slides.findIndex(x=>!s[x.id]):0;return k>0?k:0})())}
+ else if(a==="stClose")stClose();
+ else if(a==="stGo"){const g=(STOV.G||[])[STOV.g];const s=g&&g.slides[STOV.i];if(!s)return;stClose();const lk=s.lk||{};
+  if(lk.t==="url"){window.open(lk.v,"_blank","noopener");return}if(lk.t==="pf"){window.scrollTo({top:(document.getElementById("fs-home")||document.body).offsetTop-60,behavior:"smooth"});return}
+  const mid=lk.t==="pd"?lk.m:lk.v;if(!mid)return;if(lk.t==="pd"){const x=document.createElement("button");x.dataset.a="spGo";x.dataset.v=lk.v;x.dataset.m=mid;x.hidden=true;document.body.appendChild(x);x.click();x.remove();return}
+  const x=document.createElement("button");x.dataset.a="st";x.dataset.v=mid;x.hidden=true;document.body.appendChild(x);x.click();x.remove()}});
+/* ---------- the seller posts a picture (portal «متجري») ---------- */
+if(typeof MT!=="undefined"&&MT&&typeof ptDraw==="function"){const _d=ptDraw;ptDraw=function(){const r=_d.apply(this,arguments);try{const m=PT.m||{};if(!m.acc||m.susp||PT.tab!=="add"||document.querySelector(".st-post"))return r;const at=document.querySelector(".bk-box")||document.querySelector("main.pt .pt-form");if(!at)return r;
+  at.insertAdjacentHTML("beforebegin",`<section class="st-post"><div class="st-ph"><span>📣</span><div><b>انشر حالة لمتجرك</b><p>صورة تظهر 24 ساعة في أعلى صفحة السوق لكل الزبائن، مثل حالة واتساب — عرض، منتج جديد، أو خصم.</p></div></div>
+  <div class="st-pr"><label class="st-pk" for="stp_f">${PT._stp?`<img src="${PT._stp}" alt="">`:"<span>📷<br>اختر صورة</span>"}</label><input id="stp_f" type="file" accept="image/*" hidden>
+  <div class="st-pc"><input id="stp_c" maxlength="140" placeholder="نص قصير (اختياري) — مثال: وصلت تشكيلة العيد"><button class="btn primary" data-a="stPost"${PT._stp?"":" disabled"}>نشر الحالة</button><div id="stp_m"></div></div></div></section>`)}catch(e){}return r}}
+document.addEventListener("change",async e=>{const t=e.target;if(!t||t.id!=="stp_f"||!t.files||!t.files[0])return;try{PT._stp=await ptShrink(t.files[0],1080);const k=document.querySelector(".st-pk");if(k)k.innerHTML=`<img src="${PT._stp}" alt="">`;const b=document.querySelector('[data-a="stPost"]');if(b)b.disabled=false}catch(x){}t.value=""});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-a="stPost"]');if(!b||!PT._stp)return;const msg=document.getElementById("stp_m");b.disabled=true;b.textContent="جارٍ النشر…";
+ try{const j=await apiP({action:"msub",token:MT,prod:{kind:"conf",pid:"st:"+Date.now(),img:PT._stp,about:((document.getElementById("stp_c")||{}).value||"").trim().slice(0,140)}});if(!j||!j.ok)throw(j&&j.error)||"net";
+  PT._stp="";PT.m.pend=(PT.m.pend||[]).filter(x=>x.kind!=="conf");const s=document.querySelector(".st-post");if(s)s.outerHTML=`<div class="ok-box st-post">✅ وصلت حالتك — تظهر في أعلى السوق خلال دقائق ولمدة 24 ساعة.</div>`}
+ catch(x){b.disabled=false;b.textContent="نشر الحالة";if(msg)msg.innerHTML=`<div class="err">${x==="rate"?"وصلت حد الإرسال — حاول بعد ساعة.":x==="img"?"الصورة كبيرة — اختر غيرها.":"تعذر النشر. تحقق من الاتصال."}</div>`}});
+(function(){const st=document.createElement("style");st.textContent=`
+.sto{max-width:1100px;margin:8px auto 4px;padding:0 max(12px,env(safe-area-inset-left))}.sto-row{display:flex;gap:12px;overflow-x:auto;padding:6px 4px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.sto-row::-webkit-scrollbar{display:none}
+.sto-c{flex:0 0 auto;width:74px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
+.sto-r{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#f9ce34,#ee2a7b,#6228d7,#f9ce34);display:block}.sto-c.pf .sto-r{background:conic-gradient(from 200deg,#22c55e,#0ea5e9,#22c55e)}.sto-c.seen .sto-r{background:#c9c9c9}
+.sto-i{width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--card,#fff);border:2.5px solid var(--bg,#fff);box-sizing:border-box;font-size:22px}.sto-i img{width:100%;height:100%;object-fit:cover}
+.sto-n{font-size:11.5px;line-height:1.25;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.stv-on{overflow:hidden}#stv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#000}
+.stv-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(30px) brightness(.45);transform:scale(1.15)}
+.stv-box{position:relative;width:min(100vw,calc(100dvh*9/16),480px);height:min(100dvh,860px);background:#111;border-radius:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(min-width:600px){.stv-box{border-radius:18px;height:min(92dvh,860px)}}
+.stv-bars{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:4px;z-index:3;direction:ltr}.stv-bars i{flex:1;height:3px;border-radius:3px;background:#ffffff55;overflow:hidden}.stv-bars b{display:block;height:100%;background:#fff;width:0}
+[dir=rtl] .stv-bars{direction:rtl}
+.stv-hd{position:absolute;top:calc(20px + env(safe-area-inset-top));inset-inline:12px 52px;display:flex;align-items:center;gap:8px;color:#fff;z-index:3;text-shadow:0 1px 3px #0008;font-size:14px}.stv-hd small{opacity:.8;font-size:12px}
+.stv-av{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#fff3;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border:2px solid #fff}.stv-av img{width:100%;height:100%;object-fit:cover}
+.stv-im{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.stv-im img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
+.stv-ft{position:absolute;bottom:0;left:0;right:0;padding:40px 14px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000c);z-index:3;display:flex;flex-direction:column;gap:10px;align-items:center;color:#fff;text-align:center}
+.stv-cap{font-size:16px;line-height:1.5;text-shadow:0 1px 3px #000}.stv-go{border:0;border-radius:999px;padding:12px 22px;font:inherit;font-weight:700;font-size:15px;background:#fff;color:#111;cursor:pointer;box-shadow:0 4px 0 #0004}
+.stv-x{position:absolute;top:calc(16px + env(safe-area-inset-top));inset-inline-end:10px;width:38px;height:38px;border-radius:50%;border:0;background:#0006;color:#fff;font-size:18px;z-index:4;cursor:pointer}
+.stv-tap{position:absolute;top:70px;bottom:110px;z-index:2}.stv-prev{inset-inline-start:0;width:40%}.stv-next{inset-inline-end:0;width:60%}
+#stv.paused .stv-bars,#stv.paused .stv-hd,#stv.paused .stv-ft{opacity:.25;transition:opacity .2s}
+.st-post{background:var(--card,#fff);border:1px solid var(--line,#e5e5e5);border-radius:16px;padding:12px 14px;margin:0 0 12px}.st-ph{display:flex;gap:10px;align-items:flex-start}.st-ph>span{font-size:24px}.st-ph p{margin:3px 0 0;font-size:13px;color:var(--muted,#666)}
+.st-pr{display:flex;gap:10px;margin-top:10px;align-items:flex-start}.st-pk{width:84px;aspect-ratio:9/16;border-radius:12px;border:1px dashed var(--line,#ccc);display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted,#777);overflow:hidden;cursor:pointer;flex:0 0 auto}.st-pk img{width:100%;height:100%;object-fit:cover}
+.st-pc{flex:1;display:flex;flex-direction:column;gap:8px}.st-pc input{padding:9px 10px;border:1px solid var(--line,#ddd);border-radius:10px;font:inherit}`;document.head.appendChild(st)})();
+
+/* (3.36.0) visitors who come from Instagram (the bio link «?src=ig», an Instagram ad/link «utm_source=instagram», or the Instagram in-app browser)
+   are counted once a day as «@ig» in today's stats, and their orders as «@igord» — so the owner sees what Instagram brings. No personal data. */
+var igFrom=(()=>{try{const u=new URLSearchParams(location.search);const hit=/^(ig|instagram)$/i.test(u.get("src")||"")||/instagram/i.test(u.get("utm_source")||"")||/Instagram/.test(navigator.userAgent)||/instagram\.com/i.test(document.referrer||"");
+ if(hit)localStorage.setItem("ig_src",String(Date.now()));const t=+localStorage.getItem("ig_src")||0;return{now:hit,recent:t&&Date.now()-t<30*864e5}}catch(e){return{now:false,recent:false}}})();
+if(igFrom.now&&typeof LV!=="undefined"){try{const d=new Date().toISOString().slice(0,10);if(localStorage.getItem("ig_day")!==d){localStorage.setItem("ig_day",d);LV.qd="@ig"}}catch(e){}}
+if(igFrom.recent&&typeof LV!=="undefined"){const _f=window.fetch;window.fetch=function(u,o){const p=_f.apply(this,arguments);try{if(o&&typeof o.body==="string"&&o.body.indexOf('"action":"order"')>=0)p.then(r=>r.clone().json()).then(j=>{if(j&&j.ok){LV.adds.push("@igord");lvSoon(400)}}).catch(()=>{})}catch(e){}return p}}
+
+/* (3.36.0) «زر ثلاثي الأبعاد» — every button looks raised and sinks when pressed (with a short vibration on phones that support it),
+   so a press is felt. Solid buttons get a raised bottom edge; light/link/icon buttons get a press-down. Reduced-motion is respected. */
+(function(){if(window.__p3d)return;window.__p3d=1;
+const SEL='button,.btn,[role="button"],a.jp-btn,a.btn,input[type="submit"],input[type="button"],.chip,.item,.stat,.webcard,.hub-a,.sp-c,.mn-i,.pg-card,.add';
+const css=`
+:where(${SEL}){-webkit-tap-highlight-color:transparent;transition:transform .1s cubic-bezier(.3,.7,.4,1),box-shadow .1s ease,filter .1s ease}
+:where(.btn,.jp-btn,.pg-btn,.wl-go,.ob-b,.wz-b,.add,.by-q,.xl-b,.dv-mv,.hbtn,.hub-a):not(.lnk):not(:disabled){box-shadow:0 3px 0 rgba(0,0,0,.16),0 5px 10px -4px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22)}
+:where(.btn.ghost,.btn.sec,.bk-sec,.ob-ghost):not(:disabled){box-shadow:0 2px 0 rgba(0,0,0,.10),0 3px 6px -3px rgba(0,0,0,.14)}
+:where(${SEL}):not(:disabled).p3d{transform:translateY(2px) scale(.975)!important;filter:brightness(.94) saturate(1.05)}
+:where(.btn,.jp-btn,.pg-btn,.wl-go,.ob-b,.wz-b,.add,.by-q,.xl-b,.dv-mv,.hbtn,.hub-a,.btn.ghost,.btn.sec,.bk-sec,.ob-ghost):not(.lnk):not(:disabled).p3d{box-shadow:0 1px 0 rgba(0,0,0,.18),inset 0 2px 5px rgba(0,0,0,.22)!important}
+:where(.item,.stat,.webcard,.pg-card,.sp-c,.chip,.mn-i).p3d{transform:scale(.97)!important}
+:where(.lnk).p3d{transform:scale(.95)!important;opacity:.75}
+@media (prefers-reduced-motion:reduce){:where(${SEL}).p3d{transform:none!important}}
+@media print{:where(${SEL}){box-shadow:none!important}}`;
+const st=document.createElement("style");st.id="p3d-css";st.textContent=css;(document.head||document.documentElement).appendChild(st);
+let cur=null,t0=0,tm=0;
+const off=()=>{if(!cur)return;const el=cur;cur=null;const w=Math.max(0,110-(Date.now()-t0));clearTimeout(tm);tm=setTimeout(()=>el.classList.remove("p3d"),w)};
+document.addEventListener("pointerdown",e=>{if(e.button>0)return;const el=e.target.closest&&e.target.closest(SEL);if(!el||el.disabled||el.getAttribute("aria-disabled")==="true")return;
+ if(cur&&cur!==el)cur.classList.remove("p3d");cur=el;t0=Date.now();clearTimeout(tm);el.classList.add("p3d");
+ if(e.pointerType==="touch"&&navigator.vibrate){try{navigator.vibrate(8)}catch(_){}}},{passive:true,capture:true});
+["pointerup","pointercancel","dragstart"].forEach(k=>document.addEventListener(k,off,{passive:true,capture:true}));
+document.addEventListener("pointerleave",e=>{if(e.target===cur)off()},true);
+document.addEventListener("scroll",()=>{if(cur){cur.classList.remove("p3d");cur=null}},{passive:true,capture:true});
+/* keyboard: Enter/Space also show the press */
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const el=document.activeElement;if(!el||!el.matches||!el.matches(SEL))return;el.classList.add("p3d");setTimeout(()=>el.classList.remove("p3d"),130)});
+document.addEventListener("touchstart",()=>{},{passive:true});
+})();
 
 load();
 }
