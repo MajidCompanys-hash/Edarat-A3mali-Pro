@@ -1923,10 +1923,7 @@ const PAYW={cash:"نقدًا عند الاستلام",card:"بطاقة عند ا
 const EN_NAMES={"أرز بسمتي — كيس 10 كجم": "Basmati rice — 10 kg bag", "سكر — كيس 5 كجم": "Sugar — 5 kg bag", "طحين — كيس 10 كجم": "Flour — 10 kg bag", "زيت طبخ — كرتون 6×1.8 لتر": "Cooking oil — carton 6×1.8 L", "ملح طعام — كرتون": "Table salt — carton", "معكرونة — كرتون": "Pasta — carton", "عدس وبقوليات — كرتون": "Lentils & pulses — carton", "تونة — كرتون 48 علبة": "Tuna — carton of 48 cans", "فول مدمس — كرتون": "Foul medames — carton", "حليب مبخر — كرتون": "Evaporated milk — carton", "معجون طماطم — كرتون": "Tomato paste — carton", "مياه معبأة — كرتون 24×330 مل": "Bottled water — carton 24×330 ml", "عصائر — كرتون": "Juices — carton", "مشروبات غازية — كرتون": "Soft drinks — carton", "شاي — كرتون": "Tea — carton", "شيبس — كرتون": "Chips — carton", "بسكويت — كرتون": "Biscuits — carton", "شوكولاتة — كرتون": "Chocolate — carton", "علكة وحلوى — علبة": "Gum & candy — box", "حليب بودرة — كرتون": "Powdered milk — carton", "حليب طويل الأجل — كرتون": "Long-life milk — carton", "مناديل ورقية — كرتون": "Tissues — carton", "سائل جلي — كرتون": "Dishwashing liquid — carton", "مسحوق غسيل — كرتون": "Laundry powder — carton", "بذور خضروات — علبة": "Vegetable seeds — box", "بذور زهور — علبة": "Flower seeds — box", "بذور أعشاب — عبوة": "Herb seeds — pack", "سماد عضوي — كيس 25 كجم": "Organic fertilizer — 25 kg bag", "سماد مركب NPK — كيس": "NPK compound fertilizer — bag", "سماد ورقي سائل — لتر": "Liquid foliar fertilizer — litre", "بيتموس — كيس": "Peat moss — bag", "تربة زراعية مخلوطة — كيس": "Mixed potting soil — bag", "بيرلايت — كيس": "Perlite — bag", "خرطوم ري بالتنقيط": "Drip irrigation hose", "أنابيب ري": "Irrigation pipes", "نقاطات ري": "Drippers", "رشاش ري": "Sprinkler", "مؤقت ري": "Irrigation timer", "مقص تقليم": "Pruning shears", "مجرفة يدوية": "Hand trowel", "قفازات زراعية": "Garden gloves", "مرش يدوي": "Hand sprayer", "أصيص بلاستيك": "Plastic pot", "حوض زراعة": "Planter box", "شتلات خضار — صينية": "Vegetable seedlings — tray", "شتلة زينة": "Ornamental plant", "باقة الحديقة المنزلية": "Home garden bundle", "باقة ري بالتنقيط — 25 متر": "Drip irrigation bundle — 25 m"};
 const CAT_EN={"مواد أساسية":"Staples","معلبات":"Canned food","مشروبات":"Drinks","حلويات وسناكس":"Sweets & snacks","ألبان":"Dairy","منظفات وورقيات":"Cleaning & paper","بذور":"Seeds","أسمدة":"Fertilizers","تربة":"Soil","ري":"Irrigation","أدوات":"Tools","أصص وأحواض":"Pots","شتلات":"Seedlings","باقات":"Bundles","مواد غذائية":"Groceries","تمور":"Dates","خدمات":"Services"};
 const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",areas:[],...(S.db.settings.web||{})});
-/* ===== Supabase mode: when SB is set, Apps Script and GitHub are never contacted ===== */
-const SB={u:"https://vwzpiszjoqqefuotgibl.supabase.co",k:"sb_publishable_yVN04OH9hN9gAkX5onPVNQ_V2P2qI_x"};
-function sbOn(){return !!(SB.u&&SB.k)}
-const webOn=()=>{const w=wcfg();return!!(sbOn()||(w.url&&w.key))};
+const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
  * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 22 (Server v22)
@@ -2996,8 +2993,8 @@ function _notify(cat, o) {
 }
 `;
 function webLink(){const w=wcfg();if(!w.url)return"";const m=w.url.match(/\/macros\/s\/([^/]+)\/exec/);const base=location.origin+location.pathname.replace(/[^/]*$/,"")+"catalog.html";return m?`${base}?s=${m[1]}`:`${base}?api=${encodeURIComponent(w.url)}`}
-async function wGet(params){if(sbOn())return sbApi(params.action,params);const w=wcfg();const u=w.url+(w.url.includes("?")?"&":"?")+new URLSearchParams({...params,t:Date.now()});const r=await fetch(u);return r.json()}
-async function wPost(body){if(sbOn())return sbApi(body.action,body);const w=wcfg();const r=await fetch(w.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()}
+async function wGet(params){const w=wcfg();const u=w.url+(w.url.includes("?")?"&":"?")+new URLSearchParams({...params,t:Date.now()});const r=await fetch(u);return r.json()}
+async function wPost(body){const w=wcfg();const r=await fetch(w.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()}
 async function copyRaw(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"تم النسخ")}catch(e){modal(`<h2>انسخ النص</h2><textarea id="cpy" style="width:100%;min-height:45vh;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);direction:ltr;font-family:monospace;font-size:12px">${esc(t)}</textarea><div class="row-end"><span class="sp"></span><button class="btn primary" data-act="close">تم</button></div>`);const x=$("#cpy");x.focus();x.select()}}
 const THUMBS={};async function thumb(fid){if(THUMBS[fid]!==undefined)return THUMBS[fid];THUMBS[fid]=await thumb0(fid);return THUMBS[fid]}
 async function thumb0(fid){const b=await getBlob(fid);if(!b||!b.type.startsWith("image/"))return"";return new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const gq=typeof ghOn==="function"&&ghOn();const mx=gq?440:280,r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",gq?.76:.68))};im.onerror=()=>{URL.revokeObjectURL(u);res("")};im.src=u})}
@@ -3015,55 +3012,6 @@ async function fetchOrders(manual){if(!webOn()||S.webBusy)return;S.webBusy=true;
   let n=0;for(const o of j.orders||[]){if(S.db.orders.some(x=>x.id===o.id)||S.db.del[o.id])continue;const rec=upsert("orders",{...o,status:"new",hist:[{s:"new",at:o.ts}],seen:false});rec.u=o.ts;n++}
   S.local.webChecked=now();if(n){await save();render();toast(`وصل ${n} ${n===1?"طلب جديد":"طلبات جديدة"} من الكتالوج`,4500)}else if(manual){render();toast("لا توجد طلبات جديدة")}}
  catch(e){if(manual)toast(String(e.message)==="auth"?"المفتاح لا يطابق الخادم.":"تعذر جلب الطلبات. تحقق من الاتصال.",4000)}finally{S.webBusy=false}}
-/* ===== Supabase sync: publish products/areas, pull orders (owner login via Supabase Auth) ===== */
-const sbSess=()=>{try{return JSON.parse(localStorage.getItem("sb_sess")||"null")}catch(e){return null}};
-const sbKeep=v=>{try{v?localStorage.setItem("sb_sess",JSON.stringify(v)):localStorage.removeItem("sb_sess")}catch(e){}};
-async function sbAuth(body,grant){const r=await fetch(SB.u+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:SB.k,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok||!j.access_token)throw new Error(j.error_description||j.msg||"auth");j.exp=Date.now()+(j.expires_in||3600)*1000-60000;sbKeep(j);return j}
-async function sbTok(){let s=sbSess();if(!s)return null;if(Date.now()<s.exp)return s.access_token;try{s=await sbAuth({refresh_token:s.refresh_token},"refresh_token");return s.access_token}catch(e){sbKeep(null);return null}}
-async function sbReq(path,opt){opt=opt||{};const t=await sbTok();if(!t)throw new Error("login");const r=await fetch(SB.u+"/rest/v1/"+path,{...opt,headers:{apikey:SB.k,Authorization:"Bearer "+t,"Content-Type":"application/json",...(opt.headers||{})}});if(!r.ok)throw new Error("sb "+r.status+" "+(await r.text()).slice(0,160));return r.status===204?null:r.json().catch(()=>null)}
-async function sbApi(a,p){try{const t=(await sbTok())||SB.k;const r=await fetch(SB.u+"/rest/v1/rpc/api",{method:"POST",headers:{apikey:SB.k,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({a:a||"",p:p||{}})});if(!r.ok)return{ok:false,error:"net"};return await r.json()}catch(e){return{ok:false,error:"net"}}}
-function sbLogin(){modal(`<h2>دخول المدير</h2><div class="fld"><label for="sb_e">الإيميل</label><input id="sb_e" type="email" dir="ltr" autocomplete="username"></div><div class="fld"><label for="sb_p">كلمة السر</label><input id="sb_p" type="password" dir="ltr" autocomplete="current-password"></div><div id="sb_m"></div><div class="row-end"><span class="sp"></span><button class="btn" data-act="close">إلغاء</button><button class="btn primary" data-act="sbGo">دخول</button></div>`)}
-Object.assign(ACT2,{sbGo:async()=>{const e=($("#sb_e")||{}).value||"",p=($("#sb_p")||{}).value||"",m=$("#sb_m");if(m)m.textContent="جارٍ الدخول…";try{await sbAuth({email:e.trim(),password:p},"password");closeModal();toast("تم الدخول ✓");fetchOrders(true)}catch(x){if(m)m.innerHTML='<div class="err">تعذر الدخول. تحقق من الإيميل وكلمة السر.</div>'}}});
-async function sbPublish(silent){const w=wcfg();
- if(!w.biz){if(!silent)toast("اختر المشروع الذي يظهر في الكتالوج من الإعدادات",4500);return false}
- if(!(await sbTok())){if(!silent)sbLogin();return false}
- try{const ts=new Date().toISOString();
-  const mainBiz=S.db.settings.webMain||w.biz;
-  const src=S.db.products.filter(p=>p.active!==false&&p.web!==false&&+p.price>0);
-  const pop={},since=addDays(-90);S.db.sales.forEach(x=>{if(!x.cancelled&&x.date>=since)x.items.forEach(i=>{if(i.productId)pop[i.productId]=(pop[i.productId]||0)+(+i.qty||0)})});
-  S.local.sbImg=S.local.sbImg||{};
-  const hs=x=>{let h=0;for(let i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;return(h>>>0).toString(36)};
-  const upImg=async(p,b)=>{try{const h=hs(String(p.img)),path=b+"/"+encodeURIComponent(p.id)+".jpg",url=SB.u+"/storage/v1/object/public/products/"+path+"?v="+h;if(S.local.sbImg[p.id]===h)return url;const d=await thumb(p.img);if(!d)return null;const bl=await(await fetch(d)).blob();const t=await sbTok();const r=await fetch(SB.u+"/storage/v1/object/products/"+path,{method:"POST",headers:{apikey:SB.k,Authorization:"Bearer "+t,"x-upsert":"true","Content-Type":bl.type||"image/jpeg"},body:bl});if(!r.ok)return null;S.local.sbImg[p.id]=h;return url}catch(e){return null}};
-  if(!silent)toast("جارٍ نشر الكتالوج…",6000);
-  const imgs={};for(let i=0;i<src.length;i+=4)await Promise.all(src.slice(i,i+4).map(async p=>{imgs[p.id]=p.img?await upImg(p,p.companyId||mainBiz):null}));
-  const rows=src.map(p=>{const b=p.companyId||mainBiz;return{id:String(p.id),biz:b,is_main:b===mainBiz,merchant_id:p.merchantId||null,name:p.name,name_en:p.nameEn||EN_NAMES[p.name]||null,cat:p.category||null,cat_en:CAT_EN[p.category]||null,unit:p.unit||null,price:+p.price,piece_price:+p.piecePrice||0,pack_qty:+p.packQty||0,pop:pop[p.id]||0,img:imgs[p.id]||null,sold_out:p.track==="bundle"?bundleAvail(p)<1:p.track!=="no"&&(+p.stock||0)<=0,active:true,synced_at:ts}});
-  if(!rows.length){if(!silent)toast("لا توجد منتجات بأسعار لهذا المشروع. أدخل الأسعار أولًا.",4500);return false}
-  const H={Prefer:"resolution=merge-duplicates,return=minimal"};
-  for(let i=0;i<rows.length;i+=200)await sbReq("products?on_conflict=id",{method:"POST",headers:H,body:JSON.stringify(rows.slice(i,i+200))});
-  await sbReq("products?or="+encodeURIComponent("(synced_at.is.null,synced_at.lt."+ts+")"),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({active:false})});
-  const bizs=[...new Set(rows.map(r=>r.biz))],base=(w.areas||[]).filter(a=>a&&a.name),ar=[];
-  bizs.forEach(b=>base.forEach(a=>ar.push({biz:b,name:String(a.name),name_en:a.nameEn||null,fee:+a.fee||0,free_over:+a.freeOver||0,synced_at:ts})));
-  if(ar.length)await sbReq("areas?on_conflict=biz,name",{method:"POST",headers:H,body:JSON.stringify(ar)});
-  await sbReq("areas?or="+encodeURIComponent("(synced_at.is.null,synced_at.lt."+ts+")"),{method:"DELETE",headers:{Prefer:"return=minimal"}});
-  const sett=sset(),cr=bizs.map(b=>{const co=S.db.companies.find(c=>c.id===b)||{},m=b===mainBiz;return{biz:b,store:(m&&w.storeAr)||co.name||"",store_en:m?(w.storeEn||""):"",wa:(m&&w.wa)||co.phone||w.wa||"",welcome:m?(w.welcome||""):"",welcome_en:m?(w.welcomeEn||""):"",delivery_note:w.deliveryNote||"",delivery_note_en:w.deliveryNoteEn||"",min_order:+w.minOrder||0,areas_only:!!w.areasOnly,pay:w.pay&&w.pay.length?w.pay:["cash"],show_out:w.showOut||"mark",view:w.view||"grid",vat_inc:sett.vatInc!==false,tz:"Asia/Muscat",updated_at:ts,synced_at:ts,loyalty:{on:true,earn:1,per:100,...(S.db.settings.loyalty||{})}}});
-  await sbReq("catalogs?on_conflict=biz",{method:"POST",headers:H,body:JSON.stringify(cr)});
-  await sbReq("catalogs?or="+encodeURIComponent("(synced_at.is.null,synced_at.lt."+ts+")"),{method:"DELETE",headers:{Prefer:"return=minimal"}});
-  const cps=(S.db.coupons||[]).filter(x=>x&&x.on!==false&&x.code),cpr=[];
-  bizs.forEach(b=>cps.forEach(x=>cpr.push({biz:b,code:String(x.code).toUpperCase(),kind:x.kind||"pct",val:+x.val||0,min:+x.min||0,cap:+x.cap||0,max:+x.max||0,until:x.until||"",m:x.m||"",on_flag:true,synced_at:ts})));
-  if(cpr.length)await sbReq("coupons?on_conflict=biz,code",{method:"POST",headers:H,body:JSON.stringify(cpr)});
-  await sbReq("coupons?or="+encodeURIComponent("(synced_at.is.null,synced_at.lt."+ts+")"),{method:"DELETE",headers:{Prefer:"return=minimal"}});
-  S.db.settings={...S.db.settings,web:{...wcfg(),publishedAt:now(),pubCount:rows.length,sig:webSig()},u:now()};await save();if(S.view==="s-web")render();
-  if(!silent)toast("تم نشر "+rows.length+" منتجًا لـ "+bizs.length+" مشروع إلى Supabase. يراها الزبائن فورًا.",4500);return true}
- catch(e){if(String(e.message)==="login"){if(!silent)sbLogin()}else if(!silent)toast("تعذر النشر: "+String(e.message).slice(0,120),6000);return false}}
-async function sbFetchOrders(manual){if(S.webBusy)return;if(!(await sbTok())){if(manual)sbLogin();return}
- S.webBusy=true;try{const rows=await sbReq("orders?select=*,order_items(*)&order=created_at.desc&limit=100");let n=0;
-  for(const r of (rows||[]).reverse()){const id="sb"+r.id;if(S.db.orders.some(x=>x.id===id)||S.db.del[id])continue;const ts=Date.parse(r.created_at)||now();
-   const o={id,number:r.number||"",shop:r.shop||"",name:r.name||"",phone:r.phone||"",area:r.area||"",address:r.address||"",notes:r.notes||"",pay:r.pay||"cash",fee:+r.fee||0,ts,lang:"ar",disc:+r.disc||0,coupon:r.coupon||"",ptsUsed:+r.pts_used||0,acct:r.acct?1:0,dcode:r.dcode||"",lang:r.lang||"ar",biz:r.biz||wcfg().biz||"",items:(r.order_items||[]).map(i=>({id:i.product_id,productId:i.product_id,name:i.name,unit:i.unit||"",qty:+i.qty||0,price:+i.price||0}))};
-   const rec=upsert("orders",{...o,status:"new",hist:[{s:"new",at:ts}],seen:false});rec.u=ts;n++}
-  S.local.webChecked=now();if(n){await save();render();toast("وصل "+n+" "+(n===1?"طلب جديد":"طلبات جديدة")+" من الكتالوج",4500)}else if(manual){render();toast("لا توجد طلبات جديدة")}}
- catch(e){if(manual)toast(String(e.message)==="login"?"سجّل الدخول أولًا":"تعذر جلب الطلبات. تحقق من الاتصال.",4000)}finally{S.webBusy=false}}
-{const _pc=publishCatalog;publishCatalog=function(){return sbOn()?sbPublish.apply(this,arguments):_pc.apply(this,arguments)}}
-{const _fo=fetchOrders;fetchOrders=function(){return sbOn()?sbFetchOrders.apply(this,arguments):_fo.apply(this,arguments)}}
 setInterval(()=>{if(document.hidden||!webOn())return;if(isS(S.view)||S.view==="home")fetchOrders(false);const w=wcfg();if(w.auto&&webDirty())publishCatalog(true)},90000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&webOn())setTimeout(()=>fetchOrders(false),800)});
 setTimeout(()=>{if(webOn())fetchOrders(false)},2500);
@@ -7587,7 +7535,7 @@ try{const v=["s-phub","مركز الإدارة",FBI('<path d="M3 11 12 4l9 7"/><
 const ghC=()=>({branch:"main",dir:"data",...((S.db&&S.db.settings&&S.db.settings.gh)||{}),...(S.local.gh||{})});
 const ghOn=()=>{const g=ghC();return!!(g.on&&g.token&&g.owner&&g.repo)};
 const ghPages=()=>{const g=ghC();return(g.pages||`https://${g.owner}.github.io/${g.repo}/`).replace(/\/?$/,"/")};
-async function ghApi(path,opt){if(sbOn())throw new Error("sb-mode");opt=opt||{};const g=ghC();const r=await fetch("https://api.github.com/repos/"+encodeURIComponent(g.owner)+"/"+encodeURIComponent(g.repo)+path,{method:opt.method||"GET",body:opt.body,headers:{Authorization:"Bearer "+g.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}});
+async function ghApi(path,opt){opt=opt||{};const g=ghC();const r=await fetch("https://api.github.com/repos/"+encodeURIComponent(g.owner)+"/"+encodeURIComponent(g.repo)+path,{method:opt.method||"GET",body:opt.body,headers:{Authorization:"Bearer "+g.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.body?{"Content-Type":"application/json"}:{})}});
  if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}throw new Error(r.status+(m?" "+m:""))}return r.status===204?{}:r.json()}
 const ghB64=s=>{const b=new TextEncoder().encode(s);let o="";for(let i=0;i<b.length;i+=0x8000)o+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(o)};
 const ghHash=async s=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(d)].slice(0,12).map(b=>b.toString(16).padStart(2,"0")).join("")};
