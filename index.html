@@ -681,11 +681,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.43.0";
+const APP_VER="3.44.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.43.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.44.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.44.0","مركز إدارة منصاتي: (1) مشروع Supabase إداري مستقل للمركز، يحفظ أسماء المنصات وحالتها الملخّصة ومن يدير كل منصة وسجلًا للتغييرات فقط، ولا تنتقل إليه بيانات زبائن أو طلبات أو أموال. (2) صفحة «شركاتي المستقلة» صارت «مركز إدارة منصاتي»: بطاقات FamilySouq ومنصة المواد الغذائية وGlobal Store بحالتها، وبطاقة «إدارة أعمالي» خاصة بك وحدك. (3) دخول المركز بحساب خاص، وأول مرة برمز المالك الذي يُستعمل مرة واحدة. (4) «الأشخاص»: تمنح شخصًا إدارة منصة واحدة أو مشاهدتها، فلا يرى غيرها. (5) «بدء إعداد المنصة» ينشئ لها شركة مستقلة في برنامجك. (6) زر اسم الشركة أعلى البرنامج صار قائمة التنقل بين كل المنصات والشركات. لا يتطلب تحديث الخادم."],
  ["3.43.0","تجربة البوتيك للزبائن في المنصة: (1) كل شريك رف مستقل — داخل الرف تظهر منتجاته وتصنيفاته فقط، والبحث داخل الرف لا يجلب منتجات رف آخر. (2) رأس الرف مدمج بمظلة ملوّنة وعدد المنتجات، فتظهر المنتجات من أول شاشة في الهاتف. (3) زر «↩ كل الرفوف» للخروج مع رسالة قصيرة باسم الرف، وزر الرجوع في الهاتف يعيدك لكل الرفوف. (4) السلة مجمّعة حسب الرف مع مجموع كل رف. (5) شريط سفلي عائم للزبون: الرئيسية · الرفوف · بحث · السلة · حسابي — يختفي أثناء التمرير ويعود بعد توقفه. (6) منع التكرار: زر «حسابي» وزر السلة يظهران مرة واحدة في الهاتف — في الشريط السفلي، والسلة تعرض المجموع مكان شريط «مراجعة الطلب» القديم. وتحدّثت إرشادات «كيف تتسوّق؟» لتشرح الرفوف. لا يتطلب تحديث الخادم."],
  ["3.42.0","نتائج الفحص الشامل لـ Supabase: (1) صلاحيات موظف الشريك حسب الوظيفة (المنتجات، المخزون، الطلبات، المدفوعات، الوسائط) وصلاحيات أقسام لموظف الإدارة — المالية لمن يُمنح قسم «finance» فقط. (2) العميل: حالة الحساب وصورة شخصية ⭐ من ملفاته الخاصة. (3) مدير الوسائط: الأبعاد والمدة والغرض وحالة الرفع والأرشفة، والفواتير ومستندات التجار لا تُحذف نهائيًا بل تُؤرشف، وكل رفع وحذف يُسجَّل. (4) النسخ الاحتياطي: الملفات الجديدة يوميًا، والاحتفاظ بـ 14 نسخة يومية + 8 أسبوعية + 12 شهرية، واختبار استعادة الملفات فعليًا (رفع من Drive ثم مطابقة)، وسجل لكل عملية، وتنبيه بالبريد عند الفشل. (5) «🩺 تقرير الفحص الشامل» في لوحة Supabase. يتطلب تحديث الخادم إلى 27."],
  ["3.41.0","Supabase هو المصدر الرئيسي للمتجر: (1) موقعك على GitHub يقرأ المنتجات والأسعار والإعدادات من Supabase مباشرة بالمفتاح العام (بلا Google Drive في الطريق)، وخادم Google احتياطي فقط. (2) «🗂️ مدير الوسائط» (FamilySouq Media Manager): جدول مركزي لكل الملفات مربوط بالتاجر والعميل والمنتج، سعة تخزين لكل تاجر حسب باقته (200 م.ب / 1 ج.ب / 100 م.ب) مع منع التجاوز، أكبر الملفات والقديمة غير المستخدمة. (3) «🔒 ملفات العميل الخاصة» داخل بطاقة كل عميل: حاوية خاصة، روابط مؤقتة 5 دقائق، تحقق ملكية — لا يرى عميل ملفات غيره. (4) «💾 النسخ الاحتياطي المستقل» في Google Drive: يومي لقاعدة البيانات كاملة، أسبوعي للملفات، واختبار استعادة حقيقي أسبوعيًا. (5) الصور الجديدة بصيغة WebP تلقائيًا (أصغر بنحو الثلث) مع بقاء الأصل في البرنامج. يتطلب تحديث الخادم إلى 26 ورفع ملفات الموقع."],
@@ -8545,20 +8546,22 @@ const wsMain=()=>WS?MAIN.replace(/\.enc$/,`-${WS}.enc`):MAIN;
 .ws-sw{display:flex;gap:8px;flex-wrap:wrap}.ws-sw label{width:30px;height:30px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:#fff}.ws-sw input{display:none}.ws-sw input:checked+span::after{content:"✓"}
 .ws-ty{display:grid;gap:8px}.ws-ty label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}.ws-ty input:checked+span{font-weight:700}.ws-ty label:has(input:checked){border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 30%,transparent)}`;document.head.appendChild(st)}
 let wsCardX=()=>"";
-const wsName=()=>{const w=wsCur();return w?w.name:"الشركة الرئيسية"};
-{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const t=document.querySelector("header.top .top-in");if(t&&!t.querySelector(".ws-chip")){const b=t.querySelector(".brand");const h=`<span class="ws-br" style="display:none"></span><button class="ws-chip" data-act="wsOpen" title="الشركات المستقلة"><i></i><span style="overflow:hidden;text-overflow:ellipsis">${esc(wsName())}</span> ▾</button>`;if(b)b.insertAdjacentHTML("afterend",h);else t.insertAdjacentHTML("afterbegin",h)}}catch(e){}return r}}
+const wsName=()=>{const w=wsCur();return w?w.name:"إدارة أعمالي"};
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const t=document.querySelector("header.top .top-in");if(t&&!t.querySelector(".ws-chip")){const b=t.querySelector(".brand");const h=`<span class="ws-br" style="display:none"></span><button class="ws-chip" data-act="wsOpen" title="التنقل بين المنصات والشركات"><i></i><span style="overflow:hidden;text-overflow:ellipsis">${esc(wsName())}</span> ▾</button>`;if(b)b.insertAdjacentHTML("afterend",h);else t.insertAdjacentHTML("afterbegin",h)}}catch(e){}return r}}
 /* every company at a glance — read from each company's own data, nothing is mixed */
 async function wsStats(id){let db;try{db=id===WS?S.db:await window._wsRaw(id?`ws:${id}:db`:"db")}catch(e){db=null}if(!db)return{sales:0,n:0,cust:0,prod:0,mem:0,u:0};
  const m=new Date().toISOString().slice(0,7);let sales=0,n=0;for(const s of db.sales||[]){if(String(s.date||"").slice(0,7)===m&&!s.void){try{sales+=saleTot(s).total}catch(e){}n++}}
  return{nm:((db.companies||[])[0]||{}).name||"",sales,n,cust:(db.customers||[]).length,prod:(db.products||[]).filter(p=>!p.archived).length,mem:(db.merchants||[]).filter(x=>!x.archived).length,u:db.u||0}}
-VIEWS.ws=function(){if(!S._wsSt)S._wsSt={};const L=[{id:"",name:(S._wsSt[""]&&S._wsSt[""].nm)||(!WS&&((S.db.companies||[])[0]||{}).name)||"شركتي الرئيسية",type:"main",color:"#1f4d45"},...wsList()];
+VIEWS.ws=function(){if(!S._wsSt)S._wsSt={};const L=[{id:"",name:"إدارة أعمالي",type:"main",color:"#37474F"},...wsList()];
  Promise.all(L.map(async w=>[w.id,await wsStats(w.id)])).then(r=>{const k=JSON.stringify(r);if(S._wsK!==k){S._wsK=k;r.forEach(([i,s])=>S._wsSt[i]=s);if(S.view==="ws")render()}});
- return`<div class="page-h"><div><h1>شركاتي المستقلة</h1><div class="sub">كل شركة لها بياناتها وحساباتها ونسخها الاحتياطية ومتجرها وخادمها — منفصلة تمامًا، وتديرها كلها من هنا</div></div><button class="btn primary" data-act="wsNew">＋ شركة مستقلة</button></div>
- <div class="ws-g">${L.map(w=>{const s=S._wsSt[w.id]||{};const t=WS_T[w.type]||["⭐","الشركة الرئيسية","كل ما أنشأته حتى الآن"];const on=w.id===WS;
+ return`<div class="page-h"><div><h1>مركز إدارة منصاتي</h1><div class="sub">كل منصاتك وشركاتك في مكان واحد — كل واحدة منفصلة تمامًا ببياناتها وأموالها وخادمها</div></div></div>
+ ${typeof hubCards==="function"?hubCards():""}
+ <div class="row" style="align-items:center;gap:8px;margin:2px 0 8px"><h2 style="margin:0;flex:1">شركاتي</h2><button class="btn sm primary" data-act="wsNew">＋ شركة مستقلة</button></div>
+ <div class="ws-g">${L.map(w=>{const s=S._wsSt[w.id]||{};const t=WS_T[w.type]||["⭐","🔒 خاص بك وحدك — لا يظهر لأي شخص آخر","كل ما أنشأته حتى الآن"];const on=w.id===WS;
   return`<div class="ws-card${on?" on":""}" style="--c:${w.color||WS_C[0]}"><div class="row" style="gap:8px"><span style="font-size:26px">${t[0]}</span><div style="flex:1;min-width:0"><h3>${esc(w.name)}</h3><div class="muted" style="font-size:12.5px">${t[1]}${on?" · <b>مفتوحة الآن</b>":""}</div></div></div>
   <div class="ws-k"><div><b class="num">${money(s.sales||0)}</b><span>مبيعات هذا الشهر</span></div><div><b class="num">${s.n||0}</b><span>فاتورة هذا الشهر</span></div><div><b class="num">${s.cust||0}</b><span>زبون</span></div><div><b class="num">${w.type==="platform"||s.mem?(s.mem||0)+" عضو":(s.prod||0)+" منتج"}</b><span>${w.type==="platform"||s.mem?"في المنصة":"في المخزون"}</span></div></div>
   <div class="row" style="gap:6px;flex-wrap:wrap">${on?`<span class="pill ok">أنت فيها الآن</span>`:`<button class="btn sm primary" data-act="wsGo" data-id="${w.id}">فتح الشركة</button>`}${w.id?`<button class="btn sm" data-act="wsEdit" data-id="${w.id}">✏️ تعديل</button>`:""}${wsCardX(w)}</div></div>`}).join("")}</div>
- <section class="panel" style="margin-top:14px"><h2>🔒 كيف تبقى كل شركة مستقلة؟</h2><ul style="margin:0;padding-inline-start:18px;line-height:1.9;font-size:14px"><li>بيانات كل شركة محفوظة وحدها على جهازك، ولا تظهر في غيرها: المبيعات، الزبائن، المنتجات، الموظفون، المستندات، الحسابات.</li><li>لكل شركة نسختها الاحتياطية وملفها المشفّر الخاص في Google Drive.</li><li>لكل شركة متجرها ومنصتها وأعضاؤها، وتربطها بخادم Google خاص بها (نفس الكود، نسخة مستقلة) — فلا تختلط الطلبات ولا الأموال.</li><li>لون الشريط العلوي واسم الشركة بجانب العنوان يذكّرانك دائمًا في أي شركة أنت.</li></ul></section>`};
+ <section class="panel" style="margin-top:14px"><h2>🔒 كيف تبقى كل منصة وشركة مستقلة؟</h2><ul style="margin:0;padding-inline-start:18px;line-height:1.9;font-size:14px"><li>«إدارة أعمالي» خاصة بك وحدك: لا تظهر في المركز لأي شخص آخر، ولا يمكن مشاركتها.</li><li>المركز مشروع مستقل يحفظ أسماء المنصات وحالتها الملخّصة ومن يدير كل منصة فقط — لا تنتقل إليه بيانات زبائن أو طلبات أو أموال.</li><li>من تضيفه لمنصة يرى تلك المنصة وحدها.</li><li>بيانات كل شركة محفوظة وحدها على جهازك، ولا تظهر في غيرها: المبيعات، الزبائن، المنتجات، الموظفون، المستندات، الحسابات.</li><li>لكل شركة نسختها الاحتياطية وملفها المشفّر الخاص في Google Drive.</li><li>لكل شركة متجرها ومنصتها وأعضاؤها، وتربطها بخادم Google خاص بها (نفس الكود، نسخة مستقلة) — فلا تختلط الطلبات ولا الأموال.</li><li>لون الشريط العلوي واسم الشركة بجانب العنوان يذكّرانك دائمًا في أي شركة أنت.</li></ul></section>`};
 const wsForm=w=>{w=w||{};const isNew=!w.id;modal(`<h2>${isNew?"شركة مستقلة جديدة":"تعديل الشركة"}</h2>
  <div class="fld"><label>اسم الشركة *</label><input id="wsN" value="${esc(w.name||"")}" maxlength="50" required placeholder="مثال: مؤسسة الرميمي للعطور"></div>
  ${isNew?`<div class="fld"><label>نوعها</label><div class="ws-ty">${Object.entries(WS_T).map(([k,t],i)=>`<label><input type="radio" name="wsT" value="${k}"${i?"":" checked"}><span>${t[0]} ${t[1]}</span><small class="muted" style="margin-inline-start:auto">${t[2]}</small></label>`).join("")}</div></div>`:""}
@@ -8575,7 +8578,7 @@ Object.assign(ACT2,{
   try{for(const k of["db","sync","snaps","xlUndo","local"])await kvSetRaw(`ws:${d.id}:${k}`,null)}catch(e){}closeModal();if(d.id===WS)wsGo("");else{toast("حُذفت الشركة");render()}}});
 const kvSetRaw=async(k,v)=>{try{await tx_("kv","readwrite",s=>v==null?s.delete(k):s.put(v,k))}catch(e){}};
 /* «شركاتي» in the main menu */
-{const WI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01M9 13.5h.01M15 13.5h.01"/></svg>`;try{if(!RAIL.some(x=>x[0]==="ws"))RAIL.splice(1,0,["ws","شركاتي المستقلة",WI])}catch(e){}try{if(!SB_A[0][1].includes("ws"))SB_A[0][1].push("ws")}catch(e){}}
+{const WI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01M9 13.5h.01M15 13.5h.01"/></svg>`;try{if(!RAIL.some(x=>x[0]==="ws"))RAIL.splice(1,0,["ws","مركز منصاتي",WI])}catch(e){}try{if(!SB_A[0][1].includes("ws"))SB_A[0][1].push("ws")}catch(e){}}
 
 /* ===== weekly automatic integrity check: links between records, totals vs payments, stock, partners' balances.
    Runs by itself once a week (quietly, after the app settles) and tells you only when something needs a look. ===== */
@@ -8661,7 +8664,8 @@ Object.assign(ACT2,{wsrP:d=>{S.f.wsr=d.v;render()},wsrCsv:()=>{const L=wsrAll();
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+R.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));a.download="التقرير-الموحد-"+today()+".csv";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),400)}});
 /* the companies page links to the joint report, and each card shows whether that company has its own server */
 {const _v=VIEWS.ws;VIEWS.ws=function(){let h=_v.apply(this,arguments);
- h=h.replace('<button class="btn primary" data-act="wsNew">',`<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-go="wsrep">📊 التقرير الموحّد</button><button class="btn primary" data-act="wsNew">`).replace("＋ شركة مستقلة</button></div>","＋ شركة مستقلة</button></div></div>");
+ /* (3.44) the unified report sits beside «＋ شركة مستقلة» in the «شركاتي» row of «مركز إدارة منصاتي» */
+ h=h.replace('<button class="btn sm primary" data-act="wsNew">','<button class="btn sm" data-go="wsrep">📊 التقرير الموحّد</button><button class="btn sm primary" data-act="wsNew">');
  const L=wsrAll();Promise.all(L.map(async w=>{const db=await wsrDb(w.id);const x=((db||{}).settings||{}).web||{};return[w.id,{url:!!x.url,sv:+x.sv||0}]})).then(r=>{const k=JSON.stringify(r);if(S._wsSvK!==k){S._wsSvK=k;S._wsSv=Object.fromEntries(r);if(S.view==="ws")render()}});
  return h}}
 
@@ -8703,6 +8707,131 @@ wsCardX=w=>{const s=(S._wsSv||{})[w.id];const pill=s?(s.url?`<span class="pill o
 {const _d=srvDiag;srvDiag=function(){const r=_d.apply(this,arguments);try{const b=document.querySelector("#scrim .srv-diag .row-end");if(b&&!b.querySelector('[data-go="srvwz"]'))b.insertAdjacentHTML("afterbegin",`<button class="btn" data-act="swzGo">🧭 المعالج خطوة بخطوة</button>`)}catch(e){}return r}}
 /* menu entries */
 try{if(!RAIL.some(x=>x[0]==="wsrep"))RAIL.splice(RAIL.findIndex(x=>x[0]==="ws")+1,0,["wsrep","التقرير الموحّد",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'])}catch(e){}try{if(!SB_A[0][1].includes("wsrep"))SB_A[0][1].push("wsrep")}catch(e){}
+
+/* ===== (3.44) «مركز إدارة منصاتي» — the separate admin project (Platforms Hub) seen from the owner's app.
+   The hub holds only: the platforms, who may open which one, each one's status summary, and a log. No customer, order
+   or money record ever goes to it; every platform keeps its own project. This file upgrades the existing «شركاتي» page
+   and its header button — it does not add a second page or a second switcher. ===== */
+const HUBP={"u":"https://igqaqggyavdtstdumduh.supabase.co","k":"sb_publishable_hSVHYMZjfg8-EXDUdSKotg_Asm0VL4m"};
+const HUB_SK="hub_sess";
+const hubSess=()=>{try{return JSON.parse(localStorage.getItem(HUB_SK)||"null")}catch(e){return null}};
+const hubSetSess=s=>{try{if(s)localStorage.setItem(HUB_SK,JSON.stringify(s));else localStorage.removeItem(HUB_SK)}catch(e){}};
+const HUB={d:null,err:"",busy:false,at:0};
+const HUB_ERR={owner_only:"هذا الإجراء للمالك فقط.",not_member:"حسابك ليس عضوًا في المركز بعد. اطلب من المالك أن يضيفك.",bad_code:"الرمز غير صحيح.",owner_exists:"للمركز مالك بالفعل.",
+ private_platform:"«إدارة أعمالي» خاصة بك وحدك، ولا تُشارك مع أحد.",no_access:"ليست لديك صلاحية على هذه المنصة.",not_found:"لم يُعثر عليه — حدّث الصفحة.",
+ invalid_credentials:"البريد أو كلمة المرور غير صحيحة.",email_not_confirmed:"أكّد بريدك أولًا من الرسالة التي وصلتك، ثم ادخل.",user_already_exists:"هذا البريد مسجّل — ادخل بكلمة مرورك.",
+ weak_password:"كلمة المرور قصيرة — 8 أحرف على الأقل.",net:"تعذّر الاتصال بالمركز. تحقق من الإنترنت وحاول مرة أخرى.",session:"انتهت الجلسة — ادخل مرة أخرى."};
+const hubMsg=e=>{const k=String(e&&e.message||e||"");for(const x of Object.keys(HUB_ERR))if(k.includes(x))return HUB_ERR[x];return "تعذّر إتمام العملية: "+k.slice(0,80)};
+async function hubAuth(path,body){if(!HUBP)throw new Error("net");let r;try{r=await fetch(HUBP.u+"/auth/v1/"+path,{method:"POST",headers:{apikey:HUBP.k,"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error("net")}
+ const j=await r.json().catch(()=>({}));if(!r.ok){const c=j.error_code||j.code||j.error||"";const d=String(j.msg||j.error_description||j.message||"");
+  throw new Error(/not.?confirmed/i.test(d+c)?"email_not_confirmed":/invalid.?(login|grant|credentials)/i.test(d+c)?"invalid_credentials":/already/i.test(d+c)?"user_already_exists":/password/i.test(d+c)?"weak_password":(c||d||"net"))}return j}
+const hubKeep=j=>{if(j&&j.access_token)hubSetSess({at:j.access_token,rt:j.refresh_token,exp:Date.now()+((+j.expires_in||3600)-60)*1000,email:(j.user&&j.user.email)||""});return j};
+async function hubToken(){const s=hubSess();if(!s)throw new Error("session");if(Date.now()<s.exp)return s.at;
+ try{const j=await hubAuth("token?grant_type=refresh_token",{refresh_token:s.rt});hubKeep({...j,user:j.user||{email:s.email}});return j.access_token}catch(e){if(e.message!=="net"){hubSetSess(null)}throw e.message==="net"?e:new Error("session")}}
+async function hubRpc(fn,args){if(!HUBP)throw new Error("net");const t=await hubToken();let r;
+ try{r=await fetch(HUBP.u+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:HUBP.k,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(args||{})})}catch(e){throw new Error("net")}
+ if(r.status===401){hubSetSess(null);throw new Error("session")}const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&(j.message||j.hint))||("http "+r.status));return j}
+async function hubLoad(force){if(!hubSess()){HUB.d=null;return null}if(HUB.busy||(!force&&HUB.d&&Date.now()-HUB.at<30000))return HUB.d;HUB.busy=true;
+ try{const w=await hubRpc("hub_whoami");if(w&&w.member){HUB.d=await hubRpc("hub_dashboard");HUB.err=""}else HUB.d={me:w,platforms:[]};HUB.at=Date.now();try{localStorage.setItem("hub_cache",JSON.stringify(HUB.d))}catch(e){}}
+ catch(e){HUB.err=hubMsg(e);if(!hubSess())HUB.d=null}finally{HUB.busy=false}return HUB.d}
+const hubCached=()=>{if(HUB.d)return HUB.d;try{return hubSess()?JSON.parse(localStorage.getItem("hub_cache")||"null"):null}catch(e){return null}};
+const hubOwner=()=>{const d=hubCached();return !!(d&&d.me&&d.me.role==="owner")};
+/* ---- numbers for a status check: read from this device's own data, summary counts only ---- */
+function hubLocalHealth(p){const db=S.db||{};const link=p.app_link||{};
+ if(p.slug==="idarat-a3mali"||p.kind==="private")return{ok:true,data:{app_version:APP_VER,products:(db.products||[]).filter(x=>!x.archived).length,orders:(db.sales||[]).length}};
+ if(link.view==="s-phub"){let os=[];try{os=hubOrders()}catch(e){}let open=0;try{open=hubNew().length}catch(e){}
+  const ph=new Set(os.map(o=>String(o.phone||"").replace(/\D/g,"").slice(-8)).filter(Boolean));const ms=(db.merchants||[]).filter(m=>!m.archived&&m.active!==false);
+  return{ok:true,data:{app_version:APP_VER,products:(db.products||[]).filter(x=>x.web&&x.active!==false).length,orders:os.length,orders_open:open,sellers:ms.length,customers:ph.size}}}
+ return null}
+const HUB_ST={active:["نشطة","ok"],setup:["قيد الإعداد","warn"],planned:["مخطط لها",""],paused:["موقوفة","bad"]};
+const HUB_RL={owner:"المالك",group:"مدير المجموعة",admin:"مدير المنصة",staff:"موظف إدارة",viewer:"مشاهدة الملخص"};
+const hubWhen=t=>{if(!t)return"لم تُفحص بعد";const m=Math.round((Date.now()-new Date(t))/60000);return m<1?"قبل لحظات":m<60?`قبل ${m} دقيقة`:m<1440?`قبل ${Math.round(m/60)} ساعة`:new Date(t).toLocaleDateString("ar-OM",{day:"numeric",month:"short"})};
+/* the platform cards (the section above «شركاتي») */
+function hubCards(){const d=hubCached();if(!HUBP)return"";
+ if(!hubSess())return`<section class="panel hub-con"><div class="row" style="gap:10px;align-items:flex-start"><span style="font-size:26px">🛰️</span><div style="flex:1"><h2 style="margin:0">اربط مركز إدارة منصاتي</h2><p class="muted" style="margin:4px 0 0;font-size:13.5px">ادخل بحسابك في المركز لترى كل منصاتك وحالتها، وتحدد من يدير كل منصة. المركز مشروع مستقل: لا تنتقل إليه بيانات زبائنك أو طلباتك أو أموالك.</p></div></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn primary" data-act="hubIn">دخول المركز</button><button class="btn" data-act="hubUp">إنشاء حساب في المركز</button></div></section>`;
+ if(!d)return`<section class="panel"><p class="muted" style="margin:0">${HUB.err?esc(HUB.err):"جارٍ تحميل المركز…"}</p>${HUB.err?`<button class="btn sm" data-act="hubRe" style="margin-top:8px">إعادة المحاولة</button>`:""}</section>`;
+ const me=d.me||{};
+ if(!me.member)return`<section class="panel hub-con"><h2 style="margin:0 0 4px">حسابك في المركز: <span dir="ltr">${esc(me.email||"")}</span></h2>${me.owner_exists?`<p class="muted" style="margin:0">حسابك ليس عضوًا بعد. اطلب من المالك أن يضيفك إلى منصة.</p>`:`<p class="muted" style="margin:0 0 8px">المركز جديد وليس له مالك بعد. أدخل «رمز المالك» الذي وصلك عند الإنشاء — يُستعمل مرة واحدة فقط.</p><div class="row" style="gap:8px;flex-wrap:wrap"><input id="hubCode" dir="ltr" autocomplete="off" placeholder="رمز المالك" style="flex:1;min-width:160px"><button class="btn primary" data-act="hubClaim">تأكيد الملكية</button></div>`}<div class="row-end"><button class="btn sm" data-act="hubOut">خروج من المركز</button></div></section>`;
+ const own=me.role==="owner";const P=(d.platforms||[]).filter(p=>!p.owner_only);
+ const card=p=>{const st=HUB_ST[p.status]||["—",""];const h=p.health;const n=(h&&h.data)||{};const L=p.app_link||{};const here=L.view&&(L.ws||"")===WS;
+  const k=(v,l)=>v==null?"":`<div><b class="num">${v}</b><span>${l}</span></div>`;
+  return`<div class="ws-card hub-card" data-hub="${esc(p.slug)}" style="--c:${esc(p.color||"#1f4d45")}"><div class="row" style="gap:8px"><span style="font-size:26px">${esc(p.icon||"🏬")}</span><div style="flex:1;min-width:0"><h3>${esc(p.name)}</h3><div class="muted" style="font-size:12.5px">${HUB_RL[p.my_role]||""}${own&&p.people?` · ${p.people} ${p.people>2&&p.people<11?"أشخاص":"شخص"}`:""}</div></div><span class="pill ${st[1]}">${st[0]}</span></div>
+  ${h?`<div class="ws-k">${k(n.products,"منتج")}${k(n.orders,"طلب")}${k(n.orders_open,"طلب جديد")}${k(n.sellers,"شريك")}</div>`:""}
+  <div class="muted hub-h" style="font-size:12px">${h?(h.ok?"✅":"⚠️"):"⏳"} آخر فحص: ${hubWhen(h&&h.at)}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${L.view?`<button class="btn sm primary" data-act="hubGo" data-id="${esc(p.id)}">${here?"فتح لوحة المنصة":"فتح المنصة"}</button>`:own&&p.status==="planned"?`<button class="btn sm primary" data-act="hubSetup" data-id="${esc(p.id)}">بدء إعداد المنصة</button>`:""}
+   ${own&&here&&hubLocalHealth(p)?`<button class="btn sm" data-act="hubCheck" data-id="${esc(p.id)}">فحص الحالة الآن</button>`:""}${own?`<button class="btn sm" data-act="hubPeople" data-id="${esc(p.id)}">الأشخاص</button>`:""}</div></div>`};
+ return`<section class="hub-sec"><div class="row" style="align-items:center;gap:8px;margin:2px 0 8px"><h2 style="margin:0;flex:1">المنصات</h2><span class="muted" style="font-size:12.5px" dir="ltr">${esc(me.email||"")}</span><button class="btn sm" data-act="hubRe" title="تحديث">↻</button>${own?`<button class="btn sm" data-act="hubAdd">＋ منصة</button>`:""}<button class="btn sm" data-act="hubOut">خروج</button></div>
+  ${HUB.err?`<div class="err" style="margin-bottom:8px">${esc(HUB.err)}</div>`:""}<div class="ws-g">${P.map(card).join("")||`<p class="muted">لا توجد منصات لك بعد.</p>`}</div>
+  ${own?hubAccessHtml(d):""}</section>`}
+function hubAccessHtml(d){const P=d.platforms||[];const nm=id=>(P.find(p=>p.id===id)||{}).name||"—";const A=d.access||[];
+ const act={owner_claimed:"تأكيد ملكية المركز",access_granted:"منح صلاحية",access_revoked:"إزالة صلاحية",platform_added:"إضافة منصة",platform_changed:"تعديل منصة",invite_accepted:"قبول دعوة"};
+ return`<details class="panel hub-acc" style="margin-top:12px"><summary><b>الأشخاص والصلاحيات</b> <span class="muted">(${A.length})</span></summary>
+  ${A.length?`<div class="tbl-w"><table class="tbl"><thead><tr><th>البريد</th><th>المنصة</th><th>الدور</th><th>الحالة</th><th></th></tr></thead><tbody>${A.map(a=>`<tr><td dir="ltr">${esc(a.email)}</td><td>${esc(nm(a.platform_id))}</td><td>${HUB_RL[a.role]||a.role}</td><td>${a.suspended?"موقوف":a.joined?"نشط":"بانتظار إنشاء حسابه"}</td><td><button class="btn sm danger" data-act="hubRevoke" data-id="${esc(a.id)}">إزالة</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">لم تمنح أحدًا صلاحية بعد. افتح «الأشخاص» في بطاقة المنصة.</p>`}
+  <h3 style="margin:12px 0 6px">سجل المركز</h3><ul class="hub-log">${(d.audit||[]).slice(0,15).map(x=>`<li><span class="muted">${hubWhen(x.at)}</span> — ${act[x.action]||esc(x.action)}${x.platform_id?` · ${esc(nm(x.platform_id))}`:""}${x.details&&x.details.email?` · <span dir="ltr">${esc(x.details.email)}</span>`:""}</li>`).join("")||"<li class='muted'>لا شيء بعد.</li>"}</ul></details>`}
+/* sign in / sign up — inside the app, with the hub's own accounts (Supabase Auth of the hub project) */
+function hubAuthForm(up){modal(`<h2>${up?"إنشاء حساب في المركز":"دخول مركز إدارة منصاتي"}</h2><p class="muted" style="margin:0 0 6px;font-size:13.5px">${up?"حساب خاص بالمركز، منفصل عن حسابات المنصات. يصلك بريد لتأكيده.":"ادخل ببريدك وكلمة مرورك في المركز."}</p>
+ <div class="fld"><label>البريد الإلكتروني</label><input id="hubE" type="email" dir="ltr" autocomplete="username" value="${esc((hubSess()||{}).email||"")}"></div>
+ <div class="fld"><label>كلمة المرور${up?" (8 أحرف على الأقل)":""}</label><input id="hubP" type="password" dir="ltr" autocomplete="${up?"new-password":"current-password"}"></div>
+ <div id="hubM"></div><div class="row-end" style="flex-wrap:wrap">${up?"":`<button class="btn" data-act="hubForgot">نسيت كلمة المرور</button>`}<span class="sp"></span><button class="btn" data-act="close">إلغاء</button><button class="btn primary" data-act="${up?"hubUpGo":"hubInGo"}">${up?"إنشاء الحساب":"دخول"}</button></div>`)}
+const hubFormVals=()=>({email:(($("#hubE")||{}).value||"").trim().toLowerCase(),password:($("#hubP")||{}).value||""});
+const hubFormMsg=(m,ok)=>{const e=$("#hubM");if(e)e.innerHTML=`<div class="${ok?"ok-box":"err"}" style="margin:6px 0">${esc(m)}</div>`};
+async function hubReRender(force){await hubLoad(force);if(S.view==="ws")render();hubChipPaint()}
+function hubPeopleForm(pid){const d=hubCached()||{};const p=(d.platforms||[]).find(x=>x.id===pid);if(!p)return;const A=(d.access||[]).filter(a=>a.platform_id===pid);
+ modal(`<h2>الأشخاص — ${esc(p.name)}</h2><p class="muted" style="margin:0 0 6px;font-size:13.5px">من تضيفه هنا يرى هذه المنصة وحدها في المركز، ولا يرى منصاتك الأخرى ولا «إدارة أعمالي».</p>
+ ${A.length?`<ul class="hub-ppl">${A.map(a=>`<li><span dir="ltr">${esc(a.email)}</span> — ${HUB_RL[a.role]}${a.joined?"":" · بانتظار إنشاء حسابه"} <button class="lnk" data-act="hubRevoke" data-id="${esc(a.id)}">إزالة</button></li>`).join("")}</ul>`:""}
+ <div class="fld"><label>بريد الشخص</label><input id="hubGE" type="email" dir="ltr" placeholder="name@example.com"></div>
+ <div class="fld"><label>الدور</label><select id="hubGR"><option value="admin">مدير المنصة — يدير ويسجّل حالتها</option><option value="staff">موظف إدارة</option><option value="viewer" selected>مشاهدة الملخص فقط</option></select></div>
+ <div id="hubM"></div><div class="row-end"><span class="sp"></span><button class="btn" data-act="close">إغلاق</button><button class="btn primary" data-act="hubGrant" data-id="${esc(pid)}">إضافة</button></div>`)}
+function hubAddForm(){modal(`<h2>منصة جديدة</h2><p class="muted" style="margin:0 0 6px;font-size:13.5px">تُسجَّل في المركز «مخطط لها». عند «بدء إعداد المنصة» تُنشأ لها شركة مستقلة في برنامجك ببياناتها الخاصة.</p>
+ <div class="fld"><label>اسم المنصة *</label><input id="hubPN" maxlength="80" placeholder="مثال: منصة الأثاث"></div>
+ <div class="fld"><label>اسم قصير بالإنجليزية (حروف صغيرة وشرطة) *</label><input id="hubPS" dir="ltr" maxlength="40" placeholder="furniture"></div>
+ <div id="hubM"></div><div class="row-end"><span class="sp"></span><button class="btn" data-act="close">إلغاء</button><button class="btn primary" data-act="hubAddGo">إضافة</button></div>`)}
+const hubDo=async(fn,args,okMsg,after)=>{try{const r=await hubRpc(fn,args);if(okMsg)toast(okMsg);if(after)after(r);await hubReRender(true);return r}catch(e){const m=hubMsg(e);if($("#hubM"))hubFormMsg(m);else toast(m,4000);return null}};
+Object.assign(ACT2,{
+ hubIn:()=>hubAuthForm(false),hubUp:()=>hubAuthForm(true),hubRe:()=>{HUB.err="";hubReRender(true)},
+ hubInGo:async()=>{const v=hubFormVals();if(!v.email||!v.password)return hubFormMsg("اكتب البريد وكلمة المرور");hubFormMsg("جارٍ الدخول…",true);
+  try{hubKeep(await hubAuth("token?grant_type=password",v));closeModal();toast("تم الدخول إلى المركز");await hubReRender(true)}catch(e){hubFormMsg(hubMsg(e))}},
+ hubUpGo:async()=>{const v=hubFormVals();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email))return hubFormMsg("اكتب بريدًا صحيحًا");if(v.password.length<8)return hubFormMsg(HUB_ERR.weak_password);hubFormMsg("جارٍ الإنشاء…",true);
+  try{const j=await hubAuth("signup",v);if(j.access_token){hubKeep(j);closeModal();toast("أُنشئ حسابك ودخلت المركز");await hubReRender(true)}else hubFormMsg("أُنشئ الحساب. افتح الرسالة التي وصلت إلى بريدك واضغط رابط التأكيد، ثم ارجع هنا واضغط «دخول المركز».",true)}catch(e){hubFormMsg(hubMsg(e))}},
+ hubForgot:async()=>{const v=hubFormVals();if(!v.email)return hubFormMsg("اكتب بريدك أولًا");try{await hubAuth("recover",{email:v.email});hubFormMsg("إن كان البريد مسجّلًا يصلك رابط لتغيير كلمة المرور.",true)}catch(e){hubFormMsg(hubMsg(e))}},
+ hubOut:async()=>{const s=hubSess();if(s){try{await fetch(HUBP.u+"/auth/v1/logout",{method:"POST",headers:{apikey:HUBP.k,Authorization:"Bearer "+s.at}})}catch(e){}}hubSetSess(null);HUB.d=null;try{localStorage.removeItem("hub_cache")}catch(e){}toast("خرجت من المركز");render();hubChipPaint()},
+ hubClaim:()=>{const c=(($("#hubCode")||{}).value||"").trim();if(!c)return toast("اكتب رمز المالك");hubDo("hub_claim_owner",{code:c},"أنت الآن مالك المركز")},
+ hubGo:d=>{const p=((hubCached()||{}).platforms||[]).find(x=>x.id===d.id);if(!p)return;const L=p.app_link||{};if((L.ws||"")===WS){go(L.view||"home");return}
+  try{localStorage.setItem("hub_next",L.view||"home")}catch(e){}Promise.resolve(save()).then(()=>wsGo(L.ws||""),()=>wsGo(L.ws||""))},
+ hubCheck:d=>{const p=((hubCached()||{}).platforms||[]).find(x=>x.id===d.id);const h=p&&hubLocalHealth(p);if(!h)return;hubDo("hub_health_put",{platform:p.id,is_ok:h.ok,d:h.data},"سُجّلت حالة "+p.name)},
+ hubPeople:d=>hubPeopleForm(d.id),
+ hubGrant:d=>{const e=(($("#hubGE")||{}).value||"").trim().toLowerCase(),r=($("#hubGR")||{}).value||"viewer";if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return hubFormMsg("اكتب بريدًا صحيحًا");
+  hubDo("hub_grant",{platform:d.id,person_email:e,person_role:r},"أُضيف "+e,()=>setTimeout(()=>hubPeopleForm(d.id),50))},
+ hubRevoke:d=>ask("إزالة صلاحية هذا الشخص؟ لن يرى المنصة في المركز بعدها.",()=>{closeModal();hubDo("hub_revoke",{access_id:d.id},"أُزيلت الصلاحية")},"إزالة"),
+ hubAdd:()=>hubAddForm(),
+ hubAddGo:()=>{const n=(($("#hubPN")||{}).value||"").trim(),s=(($("#hubPS")||{}).value||"").trim().toLowerCase();if(n.length<2)return hubFormMsg("اكتب اسم المنصة");if(!/^[a-z0-9-]{2,40}$/.test(s))return hubFormMsg("الاسم القصير: حروف إنجليزية صغيرة وأرقام وشرطة فقط");
+  hubDo("hub_platform_save",{p:{slug:s,name:n,status:"planned",icon:"🏬"}},"أُضيفت «"+n+"»",()=>closeModal())},
+ /* a planned platform becomes a real, separate company in this app (its own data) and is marked «قيد الإعداد» in the hub */
+ hubSetup:d=>{const p=((hubCached()||{}).platforms||[]).find(x=>x.id===d.id);if(!p)return;ask(`إنشاء شركة مستقلة لـ«${p.name}» في برنامجك؟ تبدأ ببيانات فارغة خاصة بها، ولا يختلط بها شيء من شركاتك الأخرى.`,async()=>{closeModal();
+  const L=wsList();const id="w"+Date.now().toString(36);L.push({id,name:p.name,type:"platform",color:p.color||WS_C[(L.length+1)%WS_C.length],created:today(),hub:p.slug});
+  const r=await hubDo("hub_platform_save",{p:{id:p.id,status:"setup",app_link:{ws:id,view:"s-phub"}}},null);if(!r)return;wsSave(L);try{localStorage.setItem("hub_next","s-phub")}catch(e){}await save();wsGo(id)},"إنشاء الشركة")}});
+/* after switching company for a platform, land on its page */
+{const nx=(()=>{try{const v=localStorage.getItem("hub_next");localStorage.removeItem("hub_next");return v}catch(e){return null}})();if(nx)setTimeout(()=>{try{if(VIEWS[nx])go(nx)}catch(e){}},900)}
+/* the header button «الشركة/المنصة» becomes the switcher: every platform and company, and «كل المنصات» */
+function hubSwitch(){const d=hubCached();const P=((d&&d.platforms)||[]).filter(p=>!p.owner_only&&(p.app_link||{}).view);const W=[{id:"",name:"إدارة أعمالي",color:"#37474F",type:"main"},...wsList()];
+ const curPf=P.find(p=>(p.app_link.ws||"")===WS&&S.view===p.app_link.view);
+ const it=(a,id,icon,name,sub,on)=>`<button class="hub-sw-i${on?" on":""}" data-act="${a}" data-id="${esc(id)}"><span>${icon}</span><b>${esc(name)}</b><small>${sub}</small></button>`;
+ modal(`<h2>التنقل بين المنصات والشركات</h2><div class="hub-sw">${it("hubSwAll","","🛰️","كل المنصات","مركز إدارة منصاتي",S.view==="ws")}
+  ${P.length?`<div class="hub-sw-h">المنصات</div>${P.map(p=>it("hubGo",p.id,esc(p.icon||"🏬"),p.name,(HUB_ST[p.status]||[""])[0],curPf&&curPf.id===p.id)).join("")}`:""}
+  <div class="hub-sw-h">شركاتي</div>${W.map(w=>it("hubSwWs",w.id,w.type==="main"?"⭐":(WS_T[w.type]||["🏢"])[0],w.name,w.type==="main"?"🔒 خاص بك":(WS_T[w.type]||["",""])[1],w.id===WS&&!curPf&&S.view!=="ws")).join("")}</div>`)}
+Object.assign(ACT2,{wsOpen:()=>hubSwitch(),hubSwAll:()=>{closeModal();go("ws")},hubSwWs:d=>{closeModal();if(d.id===WS){go("home");return}Promise.resolve(save()).then(()=>wsGo(d.id),()=>wsGo(d.id))}});
+function hubChipPaint(){document.documentElement.classList.toggle("ws-many",!!(wsList().length||hubSess()));const c=document.querySelector("header.top .ws-chip");if(!c)return;c.title="التنقل بين المنصات والشركات";const d=hubCached();const P=((d&&d.platforms)||[]).filter(p=>(p.app_link||{}).view&&(p.app_link.ws||"")===WS&&p.app_link.view===S.view&&!p.owner_only);
+ const s=c.querySelector("span");const t=P.length?P[0].name:wsName();if(s&&s.textContent!==t)s.textContent=t}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{hubChipPaint()}catch(e){}return r}}
+if(hubSess())setTimeout(()=>hubReRender(false),1200);
+{const st=document.createElement("style");st.textContent=`.hub-sec{margin:0 0 14px}.hub-card .hub-h{margin-top:-2px}.hub-con h2{font-size:17px}
+.hub-acc summary{cursor:pointer;list-style:none}.hub-acc summary::-webkit-details-marker{display:none}.hub-log{margin:0;padding-inline-start:18px;line-height:1.9;font-size:13px}.hub-ppl{margin:0 0 8px;padding-inline-start:18px;line-height:2}
+.hub-sw{display:grid;gap:6px}.hub-sw-h{font-size:12px;font-weight:700;color:var(--muted);margin:8px 0 0}.hub-sw-i{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;align-items:center;text-align:start;gap:0 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;padding:9px 12px;cursor:pointer}
+.hub-sw-i span{grid-row:1/3;font-size:22px;text-align:center}.hub-sw-i b{font-size:14.5px}.hub-sw-i small{color:var(--muted);font-size:12px}.hub-sw-i.on{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent)}`;document.head.appendChild(st)}
+/* the «؟» card of this page (it had none) */
+try{FEAT.ws={i:"building",view:"ws",title:"مركز إدارة منصاتي",what:"كل منصاتك وشركاتك في مكان واحد: حالة كل منصة، ومن يديرها، والتنقل بينها. كل منصة وشركة منفصلة تمامًا ببياناتها وأموالها.",
+ tip:"«إدارة أعمالي» خاصة بك وحدك، ولا تظهر لأي شخص آخر في المركز.",
+ steps:["اضغط «دخول المركز» وادخل ببريدك وكلمة مرورك في المركز (حساب خاص بالمركز، منفصل عن حسابات المنصات).","أول مرة فقط: اكتب «رمز المالك» الذي وصلك عند إنشاء المركز، فتصبح مالكه. الرمز يُستعمل مرة واحدة.","في بطاقة المنصة: «فتح لوحة المنصة» للدخول إليها، و«فحص الحالة الآن» لتسجيل أرقامها الملخّصة في المركز.","«الأشخاص»: أضف بريد من يدير المنصة واختر دوره. يرى تلك المنصة وحدها، ولا يرى منصاتك الأخرى.","المنصة «المخطط لها»: «بدء إعداد المنصة» ينشئ لها شركة مستقلة في برنامجك ببيانات فارغة خاصة بها.","زر اسم الشركة أعلى البرنامج يفتح قائمة التنقل بين كل المنصات والشركات، و«كل المنصات» يعيدك إلى هنا."]}}catch(e){}
 
 /* ===== the management app moves like the store: steady header that steps aside while reading, smooth page changes,
    gentle reveal of content, back-to-top — on phones, tablets and computers ===== */
