@@ -6,7 +6,7 @@
 <meta name="copyright" content="© Eng. MAJID ALRAMIMI — All rights reserved">
 <meta name="generator" content="Managed & Designed by Eng. MAJID ALRAMIMI">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com http://localhost:*; manifest-src 'self' data: blob:; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://*.supabase.co; media-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://script.google.com https://script.googleusercontent.com http://localhost:*; manifest-src 'self' data: blob:; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <script>/* never inside someone else's frame (clickjacking) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href)}catch(e){document.documentElement.style.display="none"}}</script>
@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.39.1";
+const CAT_VER="3.40.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -3211,7 +3211,7 @@ const pdfOn=()=>{const m=PT.m||{};return!!(m.acc&&!m.susp&&(m.feats||[]).include
 async function pdfData(){const m=PT.m||{};const b=Q.get("b")||m.biz||"";const r=await fetch(API+(API.includes("?")?"&":"?")+"action=catalog"+(b?"&b="+encodeURIComponent(b):"")+"&t="+Date.now());const j=await r.json();const c=j&&j.catalog||{};
  const st=(c.stores||[]).find(s=>s.id===m.mid)||{};const P=(c.products||[]).filter(p=>p.m===m.mid);return{c,st,P}}
 const pdfStoreLink=(st)=>{try{const u=new URL(location.href);const q=new URLSearchParams();["s","api","b"].forEach(k=>{const v=u.searchParams.get(k);if(v)q.set(k,v)});q.set("st",(PT.m||{}).mid||st.id||"");return u.origin+u.pathname+"?"+q.toString()}catch(e){return""}};
-const pdfImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const pdfImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();if(/^https?:/.test(src))i.crossOrigin="anonymous";i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 function pdfWrap(g,t,maxW,maxLines){const words=String(t||"").replace(/\s+/g," ").trim().split(" ");const L=[];let cur="";for(const w of words){const x=cur?cur+" "+w:w;if(g.measureText(x).width>maxW&&cur){L.push(cur);cur=w;if(L.length===maxLines)break}else cur=x}if(L.length<maxLines&&cur)L.push(cur);if(L.length===maxLines&&words.join(" ").length>L.join(" ").length){let l=L[maxLines-1];while(l&&g.measureText(l+"…").width>maxW)l=l.slice(0,-1);L[maxLines-1]=l+"…"}return L}
 async function pdfMake(sel,opt){await document.fonts.ready;const{c,st,P}=S._pdf;const L=P.filter(p=>sel.has(p.id));const W=1240,H=1754,M=80;const ff='"IBM Plex Sans Arabic","Readex Pro",Tahoma,sans-serif';
  const brand=getComputedStyle(document.documentElement).getPropertyValue("--brand").trim()||"#1f6f5c";const pages=[];const mk=()=>{const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.direction="rtl";g.textAlign="right";g.textBaseline="alphabetic";pages.push(cv);return g};

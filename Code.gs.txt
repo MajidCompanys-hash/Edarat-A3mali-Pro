@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 24 (Server v24)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 25 (Server v25)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 24; // server version — every reply reports this one number
+const SRV_V = 25; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -891,15 +891,24 @@ function _sbCall(fn, body, cfg) { const c = cfg || _sbCfg(); if (!c) return { ok
 function _sbHdr(k) { const h = { apikey: k }; if (/^eyJ/.test(k)) h.Authorization = "Bearer " + k; return h; }
 function _sbMark(ok, d) { try { const P = _props(); if (ok) P.setProperty("SB_OK", String(Date.now())); else P.setProperty("SB_ERR", JSON.stringify({ at: Date.now(), d: String(d).slice(0, 220) })); } catch (e) {} }
 function _sbQSheet() { return _shN("مزامنة Supabase", ["الوقت", "الدالة", "المرجع", "json", "الحالة", "المحاولات"]); }
-/* send now; if it fails keep it for a retry */
-function _sbQ(fn, body, ref) { if (!_sbCfg()) return; let r = null; try { r = _sbCall(fn, body); } catch (e) { r = { ok: false }; }
+/* orders, complaints and their status are written to the queue only (the customer never waits for Supabase);
+   the queue is sent when the app checks for orders, from «الحالة», or every 5 minutes with sbInstallTrigger */
+const SB_LATER = { bridge_order: 1, bridge_ticket: 1, bridge_ticket_status: 1 };
+function _sbEnq(fn, body, ref) { try { const s = JSON.stringify(body); if (s.length < 45000) _sbQSheet().appendRow([new Date(), fn, String(ref || "").slice(0, 60), s, "", 0]); } catch (e) {} }
+/* owner actions (catalog, merchants) are sent at once; if that fails they join the queue */
+function _sbQ(fn, body, ref) { if (!_sbCfg()) return; if (SB_LATER[fn]) { _sbEnq(fn, body, ref); return; } let r = null; try { r = _sbCall(fn, body); } catch (e) { r = { ok: false }; }
   if (r && r.ok !== false) { try { _sbFlush(5); } catch (e) {} return; }
   try { const s = JSON.stringify(body); if (s.length < 45000) _sbQSheet().appendRow([new Date(), fn, String(ref || "").slice(0, 60), s, "", 1]); } catch (e) {} }
-function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const n = sh.getLastRow(); if (n < 2) return 0; const rows = sh.getRange(2, 1, n - 1, 6).getValues(); let done = 0, tried = 0;
-  for (let i = 0; i < rows.length && tried < (max || 20); i++) { const r = rows[i]; if (r[4] === "ok" || +r[5] >= 25) continue; tried++; let b = null; try { b = JSON.parse(r[3]); } catch (e) {}
-    const res = b ? _sbCall(r[1], b) : { ok: false }; if (res && res.ok !== false) { sh.getRange(i + 2, 5).setValue("ok"); done++; } else sh.getRange(i + 2, 6).setValue((+r[5] || 0) + 1); }
+function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const n = sh.getLastRow(); const P = _props(); const p0 = Math.max(2, +P.getProperty("SB_QP") || 2); if (n < p0) return 0;
+  const rows = sh.getRange(p0, 1, n - p0 + 1, 6).getValues(); let done = 0, tried = 0, fails = 0;
+  for (let i = 0; i < rows.length && tried < (max || 20); i++) { const r = rows[i]; if (r[4] === "ok" || +r[5] >= 25) continue; if (fails >= 2) break; tried++; let b = null; try { b = JSON.parse(r[3]); } catch (e) {}
+    const res = b ? _sbCall(r[1], b) : { ok: false }; if (res && res.ok !== false) { sh.getRange(p0 + i, 5).setValue("ok"); rows[i][4] = "ok"; done++; } else { fails++; rows[i][5] = (+r[5] || 0) + 1; sh.getRange(p0 + i, 6).setValue(rows[i][5]); } }
+  let k = 0; while (k < rows.length && (rows[k][4] === "ok" || +rows[k][5] >= 25)) k++; if (k) P.setProperty("SB_QP", String(p0 + k));
   return done; }
-function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); if (n < 2) return 0; return sh.getRange(2, 5, n - 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
+function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); const p0 = Math.max(2, +_props().getProperty("SB_QP") || 2); if (n < p0) return 0; return sh.getRange(p0, 5, n - p0 + 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
+/* run from the Apps Script editor: sbInstallTrigger once → the queue is sent every 5 minutes even when the app is closed */
+function sbSyncNow() { _sbFlush(60); }
+function sbInstallTrigger() { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "sbSyncNow") ScriptApp.deleteTrigger(t); }); ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create(); Logger.log("✓ المزامنة مع Supabase كل 5 دقائق مفعّلة"); }
 /* the published catalog → products + platform settings (pictures stay in the catalog; only public links travel) */
 function _sbCat(cat) { const plat = cat.kind === "platform"; const closed = !!cat.closed;
   const P = closed ? [] : (cat.products || []).slice(0, 3000).map(function (p) { return { id: p.id, name: p.name, en: p.en || "", desc: String(p.desc || p.d || "").slice(0, 2000), price: p.price, unit: p.unit || "",
@@ -921,7 +930,8 @@ function _sbSet(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "
   return _json({ ok: true, on: true, status: t }); }
 function _sbStat(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const c = _sbCfg(); const P = _props(); let err = null; try { err = JSON.parse(P.getProperty("SB_ERR") || "null"); } catch (e) {}
   if (!c) return _json({ ok: true, on: false });
-  const st = _sbCall("bridge_status", {}); return _json({ ok: true, on: true, url: c.u, reach: !!(st && st.ok !== false), status: st, lastOk: +P.getProperty("SB_OK") || 0, err: err, pending: _sbPending() }); }
+  let fl = 0; try { fl = _sbFlush(40); } catch (e) {}
+  const st = _sbCall("bridge_status", {}); return _json({ flushed: fl,  ok: true, on: true, url: c.u, reach: !!(st && st.ok !== false), status: st, lastOk: +P.getProperty("SB_OK") || 0, err: err, pending: _sbPending() }); }
 /* owner: copy everything already stored (orders + complaints), in pages */
 function _sbMigrate(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
   const from = Math.max(0, +b.from || 0), size = Math.min(150, Math.max(10, +b.size || 80)); const t0 = Date.now(); let sent = 0, failed = 0, total = 0;
@@ -936,6 +946,32 @@ function _sbMigrate(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, erro
 
 /* شغّلها مرة واحدة من محرر Apps Script (Run) لمنح الخادم إذن الاتصال بـ Supabase */
 function sbAuthorize() { const r = UrlFetchApp.fetch("https://supabase.com", { muteHttpExceptions: true }); Logger.log("✓ تم منح إذن الاتصال الخارجي (" + r.getResponseCode() + ") — ارجع للبرنامج واضغط «🔌 اربط Supabase»"); }
+
+/* ---------- (v25) pictures → Supabase Storage: every picture inside the catalog becomes a fast, cached CDN link ----------
+   uploaded once (by fingerprint), up to 240 new pictures per publish; the catalog the visitors download becomes small. */
+function _sbHex(v) { return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, v).map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join(""); }
+function _sbImgSheet() { return _shN("صور Supabase", ["البصمة", "الرابط", "الوقت"]); }
+function _sbImgs(cat) { const c = _sbCfg(); if (!c || !cat || typeof cat !== "object") return cat;
+  const want = {};
+  const walk = function (o, depth) { if (!o || typeof o !== "object" || depth > 8) return; const ks = Object.keys(o);
+    for (let i = 0; i < ks.length; i++) { const k = ks[i]; const v = o[k];
+      if (typeof v === "string") { if (v.length > 1200 && v.indexOf("data:image/") === 0) { const m = /^data:(image\/(jpeg|png|webp));base64,/.exec(v);
+          if (m) { const h = _sbHex(v); if (!want[h]) want[h] = { t: m[1], x: m[2] === "jpeg" ? "jpg" : m[2], v: v, at: [] }; want[h].at.push([o, k]); } } }
+      else if (v && typeof v === "object") walk(v, depth + 1); } };
+  walk(cat, 0); const hs = Object.keys(want); if (!hs.length) return cat;
+  const sh = _sbImgSheet(); const known = {}; const n = sh.getLastRow(); if (n > 1) sh.getRange(2, 1, n - 1, 2).getValues().forEach(function (r) { if (r[0]) known[r[0]] = r[1]; });
+  const base = c.u + "/storage/v1/object/"; const todo = hs.filter(function (h) { return !known[h]; }).slice(0, 240); const t0 = Date.now();
+  for (let i = 0; i < todo.length; i += 20) { if (Date.now() - t0 > 150000) break; const part = todo.slice(i, i + 20);
+    const reqs = part.map(function (h) { const w = want[h]; const hd = _sbHdr(c.k); hd["x-upsert"] = "true"; hd["cache-control"] = "max-age=31536000";
+      return { url: base + "product-public/c/" + h + "." + w.x, method: "post", contentType: w.t, headers: hd, payload: Utilities.base64Decode(w.v.slice(w.v.indexOf(",") + 1)), muteHttpExceptions: true }; });
+    let res = []; try { res = UrlFetchApp.fetchAll(reqs); } catch (e) { _sbMark(false, "storage " + String(e).slice(0, 120)); break; }
+    res.forEach(function (r, j) { const code = r.getResponseCode(); const h = part[j]; if (code >= 200 && code < 300) { const url = base + "public/product-public/c/" + h + "." + want[h].x; known[h] = url; sh.appendRow([h, url, new Date()]); }
+      else _sbMark(false, "storage " + code + " " + String(r.getContentText() || "").slice(0, 120)); }); }
+  hs.forEach(function (h) { if (known[h]) want[h].at.forEach(function (p) { p[0][p[1]] = known[h]; }); });
+  return cat; }
+/* owner: reports straight from the database */
+function _sbRep(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" }); try { _sbFlush(40); } catch (e) {}
+  const r = _sbCall("bridge_report", { days: Math.min(366, Math.max(1, +b.days || 30)) }); return _json(r && r.ok !== false ? r : { ok: false, error: "reach" }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -980,6 +1016,7 @@ function doGet(e) {
     if (p.action === "pushmsg") return _pushmsg(p);
     if (p.action === "qv") return _qv(p);
     if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if ((p.action === "orders" || p.action === "cmps") && p.key === OWNER_KEY) { try { _sbFlush(25); } catch (x) {} }
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -1004,6 +1041,7 @@ function doPost(e) {
     if (b.action === "mvset") return _mvSet(b);
     if (b.action === "publish") {
       if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+      try { if (_sbCfg()) b.catalog = _sbImgs(b.catalog); } catch (x) {}
       const s = JSON.stringify(b.catalog || {});
       if (s.length > 8000000) return _json({ ok: false, error: "size" });
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
@@ -1043,6 +1081,7 @@ function doPost(e) {
     if (b.action === "mreg") return _mreg(b);
     if (b.action === "ireg") return _ireg(b);
     if (b.action === "cmp") return _cmp(b);
+    if (b.action === "sbrep") return _sbRep(b);
     if (b.action === "cmpupd") return _cmpupd(b);
     if (b.action === "sbset") return _sbSet(b);
     if (b.action === "sbstat") return _sbStat(b);

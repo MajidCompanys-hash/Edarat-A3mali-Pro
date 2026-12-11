@@ -681,11 +681,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.39.1";
+const APP_VER="3.40.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.39.1</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.40.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.40.0","المرحلة الرابعة مع Supabase — السرعة: (1) كل صور المنتجات والمتاجر والحالات تُرفع تلقائيًا عند النشر إلى تخزين Supabase السريع (CDN)، مرة واحدة لكل صورة، فيصبح الكتالوج الذي ينزّله الزبون صغيرًا جدًا وتظهر الصور أسرع وتُحفظ في جهازه. (2) طلب الزبون لم يعد ينتظر Supabase: يُسجَّل فورًا ويُرسل إلى القاعدة في الخلفية (عند فتح البرنامج، أو كل 5 دقائق بتفعيل sbInstallTrigger مرة واحدة). (3) «📊 تقارير قاعدة البيانات» في صفحة «🗄️ قاعدة البيانات الجديدة»: المبيعات والطلبات ومتوسط الطلب والزبائن مقارنة بالفترة السابقة، رسم يومي، الأكثر مبيعًا، والتجار مع العمولة — لـ 7 أو 30 أو 90 يومًا أو سنة. يتطلب تحديث الخادم إلى 25."],
  ["3.39.1","إصلاح الربط مع Supabase: إذا لم يكن خادم Google قد أُعطي إذن الاتصال الخارجي، يشرح البرنامج الخطوات بالضبط (تشغيل الدالة sbAuthorize مرة واحدة من محرر Apps Script ثم Allow)، وتظهر تفاصيل أي خطأ آخر في رسالة الربط."],
  ["3.39.0","«🗄️ قاعدة البيانات الجديدة (Supabase)»: ربط البرنامج بقاعدة بيانات Supabase. خادم Google (الإصدار 24) ينسخ إليها فورًا كل طلب (مع نصف الكيلو والخيارات ومن يدفع التوصيل)، وكل شكوى وطلب صور وبلاغ وحالتها، وكل منتج وسعر وإعدادات المنصة عند النشر، وكل تاجر عند تحديث التجار. إذا تعذّر الإرسال يُحفظ ويُعاد تلقائيًا فلا يضيع طلب. زر «📤 انقل كل البيانات الآن» ينقل الطلبات والشكاوى السابقة. المفتاح السري يُحفظ في خادمك فقط ولا يظهر في البرنامج أو المتجر. وفي «جاهزية الإطلاق» فحص جديد للاتصال. يتطلب تحديث الخادم إلى 24."],
  ["3.38.0","(1) «⏸️ إيقاف المنصة مؤقتًا» بضغطة من «الموقع الرئيسي (المنصة)» أو «جاهزية الإطلاق» أو مركز الإدارة: يرى الزبائن صفحة جميلة «نتجهّز لشيء أقوى» مع رسالة واعتذار وموعد العودة وزر واتساب (النص قابل للتعديل)، وروابط التجار ونماذج الانضمام تبقى تعمل؛ ويمكن إيقاف صفحة البيع الخاصة بك وحدها. (2) «📣 الحالات» أوضح وتملأ الشاشة في الهاتف والآيباد والكمبيوتر: تُحمَّل نسخة عالية الجودة بعد الصورة الخفيفة، واختيار «ملء الشاشة / الصورة كاملة / تلقائي»، وحالات فيديو قصيرة (حتى 30 ثانية) من الإدارة ومن التجار، مع زر الصوت. (3) «✅ تأكيد التوفر والتجهيز» داخل كل طلب: سؤال المحل المورد على واتساب بالعربي والإنجليزي (لكل صنف أو للكل) عن التوفر والكمية، تسجيل ردّه، إبلاغ الزبون بالتكلفة، طلب التجهيز من الشريك، طلب التحويل، وموعد التوصيل — مع عدّاد الخطوات 5/5. (4) «🚚 دفع رسوم التوصيل»: الزبون يختار «مع الطلب» أو «عند الاستلام» (أو تحدده أنت)، ويظهر في الطلب والإشعار ورسائل واتساب والفاتورة. (5) «📷 اطلب صورًا أو معلومات إضافية» في كل منتج ومتجر: يصل الطلب للإدارة برقم متابعة في «الشكاوى»، فتحوّله للشريك بضغطة أو ترسل من «🗂️ مكتبة الوسائط والخيارات» (صور، فيديو، مستندات لكل منتج). (6) «⚙️ خيارات المنتج» (المقاس، النوع، التقطيع، التنظيف…) و«⚖️ البيع بالكيلو» بنصف كيلو فأكثر. (7) «🐟 الأسماك واللحوم والدواجن»: قسم في أعلى السوق، تنبيه أن المنصة منظِّم للبيع فقط، بلاغات عن التجار، ونموذج انضمام بالأنواع والقدرة اليومية والأسبوعية والشهرية. (8) «🧑‍💼 تجّار نُدير لهم»: نموذج انضمام يُرسل عبر واتساب، إضافة منتجات التاجر من الإدارة، إرسال رابط صفحته، ويرى في صفحته «صفحتك تديرها المنصة». يتطلب تحديث الخادم إلى 23."],
@@ -1930,13 +1931,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 24 (Server v24)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 25 (Server v25)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 24; // server version — every reply reports this one number
+const SRV_V = 25; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2822,15 +2823,24 @@ function _sbCall(fn, body, cfg) { const c = cfg || _sbCfg(); if (!c) return { ok
 function _sbHdr(k) { const h = { apikey: k }; if (/^eyJ/.test(k)) h.Authorization = "Bearer " + k; return h; }
 function _sbMark(ok, d) { try { const P = _props(); if (ok) P.setProperty("SB_OK", String(Date.now())); else P.setProperty("SB_ERR", JSON.stringify({ at: Date.now(), d: String(d).slice(0, 220) })); } catch (e) {} }
 function _sbQSheet() { return _shN("مزامنة Supabase", ["الوقت", "الدالة", "المرجع", "json", "الحالة", "المحاولات"]); }
-/* send now; if it fails keep it for a retry */
-function _sbQ(fn, body, ref) { if (!_sbCfg()) return; let r = null; try { r = _sbCall(fn, body); } catch (e) { r = { ok: false }; }
+/* orders, complaints and their status are written to the queue only (the customer never waits for Supabase);
+   the queue is sent when the app checks for orders, from «الحالة», or every 5 minutes with sbInstallTrigger */
+const SB_LATER = { bridge_order: 1, bridge_ticket: 1, bridge_ticket_status: 1 };
+function _sbEnq(fn, body, ref) { try { const s = JSON.stringify(body); if (s.length < 45000) _sbQSheet().appendRow([new Date(), fn, String(ref || "").slice(0, 60), s, "", 0]); } catch (e) {} }
+/* owner actions (catalog, merchants) are sent at once; if that fails they join the queue */
+function _sbQ(fn, body, ref) { if (!_sbCfg()) return; if (SB_LATER[fn]) { _sbEnq(fn, body, ref); return; } let r = null; try { r = _sbCall(fn, body); } catch (e) { r = { ok: false }; }
   if (r && r.ok !== false) { try { _sbFlush(5); } catch (e) {} return; }
   try { const s = JSON.stringify(body); if (s.length < 45000) _sbQSheet().appendRow([new Date(), fn, String(ref || "").slice(0, 60), s, "", 1]); } catch (e) {} }
-function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const n = sh.getLastRow(); if (n < 2) return 0; const rows = sh.getRange(2, 1, n - 1, 6).getValues(); let done = 0, tried = 0;
-  for (let i = 0; i < rows.length && tried < (max || 20); i++) { const r = rows[i]; if (r[4] === "ok" || +r[5] >= 25) continue; tried++; let b = null; try { b = JSON.parse(r[3]); } catch (e) {}
-    const res = b ? _sbCall(r[1], b) : { ok: false }; if (res && res.ok !== false) { sh.getRange(i + 2, 5).setValue("ok"); done++; } else sh.getRange(i + 2, 6).setValue((+r[5] || 0) + 1); }
+function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const n = sh.getLastRow(); const P = _props(); const p0 = Math.max(2, +P.getProperty("SB_QP") || 2); if (n < p0) return 0;
+  const rows = sh.getRange(p0, 1, n - p0 + 1, 6).getValues(); let done = 0, tried = 0, fails = 0;
+  for (let i = 0; i < rows.length && tried < (max || 20); i++) { const r = rows[i]; if (r[4] === "ok" || +r[5] >= 25) continue; if (fails >= 2) break; tried++; let b = null; try { b = JSON.parse(r[3]); } catch (e) {}
+    const res = b ? _sbCall(r[1], b) : { ok: false }; if (res && res.ok !== false) { sh.getRange(p0 + i, 5).setValue("ok"); rows[i][4] = "ok"; done++; } else { fails++; rows[i][5] = (+r[5] || 0) + 1; sh.getRange(p0 + i, 6).setValue(rows[i][5]); } }
+  let k = 0; while (k < rows.length && (rows[k][4] === "ok" || +rows[k][5] >= 25)) k++; if (k) P.setProperty("SB_QP", String(p0 + k));
   return done; }
-function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); if (n < 2) return 0; return sh.getRange(2, 5, n - 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
+function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); const p0 = Math.max(2, +_props().getProperty("SB_QP") || 2); if (n < p0) return 0; return sh.getRange(p0, 5, n - p0 + 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
+/* run from the Apps Script editor: sbInstallTrigger once → the queue is sent every 5 minutes even when the app is closed */
+function sbSyncNow() { _sbFlush(60); }
+function sbInstallTrigger() { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "sbSyncNow") ScriptApp.deleteTrigger(t); }); ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create(); Logger.log("✓ المزامنة مع Supabase كل 5 دقائق مفعّلة"); }
 /* the published catalog → products + platform settings (pictures stay in the catalog; only public links travel) */
 function _sbCat(cat) { const plat = cat.kind === "platform"; const closed = !!cat.closed;
   const P = closed ? [] : (cat.products || []).slice(0, 3000).map(function (p) { return { id: p.id, name: p.name, en: p.en || "", desc: String(p.desc || p.d || "").slice(0, 2000), price: p.price, unit: p.unit || "",
@@ -2852,7 +2862,8 @@ function _sbSet(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "
   return _json({ ok: true, on: true, status: t }); }
 function _sbStat(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const c = _sbCfg(); const P = _props(); let err = null; try { err = JSON.parse(P.getProperty("SB_ERR") || "null"); } catch (e) {}
   if (!c) return _json({ ok: true, on: false });
-  const st = _sbCall("bridge_status", {}); return _json({ ok: true, on: true, url: c.u, reach: !!(st && st.ok !== false), status: st, lastOk: +P.getProperty("SB_OK") || 0, err: err, pending: _sbPending() }); }
+  let fl = 0; try { fl = _sbFlush(40); } catch (e) {}
+  const st = _sbCall("bridge_status", {}); return _json({ flushed: fl,  ok: true, on: true, url: c.u, reach: !!(st && st.ok !== false), status: st, lastOk: +P.getProperty("SB_OK") || 0, err: err, pending: _sbPending() }); }
 /* owner: copy everything already stored (orders + complaints), in pages */
 function _sbMigrate(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
   const from = Math.max(0, +b.from || 0), size = Math.min(150, Math.max(10, +b.size || 80)); const t0 = Date.now(); let sent = 0, failed = 0, total = 0;
@@ -2867,6 +2878,32 @@ function _sbMigrate(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, erro
 
 /* شغّلها مرة واحدة من محرر Apps Script (Run) لمنح الخادم إذن الاتصال بـ Supabase */
 function sbAuthorize() { const r = UrlFetchApp.fetch("https://supabase.com", { muteHttpExceptions: true }); Logger.log("✓ تم منح إذن الاتصال الخارجي (" + r.getResponseCode() + ") — ارجع للبرنامج واضغط «🔌 اربط Supabase»"); }
+
+/* ---------- (v25) pictures → Supabase Storage: every picture inside the catalog becomes a fast, cached CDN link ----------
+   uploaded once (by fingerprint), up to 240 new pictures per publish; the catalog the visitors download becomes small. */
+function _sbHex(v) { return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, v).map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join(""); }
+function _sbImgSheet() { return _shN("صور Supabase", ["البصمة", "الرابط", "الوقت"]); }
+function _sbImgs(cat) { const c = _sbCfg(); if (!c || !cat || typeof cat !== "object") return cat;
+  const want = {};
+  const walk = function (o, depth) { if (!o || typeof o !== "object" || depth > 8) return; const ks = Object.keys(o);
+    for (let i = 0; i < ks.length; i++) { const k = ks[i]; const v = o[k];
+      if (typeof v === "string") { if (v.length > 1200 && v.indexOf("data:image/") === 0) { const m = /^data:(image\/(jpeg|png|webp));base64,/.exec(v);
+          if (m) { const h = _sbHex(v); if (!want[h]) want[h] = { t: m[1], x: m[2] === "jpeg" ? "jpg" : m[2], v: v, at: [] }; want[h].at.push([o, k]); } } }
+      else if (v && typeof v === "object") walk(v, depth + 1); } };
+  walk(cat, 0); const hs = Object.keys(want); if (!hs.length) return cat;
+  const sh = _sbImgSheet(); const known = {}; const n = sh.getLastRow(); if (n > 1) sh.getRange(2, 1, n - 1, 2).getValues().forEach(function (r) { if (r[0]) known[r[0]] = r[1]; });
+  const base = c.u + "/storage/v1/object/"; const todo = hs.filter(function (h) { return !known[h]; }).slice(0, 240); const t0 = Date.now();
+  for (let i = 0; i < todo.length; i += 20) { if (Date.now() - t0 > 150000) break; const part = todo.slice(i, i + 20);
+    const reqs = part.map(function (h) { const w = want[h]; const hd = _sbHdr(c.k); hd["x-upsert"] = "true"; hd["cache-control"] = "max-age=31536000";
+      return { url: base + "product-public/c/" + h + "." + w.x, method: "post", contentType: w.t, headers: hd, payload: Utilities.base64Decode(w.v.slice(w.v.indexOf(",") + 1)), muteHttpExceptions: true }; });
+    let res = []; try { res = UrlFetchApp.fetchAll(reqs); } catch (e) { _sbMark(false, "storage " + String(e).slice(0, 120)); break; }
+    res.forEach(function (r, j) { const code = r.getResponseCode(); const h = part[j]; if (code >= 200 && code < 300) { const url = base + "public/product-public/c/" + h + "." + want[h].x; known[h] = url; sh.appendRow([h, url, new Date()]); }
+      else _sbMark(false, "storage " + code + " " + String(r.getContentText() || "").slice(0, 120)); }); }
+  hs.forEach(function (h) { if (known[h]) want[h].at.forEach(function (p) { p[0][p[1]] = known[h]; }); });
+  return cat; }
+/* owner: reports straight from the database */
+function _sbRep(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" }); try { _sbFlush(40); } catch (e) {}
+  const r = _sbCall("bridge_report", { days: Math.min(366, Math.max(1, +b.days || 30)) }); return _json(r && r.ok !== false ? r : { ok: false, error: "reach" }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -2911,6 +2948,7 @@ function doGet(e) {
     if (p.action === "pushmsg") return _pushmsg(p);
     if (p.action === "qv") return _qv(p);
     if (p.action === "ping") return _json({ ok: true, v: SRV_V, pay: !!_payCfg().sec, auth: p.key === OWNER_KEY, hasCatalog: !!(_catalog("").products) });
+    if ((p.action === "orders" || p.action === "cmps") && p.key === OWNER_KEY) { try { _sbFlush(25); } catch (x) {} }
     if (p.action === "orders") {
       if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
       const since = +p.since || 0; const sh = _sheet(); const n = sh.getLastRow();
@@ -2935,6 +2973,7 @@ function doPost(e) {
     if (b.action === "mvset") return _mvSet(b);
     if (b.action === "publish") {
       if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+      try { if (_sbCfg()) b.catalog = _sbImgs(b.catalog); } catch (x) {}
       const s = JSON.stringify(b.catalog || {});
       if (s.length > 8000000) return _json({ ok: false, error: "size" });
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
@@ -2974,6 +3013,7 @@ function doPost(e) {
     if (b.action === "mreg") return _mreg(b);
     if (b.action === "ireg") return _ireg(b);
     if (b.action === "cmp") return _cmp(b);
+    if (b.action === "sbrep") return _sbRep(b);
     if (b.action === "cmpupd") return _cmpupd(b);
     if (b.action === "sbset") return _sbSet(b);
     if (b.action === "sbstat") return _sbStat(b);
@@ -9352,7 +9392,7 @@ function rdyChecks(){const pf=pfCfg(),w=wcfg?wcfg():{};const T=(f,d)=>{try{retur
  const add=(g,ok,t,d,fix,warn)=>L.push({g,s:ok?"ok":warn?"warn":"bad",t,d,fix});
  /* 1 — must work on day one */
  add("أساسي — يجب أن يعمل من أول يوم",T(()=>webOn(),false),"خادم Google متصل",T(()=>webOn(),false)?"الطلبات والتسجيل تصل لبرنامجك":"بدونه لا تصل الطلبات ولا التسجيلات",{go:"data"});
- add("أساسي — يجب أن يعمل من أول يوم",+(w.sv||0)>=24,"الخادم على آخر إصدار (24)",`الحالي: ${w.sv||"—"}`,{go:"data"});
+ add("أساسي — يجب أن يعمل من أول يوم",+(w.sv||0)>=25,"الخادم على آخر إصدار (25)",`الحالي: ${w.sv||"—"}`,{go:"data"});
  add("أساسي — يجب أن يعمل من أول يوم",!!pf.publishedAt,"المنصة منشورة",pf.publishedAt?"آخر نشر "+new Date(pf.publishedAt).toLocaleString("ar-OM",{dateStyle:"short",timeStyle:"short"}):"لم تُنشر بعد",{act:"rdyPub"});
  add("أساسي — يجب أن يعمل من أول يوم",!pf.publishedAt||T(()=>pf.sig===pfSig(),true),"آخر تعديلاتك منشورة","تغييرات لم تُنشر بعد تظهر للزبائن بعد النشر",{act:"rdyPub"},1);
  add("أساسي — يجب أن يعمل من أول يوم",!!(pf.wa||"").replace(/\D/g,""),"رقم واتساب المنصة","يظهر للزبائن والتجار للتواصل",{go:"s-ppf"});
@@ -9722,6 +9762,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
    خادم Google يرسل نسخة من كل طلب وشكوى ومنتج وتاجر إلى Supabase. المفتاح السري يُرسَل مرة واحدة إلى خادمك
    ويُحفظ هناك فقط — لا يُخزَّن في البرنامج ولا يظهر في أي صفحة. */
 const SB={st:null,busy:0,log:[]};
+const SB_V=25;
 async function sbStat(force){if(!webOn()||+(wcfg().sv||0)<24)return null;if(SB.st&&!force&&now()-SB.st.at<60000)return SB.st;try{const j=await wPost({action:"sbstat",key:wcfg().key});SB.st={...j,at:now()}}catch(e){SB.st={ok:false,at:now(),net:1}}return SB.st}
 const sbN=x=>(+x||0).toLocaleString("en");
 function sbPanel(){const s=SB.st;const sv=+(wcfg().sv||0);
@@ -9750,7 +9791,7 @@ async function sbMove(){if(SB.busy)return;SB.busy=1;SB.log=[];const L=(c,t)=>{if
   L("go","التجار…");try{await wPost({action:"mreg",key:wcfg().key,merchants:(S.db.merchants||[]).filter(m=>m.token).map(mkStatement)})}catch(e){}L("ok","✓ التجار");
   for(const [w,t] of [["ord","الطلبات"],["cmp","الشكاوى وطلبات الصور"]]){let from=0,sent=0,failed=0,total=0;for(let i=0;i<60;i++){const j=await wPost({action:"sbmig",key:wcfg().key,what:w,from,size:80});if(!j||!j.ok)throw new Error(j&&j.error||"net");total=j.total;sent+=j.sent;failed+=j.failed;from=j.next;if(j.done)break}
    L(failed?"warn":"ok",`${failed?"⚠️":"✓"} ${t}: ${sbN(sent)} من ${sbN(total)}${failed?` — ${failed} لم تُنقل (ستُعاد لاحقًا)`:""}`)}
-  await sbStat(true);L("ok","🎉 اكتمل النقل — كل جديد يُنسخ تلقائيًا من الآن")}
+  SB.rep=null;await sbStat(true);L("ok","🎉 اكتمل النقل — كل جديد يُنسخ تلقائيًا من الآن")}
  catch(e){L("bad","تعذّر الإكمال: "+(e.message==="off"?"الربط غير مفعّل":"تحقق من الاتصال ثم أعد المحاولة"))}finally{SB.busy=0;render()}}
 VIEWS["s-psb"]=()=>{if(!SB.st&&webOn())sbStat().then(()=>{if(S.view==="s-psb")render()});return`${sHead("🗄️ قاعدة البيانات الجديدة","Supabase — قاعدة بيانات احترافية لكل الطلبات والتجار والمنتجات والشكاوى، مع صلاحيات تحمي بياناتك. البرنامج والمتجر يعملان كما هما، وخادم Google ينسخ كل شيء إليها.","")}${sbPanel()}
  <section class="panel"><h2>كيف تعمل</h2><ul class="v38-ul"><li>الزبون يطلب من المتجر كالمعتاد ← خادم Google يحفظ الطلب ← ينسخه فورًا إلى Supabase.</li><li>إذا تعذّر الإرسال يُحفظ ويُعاد تلقائيًا — لا يضيع طلب.</li><li>النشر يحدّث المنتجات والأسعار وإعدادات المنصة، وتحديث التجار يحدّث بياناتهم.</li><li>🔒 مفتاح Supabase السري عند خادمك فقط — المتجر وصفحات التجار لا تراه.</li></ul></section>`};
@@ -9759,11 +9800,36 @@ if(VIEWS["s-rdy"]){const _v=VIEWS["s-rdy"];VIEWS["s-rdy"]=function(){if(!SB.st&&
 /* the merchant list carries what Supabase needs */
 {const _ms=mkStatement;mkStatement=function(m){const o=_ms.apply(this,arguments);try{o.mid=o.mid||m.id;o.ph=m.phone||"";if(m.fresh)o.fresh=1;if(m.cap)o.cap=m.cap;if(m.ftypes)o.ftypes=m.ftypes}catch(e){}return o}}
 try{const k="s-psb";if(!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,"قاعدة البيانات الجديدة",FBI('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>')]);PSET.add(k)}const grp=STN[0][2];if(!grp.includes(k))grp.push(k);const G=stnGroups();SB_P.length=0;G.forEach(g=>SB_P.push(g))}catch(e){}
-Object.assign(ACT2,{sbRefresh:async()=>{await sbStat(true);render();toast("تم الفحص")},sbConnect:()=>sbConnect(),sbMove:()=>sbMove(),
+Object.assign(ACT2,{sbRefresh:async()=>{SB.rep=null;await sbStat(true);render();toast("تم الفحص")},sbConnect:()=>sbConnect(),sbMove:()=>sbMove(),
  sbOff:async()=>{if(!confirm("فصل قاعدة البيانات الجديدة؟ يتوقف النسخ إليها (البيانات الموجودة فيها تبقى)."))return;try{await wPost({action:"sbset",key:wcfg().key,off:true})}catch(e){}SB.st=null;await sbStat(true);render()}});
 document.head.insertAdjacentHTML("beforeend",`<style>.sb-p{border-inline-start:4px solid var(--line)}.sb-p.on{border-inline-start-color:var(--ok,#2e7d5b)}.sb-i{font-size:24px}
 .sb-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.sb-k div{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card)}.sb-k span{font-size:18px}.sb-k b{font-size:20px}.sb-k small{font-size:12px;color:var(--muted)}
 @media(max-width:520px){.sb-k{grid-template-columns:repeat(2,1fr)}}.sb-log{margin:10px 0 0;padding-inline-start:20px;font-size:13.5px;line-height:1.9}.sb-log .bad{color:var(--bad,#c0392b)}.sb-log .warn{color:var(--warn,#b7791f)}</style>`);
+
+/* (3.40.0) 📊 reports straight from the database — computed by Supabase in a fraction of a second */
+SB.rep=null;SB.rd=30;
+async function sbRep(d){SB.rd=d||SB.rd;SB.repBusy=1;try{const j=await wPost({action:"sbrep",key:wcfg().key,days:SB.rd});SB.rep=j&&j.ok?{...j,at:now()}:{err:1}}catch(e){SB.rep={err:1}}SB.repBusy=0;if(S.view==="s-psb")render()}
+const sbOMR=b=>((+b||0)/1000).toFixed(3);
+function sbRepPanel(){const s=SB.st;if(!s||!s.on||!s.reach)return"";const r=SB.rep;if((!r||(r.at&&now()-r.at>45000))&&!SB.repBusy){SB.repBusy=1;setTimeout(()=>sbRep(),30)}
+ const chips=[7,30,90,365].map(d=>`<button class="chip${SB.rd===d?" on":""}" data-act="sbRepD" data-v="${d}">${d===365?"سنة":d+" يومًا"}</button>`).join("");
+ if(!r||SB.repBusy&&!r)return`<section class="panel"><div class="row" style="gap:8px;flex-wrap:wrap"><h2 style="margin:0;flex:1">📊 تقارير قاعدة البيانات</h2>${chips}</div><p class="muted">جارٍ الحساب…</p></section>`;
+ if(r.err)return`<section class="panel"><h2>📊 تقارير قاعدة البيانات</h2><p class="muted">تعذّر جلب التقرير — تأكد أن الخادم على الإصدار 25.</p><button class="btn sm" data-act="sbRepD" data-v="${SB.rd}">إعادة المحاولة</button></section>`;
+ const ch=(a,b)=>!b?"":`<small class="${a>=b?"up":"dn"}">${a>=b?"▲":"▼"} ${Math.abs(Math.round((a-b)/b*100))}%</small>`;
+ const avg=r.orders?r.sales/r.orders:0;const days=r.by_day||[];const mx=Math.max(1,...days.map(x=>+x.s||0));
+ const list=(L,f)=>L&&L.length?`<ol class="sb-tl">${L.map(f).join("")}</ol>`:`<p class="muted" style="font-size:13px">لا بيانات في هذه الفترة.</p>`;
+ return`<section class="panel sb-r"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><h2 style="margin:0;flex:1">📊 تقارير قاعدة البيانات</h2>${chips}</div>
+ <div class="sb-k">${[["💰","المبيعات (ر.ع)",sbOMR(r.sales),ch(r.sales,r.prev_sales)],["🧾","الطلبات",sbN(r.orders),ch(r.orders,r.prev_orders)],["🛒","متوسط الطلب",sbOMR(avg),""],["👥","الزبائن",sbN(r.customers),""]].map(([i,t,v,c])=>`<div><span>${i}</span><b class="num">${v}</b><small>${t}</small>${c}</div>`).join("")}</div>
+ ${days.length?`<div class="sb-bars" role="img" aria-label="المبيعات اليومية">${days.map(x=>`<i style="--h:${Math.max(4,Math.round((+x.s||0)/mx*100))}%" title="${x.d}: ${sbOMR(x.s)} ر.ع · ${x.n} طلب"></i>`).join("")}</div><div class="sb-bx"><span>${days[0].d}</span><span>${days[days.length-1].d}</span></div>`:""}
+ <div class="sb-2"><div><h3>الأكثر مبيعًا</h3>${list(r.top_products,x=>`<li><span>${esc(x.name)}</span><b class="num">${sbOMR(x.s)}</b><small>${+x.qty} وحدة</small></li>`)}</div>
+ <div><h3>التجار</h3>${list(r.top_sellers,x=>`<li><span>${esc(x.name)}</span><b class="num">${sbOMR(x.s)}</b><small>${x.n} طلب · عمولة ${sbOMR(x.comm)}</small></li>`)}</div></div>
+ <p class="muted" style="font-size:12.5px;margin:8px 0 0">${r.fees?`رسوم التوصيل: ${sbOMR(r.fees)} ر.ع${r.fee_cod?` (${r.fee_cod} طلب يدفعها عند الاستلام)`:""} · `:""}الشكاوى المفتوحة: ${sbN(r.open_tickets)}${(r.tickets||{}).info_request?` · طلبات صور: ${r.tickets.info_request}`:""}${(r.tickets||{}).trader_report?` · بلاغات: ${r.tickets.trader_report}`:""}</p></section>`}
+{const _v=VIEWS["s-psb"];VIEWS["s-psb"]=function(){const h=_v.apply(this,arguments);const i=h.indexOf('<section class="panel"><h2>كيف تعمل');const p=sbRepPanel();return i>0?h.slice(0,i)+p+h.slice(i):h+p}}
+ACT2.sbRepD=ds=>{SB.rep=null;sbRep(+ds.v||30);render()};
+document.head.insertAdjacentHTML("beforeend",`<style>.sb-k small.up{color:var(--ok,#2e7d5b)}.sb-k small.dn{color:var(--bad,#c0392b)}
+.sb-bars{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:14px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.sb-bars i{flex:1;height:var(--h);min-width:3px;background:var(--brand);border-radius:4px 4px 0 0;opacity:.85}
+.sb-bx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+.sb-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.sb-2 h3{margin:0 0 6px;font-size:15px}@media(max-width:640px){.sb-2{grid-template-columns:1fr}}
+.sb-tl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}.sb-tl li{font-size:13.5px}.sb-tl li span{display:inline-block;min-width:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.sb-tl li b{margin-inline-start:8px}.sb-tl li small{display:block;color:var(--muted);font-size:12px}</style>`);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
