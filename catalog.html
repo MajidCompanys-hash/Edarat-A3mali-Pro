@@ -155,7 +155,7 @@ async function send(){readMe();const tt=totals();const msg=$("#msg");msg.innerHT
  if(!S.me.name||S.me.phone.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").length<7){msg.innerHTML=`<div class="err">${t("req")}</div>`;return}
  if((S.cat.areas||[]).length&&!S.me.area){msg.innerHTML=`<div class="err">${t("reqArea")}</div>`;return}
  saveMe();const b=$("[data-a=send]");b.disabled=true;b.textContent=t("sending");const sig=JSON.stringify([S.cart,S.me]);let pend=store.get("pend",null);if(!pend||pend.sig!==sig){pend={sig,cid:Date.now().toString(36)+Math.random().toString(36).slice(2,10)};store.set("pend",pend)}
- const order={shop:S.me.shop,name:S.me.name,phone:S.me.phone,area:S.me.area||"",address:S.me.address,notes:S.me.notes,pay:S.me.pay||(S.cat.pay||["cash"])[0],lang:S.lang,cid:pend.cid,coupon:(S.cp&&S.cp.code)||"",acct:store.get("acs","")||"",pts:S.usePts?1e9:0,items:tt.l.map(x=>({id:x.id,mode:x.mode,qty:x.qty,v:x.v||""}))};if(tt.l.some(x=>x.v))order.notes=((order.notes||"")+"\n"+tt.l.filter(x=>x.v).map(x=>pname(x.p)+": "+x.v+" ×"+x.qty).join(" | ")).trim();
+ const order={shop:S.me.shop,name:S.me.name,phone:S.me.phone,area:S.me.area||"",address:S.me.address,notes:S.me.notes,pay:S.me.pay||(S.cat.pay||["cash"])[0],lang:S.lang,cid:pend.cid,coupon:(S.cp&&S.cp.code)||"",acct:store.get("acs","")||"",pts:S.usePts?1e9:0,items:tt.l.map(x=>({id:x.id,mode:x.mode,qty:x.qty,v:x.v||""})),feePay:(typeof v38Fee==="function"?v38Fee():"")};if(tt.l.some(x=>x.v))order.notes=((order.notes||"")+"\n"+tt.l.filter(x=>x.v).map(x=>pname(x.p)+": "+x.v+" ×"+x.qty).join(" | ")).trim();
  const local={...order,items:tt.l.map(x=>({name:pname(x.p),unit:x.unit,qty:x.qty,price:x.price})),subtotal:tt.sub,fee:tt.fee,total:tt.total};
  try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"order",order:{...order,biz:BZ||(S.cat&&S.cat.biz)||"",ful:S.ful||""}})});const j=await r.json();S._ordRes=j;
   if(!j.ok){if(j.error==="items"){store.set("pend",null);await load(true);openCart();const m=$("#msg");if(m)m.innerHTML=`<div class="err">${t("allOut")}</div>`;else sheet(`<p class="center">${t("allOut")}</p><button class="btn sec" data-a="close">OK</button>`);return}const e=j.error==="min"?t("minErr"):j.error==="area"?t("areaErr"):j.error==="contact"?t("req"):t("fail");b.disabled=false;b.innerHTML=`${t("send")} · ${money(tt.total)}`;msg.innerHTML=`<div class="err">${e}</div>`;return}
@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.37.0";
+const CAT_VER="3.38.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -3588,7 +3588,7 @@ if(typeof MT!=="undefined"&&MT&&typeof ptDraw==="function"){const _d=ptDraw;ptDr
   at.insertAdjacentHTML("beforebegin",`<section class="st-post"><div class="st-ph"><span>📣</span><div><b>انشر حالة لمتجرك</b><p>صورة تظهر 24 ساعة في أعلى صفحة السوق لكل الزبائن، مثل حالة واتساب — عرض، منتج جديد، أو خصم.</p></div></div>
   <div class="st-pr"><label class="st-pk" for="stp_f">${PT._stp?`<img src="${PT._stp}" alt="">`:"<span>📷<br>اختر صورة</span>"}</label><input id="stp_f" type="file" accept="image/*" hidden>
   <div class="st-pc"><input id="stp_c" maxlength="140" placeholder="نص قصير (اختياري) — مثال: وصلت تشكيلة العيد"><button class="btn primary" data-a="stPost"${PT._stp?"":" disabled"}>نشر الحالة</button><div id="stp_m"></div></div></div></section>`)}catch(e){}return r}}
-document.addEventListener("change",async e=>{const t=e.target;if(!t||t.id!=="stp_f"||!t.files||!t.files[0])return;try{PT._stp=await ptShrink(t.files[0],1080);const k=document.querySelector(".st-pk");if(k)k.innerHTML=`<img src="${PT._stp}" alt="">`;const b=document.querySelector('[data-a="stPost"]');if(b)b.disabled=false}catch(x){}t.value=""});
+document.addEventListener("change",async e=>{const t=e.target;if(!t||t.id!=="stp_f"||!t.files||!t.files[0])return;try{PT._stp=await ptShrink(t.files[0],1600);const k=document.querySelector(".st-pk");if(k)k.innerHTML=`<img src="${PT._stp}" alt="">`;const b=document.querySelector('[data-a="stPost"]');if(b)b.disabled=false}catch(x){}t.value=""});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-a="stPost"]');if(!b||!PT._stp)return;const msg=document.getElementById("stp_m");b.disabled=true;b.textContent="جارٍ النشر…";
  try{const j=await apiP({action:"msub",token:MT,prod:{kind:"conf",pid:"st:"+Date.now(),img:PT._stp,about:((document.getElementById("stp_c")||{}).value||"").trim().slice(0,140)}});if(!j||!j.ok)throw(j&&j.error)||"net";
   PT._stp="";PT.m.pend=(PT.m.pend||[]).filter(x=>x.kind!=="conf");const s=document.querySelector(".st-post");if(s)s.outerHTML=`<div class="ok-box st-post">✅ وصلت حالتك — تظهر في أعلى السوق خلال دقائق ولمدة 24 ساعة.</div>`}
@@ -3693,6 +3693,238 @@ document.addEventListener("scroll",()=>{if(cur){cur.classList.remove("p3d");cur=
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const el=document.activeElement;if(!el||!el.matches||!el.matches(SEL))return;el.classList.add("p3d");setTimeout(()=>el.classList.remove("p3d"),130)});
 document.addEventListener("touchstart",()=>{},{passive:true});
 })();
+
+/* (3.38.0) the market, part 2:
+   • a designed «نتجهّز لشيء أقوى» page while the owner pauses the market (seller links keep working);
+   • statuses fill the screen on every device, load a sharp copy, and play short videos;
+   • the customer chooses whether delivery is paid with the order or on arrival;
+   • «📷 اطلب صورًا أو معلومات» on every product and store — it reaches the owner with a tracking number;
+   • options per product (size, type, cut…) and products sold by the kilo, with a fish / meat / poultry corner;
+   • a sign-up form any trader can fill and send on WhatsApp («?intake=1» / «?intake=fresh»). */
+const V38={};
+const v38Kg=p=>!!p&&(p.kg||/كغ|كيلو|kg/i.test(String(p.unit||"")));
+const v38Ph=s=>String(s||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"");
+const v38Wa=(n,msg)=>{let d=v38Ph(n);if(d.startsWith("00"))d=d.slice(2);if(d.length===8)d="968"+d;return`https://wa.me/${d}?text=${encodeURIComponent(msg)}`};
+/* ---------- 1. the pause page ---------- */
+{const _dr=draw;draw=function(){const c=S.cat;
+ if(c&&Q.get("intake")&&!Q.get("m")){v38Intake();return}
+ if(c&&c.closed&&!Q.get("m")&&!Q.get("i")){const wa=v38Ph(c.wa);const nm=c.store||"";document.title=nm||document.title;
+  document.getElementById("app").innerHTML=`<main class="v38-cl" role="main"><div class="v38-cl-in">
+  <div class="v38-cl-logo">${c.logo?`<img src="${c.logo}" alt="">`:`<span>${esc((nm||"✦").trim().slice(0,1))}</span>`}</div>
+  <p class="v38-cl-nm">${esc(nm)}</p>
+  <h1>${esc(c.closedT||LL("نتجهّز لشيء أقوى","Something better is on its way"))}</h1>
+  <p class="v38-cl-msg">${esc(c.closed)}</p>
+  <div class="v38-cl-bar" aria-hidden="true"><i></i></div>
+  ${c.closedBack?`<p class="v38-cl-back">🗓️ ${LL("نعود","Back")}: <b>${esc(c.closedBack)}</b></p>`:""}
+  <p class="v38-cl-sorry">${esc(c.closedSorry||LL("نعتذر عن الإزعاج، ونشكر صبركم وثقتكم — نعدكم بتجربة أجمل.","Sorry for the inconvenience — thank you for your patience."))}</p>
+  ${wa?`<a class="v38-cl-wa" target="_blank" rel="noopener" href="${v38Wa(wa,LL("مرحبًا، أود أن أعرف متى تعود المنصة","Hello, when will the market be back?"))}">💬 ${LL("تواصل معنا على واتساب","Message us on WhatsApp")}</a>`:""}
+  </div></main>`;return}
+ return _dr.apply(this,arguments)}}
+/* ---------- 2. statuses: full screen, sharp, video ---------- */
+const v38Get=id=>typeof mdGet==="function"?mdGet(id):Promise.resolve("");
+const v38Cur=()=>{const g=(STOV.G||[])[STOV.g];return g&&g.slides[STOV.i]};
+function v38StFx(){const v=document.getElementById("stv");const s=v38Cur();if(!v||!s)return;const box=v.querySelector(".stv-im");const im=box.querySelector("img");
+ if(box.dataset.sid===s.id)return;box.dataset.sid=s.id;const old=box.querySelector("video");if(old){try{old.pause()}catch(e){}old.remove()}
+ const mu=v.querySelector(".v38-mu");if(mu)mu.remove();v.classList.remove("v38-ld");
+ const fit=((S.cat||{}).stories||{}).fit||"auto";const setFit=()=>{const r=im.naturalHeight/(im.naturalWidth||1);im.classList.toggle("v38-cv",fit==="cover"||(fit==="auto"&&r>=1.2))};
+ im.onload=setFit;if(im.complete)setFit();
+ const hd=s.hd||(s.pd&&s.pd.hi&&s.pd.hi[0])||"";
+ if(s.vid){cancelAnimationFrame(STOV.raf);v.classList.add("v38-ld");const sid=s.id,gi=STOV.g,si=STOV.i;
+  v38Get(s.vid).then(d=>{if(!d||v38Cur()!==s||box.dataset.sid!==sid)return;v.classList.remove("v38-ld");
+   const vd=document.createElement("video");vd.src=d;vd.muted=V38.mute!==false;vd.playsInline=true;vd.setAttribute("playsinline","");vd.autoplay=true;vd.preload="auto";vd.className="v38-vd";vd.dataset.sid=sid;box.appendChild(vd);im.style.visibility="hidden";
+   v.insertAdjacentHTML("beforeend",`<button class="v38-mu" data-a="v38Mu" aria-label="${LL("الصوت","Sound")}">${vd.muted?"🔇":"🔊"}</button>`);
+   const p=vd.play();if(p&&p.catch)p.catch(()=>{vd.muted=true;V38.mute=true;vd.play().catch(()=>{})});
+   vd.onended=()=>{if(v38Cur()===s)stShow(gi,si+1)};
+   const tick=()=>{if(v38Cur()!==s||!vd.isConnected)return;if(STOV.pause){if(!vd.paused)vd.pause()}else if(vd.paused&&!vd.ended)vd.play().catch(()=>{});
+    const f=vd.duration?Math.min(1,vd.currentTime/vd.duration):0;const b=v.querySelector(`.stv-bars i:nth-child(${si+1}) b`);if(b)b.style.width=(f*100)+"%";
+    if(vd.duration&&vd.currentTime>=Math.min(vd.duration,31)-.05)return stShow(gi,si+1);STOV.raf=requestAnimationFrame(tick)};STOV.raf=requestAnimationFrame(tick)}).catch(()=>{v.classList.remove("v38-ld")})}
+ else{im.style.visibility="";if(hd)v38Get(hd).then(d=>{if(d&&v38Cur()===s&&box.dataset.sid===s.id){const pre=new Image();pre.onload=()=>{if(v38Cur()===s)im.src=d};pre.src=d}})}}
+/* the circles keep each picture's sharp copy and video */
+if(typeof stBuild==="function"){const _sb=stBuild;stBuild=function(){const G=_sb.apply(this,arguments);try{const by={};(((S.cat||{}).stories||{}).list||[]).forEach(x=>by[x.id]=x);G.forEach(g=>g.slides.forEach(s=>{if(!/^[as]/.test(s.id))return;const o=by[s.id.slice(1)];if(o){if(o.vid)s.vid=o.vid;if(o.hd)s.hd=o.hd}}))}catch(e){}return G}}
+if(typeof stShow==="function"){const _ss=stShow;stShow=function(){const r=_ss.apply(this,arguments);try{v38StFx()}catch(e){}return r};
+ const _sc=stClose;stClose=function(){try{const vd=document.querySelector("#stv video");if(vd)vd.pause()}catch(e){}return _sc.apply(this,arguments)}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="v38Mu"]');if(!b)return;e.stopPropagation();const vd=document.querySelector("#stv video");if(!vd)return;vd.muted=!vd.muted;V38.mute=vd.muted;b.textContent=vd.muted?"🔇":"🔊"},true);
+document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".v38-mu"))e.stopPropagation()},true);
+document.addEventListener("pointerup",e=>{if(e.target.closest&&e.target.closest(".v38-mu"))e.stopPropagation()},true);
+/* a seller can post a short video as a status too */
+document.addEventListener("change",async e=>{const t=e.target;if(!t||t.id!=="stp_f"||!t.files||!t.files[0])return;const f=t.files[0];if(!/^video\//.test(f.type))return;e.stopImmediatePropagation();
+ const k=document.querySelector(".st-pk");const msg=document.getElementById("stp_m");if(k)k.innerHTML="<span>⏳<br>…</span>";
+ try{if(typeof mdVidShrink!=="function")throw new Error("novid");const d=await mdVidShrink(f,x=>{if(k)k.innerHTML=`<span>⏳<br>${Math.round(x*100)}%</span>`});const vd=typeof d==="string"?d:(d&&d.d)||"";if(!vd)throw new Error("read");
+  const poster=await v38Poster(vd);PT._stv=vd;PT._stp=poster||"data:image/gif;base64,R0lGODlhAQABAAAAACw=";if(k)k.innerHTML=`<video src="${vd}" muted playsinline autoplay loop></video>`;const b=document.querySelector('[data-a="stPost"]');if(b)b.disabled=false}
+ catch(x){PT._stv="";if(k)k.innerHTML="<span>📷<br>اختر صورة</span>";if(msg)msg.innerHTML=`<div class="err">${x.message==="big"?"الفيديو طويل أو كبير — اختر مقطعًا أقصر من 30 ثانية.":"تعذرت قراءة الفيديو."}</div>`}t.value=""},true);
+function v38Poster(src){return new Promise(res=>{const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=src;const done=x=>{try{v.removeAttribute("src");v.load()}catch(e){}res(x)};
+ v.onloadeddata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){done("")}};v.onseeked=()=>{try{const r=Math.min(1,1080/Math.max(v.videoWidth,v.videoHeight));const c=document.createElement("canvas");c.width=Math.round(v.videoWidth*r);c.height=Math.round(v.videoHeight*r);c.getContext("2d").drawImage(v,0,0,c.width,c.height);done(c.toDataURL("image/jpeg",.8))}catch(e){done("")}};v.onerror=()=>done("");setTimeout(()=>done(""),9000)})}
+if(typeof apiP==="function"){const _ap=apiP;apiP=function(body){try{if(body&&body.action==="msub"&&body.prod&&String(body.prod.pid||"").startsWith("st:")&&typeof PT!=="undefined"&&PT._stv){body.prod.vid=PT._stv;const r=_ap.apply(this,arguments);r.then(j=>{if(j&&j.ok)PT._stv=""}).catch(()=>{});return r}}catch(e){}return _ap.apply(this,arguments)}}
+/* the seller's picker accepts videos */
+new MutationObserver(()=>{const i=document.getElementById("stp_f");if(i&&i.accept==="image/*"){i.accept="image/*,video/*";const p=document.querySelector(".st-ph p");if(p&&!p.dataset.v38){p.dataset.v38=1;p.textContent+=" يمكنك أيضًا نشر فيديو قصير (حتى 30 ثانية)."}}}).observe(document.documentElement,{childList:true,subtree:true});
+/* ---------- 3. who pays delivery ---------- */
+const v38FeeMode=()=>(S.cat||{}).feeOpt||"";
+function v38Fee(){const m=v38FeeMode();if(!m)return"";if(m==="now"||m==="cod")return m;return S.feePay||store.get("feePay","")||"now"}
+{const _oc=openCart;openCart=function(){const r=_oc.apply(this,arguments);try{const c=S.cat||{};const m=v38FeeMode();const tt=totals();
+  const anyFee=(c.areas||[]).some(a=>+a.fee>0)||tt.fee>0;const sh=document.querySelector("#scrim .sheet");
+  if(sh&&m&&anyFee&&!sh.querySelector(".v38-fee")){const cur=v38Fee();const at=(document.getElementById("f_notes")||{}).closest?document.getElementById("f_notes").closest(".fld"):null;
+   const h=m==="choose"?`<div class="fld v38-fee"><label>${LL("رسوم التوصيل","Delivery fee")}</label><div class="v38-fo">
+    <label class="${cur==="now"?"on":""}"><input type="radio" name="v38fee" value="now"${cur==="now"?" checked":""}><b>${LL("أدفعها مع الطلب","Pay it with the order")}</b><small>${LL("المبلغ كاملًا مرة واحدة","One payment for everything")}</small></label>
+    <label class="${cur==="cod"?"on":""}"><input type="radio" name="v38fee" value="cod"${cur==="cod"?" checked":""}><b>${LL("أدفعها عند الاستلام","Pay it on delivery")}</b><small>${LL("تدفع للمندوب عند وصول الطلب","Pay the driver on arrival")}</small></label></div>${cur==="cod"&&tt.fee?`<div class="note v38-fn">${LL("تدفع الآن","Now")}: <b class="num">${money(tt.sub)}</b> · ${LL("وعند الاستلام","On delivery")}: <b class="num">${money(tt.fee)}</b></div>`:""}</div>`
+    :`<div class="note v38-fee">🚚 ${m==="cod"?LL("رسوم التوصيل تُدفع عند الاستلام.","The delivery fee is paid on delivery."):LL("رسوم التوصيل تُدفع مع الطلب.","The delivery fee is paid with the order.")}</div>`;
+   if(at)at.insertAdjacentHTML("beforebegin",h);else{const tot=document.getElementById("tot");if(tot)tot.insertAdjacentHTML("beforebegin",h)}}}catch(e){}return r}}
+document.addEventListener("change",e=>{const t=e.target;if(!t||t.name!=="v38fee")return;S.feePay=t.value;store.set("feePay",t.value);
+ const box=t.closest(".v38-fee");if(!box)return;box.querySelectorAll(".v38-fo label").forEach(l=>l.classList.toggle("on",!!l.querySelector("input:checked")));const tt=totals();const n=box.querySelector(".v38-fn");
+ if(t.value==="cod"&&tt.fee){const h=`${LL("تدفع الآن","Now")}: <b class="num">${money(tt.sub)}</b> · ${LL("وعند الاستلام","On delivery")}: <b class="num">${money(tt.fee)}</b>`;if(n)n.innerHTML=h;else box.insertAdjacentHTML("beforeend",`<div class="note v38-fn">${h}</div>`)}else if(n)n.remove()});
+/* ---------- 4. ask for more photos / information ---------- */
+const V38Q=[["img","صور إضافية","More photos"],["vid","فيديو","A video"],["spec","المقاسات والمواصفات","Sizes & specs"],["qty","السعر للكميات","Bulk price"],["other","أخرى","Other"]];
+function v38Ask(kind,id){const c=S.cat||{};const p=kind==="p"?(c.products||[]).find(x=>x.id===id):null;const st=kind==="s"?(c.stores||[]).find(x=>x.id===id):p&&p.m&&(c.stores||[]).find(x=>x.id===p.m);const me=S.me||{};
+ V38.ask={kind,id,sel:kind==="p"?["img"]:["other"]};
+ sheet(`<h2>📷 ${LL("اطلب صورًا أو معلومات إضافية","Ask for more photos or details")}</h2>
+ <p class="note" style="margin:0">${p?`<b>${esc(pname(p))}</b>`:st?`🏬 <b>${esc(st.name)}</b>`:""}${p&&st?` · ${esc(st.name)}`:""}<br>${LL("يصل طلبك للإدارة فورًا، وتطلب ما تحتاجه من البائع وترسله لك.","Your request goes to the team, who get it from the seller and send it to you.")}</p>
+ <div class="v38-chips">${V38Q.map(q=>`<button type="button" class="v38-ch${V38.ask.sel.includes(q[0])?" on":""}" data-a="v38Q" data-v="${q[0]}">${LL(q[1],q[2])}</button>`).join("")}</div>
+ <div class="pfs"><div class="pf2"><label class="pf"><span>${LL("الاسم *","Name *")}</span><input id="v38_n" value="${esc(me.name||"")}" autocomplete="name"></label><label class="pf"><span>${LL("واتساب *","WhatsApp *")}</span><input id="v38_p" inputmode="tel" dir="ltr" value="${esc(me.phone||"")}" autocomplete="tel"></label></div>
+ <label class="pf"><span>${LL("ماذا تريد أن تعرف؟","What would you like to know?")}</span><textarea id="v38_t" rows="3" placeholder="${LL("مثال: صورة من الخلف، وهل يتوفر بلون آخر؟","e.g. a photo of the back — is there another colour?")}"></textarea></label></div><div id="v38_m"></div>
+ <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-a="close" style="flex:1">${LL("إلغاء","Cancel")}</button><button class="btn primary" data-a="v38AskGo" style="flex:2">${LL("أرسل الطلب","Send request")}</button></div>`)}
+async function v38AskGo(b){const a=V38.ask||{};const c=S.cat||{};const g=id=>((document.getElementById(id)||{}).value||"").trim();const msg=document.getElementById("v38_m");
+ const name=g("v38_n"),phone=g("v38_p"),txt=g("v38_t");if(!name||v38Ph(phone).length<7){msg.innerHTML=`<div class="err">${LL("اكتب الاسم ورقم الواتساب","Enter your name and WhatsApp number")}</div>`;return}
+ const p=a.kind==="p"?(c.products||[]).find(x=>x.id===a.id):null;const st=(c.stores||[]).find(x=>x.id===(a.kind==="s"?a.id:p&&p.m));
+ const want=V38Q.filter(q=>(a.sel||[]).includes(q[0])).map(q=>q[1]).join("، ")||"معلومات";
+ const text=[p?`المنتج: ${p.name}`:"",st?`المتجر: ${st.name}`:"",`المطلوب: ${want}`,txt?`التفاصيل: ${txt}`:""].filter(Boolean).join("\n");
+ b.disabled=true;b.textContent=LL("جارٍ الإرسال…","Sending…");
+ try{const j=await apiP({action:"cmp",c:{who:"customer",biz:c.biz||"",cat:"📷 طلب صور ومعلومات",name,phone,order:(a.kind==="p"?"P:":"S:")+a.id,text:text.length>=5?text:text+" ….."}});if(!j||!j.ok)throw j&&j.error;
+  try{store.set("lastCx",j.no)}catch(e){}const sh=b.closest(".sheet");sh.innerHTML=`<div style="text-align:center;padding:18px 6px"><div style="font-size:42px">✅</div><h2>${LL("وصل طلبك","Request received")}</h2><p class="note">${LL("نرسل لك الصور والمعلومات على واتساب في أقرب وقت.","We'll send you the photos and details on WhatsApp soon.")}<br>${LL("رقم المتابعة","Tracking number")}: <b dir="ltr" class="num">${esc(j.no)}</b></p><button class="btn primary" data-a="close" style="width:100%">${LL("تم","Done")}</button></div>`}
+ catch(x){b.disabled=false;b.textContent=LL("أرسل الطلب","Send request");msg.innerHTML=`<div class="err">${x==="rate"?LL("أرسلت عدة طلبات خلال ساعة — حاول لاحقًا.","Too many requests this hour."):LL("تعذر الإرسال. حاول مرة أخرى.","Couldn't send. Try again.")}</div>`}}
+if(typeof pdOpen==="function"){const _po=pdOpen;pdOpen=function(id){const r=_po.apply(this,arguments);try{const c=S.cat||{};const p=(c.products||[]).find(x=>x.id===id);const sh=document.querySelector("#scrim .sheet .pd");
+  if(p&&sh&&c.kind==="platform"&&!sh.querySelector(".v38-ask")){const pb=sh.querySelector(".pd-b");
+   if(pb&&(p.opts&&p.opts.length||v38Kg(p))&&!p.out){const ad=pb.querySelector('[data-a="inc"]');if(ad){ad.dataset.a="v38Pick";ad.dataset.id=p.id;ad.removeAttribute("data-k");ad.textContent=v38Kg(p)?LL("⚖️ اختر الوزن والنوع","⚖️ Choose weight & type"):LL("اختر الخيارات","Choose options")}}
+   if(pb)pb.insertAdjacentHTML("beforebegin",`${v38FreshOf(p)?`<div class="note v38-disc">⚖️ ${esc(v38Disc())}</div>`:""}<div class="v38-ask"><button class="btn" data-a="v38Ask" data-k="p" data-id="${esc(p.id)}">📷 ${LL("اطلب صورًا أو معلومات إضافية","Ask for more photos or details")}</button>${v38FreshOf(p)&&p.m?`<button class="lnk" data-a="v38Rep" data-id="${esc(p.m)}">⚠️ ${LL("بلّغ عن مشكلة مع هذا التاجر","Report a problem with this trader")}</button>`:""}</div>`)}}catch(e){}return r}}
+/* store page: ask about the shelf / partner */
+{const _d=draw;draw=function(){const r=_d.apply(this,arguments);try{const c=S.cat;if(c&&c.kind==="platform"&&S.st){const i=document.querySelector("#pfs .st-i");if(i&&!i.querySelector(".v38-sa"))i.insertAdjacentHTML("beforeend",`<button class="v38-sa" data-a="v38Ask" data-k="s" data-id="${esc(S.st)}">📷 ${LL("اسأل عن منتجات هذا المتجر","Ask about this store's products")}</button>`)}}catch(e){}return r}}
+/* ---------- 5. options and products by the kilo ---------- */
+const V38W=[.5,1,1.5,2,3,5];
+function v38Pick(id,sel){const c=S.cat||{};const p=(c.products||[]).find(x=>x.id===id);if(!p)return;const kg=v38Kg(p);const og=p.opts||[];
+ sel=sel||{o:{},q:kg?1:1};V38.pk={id,sel};
+ const grp=og.map((g,gi)=>`<div class="fs-lb">${esc(g.n)}${g.r?` <span class="v38-req">*</span>`:""}</div><div class="v38-chips">${(g.o||[]).map(v=>`<button type="button" class="v38-ch${sel.o[gi]===v?" on":""}" data-a="v38Sel" data-g="${gi}" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>`).join("");
+ const qty=kg?`<div class="fs-lb">${LL("الوزن","Weight")}</div><div class="v38-chips">${V38W.map(w=>`<button type="button" class="v38-ch${sel.q===w?" on":""}" data-a="v38W" data-v="${w}">${w===.5?LL("نصف كيلو","½ kg"):w+" "+LL("كغ","kg")}</button>`).join("")}</div>
+  <div class="v38-kg"><button data-a="v38Q2" data-v="-0.5">−</button><b class="num">${sel.q}</b> ${LL("كغ","kg")}<button data-a="v38Q2" data-v="0.5">+</button></div>`
+  :`<div class="fs-lb">${LL("الكمية","Quantity")}</div><div class="v38-kg"><button data-a="v38Q2" data-v="-1">−</button><b class="num">${sel.q}</b><button data-a="v38Q2" data-v="1">+</button></div>`;
+ sheet(`<div class="fs-pk">${p.img?`<img src="${p.img}" alt="">`:""}<div><b>${esc(pname(p))}</b><div class="fs-pkp">${money(p.price)} <small>${esc(p.unit||"")}</small></div></div></div>
+ ${grp}${qty}<div class="v38-sum">${LL("المجموع","Total")}: <b class="num">${money(r3(sel.q*(+p.price||0)))}</b></div>
+ ${v38FreshOf(p)?`<div class="note v38-disc">⚖️ ${esc(v38Disc())}</div>`:""}<div id="v38_pm"></div>
+ <button class="btn primary" data-a="v38Add" style="width:100%">${LL("أضف إلى السلة","Add to cart")}</button>`)}
+const v38FreshOf=p=>{const f=(S.cat||{}).fresh;return!!(f&&f.on&&p&&((f.cats||[]).includes(p.cat)||p.fresh))};
+const v38Disc=()=>((S.cat||{}).fresh||{}).note||LL("المنصة تنظّم البيع وتوصل طلبك فقط؛ الوزن والجودة والتجهيز مسؤولية التاجر. يُحسب السعر النهائي حسب الوزن الفعلي، ونؤكد معك قبل التجهيز.","The platform arranges the sale and delivery only; weight, quality and preparation are the trader's responsibility. The final price follows the actual weight — we confirm with you first.");
+{const _cd=card;card=function(p){let h=_cd.apply(this,arguments);try{if(!p.out&&!p.demo&&(p.opts&&p.opts.length||v38Kg(p))&&!h.includes("fs-pick")){const q=Object.entries(S.cart).filter(([k])=>k.startsWith(p.id+"|")).reduce((a,[,v])=>a+v,0);
+  h=h.replace(/<div class="act">[\s\S]*$/,`<div class="act"><button class="add v38-pb" data-a="v38Pick" data-id="${esc(p.id)}">${q?`<span class="fs-q">${q}</span>`:""}${v38Kg(p)?LL("⚖️ اختر الوزن","⚖️ Choose weight"):LL("اختر الخيارات","Choose options")}</button></div></div></div>`)}}catch(e){}return h}}
+/* half-kilo steps in the cart */
+const v38KgKey=k=>{const p=((S.cat||{}).products||[]).find(x=>x.id===String(k||"").split("|")[0]);return v38Kg(p)};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="inc"],[data-a="dec"]');if(!b||!b.dataset.k||!v38KgKey(b.dataset.k))return;e.stopImmediatePropagation();e.preventDefault();
+ const k=b.dataset.k;const cur=+S.cart[k]||0;S.cart[k]=Math.max(0,Math.round((cur+(b.dataset.a==="inc"?.5:-.5))*2)/2);saveCart();refresh()},true);
+document.addEventListener("change",e=>{const x=e.target;if(!x||!x.classList||!x.classList.contains("qin")||!v38KgKey(x.dataset.k))return;e.stopImmediatePropagation();S.cart[x.dataset.k]=Math.max(0,Math.round((+x.value||0)*2)/2);saveCart();refresh()},true);
+{const _oc2=openCart;openCart=function(){const r=_oc2.apply(this,arguments);try{document.querySelectorAll("#scrim .qin").forEach(i=>{if(v38KgKey(i.dataset.k)){i.step="0.5";i.inputMode="decimal";const u=i.closest(".line");if(u&&!u.querySelector(".v38-kgu"))i.insertAdjacentHTML("afterend",`<span class="v38-kgu">${LL("كغ","kg")}</span>`)}})}catch(e){}return r}}
+/* ---------- 6. the fish / meat / poultry corner on the market home ---------- */
+const v38FrWhere=()=>{const c=S.cat||{};return c.kind==="platform"&&c.fresh&&c.fresh.on&&!Q.get("m")&&!Q.get("d")&&!Q.get("join")&&!Q.get("intake")&&!S.st&&!S.q&&!S.dept&&!c.closed};
+function v38FrBar(){const c=S.cat||{},f=c.fresh||{};const cats=(f.cats||[]).filter(x=>(c.products||[]).some(p=>p.cat===x&&!p.out));if(!cats.length&&!S.c)return"";const ic=x=>/سمك|أسماك|بحر|روبيان/.test(x)?"🐟":/دجاج|دواجن|طيور/.test(x)?"🐔":/لحم|لحوم|غنم|بقر|ذبائح/.test(x)?"🥩":"🧺";
+ return`<section class="v38-fr" aria-label="${esc(f.t||"")}"><div class="v38-fr-h"><b>${esc(f.t||LL("الأسماك واللحوم والدواجن","Fish, meat & poultry"))}</b><span>${LL("اطلب بالكيلو واختر النوع والتقطيع — طازج من التجار مباشرة","Order by the kilo — choose type and cut")}</span></div>
+ <div class="v38-fr-c">${cats.map(x=>`<button class="v38-frb${S.c===x?" on":""}" data-a="v38FrC" data-v="${esc(x)}"><i>${ic(x)}</i>${esc(x)}</button>`).join("")}${S.c&&cats.includes(S.c)?`<button class="v38-frb" data-a="v38FrC" data-v=""><i>↩</i>${LL("الكل","All")}</button>`:""}</div>
+ <div class="v38-fr-f"><span>⚖️ ${LL("المنصة منظِّم للبيع فقط","The platform only arranges the sale")}</span><button class="lnk" data-a="v38Rep">${LL("بلّغ عن تاجر","Report a trader")}</button>${c.wa?`<a class="lnk" target="_blank" rel="noopener" href="${esc(location.pathname+"?"+new URLSearchParams({...Object.fromEntries(Q),intake:"fresh"}).toString())}">${LL("بِع معنا","Sell with us")}</a>`:""}</div></section>`}
+{let t=0;new MutationObserver(()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;try{const has=document.querySelector(".v38-fr");if(!v38FrWhere()){if(has)has.remove();return}if(has&&has.dataset.c===(S.c||""))return;if(has)has.remove();
+ const at=document.getElementById("fs-home")||document.getElementById("pfs");if(!at)return;const h=v38FrBar();if(h){at.insertAdjacentHTML("beforebegin",h);const n=document.querySelector(".v38-fr");if(n)n.dataset.c=S.c||""}}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
+function v38Rep(mid){const c=S.cat||{};const f=c.fresh||{};const ids=new Set((c.products||[]).filter(p=>(f.cats||[]).includes(p.cat)||p.fresh).map(p=>p.m));const sts=(c.stores||[]).filter(s=>ids.has(s.id)||s.id===mid);const me=S.me||{};
+ sheet(`<h2>⚠️ ${LL("بلاغ عن تاجر","Report a trader")}</h2><p class="note" style="margin:0">${LL("يصل بلاغك للإدارة برقم متابعة، ونتواصل مع التاجر ونتابع معك.","Your report reaches the team with a tracking number.")}</p>
+ <div class="pfs"><label class="pf"><span>${LL("التاجر","Trader")}</span><select id="v38_rs">${sts.map(s=>`<option value="${esc(s.id)}"${s.id===mid?" selected":""}>${esc(s.name)}</option>`).join("")}<option value="">${LL("غير ذلك","Other")}</option></select></label>
+ <label class="pf"><span>${LL("نوع المشكلة","Problem")}</span><select id="v38_rk">${[["الوزن ناقص","Short weight"],["الجودة أو الطزاجة","Quality / freshness"],["التقطيع أو التنظيف","Cutting / cleaning"],["التأخير","Delay"],["السعر","Price"],["أخرى","Other"]].map(x=>`<option value="${x[0]}">${LL(x[0],x[1])}</option>`).join("")}</select></label>
+ <div class="pf2"><label class="pf"><span>${LL("الاسم *","Name *")}</span><input id="v38_rn" value="${esc(me.name||"")}"></label><label class="pf"><span>${LL("الهاتف *","Phone *")}</span><input id="v38_rp" inputmode="tel" dir="ltr" value="${esc(me.phone||"")}"></label></div>
+ <label class="pf"><span>${LL("رقم الطلب (إن وجد)","Order number (if any)")}</span><input id="v38_ro" dir="ltr" placeholder="ORD-…"></label>
+ <label class="pf"><span>${LL("التفاصيل *","Details *")}</span><textarea id="v38_rt" rows="3"></textarea></label></div><div id="v38_rm"></div>
+ <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-a="close" style="flex:1">${LL("إلغاء","Cancel")}</button><button class="btn primary" data-a="v38RepGo" style="flex:2">${LL("إرسال البلاغ","Send report")}</button></div>`)}
+async function v38RepGo(b){const c=S.cat||{};const g=id=>((document.getElementById(id)||{}).value||"").trim();const msg=document.getElementById("v38_rm");const sid=g("v38_rs");const st=(c.stores||[]).find(s=>s.id===sid);
+ const name=g("v38_rn"),phone=g("v38_rp"),txt=g("v38_rt");if(!name||v38Ph(phone).length<7||txt.length<5){msg.innerHTML=`<div class="err">${LL("أكمل الاسم والهاتف والتفاصيل","Fill in name, phone and details")}</div>`;return}
+ b.disabled=true;try{const j=await apiP({action:"cmp",c:{who:"customer",biz:c.biz||"",cat:"⚠️ بلاغ عن تاجر — "+g("v38_rk"),name,phone,order:g("v38_ro")||(sid?"S:"+sid:""),text:(st?"التاجر: "+st.name+"\n":"")+txt}});if(!j||!j.ok)throw j&&j.error;try{store.set("lastCx",j.no)}catch(e){}
+  b.closest(".sheet").innerHTML=`<div style="text-align:center;padding:18px 6px"><div style="font-size:42px">✅</div><h2>${LL("وصل بلاغك","Report received")}</h2><p class="note">${LL("رقم المتابعة","Tracking number")}: <b dir="ltr" class="num">${esc(j.no)}</b></p><button class="btn primary" data-a="close" style="width:100%">${LL("تم","Done")}</button></div>`}
+ catch(x){b.disabled=false;msg.innerHTML=`<div class="err">${x==="rate"?LL("بلاغات كثيرة خلال ساعة — حاول لاحقًا.","Too many reports this hour."):LL("تعذر الإرسال. حاول مرة أخرى.","Couldn't send. Try again.")}</div>`}}
+/* ---------- 7. the trader sign-up form, sent on WhatsApp ---------- */
+function v38Intake(){const c=S.cat||{};const fr=Q.get("intake")==="fresh";const nm=c.store||"";document.title=(fr?"بِع الأسماك واللحوم معنا — ":"انضم كتاجر — ")+nm;
+ const types=fr?["أسماك","روبيان وبحريات","لحم غنم","لحم بقر","لحم إبل","دجاج","طيور أخرى","ذبائح كاملة"]:[];
+ document.getElementById("app").innerHTML=`<main class="v38-in"><header><div class="v38-cl-logo sm">${c.logo?`<img src="${c.logo}" alt="">`:`<span>${esc((nm||"✦").slice(0,1))}</span>`}</div><div><p>${esc(nm)}</p><h1>${fr?"🐟🥩 بِع الأسماك واللحوم والدواجن معنا":"🏪 اعرض منتجاتك معنا — ونحن نُدير صفحتك"}</h1></div></header>
+ <p class="v38-in-lead">${fr?"املأ هذا النموذج ويصلنا على واتساب. نضيف منتجاتك بالكيلو، ونستلم الطلبات ونرسلها لك لتجهيزها، ونوصلها للزبون.":"ليس لديك وقت لإدارة متجر؟ املأ النموذج وأرسل صور منتجاتك على واتساب — نضيفها نحن، ونستلم الطلبات ونرسلها لك لتجهّزها، تحت إشراف المنصة."}</p>
+ <form class="v38-in-f" onsubmit="return false">
+ <fieldset><legend>بياناتك</legend><label>اسم المحل / النشاط *<input id="in_s" required></label><label>اسمك *<input id="in_n" required></label><div class="v38-2"><label>رقم الواتساب *<input id="in_p" inputmode="tel" dir="ltr" required></label><label>الولاية / المنطقة<input id="in_a"></label></div></fieldset>
+ ${fr?`<fieldset><legend>ماذا تبيع؟</legend><div class="v38-chips">${types.map(x=>`<label class="v38-ck"><input type="checkbox" value="${x}"><span>${x}</span></label>`).join("")}</div><label>أنواع محددة (اختياري)<input id="in_ty" placeholder="مثال: هامور، كنعد، صافي، شعري"></label>
+  <label>التقطيع والتنظيف المتاح<input id="in_cut" placeholder="مثال: تنظيف، شرائح، مكعبات، كامل"></label></fieldset>
+  <fieldset><legend>كم تستطيع أن توفّر؟</legend><div class="v38-3"><label>يوميًا (كغ)<input id="in_d" inputmode="decimal"></label><label>أسبوعيًا (كغ)<input id="in_w" inputmode="decimal"></label><label>شهريًا (كغ)<input id="in_m" inputmode="decimal"></label></div>
+  <label>أيام وأوقات التوفر<input id="in_h" placeholder="مثال: يوميًا من 6 صباحًا، عدا الجمعة"></label></fieldset>`
+ :`<fieldset><legend>منتجاتك</legend><label>ماذا تبيع؟ *<input id="in_k" placeholder="مثال: عطور، ملابس أطفال، حلويات منزلية" required></label><label>المنتجات والأسعار (منتج في كل سطر)<textarea id="in_l" rows="5" placeholder="عطر عود 50 مل — 12 ر.ع\nبخور فاخر — 4 ر.ع"></textarea></label>
+  <label>خيارات خاصة إن وجدت<input id="in_o" placeholder="مثال: المقاسات S-M-L، الألوان، الوزن"></label></fieldset>`}
+ <fieldset><legend>التجهيز والتوصيل</legend><div class="v38-rd"><label><input type="radio" name="in_dl" value="أوصل بنفسي" checked> أوصل بنفسي</label><label><input type="radio" name="in_dl" value="المنصة تستلم مني وتوصل"> المنصة تستلم مني وتوصل</label></div>
+ <label>مدة التجهيز المعتادة<input id="in_t" placeholder="مثال: نفس اليوم / يومان"></label><label class="v38-ck2"><input type="checkbox" id="in_mg" checked> أريد أن تُدير المنصة صفحتي وتستلم الطلبات عني</label><label>ملاحظات<textarea id="in_x" rows="2"></textarea></label></fieldset>
+ <div class="note">📷 بعد الضغط على «أرسل» تفتح محادثة واتساب — أرفق فيها صور منتجاتك (حتى 10 صور لكل رسالة).</div><div id="in_msg"></div>
+ <button class="btn primary v38-in-go" data-a="v38InGo">💬 أرسل عبر واتساب</button></form><footer>Managed &amp; Designed by Eng. MAJID ALRAMIMI</footer></main>`}
+function v38InGo(){const c=S.cat||{};const fr=Q.get("intake")==="fresh";const g=id=>((document.getElementById(id)||{}).value||"").trim();const msg=document.getElementById("in_msg");
+ if(!g("in_s")||!g("in_n")||v38Ph(g("in_p")).length<7||(!fr&&!g("in_k"))){msg.innerHTML=`<div class="err">أكمل الحقول المعلَّمة بـ *</div>`;return}
+ const types=[...document.querySelectorAll(".v38-in-f .v38-ck input:checked")].map(x=>x.value);const dl=(document.querySelector('input[name="in_dl"]:checked')||{}).value||"";
+ const L=[fr?"🐟🥩 طلب انضمام — قسم الأسماك واللحوم والدواجن":"🏪 طلب انضمام — تاجر تُدير المنصة صفحته","",`المحل: ${g("in_s")}`,`الاسم: ${g("in_n")}`,`واتساب: ${g("in_p")}`,g("in_a")?`المنطقة: ${g("in_a")}`:""];
+ if(fr)L.push(types.length?`يبيع: ${types.join("، ")}`:"",g("in_ty")?`الأنواع: ${g("in_ty")}`:"",g("in_cut")?`التقطيع/التنظيف: ${g("in_cut")}`:"",`القدرة: يوميًا ${g("in_d")||"—"} كغ · أسبوعيًا ${g("in_w")||"—"} كغ · شهريًا ${g("in_m")||"—"} كغ`,g("in_h")?`التوفر: ${g("in_h")}`:"");
+ else L.push(`يبيع: ${g("in_k")}`,g("in_l")?"المنتجات والأسعار:\n"+g("in_l"):"",g("in_o")?`خيارات خاصة: ${g("in_o")}`:"");
+ L.push(`التوصيل: ${dl}`,g("in_t")?`مدة التجهيز: ${g("in_t")}`:"",(document.getElementById("in_mg")||{}).checked?"✅ أريد أن تُدير المنصة صفحتي":"",g("in_x")?`ملاحظات: ${g("in_x")}`:"","","📷 أرفق صور المنتجات في هذه المحادثة.");
+ const wa=v38Ph(c.wa);if(!wa){msg.innerHTML=`<div class="err">رقم واتساب المنصة غير مضبوط بعد.</div>`;return}location.href=v38Wa(wa,L.filter(x=>x!=="").join("\n"))}
+/* ---------- the portal: a page the platform manages ---------- */
+if(typeof ptDraw==="function"){const _pd=ptDraw;ptDraw=function(){const r=_pd.apply(this,arguments);try{const m=(typeof PT!=="undefined"&&PT.m)||{};if(m.managed&&!document.querySelector(".v38-mg")){const at=document.querySelector("main.pt");if(at){const wa=v38Ph(m.wa);at.insertAdjacentHTML("afterbegin",`<div class="note v38-mg">🧑‍💼 <b>صفحتك تديرها المنصة</b> — نضيف منتجاتك ونستلم الطلبات ونرسلها لك لتجهيزها. لأي تعديل أو منتج جديد ${wa?`<a target="_blank" rel="noopener" href="${v38Wa(wa,"مرحبًا، بخصوص صفحتي في المنصة ("+(m.brand||m.name||"")+")")}">راسلنا على واتساب</a>`:"راسل الإدارة"}.</div>`)}}}catch(e){}return r}}
+/* ---------- clicks ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="v38Ask"){e.preventDefault();e.stopPropagation();v38Ask(b.dataset.k,b.dataset.id);return}
+ if(a==="v38Q"){const s=V38.ask.sel;const v=b.dataset.v;V38.ask.sel=s.includes(v)?s.filter(x=>x!==v):[...s,v];b.classList.toggle("on");return}
+ if(a==="v38AskGo"){v38AskGo(b);return}
+ if(a==="v38Rep"){e.preventDefault();e.stopPropagation();v38Rep(b.dataset.id||"");return}
+ if(a==="v38RepGo"){v38RepGo(b);return}
+ if(a==="v38InGo"){e.preventDefault();v38InGo();return}
+ if(a==="v38FrC"){e.preventDefault();e.stopPropagation();S.c=b.dataset.v||"";S._all=S.c?1:0;S.dept="";draw();setTimeout(()=>{const g=document.querySelector(".v38-fr");if(g&&S.c)window.scrollTo({top:g.getBoundingClientRect().top+scrollY-70,behavior:"smooth"})},60);return}
+ if(a==="v38Pick"){e.preventDefault();e.stopPropagation();v38Pick(b.dataset.id);return}
+ if(a==="v38Sel"){const k=V38.pk;const gi=+b.dataset.g;k.sel.o[gi]=k.sel.o[gi]===b.dataset.v?"":b.dataset.v;v38Pick(k.id,k.sel);return}
+ if(a==="v38W"){const k=V38.pk;k.sel.q=+b.dataset.v;v38Pick(k.id,k.sel);return}
+ if(a==="v38Q2"){const k=V38.pk;const p=(S.cat.products||[]).find(x=>x.id===k.id);const st=+b.dataset.v;k.sel.q=Math.max(v38Kg(p)?.5:1,Math.min(999,Math.round((k.sel.q+st)*2)/2));v38Pick(k.id,k.sel);return}
+ if(a==="v38Add"){const k=V38.pk;const p=(S.cat.products||[]).find(x=>x.id===k.id);if(!p)return;const og=p.opts||[];const need=og.filter((g,gi)=>g.r&&!k.sel.o[gi]).map(g=>g.n);
+  if(need.length){document.getElementById("v38_pm").innerHTML=`<div class="err">${LL("اختر","Choose")}: ${esc(need.join("، "))}</div>`;return}
+  const v=og.map((g,gi)=>k.sel.o[gi]?k.sel.o[gi]:"").filter(Boolean).join(" / ").slice(0,60);const key=k.id+"|pack|"+v;S.cart[key]=Math.round(((+S.cart[key]||0)+k.sel.q)*2)/2;saveCart();closeS();draw();
+  try{const t=document.createElement("div");t.className="v38-toast";t.textContent=LL("✓ أُضيف إلى السلة","✓ Added to cart");document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}catch(x){}return}},true);
+document.head.insertAdjacentHTML("beforeend",`<style>
+.v38-cl{min-height:100dvh;display:grid;place-items:center;padding:32px 20px;box-sizing:border-box;background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--brand,#2f5d50) 55%,#0d1418) 0%,#0d1418 70%);color:#f3efe6;text-align:center}
+.v38-cl-in{max-width:520px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.v38-cl-logo{width:84px;height:84px;border-radius:24px;overflow:hidden;background:#ffffff14;border:1px solid #ffffff2a;display:grid;place-items:center;font-size:36px;font-weight:700}.v38-cl-logo img{width:100%;height:100%;object-fit:cover}.v38-cl-logo.sm{width:56px;height:56px;border-radius:16px;font-size:24px;flex:0 0 auto}
+.v38-cl-nm{margin:0;font-size:14px;letter-spacing:.02em;opacity:.75}
+.v38-cl h1{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.25;font-weight:800;color:#fff}
+.v38-cl-msg{margin:0;font-size:17px;line-height:1.9;color:#e9e3d6}
+.v38-cl-bar{width:min(260px,70vw);height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden;margin:6px 0}.v38-cl-bar i{display:block;height:100%;width:38%;border-radius:6px;background:linear-gradient(90deg,transparent,#d9b56a,transparent);animation:v38bar 2.6s ease-in-out infinite}
+@keyframes v38bar{0%{transform:translateX(-120%)}100%{transform:translateX(280%)}}[dir=rtl] .v38-cl-bar i{animation-direction:reverse}
+@media (prefers-reduced-motion:reduce){.v38-cl-bar i{animation:none;width:100%;opacity:.5}}
+.v38-cl-back{margin:0;font-size:15px;color:#d9b56a}.v38-cl-sorry{margin:0;font-size:14.5px;line-height:1.8;opacity:.85}
+.v38-cl-wa{margin-top:8px;display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;background:#25d366;color:#08311a;font-weight:800;text-decoration:none;box-shadow:0 4px 0 #0f7a3c}.v38-cl-wa:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#stv .stv-box{width:min(100vw,calc(100dvh*9/16));height:100dvh;border-radius:0}
+@media(min-width:600px){#stv .stv-box{height:100dvh;border-radius:0}}
+@media(orientation:portrait) and (min-width:600px){#stv .stv-box{width:100vw;max-width:calc(100dvh*.75)}}
+#stv .stv-im img{width:100%;height:100%;object-fit:contain}#stv .stv-im img.v38-cv{object-fit:cover}
+#stv .stv-im video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#stv.v38-ld .stv-im::after{content:"";position:absolute;width:42px;height:42px;border-radius:50%;border:3px solid #fff4;border-top-color:#fff;animation:v38sp 1s linear infinite}@keyframes v38sp{to{transform:rotate(360deg)}}
+.v38-mu{position:fixed;top:calc(16px + env(safe-area-inset-top));inset-inline-start:calc(50% + min(50vw,50dvh*9/16) - 100px);z-index:10001;width:38px;height:38px;border-radius:50%;border:0;background:#0006;color:#fff;font-size:17px;cursor:pointer}
+.st-pk video{width:100%;height:100%;object-fit:cover}
+.v38-fo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.v38-fo label{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}.v38-fo label.on,.v38-fo label:has(input:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,transparent)}.v38-fo input{position:absolute;opacity:0;pointer-events:none}.v38-fo b{font-size:14px}.v38-fo small{font-size:12px;color:var(--muted,#666)}.v38-fn{margin-top:6px}
+@media(max-width:380px){.v38-fo{grid-template-columns:1fr}}
+.v38-ask{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin:6px 0}.v38-ask .lnk{align-self:center;font-size:13px}
+.v38-sa{display:inline-flex;margin-top:8px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.v38-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.v38-ch{border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;min-height:40px}.v38-ch.on{border-color:var(--brand);background:var(--brand);color:var(--on,#fff)}
+.v38-req{color:#c0392b}.v38-kg{display:inline-flex;align-items:center;gap:12px;border:1.5px solid var(--brand);border-radius:12px;padding:4px;margin:4px 0 12px;font-size:16px}.v38-kg button{width:40px;height:40px;border:0;border-radius:9px;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand);font-size:20px;cursor:pointer}
+.v38-sum{margin:0 0 10px;font-size:15px}.v38-disc{font-size:12.5px;line-height:1.7;margin:6px 0 10px}.v38-kgu{font-size:12px;color:var(--muted,#777);align-self:center;padding-inline:4px}
+.v38-pb{white-space:nowrap}
+.v38-fr{max-width:1100px;margin:6px auto 12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#0f3b4a,#1d5a52);color:#f2efe6;box-sizing:border-box;width:calc(100% - 24px)}
+.v38-fr-h{display:flex;flex-direction:column;gap:2px}.v38-fr-h b{font-size:17px}.v38-fr-h span{font-size:13px;opacity:.85}
+.v38-fr-c{display:flex;gap:8px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:none}.v38-fr-c::-webkit-scrollbar{display:none}
+.v38-frb{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}.v38-frb.on{background:#f2efe6;color:#0f3b4a}.v38-frb i{font-style:normal;font-size:18px}
+.v38-fr-f{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;opacity:.95}.v38-fr-f .lnk{color:#ffe7a8;font-size:12.5px;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font:inherit}
+.v38-in{max-width:640px;margin:0 auto;padding:22px 16px 40px;box-sizing:border-box}.v38-in header{display:flex;gap:12px;align-items:center}.v38-in header .v38-cl-logo{background:var(--brand);color:var(--on,#fff)}.v38-in header p{margin:0;font-size:13px;color:var(--muted,#666)}.v38-in h1{margin:2px 0 0;font-size:21px;line-height:1.4}
+.v38-in-lead{font-size:15px;line-height:1.8;margin:14px 0}.v38-in-f{display:flex;flex-direction:column;gap:14px}.v38-in-f fieldset{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:10px;background:var(--card,#fff)}.v38-in-f legend{font-weight:800;padding:0 6px}
+.v38-in-f label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600}.v38-in-f input:not([type=checkbox]):not([type=radio]),.v38-in-f textarea{font:inherit;font-weight:400;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg,#fff);color:var(--ink);box-sizing:border-box;width:100%}
+.v38-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.v38-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:460px){.v38-2{grid-template-columns:1fr}}
+.v38-ck{flex-direction:row!important;align-items:center}.v38-ck input{position:absolute;opacity:0}.v38-ck span{border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;font-weight:600;cursor:pointer}.v38-ck input:checked+span{background:var(--brand);border-color:var(--brand);color:var(--on,#fff)}.v38-ck input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.v38-rd{display:flex;flex-direction:column;gap:6px}.v38-rd label,.v38-ck2{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:500!important}
+.v38-in-go{width:100%;min-height:52px;font-size:16px;background:#25d366!important;border-color:#25d366!important;color:#08311a!important}.v38-in footer{margin-top:22px;text-align:center;font-size:11.5px;color:var(--muted,#888)}
+.v38-mg{margin:0 0 12px}.v38-toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1b1b1b;color:#fff;padding:10px 18px;border-radius:999px;z-index:9999;font-size:14px}
+</style>`);
 
 load();
 }

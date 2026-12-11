@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 22 (Server v22)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 23 (Server v23)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 22; // server version — every reply reports this one number
+const SRV_V = 23; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -154,7 +154,7 @@ function _mreg(b) {
     const o = { name: _clean(m.name, 80), brand: _clean(m.brand, 80), biz: _clean(m.biz, 40), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
       direct: !!m.direct, trial: m.trial ? String(m.trial).slice(0, 10) : "", mid: _clean(m.mid, 40), beta: _clean(m.beta, 140), famMsg: _clean(m.famMsg, 220), tier: _clean(m.tier, 20), payreq: (Array.isArray(m.payreq) ? m.payreq : []).slice(0, 5).map(function (x) { return { a: +x.a || 0, s: _clean(x.s, 10), ts: +x.ts || 0 }; }),
       acc: !!m.acc || (!!PA["MA_" + t] && PA["MA_" + t] === _clean(m.ver, 20)), ver: _clean(m.ver, 20), accAt: _clean(m.accAt, 30) || (PA["MA_" + t] === _clean(m.ver, 20) ? String(PA["MAT_" + t] || "") : ""), accBy: _clean(m.accBy, 80) || (PA["MA_" + t] === _clean(m.ver, 20) ? String(PA["MAB_" + t] || "") : ""), link: _clean(m.link, 300),
-      terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
+      terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), managed: m.managed ? 1 : 0, cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 300), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
     o.noDirect = !!m.noDirect; o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
@@ -174,7 +174,8 @@ function _msub(b) {
   const name = _clean(p.name, 100); if (!name && (kind === "prod" || kind === "accept")) return _json({ ok: false, error: "name" });
   const img = String(p.img || ""); let imgId = "";
   if (img) { if (img.length > 1400000 || !(img.indexOf("data:image/") === 0 || (kind === "doc" && img.indexOf("data:application/pdf") === 0))) return _json({ ok: false, error: "img" }); if (kind !== "doc" && img.length > 1300000) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); if (kind !== "doc") _props().setProperty("MD_" + imgId, "img|" + Date.now()); }
-  const imgIds = []; let vidId = ""; if (kind === "prod" || kind === "edit") { (Array.isArray(p.imgs) ? p.imgs : []).slice(0, 4).forEach(function (x) { const id = _mdSave(x, "img"); if (id) imgIds.push(id); }); if (p.vid) { vidId = _mdSave(p.vid, "vid"); if (!vidId) return _json({ ok: false, error: "vid" }); } }
+  const imgIds = []; let vidId = ""; if (kind === "conf" && p.vid && String(p.pid || "").indexOf("st:") === 0) { vidId = _mdSave(p.vid, "vid"); if (!vidId) return _json({ ok: false, error: "vid" }); }
+  if (kind === "prod" || kind === "edit") { (Array.isArray(p.imgs) ? p.imgs : []).slice(0, 4).forEach(function (x) { const id = _mdSave(x, "img"); if (id) imgIds.push(id); }); if (p.vid) { vidId = _mdSave(p.vid, "vid"); if (!vidId) return _json({ ok: false, error: "vid" }); } }
   const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, kind: kind, pid: _clean(p.pid, 60), ver: _clean(p.ver, 20), about: _clean(p.about, 800), city: _clean(p.city, 60), links: _clean(p.links, 300), biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
     unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId, imgIds: imgIds, vidId: vidId };
   _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
@@ -1015,8 +1016,8 @@ function _order(o) {
     const byId = {}; cat.products.forEach(function (p) { byId[p.id] = p; });
     const items = []; const skipped = [];
     (o.items || []).slice(0, 200).forEach(function (it) {
-      const p = byId[it.id]; const q = Math.floor(+it.qty || 0);
-      if (q < 1 || q > 100000) return;
+      const p = byId[it.id]; const q = (p && /كغ|كيلو|kg/i.test(String(p.unit || ""))) ? Math.round((+it.qty || 0) * 2) / 2 : Math.floor(+it.qty || 0);
+      if (!(q > 0) || q > 100000) return;
       if (!p || p.out) { skipped.push(_clean(p ? p.name : it.id, 80)); return; }
       const piece = it.mode === "piece" && +p.piecePrice > 0;
       const vv = _clean(it.v, 60);
@@ -1038,7 +1039,7 @@ function _order(o) {
     const pr = _props(); const cnt = (+pr.getProperty("C_" + day) || 0) + 1; pr.setProperty("C_" + day, String(cnt));
     const ord = { id: Utilities.getUuid(), number: "ORD-" + day + "-" + ("00" + cnt).slice(-3), ts: now.getTime(), biz: cat.biz || "",
       shop: _clean(o.shop, 80), name: name, phone: phone, area: area, address: _clean(o.address, 200), notes: _clean(o.notes, 500), pay: pay,
-      items: items, skipped: skipped, subtotal: sub, fee: _r3(fee), disc: _r3(_pr.disc + _pr.ptsDisc), coupon: _pr.code, ptsUsed: _pr.pts, acct: _pr.ph ? 1 : 0, total: _r3(Math.max(0, sub - _pr.disc - _pr.ptsDisc) + fee), lang: o.lang === "en" ? "en" : "ar" };
+      items: items, skipped: skipped, subtotal: sub, fee: _r3(fee), disc: _r3(_pr.disc + _pr.ptsDisc), coupon: _pr.code, ptsUsed: _pr.pts, acct: _pr.ph ? 1 : 0, total: _r3(Math.max(0, sub - _pr.disc - _pr.ptsDisc) + fee), lang: o.lang === "en" ? "en" : "ar", feePay: o.feePay === "cod" ? "cod" : o.feePay === "now" ? "now" : "" };
     _ordDirect(o, ord, cat, byId);
     if (!ord.dcode) { ord.dcode = String(Math.floor(1000 + Math.random() * 9000)); pr.setProperty("DC_" + ord.number, ord.dcode + "||" + ord.ts); }
     _post(ord, _pr, cat);
@@ -1058,7 +1059,7 @@ function _notify(cat, o) {
     const L = ["طلب جديد من الكتالوج: " + o.number, "", (o.shop ? "المحل: " + o.shop + "\n" : "") + "المستلم: " + o.name, "الهاتف: " + o.phone];
     if (o.area) L.push("المنطقة: " + o.area); if (o.address) L.push("العنوان: " + o.address);
     L.push("", o.items.map(function (i, n) { return (n + 1) + ") " + i.name + " × " + i.qty + " " + i.unit + " = " + _r3(i.qty * i.price).toFixed(3); }).join("\n"), "");
-    if (o.fee) L.push("التوصيل: " + o.fee.toFixed(3)); L.push("الإجمالي: " + o.total.toFixed(3) + " ر.ع", "الدفع: " + o.pay);
+    if (o.fee) L.push("التوصيل: " + o.fee.toFixed(3) + (o.feePay === "cod" ? " — يدفعها الزبون عند الاستلام" : o.feePay === "now" ? " — مدفوعة مع الطلب" : "")); L.push("الإجمالي: " + o.total.toFixed(3) + " ر.ع", "الدفع: " + o.pay);
     if (o.notes) L.push("ملاحظات: " + o.notes); if (o.skipped.length) L.push("أصناف لم تُضف لنفاد المخزون: " + o.skipped.join("، "));
     L.push("", "افتح «إدارة أعمالي» ← المبيعات ← طلبات الكتالوج لتأكيده."); try { const lk = _appLink(o.biz, o.biz === "souq" ? "s-pord" : "s-web", o.number); if (lk) L.push("👉 افتح الطلب مباشرة: " + lk); } catch (e) {}
     MailApp.sendEmail(to, "🛒 طلب جديد " + o.number + " — " + (o.shop || o.name) + " — " + o.total.toFixed(3) + " ر.ع", L.join("\n"));
