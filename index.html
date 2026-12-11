@@ -681,11 +681,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.40.0";
+const APP_VER="3.42.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.40.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.42.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1837,6 +1837,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.42.0","نتائج الفحص الشامل لـ Supabase: (1) صلاحيات موظف الشريك حسب الوظيفة (المنتجات، المخزون، الطلبات، المدفوعات، الوسائط) وصلاحيات أقسام لموظف الإدارة — المالية لمن يُمنح قسم «finance» فقط. (2) العميل: حالة الحساب وصورة شخصية ⭐ من ملفاته الخاصة. (3) مدير الوسائط: الأبعاد والمدة والغرض وحالة الرفع والأرشفة، والفواتير ومستندات التجار لا تُحذف نهائيًا بل تُؤرشف، وكل رفع وحذف يُسجَّل. (4) النسخ الاحتياطي: الملفات الجديدة يوميًا، والاحتفاظ بـ 14 نسخة يومية + 8 أسبوعية + 12 شهرية، واختبار استعادة الملفات فعليًا (رفع من Drive ثم مطابقة)، وسجل لكل عملية، وتنبيه بالبريد عند الفشل. (5) «🩺 تقرير الفحص الشامل» في لوحة Supabase. يتطلب تحديث الخادم إلى 27."],
+ ["3.41.0","Supabase هو المصدر الرئيسي للمتجر: (1) موقعك على GitHub يقرأ المنتجات والأسعار والإعدادات من Supabase مباشرة بالمفتاح العام (بلا Google Drive في الطريق)، وخادم Google احتياطي فقط. (2) «🗂️ مدير الوسائط» (FamilySouq Media Manager): جدول مركزي لكل الملفات مربوط بالتاجر والعميل والمنتج، سعة تخزين لكل تاجر حسب باقته (200 م.ب / 1 ج.ب / 100 م.ب) مع منع التجاوز، أكبر الملفات والقديمة غير المستخدمة. (3) «🔒 ملفات العميل الخاصة» داخل بطاقة كل عميل: حاوية خاصة، روابط مؤقتة 5 دقائق، تحقق ملكية — لا يرى عميل ملفات غيره. (4) «💾 النسخ الاحتياطي المستقل» في Google Drive: يومي لقاعدة البيانات كاملة، أسبوعي للملفات، واختبار استعادة حقيقي أسبوعيًا. (5) الصور الجديدة بصيغة WebP تلقائيًا (أصغر بنحو الثلث) مع بقاء الأصل في البرنامج. يتطلب تحديث الخادم إلى 26 ورفع ملفات الموقع."],
  ["3.40.0","المرحلة الرابعة مع Supabase — السرعة: (1) كل صور المنتجات والمتاجر والحالات تُرفع تلقائيًا عند النشر إلى تخزين Supabase السريع (CDN)، مرة واحدة لكل صورة، فيصبح الكتالوج الذي ينزّله الزبون صغيرًا جدًا وتظهر الصور أسرع وتُحفظ في جهازه. (2) طلب الزبون لم يعد ينتظر Supabase: يُسجَّل فورًا ويُرسل إلى القاعدة في الخلفية (عند فتح البرنامج، أو كل 5 دقائق بتفعيل sbInstallTrigger مرة واحدة). (3) «📊 تقارير قاعدة البيانات» في صفحة «🗄️ قاعدة البيانات الجديدة»: المبيعات والطلبات ومتوسط الطلب والزبائن مقارنة بالفترة السابقة، رسم يومي، الأكثر مبيعًا، والتجار مع العمولة — لـ 7 أو 30 أو 90 يومًا أو سنة. يتطلب تحديث الخادم إلى 25."],
  ["3.39.1","إصلاح الربط مع Supabase: إذا لم يكن خادم Google قد أُعطي إذن الاتصال الخارجي، يشرح البرنامج الخطوات بالضبط (تشغيل الدالة sbAuthorize مرة واحدة من محرر Apps Script ثم Allow)، وتظهر تفاصيل أي خطأ آخر في رسالة الربط."],
  ["3.39.0","«🗄️ قاعدة البيانات الجديدة (Supabase)»: ربط البرنامج بقاعدة بيانات Supabase. خادم Google (الإصدار 24) ينسخ إليها فورًا كل طلب (مع نصف الكيلو والخيارات ومن يدفع التوصيل)، وكل شكوى وطلب صور وبلاغ وحالتها، وكل منتج وسعر وإعدادات المنصة عند النشر، وكل تاجر عند تحديث التجار. إذا تعذّر الإرسال يُحفظ ويُعاد تلقائيًا فلا يضيع طلب. زر «📤 انقل كل البيانات الآن» ينقل الطلبات والشكاوى السابقة. المفتاح السري يُحفظ في خادمك فقط ولا يظهر في البرنامج أو المتجر. وفي «جاهزية الإطلاق» فحص جديد للاتصال. يتطلب تحديث الخادم إلى 24."],
@@ -1931,13 +1933,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 25 (Server v25)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 27 (Server v27)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 25; // server version — every reply reports this one number
+const SRV_V = 27; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2840,7 +2842,12 @@ function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const 
 function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); const p0 = Math.max(2, +_props().getProperty("SB_QP") || 2); if (n < p0) return 0; return sh.getRange(p0, 5, n - p0 + 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
 /* run from the Apps Script editor: sbInstallTrigger once → the queue is sent every 5 minutes even when the app is closed */
 function sbSyncNow() { _sbFlush(60); }
-function sbInstallTrigger() { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "sbSyncNow") ScriptApp.deleteTrigger(t); }); ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create(); Logger.log("✓ المزامنة مع Supabase كل 5 دقائق مفعّلة"); }
+function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
+  ScriptApp.newTrigger("sbFilesBackupNow").timeBased().everyDays(1).atHour(4).inTimezone("Asia/Muscat").create();
+  ScriptApp.newTrigger("sbRestoreTestNow").timeBased().onWeekDay(ScriptApp.WeekDay.FRIDAY).atHour(5).inTimezone("Asia/Muscat").create();
+  Logger.log("✓ تم التفعيل: مزامنة كل 5 دقائق · نسخة يومية لقاعدة البيانات 3 فجرًا (مع نسخ أسبوعية وشهرية محفوظة) · نسخ يومي للملفات الجديدة 4 فجرًا · اختبار استعادة القاعدة والملفات كل جمعة"); }
 /* the published catalog → products + platform settings (pictures stay in the catalog; only public links travel) */
 function _sbCat(cat) { const plat = cat.kind === "platform"; const closed = !!cat.closed;
   const P = closed ? [] : (cat.products || []).slice(0, 3000).map(function (p) { return { id: p.id, name: p.name, en: p.en || "", desc: String(p.desc || p.d || "").slice(0, 2000), price: p.price, unit: p.unit || "",
@@ -2881,6 +2888,8 @@ function sbAuthorize() { const r = UrlFetchApp.fetch("https://supabase.com", { m
 
 /* ---------- (v25) pictures → Supabase Storage: every picture inside the catalog becomes a fast, cached CDN link ----------
    uploaded once (by fingerprint), up to 240 new pictures per publish; the catalog the visitors download becomes small. */
+var _SB_REG = [];
+function _sbRegFlush() { const R = _SB_REG; _SB_REG = []; if (!R.length || !_sbCfg()) return; for (let i = 0; i < R.length; i += 200) _sbCall("bridge_media_add", { files: R.slice(i, i + 200) }); _sbCall("bridge_media_touch", { hashes: R.map(function (x) { return x.hash; }) }); }
 function _sbHex(v) { return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, v).map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join(""); }
 function _sbImgSheet() { return _shN("صور Supabase", ["البصمة", "الرابط", "الوقت"]); }
 function _sbImgs(cat) { const c = _sbCfg(); if (!c || !cat || typeof cat !== "object") return cat;
@@ -2888,22 +2897,129 @@ function _sbImgs(cat) { const c = _sbCfg(); if (!c || !cat || typeof cat !== "ob
   const walk = function (o, depth) { if (!o || typeof o !== "object" || depth > 8) return; const ks = Object.keys(o);
     for (let i = 0; i < ks.length; i++) { const k = ks[i]; const v = o[k];
       if (typeof v === "string") { if (v.length > 1200 && v.indexOf("data:image/") === 0) { const m = /^data:(image\/(jpeg|png|webp));base64,/.exec(v);
-          if (m) { const h = _sbHex(v); if (!want[h]) want[h] = { t: m[1], x: m[2] === "jpeg" ? "jpg" : m[2], v: v, at: [] }; want[h].at.push([o, k]); } } }
+          if (m) { const h = _sbHex(v); if (!want[h]) want[h] = { t: m[1], x: m[2] === "jpeg" ? "jpg" : m[2], v: v, at: [], ctx: _sbCtx(o) }; want[h].at.push([o, k]); } } }
       else if (v && typeof v === "object") walk(v, depth + 1); } };
   walk(cat, 0); const hs = Object.keys(want); if (!hs.length) return cat;
   const sh = _sbImgSheet(); const known = {}; const n = sh.getLastRow(); if (n > 1) sh.getRange(2, 1, n - 1, 2).getValues().forEach(function (r) { if (r[0]) known[r[0]] = r[1]; });
-  const base = c.u + "/storage/v1/object/"; const todo = hs.filter(function (h) { return !known[h]; }).slice(0, 240); const t0 = Date.now();
+  const base = c.u + "/storage/v1/object/"; const t0 = Date.now();
+  /* each partner's storage follows their package: pictures beyond the limit are not uploaded (they stay inside the catalog) */
+  let Qm = {}; try { const qr = _sbCall("bridge_media_quota", {}); Qm = (qr && qr.sellers) || {}; } catch (e) {}
+  const size = function (h) { const v = want[h].v; const pad = /==$/.test(v) ? 2 : /=$/.test(v) ? 1 : 0; return Math.floor((v.length - v.indexOf(",") - 1) * 3 / 4) - pad; };
+  const todo = hs.filter(function (h) { if (known[h]) return false; const sl = want[h].ctx.seller; const q = sl && Qm[sl]; if (q) { if (q.used + size(h) > q.quota) { want[h].over = 1; return false; } q.used += size(h); } return true; }).slice(0, 240);
+  const reg = [];
   for (let i = 0; i < todo.length; i += 20) { if (Date.now() - t0 > 150000) break; const part = todo.slice(i, i + 20);
     const reqs = part.map(function (h) { const w = want[h]; const hd = _sbHdr(c.k); hd["x-upsert"] = "true"; hd["cache-control"] = "max-age=31536000";
       return { url: base + "product-public/c/" + h + "." + w.x, method: "post", contentType: w.t, headers: hd, payload: Utilities.base64Decode(w.v.slice(w.v.indexOf(",") + 1)), muteHttpExceptions: true }; });
     let res = []; try { res = UrlFetchApp.fetchAll(reqs); } catch (e) { _sbMark(false, "storage " + String(e).slice(0, 120)); break; }
-    res.forEach(function (r, j) { const code = r.getResponseCode(); const h = part[j]; if (code >= 200 && code < 300) { const url = base + "public/product-public/c/" + h + "." + want[h].x; known[h] = url; sh.appendRow([h, url, new Date()]); }
+    res.forEach(function (r, j) { const code = r.getResponseCode(); const h = part[j]; if (code >= 200 && code < 300) { const url = base + "public/product-public/c/" + h + "." + want[h].x; known[h] = url; sh.appendRow([h, url, new Date()]);
+        reg.push({ bucket: "product-public", path: "c/" + h + "." + want[h].x, mime: want[h].t, size: size(h), product: want[h].ctx.product || "", seller: want[h].ctx.seller || "", hash: h, name: want[h].ctx.name || "" }); }
       else _sbMark(false, "storage " + code + " " + String(r.getContentText() || "").slice(0, 120)); }); }
   hs.forEach(function (h) { if (known[h]) want[h].at.forEach(function (p) { p[0][p[1]] = known[h]; }); });
+  /* registered after the products are synced (so each picture links to its product and partner) — see _sbRegFlush */
+  _SB_REG = hs.filter(function (h) { return known[h]; }).map(function (h) { return { bucket: "product-public", path: String(known[h]).split("/product-public/")[1], mime: want[h].t, size: size(h), product: want[h].ctx.product || "", seller: want[h].ctx.seller || "", hash: h, name: want[h].ctx.name || "" }; });
+  const over = hs.filter(function (h) { return want[h].over; }).length; if (over) _sbMark(false, "quota " + over);
   return cat; }
+/* who a picture belongs to: a product (id + price, partner in m) or a store (id + name) */
+function _sbCtx(o) { if (!o || typeof o !== "object" || Array.isArray(o)) return {};
+  if (o.id && o.price != null) return { product: String(o.id).slice(0, 80), seller: o.m ? String(o.m).slice(0, 40) : "", name: String(o.name || "").slice(0, 100) };
+  if (o.id && o.name) return { seller: String(o.id).slice(0, 40), name: String(o.name || "").slice(0, 100) };
+  return {}; }
 /* owner: reports straight from the database */
 function _sbRep(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" }); try { _sbFlush(40); } catch (e) {}
   const r = _sbCall("bridge_report", { days: Math.min(366, Math.max(1, +b.days || 30)) }); return _json(r && r.ok !== false ? r : { ok: false, error: "reach" }); }
+
+/* ---------- (v26) 🔒 ملفات العملاء الخاصة: حاوية خاصة + روابط مؤقتة 5 دقائق + تحقق ملكية ---------- */
+const SB_CMIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
+function _sbRef(r) { return String(r || "").replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 60); }
+function _sbStorage(method, path, opt) { const c = _sbCfg(); if (!c) return null; const hd = _sbHdr(c.k); opt = opt || {}; Object.keys(opt.headers || {}).forEach(function (k) { hd[k] = opt.headers[k]; });
+  const o = { method: method, headers: hd, muteHttpExceptions: true }; if (opt.payload != null) o.payload = opt.payload; if (opt.contentType) o.contentType = opt.contentType;
+  return UrlFetchApp.fetch(c.u + "/storage/v1/" + path, o); }
+function _sbCf(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const ref = _sbRef(b.ref); if (!ref) return _json({ ok: false, error: "ref" }); const op = b.op;
+  if (op === "list") return _json(_sbCall("bridge_cfile_list", { ref: ref }));
+  if (op === "up") { const d = String(b.data || ""); const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,/.exec(d); if (!m || !SB_CMIME[m[1]]) return _json({ ok: false, error: "type" });
+    const bytes = Utilities.base64Decode(d.slice(d.indexOf(",") + 1)); if (bytes.length > 10485760) return _json({ ok: false, error: "size" });
+    const path = "c/" + ref + "/" + Utilities.getUuid().replace(/-/g, "").slice(0, 20) + "." + SB_CMIME[m[1]];
+    const r = _sbStorage("post", "object/customer-private/" + path, { contentType: m[1], payload: bytes, headers: { "x-upsert": "false", "cache-control": "no-store" } });
+    if (!r || r.getResponseCode() >= 300) return _json({ ok: false, error: "upload", code: r ? r.getResponseCode() : 0 });
+    const ad = _sbCall("bridge_media_add", { files: [{ bucket: "customer-private", path: path, mime: m[1], size: bytes.length, cref: ref, phone: _clean(b.phone, 30), name: _clean(b.name, 120) || "ملف", w: +b.w || 0, h: +b.h || 0, purpose: b.avatar ? "customer_profile" : "" }] });
+    if (b.avatar && ad && ad.ids && ad.ids[0]) _sbCall("bridge_cfile_avatar", { ref: ref, id: ad.ids[0], phone: _clean(b.phone, 30) });
+    return _json(_sbCall("bridge_cfile_list", { ref: ref })); }
+  if (op === "avatar") { const r = _sbCall("bridge_cfile_avatar", { ref: ref, id: _clean(b.id, 40), phone: _clean(b.phone, 30) }); if (!r || !r.ok) return _json(r || { ok: false }); return _json(_sbCall("bridge_cfile_list", { ref: ref })); }
+  if (op === "url") { const g = _sbCall("bridge_cfile_get", { ref: ref, id: _clean(b.id, 40) }); if (!g || !g.ok) return _json({ ok: false, error: "owner" });
+    const r = _sbStorage("post", "object/sign/customer-private/" + g.path, { contentType: "application/json", payload: JSON.stringify({ expiresIn: 300 }) }); let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+    const su = j && (j.signedURL || j.signedUrl); if (!su) return _json({ ok: false, error: "sign" });
+    return _json({ ok: true, url: _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su), name: g.name, mime: g.mime, expires: 300 }); }
+  if (op === "del") { const g = _sbCall("bridge_cfile_del", { ref: ref, id: _clean(b.id, 40) }); if (!g || !g.ok) return _json({ ok: false, error: "owner" });
+    try { _sbStorage("delete", "object/customer-private/" + g.path); } catch (e) {} return _json(_sbCall("bridge_cfile_list", { ref: ref })); }
+  return _json({ ok: false, error: "op" }); }
+/* ---------- (v26) 🗂️ Media Manager ---------- */
+function _sbMm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" }); return _json(_sbCall("bridge_media_report", {})); }
+/* ---------- (v26) 💾 النسخ الاحتياطي المستقل في Google Drive ----------
+   يومي: قاعدة البيانات كاملة (كل الجداول) · أسبوعي: الملفات (صور المنتجات وملفات العملاء) · أسبوعي: اختبار استعادة */
+function _sbFolder(key, name) { const P = _props(); const id = P.getProperty(key); if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} } const f = DriveApp.createFolder(name); P.setProperty(key, f.getId()); return f; }
+function _sbRest(path) { const c = _sbCfg(); const r = UrlFetchApp.fetch(c.u + "/rest/v1/" + path, { method: "get", headers: _sbHdr(c.k), muteHttpExceptions: true }); if (r.getResponseCode() >= 300) throw new Error("rest " + r.getResponseCode()); return JSON.parse(r.getContentText() || "[]"); }
+function _sbBackupDb() { if (!_sbCfg()) return { ok: false, error: "off" }; const t0 = Date.now(); const cnt = _sbCall("bridge_backup_counts", {}); if (!cnt || !cnt.ok) return { ok: false, error: "reach" };
+  const out = { app: "FamilySouq", at: new Date().toISOString(), project: _sbCfg().u, counts: cnt.tables, tables: {} }; let rows = 0;
+  Object.keys(cnt.tables).forEach(function (t) { const all = []; for (let off = 0; off < 200000; off += 1000) { const page = _sbRest(encodeURIComponent(t) + "?select=*&limit=1000&offset=" + off); all.push.apply(all, page); if (page.length < 1000) break; } out.tables[t] = all; rows += all.length; });
+  const name = "FamilySouq-قاعدة-البيانات-" + Utilities.formatDate(new Date(), "Asia/Muscat", "yyyy-MM-dd-HHmm") + ".json"; const s = JSON.stringify(out);
+  const file = _sbFolder("SB_BKF", "FamilySouq — نسخ قاعدة البيانات (Supabase)").createFile(name, s, MimeType.PLAIN_TEXT); const P = _props();
+  const gl = function (k) { try { return JSON.parse(P.getProperty(k) || "[]"); } catch (e) { return []; } };
+  const L = gl("SB_BKL"), W = gl("SB_BKW"), M = gl("SB_BKM"); const id = file.getId(); L.push(id);
+  const wk = Utilities.formatDate(new Date(), "Asia/Muscat", "YYYY-ww"), mo = Utilities.formatDate(new Date(), "Asia/Muscat", "yyyy-MM");
+  if (P.getProperty("SB_BKWK") !== wk) { W.push(id); P.setProperty("SB_BKWK", wk); while (W.length > 8) W.shift(); }
+  if (P.getProperty("SB_BKMO") !== mo) { M.push(id); P.setProperty("SB_BKMO", mo); while (M.length > 12) M.shift(); }
+  while (L.length > 14) { const old = L.shift(); if (W.indexOf(old) < 0 && M.indexOf(old) < 0) { try { DriveApp.getFileById(old).setTrashed(true); } catch (e) {} } }
+  P.setProperty("SB_BKL", JSON.stringify(L)); P.setProperty("SB_BKW", JSON.stringify(W)); P.setProperty("SB_BKM", JSON.stringify(M));
+  const st = { at: Date.now(), name: name, id: file.getId(), bytes: s.length, rows: rows, tables: Object.keys(cnt.tables).length, ms: Date.now() - t0, weekly: W.length, monthly: M.length }; P.setProperty("SB_BKLAST", JSON.stringify(st)); return { ok: true, last: st }; }
+function _sbRestoreTest() { const P = _props(); let L = []; try { L = JSON.parse(P.getProperty("SB_BKL") || "[]"); } catch (e) {} if (!L.length) return { ok: false, error: "nobackup" };
+  let bk = null; try { bk = JSON.parse(DriveApp.getFileById(L[L.length - 1]).getBlob().getDataAsString()); } catch (e) { return { ok: false, error: "read" }; }
+  const res = { at: Date.now(), backup: bk.at, tables: 0, rows: 0, failed: [] };
+  Object.keys(bk.tables || {}).forEach(function (t) { const R = bk.tables[t] || []; if (R.length !== +(bk.counts || {})[t]) res.failed.push(t + " (عدد)");
+    for (let i = 0; i < R.length || i === 0; i += 500) { const r = _sbCall("bridge_restore_test", { table: t, rows: R.slice(i, i + 500) }); if (!r || !r.ok) { res.failed.push(t); break; } res.rows += r.rows || 0; if (R.length <= i + 500) break; }
+    res.tables++; });
+  res.ok = !res.failed.length; P.setProperty("SB_RTLAST", JSON.stringify(res)); return res; }
+function _sbBackupFiles(maxMs) { if (!_sbCfg()) return { ok: false, error: "off" }; const t0 = Date.now(); const P = _props();
+  const sh = _shN("نسخ ملفات Supabase", ["الحاوية", "المسار", "الحجم", "الوقت"]); const done = {}; const n = sh.getLastRow(); if (n > 1) sh.getRange(2, 1, n - 1, 2).getValues().forEach(function (r) { done[r[0] + "|" + r[1]] = 1; });
+  const list = _sbRest("media_files?select=bucket,path,size_bytes&order=created_at.asc&limit=20000"); let saved = 0, left = 0; const root = _sbFolder("SB_FBF", "FamilySouq — ملفات Supabase (نسخة تراكمية)"); const sub = {};
+  list.forEach(function (m) { if (done[m.bucket + "|" + m.path]) return; if (Date.now() - t0 > (maxMs || 240000)) { left++; return; }
+    try { const r = _sbStorage("get", "object/" + m.bucket + "/" + m.path); if (!r || r.getResponseCode() >= 300) { left++; return; }
+      if (!sub[m.bucket]) sub[m.bucket] = _sbFolder("SB_FBF_" + m.bucket, "FamilySouq — " + m.bucket); sub[m.bucket].createFile(r.getBlob().setName(String(m.path).replace(/\//g, "__")));
+      sh.appendRow([m.bucket, m.path, m.size_bytes, new Date()]); saved++; } catch (e) { left++; } });
+  const st = { at: Date.now(), saved: saved, left: left, total: list.length }; P.setProperty("SB_FBLAST", JSON.stringify(st)); return { ok: true, last: st }; }
+/* (v27) سجل كل عملية نسخ + تنبيه بالبريد عند الفشل */
+function _sbBkLog(kind, r) { const okk = !!(r && r.ok && !(r.last && r.last.left)); const P = _props();
+  try { _shN("سجل النسخ الاحتياطية", ["الوقت", "النوع", "الحالة", "التفاصيل"]).appendRow([new Date(), kind, okk ? "✓ نجح" : "✗ فشل", JSON.stringify(r || {}).slice(0, 480)]); } catch (e) {}
+  if (okk) { P.deleteProperty("SB_BKERR_" + kind); try { const e0 = JSON.parse(P.getProperty("SB_BKERR") || "null"); if (e0 && e0.kind === kind) P.deleteProperty("SB_BKERR"); } catch (e) {} return r; }
+  const n = (+P.getProperty("SB_BKERR_" + kind) || 0) + 1; P.setProperty("SB_BKERR_" + kind, String(n)); P.setProperty("SB_BKERR", JSON.stringify({ at: Date.now(), kind: kind, n: n, d: JSON.stringify(r || {}).slice(0, 200) }));
+  const T = { db: "نسخة قاعدة البيانات", files: "نسخة الملفات", test: "اختبار الاستعادة" };
+  if (kind !== "files" || n >= 2) _mailOwner("", "⚠️ فشل " + (T[kind] || kind) + " — FamilySouq", ["فشلت العملية: " + (T[kind] || kind), "عدد المرات المتتالية: " + n, "التفاصيل: " + JSON.stringify(r || {}).slice(0, 300), "", "افتح «إدارة أعمالي» ← المنصة ← النسخ الاحتياطي، واضغط «نسخ الآن».", "السجل الكامل في ورقة «سجل النسخ الاحتياطية»."]);
+  return r; }
+function _sbSafe(kind, fn) { try { return _sbBkLog(kind, fn()); } catch (e) { return _sbBkLog(kind, { ok: false, error: String(e).slice(0, 200) }); } }
+function sbBackupNow() { return _sbSafe("db", _sbBackupDb); }
+function sbFilesBackupNow() { return _sbSafe("files", function () { return _sbBackupFiles(300000); }); }
+function sbRestoreTestNow() { return _sbSafe("test", function () { const r = _sbRestoreTest(); const f = _sbRestoreFilesTest(); r.files = f; r.ok = !!(r.ok && f.ok); _props().setProperty("SB_RTLAST", JSON.stringify(r)); return r; }); }
+/* اختبار استعادة الملفات فعليًا: ملف من كل حاوية ← من نسخة Drive ← يُرفع إلى مسار اختبار ← يُنزَّل ويُقارَن ← يُحذف */
+function _sbRestoreFilesTest() { const res = { at: Date.now(), checked: 0, ok: true, failed: [] };
+  const sh = _shN("نسخ ملفات Supabase", ["الحاوية", "المسار", "الحجم", "الوقت"]); const n = sh.getLastRow(); if (n < 2) { res.note = "nofiles"; return res; }
+  const rows = sh.getRange(2, 1, n - 1, 3).getValues(); const pick = {}; rows.forEach(function (r) { pick[r[0]] = r; });
+  Object.keys(pick).forEach(function (bk) { const r = pick[bk]; const nm = String(r[1]).replace(/\//g, "__");
+    try { const it = _sbFolder("SB_FBF_" + bk, "FamilySouq — " + bk).getFilesByName(nm); if (!it.hasNext()) { res.failed.push(bk + ": غير موجود في Drive"); return; }
+      const blob = it.next().getBlob(); const bytes = blob.getBytes(); if (+r[2] && bytes.length !== +r[2]) { res.failed.push(bk + ": الحجم مختلف"); return; }
+      const tp = "_rt/" + Utilities.getUuid().replace(/-/g, "").slice(0, 16) + "-" + nm.slice(-40);
+      const up = _sbStorage("post", "object/" + bk + "/" + tp, { contentType: blob.getContentType() || "application/octet-stream", payload: bytes, headers: { "x-upsert": "true" } });
+      if (!up || up.getResponseCode() >= 300) { res.failed.push(bk + ": تعذر الرفع " + (up ? up.getResponseCode() : 0)); return; }
+      const dn = _sbStorage("get", "object/" + bk + "/" + tp); const same = dn && dn.getResponseCode() < 300 &&
+        Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, dn.getBlob().getBytes())) === Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, bytes));
+      _sbStorage("delete", "object/" + bk, { contentType: "application/json", payload: JSON.stringify({ prefixes: [tp] }) });
+      if (!same) res.failed.push(bk + ": المحتوى المستعاد غير مطابق"); else res.checked++;
+    } catch (e) { res.failed.push(bk + ": " + String(e).slice(0, 80)); } });
+  res.ok = !res.failed.length; return res; }
+function _sbBak(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const P = _props(); let r = null;
+  try { if (b.what === "db") r = _sbSafe("db", _sbBackupDb); else if (b.what === "files") r = _sbSafe("files", function () { return _sbBackupFiles(200000); }); else if (b.what === "test") r = sbRestoreTestNow(); else if (b.what === "audit") r = _sbCall("bridge_audit_report", {}); } catch (e) { r = { ok: false, error: String(e).slice(0, 160) }; }
+  const g = function (k) { try { return JSON.parse(P.getProperty(k) || "null"); } catch (e) { return null; } };
+  let trig = false; try { trig = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "sbBackupNow"; }); } catch (e) {}
+  return _json({ ok: true, result: r, db: g("SB_BKLAST"), files: g("SB_FBLAST"), test: g("SB_RTLAST"), kept: (g("SB_BKL") || []).length, weekly: (g("SB_BKW") || []).length, monthly: (g("SB_BKM") || []).length, err: g("SB_BKERR"), auto: trig }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -2979,7 +3095,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      _catDrop(biz); _catDrop(""); try { _sbQ("bridge_sync_catalog", _sbCat(b.catalog || {}), "cat:" + biz); } catch (x) {}
+      _catDrop(biz); _catDrop(""); try { if (_sbCfg()) { const pd = _sbCall("bridge_publish_doc", { biz: biz, main: (!biz || !main.products || main.biz === biz), doc: b.catalog || {} }); if (!pd || pd.ok === false) _sbEnq("bridge_publish_doc", { biz: biz, main: (!biz || !main.products || main.biz === biz), doc: b.catalog || {} }, "doc:" + biz); } } catch (x) {} try { _sbQ("bridge_sync_catalog", _sbCat(b.catalog || {}), "cat:" + biz); } catch (x) {} try { _sbRegFlush(); } catch (x) {}
       try { CacheService.getScriptCache().removeAll(["OVL_" + biz, "OVL_"]); } catch (x) {}
       return _json({ ok: true, at: Date.now(), v: SRV_V });
     }
@@ -3014,6 +3130,9 @@ function doPost(e) {
     if (b.action === "ireg") return _ireg(b);
     if (b.action === "cmp") return _cmp(b);
     if (b.action === "sbrep") return _sbRep(b);
+    if (b.action === "sbcf") return _sbCf(b);
+    if (b.action === "sbmm") return _sbMm(b);
+    if (b.action === "sbbak") return _sbBak(b);
     if (b.action === "cmpupd") return _cmpupd(b);
     if (b.action === "sbset") return _sbSet(b);
     if (b.action === "sbstat") return _sbStat(b);
@@ -3107,8 +3226,12 @@ function webLink(){const w=wcfg();if(!w.url)return"";const m=w.url.match(/\/macr
 async function wGet(params){const w=wcfg();const u=w.url+(w.url.includes("?")?"&":"?")+new URLSearchParams({...params,t:Date.now()});const r=await fetch(u);return r.json()}
 async function wPost(body){const w=wcfg();const r=await fetch(w.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()}
 async function copyRaw(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"تم النسخ")}catch(e){modal(`<h2>انسخ النص</h2><textarea id="cpy" style="width:100%;min-height:45vh;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);direction:ltr;font-family:monospace;font-size:12px">${esc(t)}</textarea><div class="row-end"><span class="sp"></span><button class="btn primary" data-act="close">تم</button></div>`);const x=$("#cpy");x.focus();x.select()}}
+/* (3.41.0) new pictures are encoded as WebP when the browser can (≈30% smaller), otherwise JPEG; originals stay untouched in the app */
+let _webpOk=null;const webpOk=()=>{if(_webpOk===null){try{const c=document.createElement("canvas");c.width=c.height=1;_webpOk=c.toDataURL("image/webp",.8).indexOf("data:image/webp")===0}catch(e){_webpOk=false}}return _webpOk};
+const encImg=(c,q)=>webpOk()?c.toDataURL("image/webp",Math.min(.9,(q||.8)+.04)):c.toDataURL("image/jpeg",q||.8);
+const sbCdn=()=>{try{return localStorage.getItem("sb_cdn")==="1"}catch(e){return false}};
 const THUMBS={};async function thumb(fid){if(THUMBS[fid]!==undefined)return THUMBS[fid];THUMBS[fid]=await thumb0(fid);return THUMBS[fid]}
-async function thumb0(fid){const b=await getBlob(fid);if(!b||!b.type.startsWith("image/"))return"";return new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const gq=typeof ghOn==="function"&&ghOn();const mx=gq?440:280,r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",gq?.76:.68))};im.onerror=()=>{URL.revokeObjectURL(u);res("")};im.src=u})}
+async function thumb0(fid){const b=await getBlob(fid);if(!b||!b.type.startsWith("image/"))return"";return new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const gq=typeof ghOn==="function"&&ghOn()||sbCdn();const mx=gq?480:280,r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(encImg(c,gq?.76:.68))};im.onerror=()=>{URL.revokeObjectURL(u);res("")};im.src=u})}
 function webProducts(){const w=wcfg();return S.db.products.filter(p=>(!p.companyId||p.companyId===w.biz)&&p.active!==false&&p.web!==false&&+p.price>0)}
 async function buildCatalog(){const w=wcfg();const co=S.db.companies.find(c=>c.id===w.biz)||{};const since=addDays(-90);const pop={};S.db.sales.forEach(s=>{if(!s.cancelled&&s.date>=since)s.items.forEach(i=>{if(i.productId)pop[i.productId]=(pop[i.productId]||0)+(+i.qty||0)})});
  const prods=[];for(const p of webProducts()){prods.push({id:p.id,name:p.name,nameEn:p.nameEn||EN_NAMES[p.name]||"",cat:p.category||"",catEn:CAT_EN[p.category]||"",unit:p.unit||"",price:+p.price,piecePrice:+p.piecePrice||0,pieceUnit:+p.piecePrice?"حبة":"",packQty:+p.packQty||0,out:p.track==="bundle"?bundleAvail(p)<1:p.track!=="no"&&(+p.stock||0)<=0,pop:pop[p.id]||0,img:p.img?await thumb(p.img):""})}
@@ -6119,7 +6242,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-box{border:1px solid va
 {const _mp=mkPrint;mkPrint=function(title,body){if(!/MAJID ALRAMIMI/.test(body))body+=`<div style="text-align:center;font-size:10px;color:#888;margin-top:6mm">بإدارة وتصميم: م. ماجد الرميمي · Managed &amp; Designed by: Eng. MAJID ALRAMIMI · الإصدار ${APP_VER}</div>`;return _mp.call(this,title,body)}}
 
 /* ---------- X9. Platform branding (logo + cover image) and short links for easy sharing ---------- */
-async function imgData(fid,mx,q){try{const b=await getBlob(fid);if(!b||!b.type.startsWith("image/"))return"";return await new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q||.82))};im.onerror=()=>res("");im.src=u})}catch(e){return""}}
+async function imgData(fid,mx,q){try{const b=await getBlob(fid);if(!b||!b.type.startsWith("image/"))return"";return await new Promise(res=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const r=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(typeof encImg==="function"?encImg(c,q||.82):c.toDataURL("image/jpeg",q||.82))};im.onerror=()=>res("");im.src=u})}catch(e){return""}}
 const readF=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=()=>r("");x.readAsDataURL(f)});
 function brHTML(pf){const box=(k,l,hint,ratio)=>`<div class="fld br-f"><label>${l}</label><div class="br-p br-${k}" style="aspect-ratio:${ratio}">${S._br&&S._br[k]?`<img src="${S._br[k]}">`:`<span class="muted">${hint}</span>`}</div><div class="row"><label class="btn sm" for="br_${k}">${I.img||"🖼"} اختيار صورة</label><input id="br_${k}" type="file" accept="image/*" hidden data-k="${k}">${pf[k]||(S._br&&S._br[k])?`<button type="button" class="btn sm ghost" data-act="brRm" data-k="${k}">إزالة</button>`:""}</div></div>`;
  return`<div class="br-row">${box("logo","شعار المنصة (لوجو)","مربع — يظهر بجانب اسم المنصة","1/1")}${box("cover","صورة الغلاف (اختياري)","عريضة — تظهر أعلى صفحة المنصة","3/1")}</div>`}
@@ -9392,7 +9515,7 @@ function rdyChecks(){const pf=pfCfg(),w=wcfg?wcfg():{};const T=(f,d)=>{try{retur
  const add=(g,ok,t,d,fix,warn)=>L.push({g,s:ok?"ok":warn?"warn":"bad",t,d,fix});
  /* 1 — must work on day one */
  add("أساسي — يجب أن يعمل من أول يوم",T(()=>webOn(),false),"خادم Google متصل",T(()=>webOn(),false)?"الطلبات والتسجيل تصل لبرنامجك":"بدونه لا تصل الطلبات ولا التسجيلات",{go:"data"});
- add("أساسي — يجب أن يعمل من أول يوم",+(w.sv||0)>=25,"الخادم على آخر إصدار (25)",`الحالي: ${w.sv||"—"}`,{go:"data"});
+ add("أساسي — يجب أن يعمل من أول يوم",+(w.sv||0)>=27,"الخادم على آخر إصدار (27)",`الحالي: ${w.sv||"—"}`,{go:"data"});
  add("أساسي — يجب أن يعمل من أول يوم",!!pf.publishedAt,"المنصة منشورة",pf.publishedAt?"آخر نشر "+new Date(pf.publishedAt).toLocaleString("ar-OM",{dateStyle:"short",timeStyle:"short"}):"لم تُنشر بعد",{act:"rdyPub"});
  add("أساسي — يجب أن يعمل من أول يوم",!pf.publishedAt||T(()=>pf.sig===pfSig(),true),"آخر تعديلاتك منشورة","تغييرات لم تُنشر بعد تظهر للزبائن بعد النشر",{act:"rdyPub"},1);
  add("أساسي — يجب أن يعمل من أول يوم",!!(pf.wa||"").replace(/\D/g,""),"رقم واتساب المنصة","يظهر للزبائن والتجار للتواصل",{go:"s-ppf"});
@@ -9763,7 +9886,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
    ويُحفظ هناك فقط — لا يُخزَّن في البرنامج ولا يظهر في أي صفحة. */
 const SB={st:null,busy:0,log:[]};
 const SB_V=25;
-async function sbStat(force){if(!webOn()||+(wcfg().sv||0)<24)return null;if(SB.st&&!force&&now()-SB.st.at<60000)return SB.st;try{const j=await wPost({action:"sbstat",key:wcfg().key});SB.st={...j,at:now()}}catch(e){SB.st={ok:false,at:now(),net:1}}return SB.st}
+async function sbStat(force){if(!webOn()||+(wcfg().sv||0)<24)return null;if(SB.st&&!force&&now()-SB.st.at<60000)return SB.st;try{const j=await wPost({action:"sbstat",key:wcfg().key});SB.st={...j,at:now()}}catch(e){SB.st={ok:false,at:now(),net:1}}try{localStorage.setItem("sb_cdn",SB.st.on&&SB.st.reach?"1":"0")}catch(e){}return SB.st}
 const sbN=x=>(+x||0).toLocaleString("en");
 function sbPanel(){const s=SB.st;const sv=+(wcfg().sv||0);
  if(!webOn())return`<section class="panel"><h2>🗄️ قاعدة البيانات الجديدة</h2><div class="demo-note">اربط خادم Google أولًا من «النسخ والخادم».</div></section>`;
@@ -9794,7 +9917,7 @@ async function sbMove(){if(SB.busy)return;SB.busy=1;SB.log=[];const L=(c,t)=>{if
   SB.rep=null;await sbStat(true);L("ok","🎉 اكتمل النقل — كل جديد يُنسخ تلقائيًا من الآن")}
  catch(e){L("bad","تعذّر الإكمال: "+(e.message==="off"?"الربط غير مفعّل":"تحقق من الاتصال ثم أعد المحاولة"))}finally{SB.busy=0;render()}}
 VIEWS["s-psb"]=()=>{if(!SB.st&&webOn())sbStat().then(()=>{if(S.view==="s-psb")render()});return`${sHead("🗄️ قاعدة البيانات الجديدة","Supabase — قاعدة بيانات احترافية لكل الطلبات والتجار والمنتجات والشكاوى، مع صلاحيات تحمي بياناتك. البرنامج والمتجر يعملان كما هما، وخادم Google ينسخ كل شيء إليها.","")}${sbPanel()}
- <section class="panel"><h2>كيف تعمل</h2><ul class="v38-ul"><li>الزبون يطلب من المتجر كالمعتاد ← خادم Google يحفظ الطلب ← ينسخه فورًا إلى Supabase.</li><li>إذا تعذّر الإرسال يُحفظ ويُعاد تلقائيًا — لا يضيع طلب.</li><li>النشر يحدّث المنتجات والأسعار وإعدادات المنصة، وتحديث التجار يحدّث بياناتهم.</li><li>🔒 مفتاح Supabase السري عند خادمك فقط — المتجر وصفحات التجار لا تراه.</li></ul></section>`};
+ <section class="panel"><h2>كيف تعمل</h2><ul class="v38-ul"><li>🌐 موقعك على GitHub يقرأ المنتجات والأسعار والإعدادات من Supabase مباشرة، والصور من شبكته السريعة — بلا Google Drive في الطريق.</li><li>🧾 الزبون يطلب فلا ينتظر: يُسجَّل الطلب فورًا ويُرسل إلى Supabase في الخلفية، وإذا تعذّر الإرسال يُعاد تلقائيًا — لا يضيع طلب.</li><li>📤 النشر يحدّث المنتجات والأسعار وإعدادات المنصة في Supabase، وتحديث التجار يحدّث بياناتهم.</li><li>💾 نسخة يومية مستقلة لقاعدة البيانات في Google Drive، ونسخة أسبوعية للملفات، واختبار استعادة كل أسبوع.</li><li>🔒 مفتاح Supabase السري عند خادمك فقط — المتجر وصفحات التجار لا تراه.</li></ul></section>`};
 {const _r=rdyChecks;rdyChecks=function(){const L=_r.apply(this,arguments);try{const s=SB.st;if(webOn()&&+(wcfg().sv||0)>=24)L.push({g:L[0]?L[0].g:"أساسي",s:s&&s.on&&s.reach?"ok":"warn",t:"قاعدة البيانات الجديدة (Supabase) متصلة",d:s&&s.on&&s.reach?`${sbN((s.status||{}).orders)} طلب · ${sbN((s.status||{}).products)} منتج`:"اربطها من «🗄️ قاعدة البيانات الجديدة»",fix:{go:"s-psb"}})}catch(e){}return L}}
 if(VIEWS["s-rdy"]){const _v=VIEWS["s-rdy"];VIEWS["s-rdy"]=function(){if(!SB.st&&webOn()&&+(wcfg().sv||0)>=24)sbStat().then(()=>{if(S.view==="s-rdy")render()});return _v.apply(this,arguments)}}
 /* the merchant list carries what Supabase needs */
@@ -9830,6 +9953,79 @@ document.head.insertAdjacentHTML("beforeend",`<style>.sb-k small.up{color:var(--
 .sb-bx{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
 .sb-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.sb-2 h3{margin:0 0 6px;font-size:15px}@media(max-width:640px){.sb-2{grid-template-columns:1fr}}
 .sb-tl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}.sb-tl li{font-size:13.5px}.sb-tl li span{display:inline-block;min-width:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.sb-tl li b{margin-inline-start:8px}.sb-tl li small{display:block;color:var(--muted);font-size:12px}</style>`);
+
+/* ===================== (3.41.0) ===================== */
+const SBP_APP={"u":"https://lvupksocgkcshrssvnaf.supabase.co","k":"sb_publishable_zhH_ogVcQFZxIxHw49iteA_SnVz_0-5"};
+/* 🌐 the site reads from Supabase: show the version visitors get */
+SB.site=null;
+async function sbSite(){if(!SBP_APP)return null;try{const r=await fetch(`${SBP_APP.u}/rest/v1/catalog_docs?select=biz,version,published_at`,{headers:{apikey:SBP_APP.k},cache:"no-store"});SB.site=r.ok?{ok:1,L:await r.json(),at:Date.now()}:{ok:0,at:Date.now()}}catch(e){SB.site={ok:0,at:Date.now()}}if(S.view==="s-psb")render();return SB.site}
+function sbSitePanel(){if(!SBP_APP)return"";const x=SB.site;if((!x||Date.now()-x.at>60000)&&!SB._siteq){SB._siteq=1;setTimeout(()=>sbSite().finally(()=>SB._siteq=0),40)}if(!x)return"";
+ const L=(x.L||[]).filter(d=>d.biz!=="");const pf=pfCfg().biz||"";
+ return`<section class="panel sb-site"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><span class="sb-i">${x.ok&&L.length?"🌐":"⚪"}</span><div style="flex:1;min-width:200px"><h2 style="margin:0">الموقع يقرأ من Supabase مباشرة</h2>
+ <p class="muted" style="margin:2px 0 0;font-size:13px">${x.ok&&L.length?`موقعك على GitHub يجلب المنتجات والأسعار والإعدادات من Supabase بلا وسيط، والصور من شبكته السريعة. خادم Google احتياطي فقط.`:`سيظهر هنا بعد أول نشر للكتالوج أو المنصة.`}</p></div></div>
+ ${L.length?`<ul class="sb-tl" style="list-style:none;padding:0;margin-top:8px">${L.map(d=>`<li><span>${esc(d.biz===pf?"🏬 المنصة":d.biz===(wcfg().biz||"")?"🛍️ متجرك":d.biz)}</span> — <b class="num">النسخة ${d.version}</b><small>آخر نشر: ${new Date(d.published_at).toLocaleString("ar-OM",{dateStyle:"medium",timeStyle:"short"})}</small></li>`).join("")}</ul>`:""}</section>`}
+/* 💾 backups */
+SB.bk=null;
+async function sbBak(what,btn){if(btn){btn.disabled=true;btn.textContent="⏳ جارٍ…"}try{const j=await wPost({action:"sbbak",key:wcfg().key,what:what||""});SB.bk={...j,at:now()};if(what&&j.result&&j.result.ok===false)toast("تعذّر: "+(j.result.error||""),5000);else if(what)toast(what==="test"?(j.result&&j.result.ok?"✓ اختبار الاستعادة ناجح":"⚠️ الاختبار وجد مشكلة"):"✓ تمت النسخة",4000)}catch(e){toast("تعذّر الاتصال بخادم Google",4000)}if(S.view==="s-psb")render()}
+const sbKB=b=>{b=+b||0;return b>1048576?(b/1048576).toFixed(1)+" م.ب":b>1024?Math.round(b/1024)+" ك.ب":b+" بايت"};
+const sbAgo=t=>t?new Date(t).toLocaleString("ar-OM",{dateStyle:"medium",timeStyle:"short"}):"لم تتم بعد";
+function sbBakPanel(){const s=SB.st;if(!s||!s.on||!s.reach||+(wcfg().sv||0)<26)return"";const b=SB.bk;if(!b||now()-b.at>120000)setTimeout(()=>{if(!SB._bkq){SB._bkq=1;sbBak("").finally(()=>SB._bkq=0)}},60);
+ const db=b&&b.db,fl=b&&b.files,ts=b&&b.test;
+ return`<section class="panel sb-bk"><h2 style="margin:0 0 4px">💾 النسخ الاحتياطي المستقل</h2><p class="muted" style="margin:0 0 10px;font-size:13px">نسخة كاملة من قاعدة Supabase في Google Drive الخاص بك — مستقلة عن Supabase. ${b&&b.auto?"✓ التلقائي مفعّل: قاعدة البيانات يوميًا 3 فجرًا، والملفات الجديدة يوميًا 4 فجرًا، واختبار الاستعادة كل جمعة. وعند أي فشل تصلك رسالة بريد.":"⚠️ لتفعيل النسخ التلقائي: في Apps Script شغّل <b>sbInstallTrigger</b> مرة واحدة."}</p>
+ <div class="sb-bkg">
+  <div><b>🗄️ قاعدة البيانات (يومي)</b><small>${db?`${sbAgo(db.at)} · ${sbN(db.rows)} صف في ${db.tables} جدولًا · ${sbKB(db.bytes)}`:"لم تتم بعد"}${b&&b.kept?` · محفوظ: ${b.kept} يومية${b.weekly?` + ${b.weekly} أسبوعية`:""}${b.monthly?` + ${b.monthly} شهرية`:""}`:""}</small><button class="btn sm primary" data-act="sbBakDo" data-v="db">💾 نسخة الآن</button></div>
+  <div><b>🖼️ الملفات (يومي — الجديد فقط)</b><small>${fl?`${sbAgo(fl.at)} · نُسخ ${sbN(fl.saved)}${fl.left?` · متبقٍ ${sbN(fl.left)} (يُكمل تلقائيًا)`:" · مكتمل"}`:"لم تتم بعد"}</small><button class="btn sm" data-act="sbBakDo" data-v="files">🗂️ انسخ الملفات</button></div>
+  <div class="${ts?(ts.ok?"ok":"bad"):""}"><b>🧪 اختبار الاستعادة (أسبوعي)</b><small>${ts?`${sbAgo(ts.at)} · ${ts.ok?`✓ سليم — ${sbN(ts.rows)} صف في ${ts.tables} جدولًا أُعيد تحميلها بنجاح`:`⚠️ مشكلة في: ${esc((ts.failed||[]).join("، "))}`}${ts.files?(ts.files.ok?(ts.files.checked?` · ✓ الملفات: ${ts.files.checked} حاوية استُعيدت وطابقت الأصل`:""):` · ⚠️ الملفات: ${esc((ts.files.failed||[]).join("، "))}`):""}`:"لم يُجرَ بعد"}</small><button class="btn sm" data-act="sbBakDo" data-v="test"${db?"":" disabled title=\"خذ نسخة أولًا\""}>🧪 اختبر الآن</button></div>
+ </div>${b&&b.err&&now()-b.err.at<7*864e5?`<p class="sb-bkerr">⚠️ آخر فشل: ${esc({db:"نسخة القاعدة",files:"نسخة الملفات",test:"اختبار الاستعادة"}[b.err.kind]||b.err.kind)} — ${sbAgo(b.err.at)} (${b.err.n} مرة متتالية). أُرسل لك تنبيه بالبريد.</p>`:""}
+ ${+(wcfg().sv||0)>=27?`<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm" data-act="sbAudit">🩺 تقرير الفحص الشامل</button><small class="muted">الجداول، الحاويات، الأحجام، والملفات المفقودة أو غير المسجلة</small></div><div id="sbAuditOut">${SB.au?sbAuditHtml(SB.au):""}</div>`:""}</section>`}
+function sbAuditHtml(a){if(!a||!a.ok)return`<p class="muted">تعذّر جلب التقرير.</p>`;const tb=a.tables||[],bk=a.buckets||[],m=a.media||{};const noRls=tb.filter(t=>!t.rls);
+ return`<div class="sb-au"><p><b>قاعدة البيانات:</b> ${sbKB(a.db_bytes)} · ${tb.length} جدولًا · ${noRls.length?`<span class="bad">⚠️ بلا حماية RLS: ${esc(noRls.map(t=>t.t).join("، "))}</span>`:"✓ كل الجداول محمية بـ RLS"}</p>
+ <p><b>الوسائط:</b> ${sbN(m.images||0)} صورة · ${sbN(m.videos||0)} فيديو · ${sbN(m.documents||0)} مستند${m.archived?` · ${sbN(m.archived)} مؤرشف`:""} · ${a.missing?`<span class="bad">⚠️ ${a.missing} سجل بلا ملف</span>`:"✓ لا روابط مكسورة"} · ${a.unregistered?`${a.unregistered} ملف غير مسجّل`:"✓ كل الملفات مسجّلة"}</p>
+ <table class="sb-aut"><tr><th>الحاوية</th><th>الوصول</th><th>الملفات</th><th>الحجم</th><th>الحد</th></tr>${bk.map(b=>`<tr><td>${esc(b.id)}</td><td>${b.public?"🌐 عامة":"🔒 خاصة"}</td><td>${sbN(b.objects)}</td><td>${sbKB(b.bytes)}</td><td>${b.limit?sbKB(b.limit):"—"}</td></tr>`).join("")}</table></div>`}
+/* 🗂️ FamilySouq Media Manager */
+SB.mm=null;
+async function sbMm(){try{const j=await wPost({action:"sbmm",key:wcfg().key});SB.mm={...j,at:now()}}catch(e){SB.mm={ok:false,at:now()}}if(S.view==="s-pmm")render()}
+VIEWS["s-pmm"]=()=>{const sv=+(wcfg().sv||0);const m=SB.mm;if(webOn()&&sv>=26&&(!m||now()-m.at>60000)&&!SB._mmq){SB._mmq=1;sbMm().finally(()=>SB._mmq=0)}
+ const head=sHead("🗂️ مدير الوسائط","كل ملفات المنصة في مكان واحد: صور المنتجات والمتاجر، وملفات العملاء الخاصة، مع سعة كل تاجر حسب باقته واستهلاكه، وأكبر الملفات والقديمة غير المستخدمة.","");
+ if(sv<26)return head+`<section class="panel"><div class="demo-note">حدّث خادم Google إلى الإصدار 26 أولًا.</div></section>`;
+ if(!m)return head+`<section class="panel"><p class="muted">جارٍ التحميل…</p></section>`;if(!m.ok)return head+`<section class="panel"><p class="muted">تعذّر الجلب — تأكد من ربط Supabase.</p></section>`;
+ const K=m.by_kind||{};const pct=(u,q)=>q?Math.min(100,Math.round(u/q*100)):0;
+ return head+`<section class="panel"><div class="sb-k">${[["📦","كل الملفات",sbN(m.total.n),sbKB(m.total.bytes)],["🖼️","الصور",sbN((K.image||{}).n),sbKB((K.image||{}).bytes)],["📄","المستندات",sbN((K.document||{}).n),sbKB((K.document||{}).bytes)],["🔒","ملفات العملاء",sbN(m.customers.n),`${sbN(m.customers.people)} عميل · ${sbKB(m.customers.bytes)}`]].map(([i,t,v,x])=>`<div><span>${i}</span><b class="num">${v}</b><small>${t}</small><small>${x}</small></div>`).join("")}</div>
+ <div class="sb-bkt">${(m.by_bucket||[]).map(b=>`<span class="pill ${b.vis==="private"?"warn":""}">${b.vis==="private"?"🔒":"🌐"} ${esc(b.bucket)}: ${sbN(b.n)} · ${sbKB(b.bytes)}</span>`).join(" ")}</div></section>
+ <section class="panel"><h2>سعة التخزين لكل تاجر</h2><p class="muted" style="font-size:12.5px;margin:0 0 8px">حسب الباقة: الأساسية 200 م.ب · المميزة 1 ج.ب · العائلة 100 م.ب. الصور التي تتجاوز السعة لا تُرفع حتى تُرفع الباقة أو تُحذف صور قديمة.</p>
+ ${(m.sellers||[]).length?`<div class="sb-q">${m.sellers.map(x=>{const p=pct(x.used,x.quota);return`<div class="${p>=100?"bad":p>=80?"warn":""}"><span>${esc(x.name)}</span><i style="--p:${p}%"></i><small>${sbKB(x.used)} من ${sbKB(x.quota)} · ${sbN(x.n)} ملف${p>=80?` · ${p>=100?"⛔ ممتلئة":"⚠️ قاربت"}`:""}</small></div>`}).join("")}</div>`:`<p class="muted">لا تجار بعد.</p>`}</section>
+ <section class="panel"><h2>أكبر الملفات</h2>${(m.largest||[]).length?`<ol class="sb-tl">${m.largest.map(x=>`<li><span>${esc(x.product||x.name||x.path)}</span><b class="num">${sbKB(x.bytes)}</b><small>${x.bucket==="customer-private"?"🔒 ملف عميل":"🌐 "+esc(x.seller||"المنصة")} · ${sbAgo(x.created_at)}</small></li>`).join("")}</ol>`:`<p class="muted">لا ملفات بعد — تظهر بعد أول نشر.</p>`}
+ <p class="muted" style="font-size:12.5px;margin:10px 0 0">🕰️ صور لم تُستخدم منذ 90 يومًا: ${sbN(m.stale.n)} (${sbKB(m.stale.bytes)})</p></section>`};
+try{const k="s-pmm";if(!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,"مدير الوسائط",FBI('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>')]);PSET.add(k)}const grp=STN[0][2];if(!grp.includes(k))grp.push(k);const G=stnGroups();SB_P.length=0;G.forEach(g=>SB_P.push(g))}catch(e){}
+/* 🔒 customer private files — inside the customer's card */
+SB.cf={};
+async function sbCf(ref,op,extra){const j=await wPost({action:"sbcf",key:wcfg().key,ref,op,...(extra||{})});if(j&&j.ok&&j.files)SB.cf[ref]=j.files;return j}
+function sbCfBox(c){const L=SB.cf[c.id];return`<div class="sb-cf" data-ref="${c.id}"><div class="row" style="gap:8px;align-items:center"><b style="flex:1">🔒 ملفات العميل الخاصة</b><label class="btn sm" for="sb_cf_${c.id}">＋ رفع صورة أو PDF</label><input id="sb_cf_${c.id}" class="sb-cfin" data-ref="${c.id}" type="file" accept="image/*,application/pdf" hidden></div>
+ <p class="muted" style="font-size:12px;margin:4px 0 6px">محفوظة في حاوية خاصة على Supabase — لا تُعرض للعامة، وتُفتح برابط مؤقت لمدة 5 دقائق.</p>
+ ${!L?`<p class="muted" style="font-size:13px">جارٍ التحميل…</p>`:L.length?`<ul class="sb-cfl">${L.map(f=>`<li${f.avatar?' class="av"':''}><span>${f.avatar?"⭐":f.mime==="application/pdf"?"📄":"🖼️"} ${esc(f.name)}${f.avatar?' <em class="sb-avt">الصورة الشخصية</em>':''}</span><small>${sbKB(f.size)} · ${sbAgo(f.at)}</small>${f.mime!=="application/pdf"&&!f.avatar?`<button class="btn sm ghost" data-act="sbCfAv" data-ref="${c.id}" data-id="${f.id}" title="اجعلها الصورة الشخصية">⭐</button>`:""}<button class="btn sm" data-act="sbCfOpen" data-ref="${c.id}" data-id="${f.id}">فتح</button><button class="btn sm ghost" data-act="sbCfDel" data-ref="${c.id}" data-id="${f.id}" aria-label="حذف">✕</button></li>`).join("")}</ul>`:`<p class="muted" style="font-size:13px">لا ملفات بعد.</p>`}</div>`}
+{const _oc=openCust;openCust=function(id){const r=_oc.apply(this,arguments);try{const sv=+(wcfg().sv||0);const c=custById(id);const sh=document.querySelector("#scrim .sheet");
+ if(c&&sh&&webOn()&&sv>=26&&SB.st&&SB.st.on){const kv=sh.querySelector("dl.kv");const html=sbCfBox(c);if(kv)kv.insertAdjacentHTML("afterend",html);else sh.insertAdjacentHTML("beforeend",html);
+  if(!SB.cf[id])sbCf(id,"list").then(()=>{const b=document.querySelector(`.sb-cf[data-ref="${id}"]`);if(b)b.outerHTML=sbCfBox(c)}).catch(()=>{})}}catch(e){}return r}}
+document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains("sb-cfin")||!t.files||!t.files[0])return;const f=t.files[0];const ref=t.dataset.ref;t.value="";
+ if(f.size>10485760)return toast("الملف أكبر من 10 ميجابايت",4000);
+ let data,dims={};if(f.type.startsWith("image/")&&f.type!=="image/heic"){data=await new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,2000/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);dims={w:c.width,h:c.height};res(encImg(c,.86))};im.onerror=()=>res("");im.src=u})}
+ else data=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res("");r.readAsDataURL(f)});
+ if(!data)return toast("تعذّرت قراءة الملف",4000);const c=custById(ref);toast("⏳ جارٍ الرفع…",2500);
+ const j=await sbCf(ref,"up",{data,name:f.name.replace(/\.[^.]+$/,"").slice(0,100),phone:(c&&c.phone)||"",...dims}).catch(()=>null);
+ if(!j||!j.ok)return toast({type:"نوع الملف غير مسموح (صور أو PDF فقط)",size:"الملف كبير",upload:"تعذّر الرفع إلى Supabase"}[j&&j.error]||"تعذّر الرفع",4500);
+ toast("✓ رُفع الملف بأمان");const b=document.querySelector(`.sb-cf[data-ref="${ref}"]`);if(b&&c)b.outerHTML=sbCfBox(c)});
+Object.assign(ACT2,{
+ sbBakDo:(ds,el)=>sbBak(ds.v,el),
+ sbAudit:async(ds,el)=>{if(el)el.disabled=true;const j=await wPost({action:"sbbak",key:wcfg().key,what:"audit"}).catch(()=>null);if(el)el.disabled=false;SB.au=j&&j.result;const o=document.getElementById("sbAuditOut");if(o)o.innerHTML=sbAuditHtml(SB.au)},
+ sbCfOpen:async ds=>{const w=window.open("","_blank");const j=await sbCf(ds.ref,"url",{id:ds.id}).catch(()=>null);if(!j||!j.ok||!j.url){if(w)w.close();return toast(j&&j.error==="owner"?"هذا الملف لا يخص هذا العميل":"تعذّر فتح الملف",4000)}if(w)w.location=j.url;else location.href=j.url},
+ sbCfAv:async ds=>{const c=custById(ds.ref);const j=await sbCf(ds.ref,"avatar",{id:ds.id,phone:(c&&c.phone)||""}).catch(()=>null);if(!j||!j.ok)return toast(j&&j.error==="nocustomer"?"هذا العميل غير موجود في Supabase بعد (يُضاف مع أول طلب)":j&&j.error==="type"?"اختر صورة لا ملف PDF":"تعذّر التعيين",4500);toast("⭐ أصبحت الصورة الشخصية للعميل");const b=document.querySelector(`.sb-cf[data-ref="${ds.ref}"]`);if(b&&c)b.outerHTML=sbCfBox(c)},
+ sbCfDel:async ds=>{if(!confirm("حذف هذا الملف نهائيًا من Supabase؟"))return;const j=await sbCf(ds.ref,"del",{id:ds.id}).catch(()=>null);if(!j||!j.ok)return toast("تعذّر الحذف",4000);toast("حُذف ✓");const c=custById(ds.ref);const b=document.querySelector(`.sb-cf[data-ref="${ds.ref}"]`);if(b&&c)b.outerHTML=sbCfBox(c)}});
+{const _v=VIEWS["s-psb"];VIEWS["s-psb"]=function(){const h=_v.apply(this,arguments);const i=h.indexOf('<section class="panel"><h2>كيف تعمل');const p=sbSitePanel()+sbBakPanel();return i>0?h.slice(0,i)+p+h.slice(i):h+p}}
+document.head.insertAdjacentHTML("beforeend",`<style>.sb-bkg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sb-bkg>div{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--card)}.sb-bkg>div.ok{border-color:var(--ok,#2e7d5b)}.sb-bkg>div.bad{border-color:var(--bad,#c0392b)}.sb-bkg small{color:var(--muted);font-size:12px;line-height:1.6}.sb-bkg .btn{align-self:flex-start}@media(max-width:760px){.sb-bkg{grid-template-columns:1fr}}
+.sb-bkt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sb-q{display:flex;flex-direction:column;gap:10px}.sb-q>div{display:grid;grid-template-columns:minmax(90px,1fr) 2fr;gap:4px 10px;align-items:center}.sb-q i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--brand) var(--p),var(--line) var(--p))}.sb-q .warn i{background:linear-gradient(90deg,var(--warn,#c98a12) var(--p),var(--line) var(--p))}.sb-q .bad i{background:linear-gradient(90deg,var(--bad,#c0392b) var(--p),var(--line) var(--p))}.sb-q small{grid-column:2;color:var(--muted);font-size:12px}
+.sb-avt{font-style:normal;font-size:11px;color:var(--ok,#1a7f37);margin-inline-start:4px}.sb-bkerr{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff4e5;color:#8a4b00;font-size:13px}.sb-au{margin-top:8px;font-size:13px}.sb-au .bad{color:#b42318}.sb-aut{width:100%;border-collapse:collapse;margin-top:6px}.sb-aut td,.sb-aut th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:start}.sb-cf{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.sb-cfl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.sb-cfl li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}.sb-cfl li span{flex:1;min-width:120px}.sb-cfl small{color:var(--muted);font-size:12px}</style>`);
+
+{const _pp=pfPublish;pfPublish=async function(){const r=await _pp.apply(this,arguments);SB.site=null;return r}}
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){

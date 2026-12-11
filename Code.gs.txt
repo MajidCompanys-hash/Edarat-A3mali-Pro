@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 25 (Server v25)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 27 (Server v27)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 25; // server version — every reply reports this one number
+const SRV_V = 27; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -908,7 +908,12 @@ function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const 
 function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); const p0 = Math.max(2, +_props().getProperty("SB_QP") || 2); if (n < p0) return 0; return sh.getRange(p0, 5, n - p0 + 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
 /* run from the Apps Script editor: sbInstallTrigger once → the queue is sent every 5 minutes even when the app is closed */
 function sbSyncNow() { _sbFlush(60); }
-function sbInstallTrigger() { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "sbSyncNow") ScriptApp.deleteTrigger(t); }); ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create(); Logger.log("✓ المزامنة مع Supabase كل 5 دقائق مفعّلة"); }
+function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
+  ScriptApp.newTrigger("sbFilesBackupNow").timeBased().everyDays(1).atHour(4).inTimezone("Asia/Muscat").create();
+  ScriptApp.newTrigger("sbRestoreTestNow").timeBased().onWeekDay(ScriptApp.WeekDay.FRIDAY).atHour(5).inTimezone("Asia/Muscat").create();
+  Logger.log("✓ تم التفعيل: مزامنة كل 5 دقائق · نسخة يومية لقاعدة البيانات 3 فجرًا (مع نسخ أسبوعية وشهرية محفوظة) · نسخ يومي للملفات الجديدة 4 فجرًا · اختبار استعادة القاعدة والملفات كل جمعة"); }
 /* the published catalog → products + platform settings (pictures stay in the catalog; only public links travel) */
 function _sbCat(cat) { const plat = cat.kind === "platform"; const closed = !!cat.closed;
   const P = closed ? [] : (cat.products || []).slice(0, 3000).map(function (p) { return { id: p.id, name: p.name, en: p.en || "", desc: String(p.desc || p.d || "").slice(0, 2000), price: p.price, unit: p.unit || "",
@@ -949,6 +954,8 @@ function sbAuthorize() { const r = UrlFetchApp.fetch("https://supabase.com", { m
 
 /* ---------- (v25) pictures → Supabase Storage: every picture inside the catalog becomes a fast, cached CDN link ----------
    uploaded once (by fingerprint), up to 240 new pictures per publish; the catalog the visitors download becomes small. */
+var _SB_REG = [];
+function _sbRegFlush() { const R = _SB_REG; _SB_REG = []; if (!R.length || !_sbCfg()) return; for (let i = 0; i < R.length; i += 200) _sbCall("bridge_media_add", { files: R.slice(i, i + 200) }); _sbCall("bridge_media_touch", { hashes: R.map(function (x) { return x.hash; }) }); }
 function _sbHex(v) { return Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, v).map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join(""); }
 function _sbImgSheet() { return _shN("صور Supabase", ["البصمة", "الرابط", "الوقت"]); }
 function _sbImgs(cat) { const c = _sbCfg(); if (!c || !cat || typeof cat !== "object") return cat;
@@ -956,22 +963,129 @@ function _sbImgs(cat) { const c = _sbCfg(); if (!c || !cat || typeof cat !== "ob
   const walk = function (o, depth) { if (!o || typeof o !== "object" || depth > 8) return; const ks = Object.keys(o);
     for (let i = 0; i < ks.length; i++) { const k = ks[i]; const v = o[k];
       if (typeof v === "string") { if (v.length > 1200 && v.indexOf("data:image/") === 0) { const m = /^data:(image\/(jpeg|png|webp));base64,/.exec(v);
-          if (m) { const h = _sbHex(v); if (!want[h]) want[h] = { t: m[1], x: m[2] === "jpeg" ? "jpg" : m[2], v: v, at: [] }; want[h].at.push([o, k]); } } }
+          if (m) { const h = _sbHex(v); if (!want[h]) want[h] = { t: m[1], x: m[2] === "jpeg" ? "jpg" : m[2], v: v, at: [], ctx: _sbCtx(o) }; want[h].at.push([o, k]); } } }
       else if (v && typeof v === "object") walk(v, depth + 1); } };
   walk(cat, 0); const hs = Object.keys(want); if (!hs.length) return cat;
   const sh = _sbImgSheet(); const known = {}; const n = sh.getLastRow(); if (n > 1) sh.getRange(2, 1, n - 1, 2).getValues().forEach(function (r) { if (r[0]) known[r[0]] = r[1]; });
-  const base = c.u + "/storage/v1/object/"; const todo = hs.filter(function (h) { return !known[h]; }).slice(0, 240); const t0 = Date.now();
+  const base = c.u + "/storage/v1/object/"; const t0 = Date.now();
+  /* each partner's storage follows their package: pictures beyond the limit are not uploaded (they stay inside the catalog) */
+  let Qm = {}; try { const qr = _sbCall("bridge_media_quota", {}); Qm = (qr && qr.sellers) || {}; } catch (e) {}
+  const size = function (h) { const v = want[h].v; const pad = /==$/.test(v) ? 2 : /=$/.test(v) ? 1 : 0; return Math.floor((v.length - v.indexOf(",") - 1) * 3 / 4) - pad; };
+  const todo = hs.filter(function (h) { if (known[h]) return false; const sl = want[h].ctx.seller; const q = sl && Qm[sl]; if (q) { if (q.used + size(h) > q.quota) { want[h].over = 1; return false; } q.used += size(h); } return true; }).slice(0, 240);
+  const reg = [];
   for (let i = 0; i < todo.length; i += 20) { if (Date.now() - t0 > 150000) break; const part = todo.slice(i, i + 20);
     const reqs = part.map(function (h) { const w = want[h]; const hd = _sbHdr(c.k); hd["x-upsert"] = "true"; hd["cache-control"] = "max-age=31536000";
       return { url: base + "product-public/c/" + h + "." + w.x, method: "post", contentType: w.t, headers: hd, payload: Utilities.base64Decode(w.v.slice(w.v.indexOf(",") + 1)), muteHttpExceptions: true }; });
     let res = []; try { res = UrlFetchApp.fetchAll(reqs); } catch (e) { _sbMark(false, "storage " + String(e).slice(0, 120)); break; }
-    res.forEach(function (r, j) { const code = r.getResponseCode(); const h = part[j]; if (code >= 200 && code < 300) { const url = base + "public/product-public/c/" + h + "." + want[h].x; known[h] = url; sh.appendRow([h, url, new Date()]); }
+    res.forEach(function (r, j) { const code = r.getResponseCode(); const h = part[j]; if (code >= 200 && code < 300) { const url = base + "public/product-public/c/" + h + "." + want[h].x; known[h] = url; sh.appendRow([h, url, new Date()]);
+        reg.push({ bucket: "product-public", path: "c/" + h + "." + want[h].x, mime: want[h].t, size: size(h), product: want[h].ctx.product || "", seller: want[h].ctx.seller || "", hash: h, name: want[h].ctx.name || "" }); }
       else _sbMark(false, "storage " + code + " " + String(r.getContentText() || "").slice(0, 120)); }); }
   hs.forEach(function (h) { if (known[h]) want[h].at.forEach(function (p) { p[0][p[1]] = known[h]; }); });
+  /* registered after the products are synced (so each picture links to its product and partner) — see _sbRegFlush */
+  _SB_REG = hs.filter(function (h) { return known[h]; }).map(function (h) { return { bucket: "product-public", path: String(known[h]).split("/product-public/")[1], mime: want[h].t, size: size(h), product: want[h].ctx.product || "", seller: want[h].ctx.seller || "", hash: h, name: want[h].ctx.name || "" }; });
+  const over = hs.filter(function (h) { return want[h].over; }).length; if (over) _sbMark(false, "quota " + over);
   return cat; }
+/* who a picture belongs to: a product (id + price, partner in m) or a store (id + name) */
+function _sbCtx(o) { if (!o || typeof o !== "object" || Array.isArray(o)) return {};
+  if (o.id && o.price != null) return { product: String(o.id).slice(0, 80), seller: o.m ? String(o.m).slice(0, 40) : "", name: String(o.name || "").slice(0, 100) };
+  if (o.id && o.name) return { seller: String(o.id).slice(0, 40), name: String(o.name || "").slice(0, 100) };
+  return {}; }
 /* owner: reports straight from the database */
 function _sbRep(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" }); try { _sbFlush(40); } catch (e) {}
   const r = _sbCall("bridge_report", { days: Math.min(366, Math.max(1, +b.days || 30)) }); return _json(r && r.ok !== false ? r : { ok: false, error: "reach" }); }
+
+/* ---------- (v26) 🔒 ملفات العملاء الخاصة: حاوية خاصة + روابط مؤقتة 5 دقائق + تحقق ملكية ---------- */
+const SB_CMIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
+function _sbRef(r) { return String(r || "").replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 60); }
+function _sbStorage(method, path, opt) { const c = _sbCfg(); if (!c) return null; const hd = _sbHdr(c.k); opt = opt || {}; Object.keys(opt.headers || {}).forEach(function (k) { hd[k] = opt.headers[k]; });
+  const o = { method: method, headers: hd, muteHttpExceptions: true }; if (opt.payload != null) o.payload = opt.payload; if (opt.contentType) o.contentType = opt.contentType;
+  return UrlFetchApp.fetch(c.u + "/storage/v1/" + path, o); }
+function _sbCf(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const ref = _sbRef(b.ref); if (!ref) return _json({ ok: false, error: "ref" }); const op = b.op;
+  if (op === "list") return _json(_sbCall("bridge_cfile_list", { ref: ref }));
+  if (op === "up") { const d = String(b.data || ""); const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,/.exec(d); if (!m || !SB_CMIME[m[1]]) return _json({ ok: false, error: "type" });
+    const bytes = Utilities.base64Decode(d.slice(d.indexOf(",") + 1)); if (bytes.length > 10485760) return _json({ ok: false, error: "size" });
+    const path = "c/" + ref + "/" + Utilities.getUuid().replace(/-/g, "").slice(0, 20) + "." + SB_CMIME[m[1]];
+    const r = _sbStorage("post", "object/customer-private/" + path, { contentType: m[1], payload: bytes, headers: { "x-upsert": "false", "cache-control": "no-store" } });
+    if (!r || r.getResponseCode() >= 300) return _json({ ok: false, error: "upload", code: r ? r.getResponseCode() : 0 });
+    const ad = _sbCall("bridge_media_add", { files: [{ bucket: "customer-private", path: path, mime: m[1], size: bytes.length, cref: ref, phone: _clean(b.phone, 30), name: _clean(b.name, 120) || "ملف", w: +b.w || 0, h: +b.h || 0, purpose: b.avatar ? "customer_profile" : "" }] });
+    if (b.avatar && ad && ad.ids && ad.ids[0]) _sbCall("bridge_cfile_avatar", { ref: ref, id: ad.ids[0], phone: _clean(b.phone, 30) });
+    return _json(_sbCall("bridge_cfile_list", { ref: ref })); }
+  if (op === "avatar") { const r = _sbCall("bridge_cfile_avatar", { ref: ref, id: _clean(b.id, 40), phone: _clean(b.phone, 30) }); if (!r || !r.ok) return _json(r || { ok: false }); return _json(_sbCall("bridge_cfile_list", { ref: ref })); }
+  if (op === "url") { const g = _sbCall("bridge_cfile_get", { ref: ref, id: _clean(b.id, 40) }); if (!g || !g.ok) return _json({ ok: false, error: "owner" });
+    const r = _sbStorage("post", "object/sign/customer-private/" + g.path, { contentType: "application/json", payload: JSON.stringify({ expiresIn: 300 }) }); let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+    const su = j && (j.signedURL || j.signedUrl); if (!su) return _json({ ok: false, error: "sign" });
+    return _json({ ok: true, url: _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su), name: g.name, mime: g.mime, expires: 300 }); }
+  if (op === "del") { const g = _sbCall("bridge_cfile_del", { ref: ref, id: _clean(b.id, 40) }); if (!g || !g.ok) return _json({ ok: false, error: "owner" });
+    try { _sbStorage("delete", "object/customer-private/" + g.path); } catch (e) {} return _json(_sbCall("bridge_cfile_list", { ref: ref })); }
+  return _json({ ok: false, error: "op" }); }
+/* ---------- (v26) 🗂️ Media Manager ---------- */
+function _sbMm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" }); return _json(_sbCall("bridge_media_report", {})); }
+/* ---------- (v26) 💾 النسخ الاحتياطي المستقل في Google Drive ----------
+   يومي: قاعدة البيانات كاملة (كل الجداول) · أسبوعي: الملفات (صور المنتجات وملفات العملاء) · أسبوعي: اختبار استعادة */
+function _sbFolder(key, name) { const P = _props(); const id = P.getProperty(key); if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} } const f = DriveApp.createFolder(name); P.setProperty(key, f.getId()); return f; }
+function _sbRest(path) { const c = _sbCfg(); const r = UrlFetchApp.fetch(c.u + "/rest/v1/" + path, { method: "get", headers: _sbHdr(c.k), muteHttpExceptions: true }); if (r.getResponseCode() >= 300) throw new Error("rest " + r.getResponseCode()); return JSON.parse(r.getContentText() || "[]"); }
+function _sbBackupDb() { if (!_sbCfg()) return { ok: false, error: "off" }; const t0 = Date.now(); const cnt = _sbCall("bridge_backup_counts", {}); if (!cnt || !cnt.ok) return { ok: false, error: "reach" };
+  const out = { app: "FamilySouq", at: new Date().toISOString(), project: _sbCfg().u, counts: cnt.tables, tables: {} }; let rows = 0;
+  Object.keys(cnt.tables).forEach(function (t) { const all = []; for (let off = 0; off < 200000; off += 1000) { const page = _sbRest(encodeURIComponent(t) + "?select=*&limit=1000&offset=" + off); all.push.apply(all, page); if (page.length < 1000) break; } out.tables[t] = all; rows += all.length; });
+  const name = "FamilySouq-قاعدة-البيانات-" + Utilities.formatDate(new Date(), "Asia/Muscat", "yyyy-MM-dd-HHmm") + ".json"; const s = JSON.stringify(out);
+  const file = _sbFolder("SB_BKF", "FamilySouq — نسخ قاعدة البيانات (Supabase)").createFile(name, s, MimeType.PLAIN_TEXT); const P = _props();
+  const gl = function (k) { try { return JSON.parse(P.getProperty(k) || "[]"); } catch (e) { return []; } };
+  const L = gl("SB_BKL"), W = gl("SB_BKW"), M = gl("SB_BKM"); const id = file.getId(); L.push(id);
+  const wk = Utilities.formatDate(new Date(), "Asia/Muscat", "YYYY-ww"), mo = Utilities.formatDate(new Date(), "Asia/Muscat", "yyyy-MM");
+  if (P.getProperty("SB_BKWK") !== wk) { W.push(id); P.setProperty("SB_BKWK", wk); while (W.length > 8) W.shift(); }
+  if (P.getProperty("SB_BKMO") !== mo) { M.push(id); P.setProperty("SB_BKMO", mo); while (M.length > 12) M.shift(); }
+  while (L.length > 14) { const old = L.shift(); if (W.indexOf(old) < 0 && M.indexOf(old) < 0) { try { DriveApp.getFileById(old).setTrashed(true); } catch (e) {} } }
+  P.setProperty("SB_BKL", JSON.stringify(L)); P.setProperty("SB_BKW", JSON.stringify(W)); P.setProperty("SB_BKM", JSON.stringify(M));
+  const st = { at: Date.now(), name: name, id: file.getId(), bytes: s.length, rows: rows, tables: Object.keys(cnt.tables).length, ms: Date.now() - t0, weekly: W.length, monthly: M.length }; P.setProperty("SB_BKLAST", JSON.stringify(st)); return { ok: true, last: st }; }
+function _sbRestoreTest() { const P = _props(); let L = []; try { L = JSON.parse(P.getProperty("SB_BKL") || "[]"); } catch (e) {} if (!L.length) return { ok: false, error: "nobackup" };
+  let bk = null; try { bk = JSON.parse(DriveApp.getFileById(L[L.length - 1]).getBlob().getDataAsString()); } catch (e) { return { ok: false, error: "read" }; }
+  const res = { at: Date.now(), backup: bk.at, tables: 0, rows: 0, failed: [] };
+  Object.keys(bk.tables || {}).forEach(function (t) { const R = bk.tables[t] || []; if (R.length !== +(bk.counts || {})[t]) res.failed.push(t + " (عدد)");
+    for (let i = 0; i < R.length || i === 0; i += 500) { const r = _sbCall("bridge_restore_test", { table: t, rows: R.slice(i, i + 500) }); if (!r || !r.ok) { res.failed.push(t); break; } res.rows += r.rows || 0; if (R.length <= i + 500) break; }
+    res.tables++; });
+  res.ok = !res.failed.length; P.setProperty("SB_RTLAST", JSON.stringify(res)); return res; }
+function _sbBackupFiles(maxMs) { if (!_sbCfg()) return { ok: false, error: "off" }; const t0 = Date.now(); const P = _props();
+  const sh = _shN("نسخ ملفات Supabase", ["الحاوية", "المسار", "الحجم", "الوقت"]); const done = {}; const n = sh.getLastRow(); if (n > 1) sh.getRange(2, 1, n - 1, 2).getValues().forEach(function (r) { done[r[0] + "|" + r[1]] = 1; });
+  const list = _sbRest("media_files?select=bucket,path,size_bytes&order=created_at.asc&limit=20000"); let saved = 0, left = 0; const root = _sbFolder("SB_FBF", "FamilySouq — ملفات Supabase (نسخة تراكمية)"); const sub = {};
+  list.forEach(function (m) { if (done[m.bucket + "|" + m.path]) return; if (Date.now() - t0 > (maxMs || 240000)) { left++; return; }
+    try { const r = _sbStorage("get", "object/" + m.bucket + "/" + m.path); if (!r || r.getResponseCode() >= 300) { left++; return; }
+      if (!sub[m.bucket]) sub[m.bucket] = _sbFolder("SB_FBF_" + m.bucket, "FamilySouq — " + m.bucket); sub[m.bucket].createFile(r.getBlob().setName(String(m.path).replace(/\//g, "__")));
+      sh.appendRow([m.bucket, m.path, m.size_bytes, new Date()]); saved++; } catch (e) { left++; } });
+  const st = { at: Date.now(), saved: saved, left: left, total: list.length }; P.setProperty("SB_FBLAST", JSON.stringify(st)); return { ok: true, last: st }; }
+/* (v27) سجل كل عملية نسخ + تنبيه بالبريد عند الفشل */
+function _sbBkLog(kind, r) { const okk = !!(r && r.ok && !(r.last && r.last.left)); const P = _props();
+  try { _shN("سجل النسخ الاحتياطية", ["الوقت", "النوع", "الحالة", "التفاصيل"]).appendRow([new Date(), kind, okk ? "✓ نجح" : "✗ فشل", JSON.stringify(r || {}).slice(0, 480)]); } catch (e) {}
+  if (okk) { P.deleteProperty("SB_BKERR_" + kind); try { const e0 = JSON.parse(P.getProperty("SB_BKERR") || "null"); if (e0 && e0.kind === kind) P.deleteProperty("SB_BKERR"); } catch (e) {} return r; }
+  const n = (+P.getProperty("SB_BKERR_" + kind) || 0) + 1; P.setProperty("SB_BKERR_" + kind, String(n)); P.setProperty("SB_BKERR", JSON.stringify({ at: Date.now(), kind: kind, n: n, d: JSON.stringify(r || {}).slice(0, 200) }));
+  const T = { db: "نسخة قاعدة البيانات", files: "نسخة الملفات", test: "اختبار الاستعادة" };
+  if (kind !== "files" || n >= 2) _mailOwner("", "⚠️ فشل " + (T[kind] || kind) + " — FamilySouq", ["فشلت العملية: " + (T[kind] || kind), "عدد المرات المتتالية: " + n, "التفاصيل: " + JSON.stringify(r || {}).slice(0, 300), "", "افتح «إدارة أعمالي» ← المنصة ← النسخ الاحتياطي، واضغط «نسخ الآن».", "السجل الكامل في ورقة «سجل النسخ الاحتياطية»."]);
+  return r; }
+function _sbSafe(kind, fn) { try { return _sbBkLog(kind, fn()); } catch (e) { return _sbBkLog(kind, { ok: false, error: String(e).slice(0, 200) }); } }
+function sbBackupNow() { return _sbSafe("db", _sbBackupDb); }
+function sbFilesBackupNow() { return _sbSafe("files", function () { return _sbBackupFiles(300000); }); }
+function sbRestoreTestNow() { return _sbSafe("test", function () { const r = _sbRestoreTest(); const f = _sbRestoreFilesTest(); r.files = f; r.ok = !!(r.ok && f.ok); _props().setProperty("SB_RTLAST", JSON.stringify(r)); return r; }); }
+/* اختبار استعادة الملفات فعليًا: ملف من كل حاوية ← من نسخة Drive ← يُرفع إلى مسار اختبار ← يُنزَّل ويُقارَن ← يُحذف */
+function _sbRestoreFilesTest() { const res = { at: Date.now(), checked: 0, ok: true, failed: [] };
+  const sh = _shN("نسخ ملفات Supabase", ["الحاوية", "المسار", "الحجم", "الوقت"]); const n = sh.getLastRow(); if (n < 2) { res.note = "nofiles"; return res; }
+  const rows = sh.getRange(2, 1, n - 1, 3).getValues(); const pick = {}; rows.forEach(function (r) { pick[r[0]] = r; });
+  Object.keys(pick).forEach(function (bk) { const r = pick[bk]; const nm = String(r[1]).replace(/\//g, "__");
+    try { const it = _sbFolder("SB_FBF_" + bk, "FamilySouq — " + bk).getFilesByName(nm); if (!it.hasNext()) { res.failed.push(bk + ": غير موجود في Drive"); return; }
+      const blob = it.next().getBlob(); const bytes = blob.getBytes(); if (+r[2] && bytes.length !== +r[2]) { res.failed.push(bk + ": الحجم مختلف"); return; }
+      const tp = "_rt/" + Utilities.getUuid().replace(/-/g, "").slice(0, 16) + "-" + nm.slice(-40);
+      const up = _sbStorage("post", "object/" + bk + "/" + tp, { contentType: blob.getContentType() || "application/octet-stream", payload: bytes, headers: { "x-upsert": "true" } });
+      if (!up || up.getResponseCode() >= 300) { res.failed.push(bk + ": تعذر الرفع " + (up ? up.getResponseCode() : 0)); return; }
+      const dn = _sbStorage("get", "object/" + bk + "/" + tp); const same = dn && dn.getResponseCode() < 300 &&
+        Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, dn.getBlob().getBytes())) === Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, bytes));
+      _sbStorage("delete", "object/" + bk, { contentType: "application/json", payload: JSON.stringify({ prefixes: [tp] }) });
+      if (!same) res.failed.push(bk + ": المحتوى المستعاد غير مطابق"); else res.checked++;
+    } catch (e) { res.failed.push(bk + ": " + String(e).slice(0, 80)); } });
+  res.ok = !res.failed.length; return res; }
+function _sbBak(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const P = _props(); let r = null;
+  try { if (b.what === "db") r = _sbSafe("db", _sbBackupDb); else if (b.what === "files") r = _sbSafe("files", function () { return _sbBackupFiles(200000); }); else if (b.what === "test") r = sbRestoreTestNow(); else if (b.what === "audit") r = _sbCall("bridge_audit_report", {}); } catch (e) { r = { ok: false, error: String(e).slice(0, 160) }; }
+  const g = function (k) { try { return JSON.parse(P.getProperty(k) || "null"); } catch (e) { return null; } };
+  let trig = false; try { trig = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "sbBackupNow"; }); } catch (e) {}
+  return _json({ ok: true, result: r, db: g("SB_BKLAST"), files: g("SB_FBLAST"), test: g("SB_RTLAST"), kept: (g("SB_BKL") || []).length, weekly: (g("SB_BKW") || []).length, monthly: (g("SB_BKM") || []).length, err: g("SB_BKERR"), auto: trig }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -1047,7 +1161,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      _catDrop(biz); _catDrop(""); try { _sbQ("bridge_sync_catalog", _sbCat(b.catalog || {}), "cat:" + biz); } catch (x) {}
+      _catDrop(biz); _catDrop(""); try { if (_sbCfg()) { const pd = _sbCall("bridge_publish_doc", { biz: biz, main: (!biz || !main.products || main.biz === biz), doc: b.catalog || {} }); if (!pd || pd.ok === false) _sbEnq("bridge_publish_doc", { biz: biz, main: (!biz || !main.products || main.biz === biz), doc: b.catalog || {} }, "doc:" + biz); } } catch (x) {} try { _sbQ("bridge_sync_catalog", _sbCat(b.catalog || {}), "cat:" + biz); } catch (x) {} try { _sbRegFlush(); } catch (x) {}
       try { CacheService.getScriptCache().removeAll(["OVL_" + biz, "OVL_"]); } catch (x) {}
       return _json({ ok: true, at: Date.now(), v: SRV_V });
     }
@@ -1082,6 +1196,9 @@ function doPost(e) {
     if (b.action === "ireg") return _ireg(b);
     if (b.action === "cmp") return _cmp(b);
     if (b.action === "sbrep") return _sbRep(b);
+    if (b.action === "sbcf") return _sbCf(b);
+    if (b.action === "sbmm") return _sbMm(b);
+    if (b.action === "sbbak") return _sbBak(b);
     if (b.action === "cmpupd") return _cmpupd(b);
     if (b.action === "sbset") return _sbSet(b);
     if (b.action === "sbstat") return _sbStat(b);
