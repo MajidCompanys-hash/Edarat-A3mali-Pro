@@ -916,7 +916,7 @@ function _sbSet(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "
   const u = String(b.url || "").trim().replace(/\/+$/, ""); const k = String(b.service || "").trim();
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)) return _json({ ok: false, error: "url" });
   if (k.length < 30) return _json({ ok: false, error: "keyfmt" });
-  const t = _sbCall("bridge_status", {}, { u: u, k: k }); if (!t || t.ok === false) return _json({ ok: false, error: t && (t.code === 401 || t.code === 403) ? "key" : t && t.code === 404 ? "schema" : "reach", code: t && t.code || 0 });
+  const t = _sbCall("bridge_status", {}, { u: u, k: k }); if (!t || t.ok === false) { const d = String(t && t.error || ""); return _json({ ok: false, error: /permission|authoriz|صلاحي|إذن|UrlFetchApp/i.test(d) ? "perm" : t && (t.code === 401 || t.code === 403) ? "key" : t && t.code === 404 ? "schema" : "reach", code: t && t.code || 0, detail: d.slice(0, 200) }); }
   P.setProperty("SUPABASE_URL", u); P.setProperty("SUPABASE_SERVICE", k); _sbMark(true, "set");
   return _json({ ok: true, on: true, status: t }); }
 function _sbStat(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const c = _sbCfg(); const P = _props(); let err = null; try { err = JSON.parse(P.getProperty("SB_ERR") || "null"); } catch (e) {}
@@ -933,6 +933,9 @@ function _sbMigrate(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, erro
       const r = _sbCall(which === "ord" ? "bridge_order" : "bridge_ticket", rec); if (r && r.ok !== false) sent++; else failed++; } }
   const next = Math.min(total, from + sent + failed);
   return _json({ ok: true, what: which, total: total, from: from, next: next, sent: sent, failed: failed, done: next >= total, flushed: _sbFlush(20) }); }
+
+/* شغّلها مرة واحدة من محرر Apps Script (Run) لمنح الخادم إذن الاتصال بـ Supabase */
+function sbAuthorize() { const r = UrlFetchApp.fetch("https://supabase.com", { muteHttpExceptions: true }); Logger.log("✓ تم منح إذن الاتصال الخارجي (" + r.getResponseCode() + ") — ارجع للبرنامج واضغط «🔌 اربط Supabase»"); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
