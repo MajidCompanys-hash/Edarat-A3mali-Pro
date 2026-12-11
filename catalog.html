@@ -116,7 +116,7 @@ async function load(){if(!API){const bad=()=>{$("#app").innerHTML=`<div class="e
  try{const r=await fetch(API+(API.includes("?")?"&":"?")+"action=catalog"+(BZ?"&b="+BZ:"")+"&t="+Date.now());const j=await r.json();if(j.ok&&j.catalog&&j.catalog.products){S.cat=j.catalog;store.set("cat",S.cat);draw()}else if(!cached)throw 0}
  catch(e){if(!S.cat)$("#app").innerHTML=`<div class="empty" style="padding-top:30vh">${t("loadErr")}<br><br><button class="btn" onclick="location.reload()">${t("retry")}</button></div>`}}
 function draw(){const c=S.cat;document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="en"?"ltr":"rtl";document.title=sname()||"Catalog";
- const view=btqView(S.view||c.view||"grid");const prods=c.products.filter(p=>!(p.out&&c.showOut==="hide"));const cats=[...new Set(prods.map(p=>p.cat).filter(Boolean))];
+ const view=btqView(S.view||c.view||"grid");const prods=c.products.filter(p=>!(p.out&&c.showOut==="hide")&&(typeof pfScope!=="function"||pfScope(p)));const cats=[...new Set(prods.map(p=>p.cat).filter(Boolean))];
  const q=S.q.trim().toLowerCase();let list=prods.filter(p=>(!S.c||p.cat===S.c)&&(!q||(p.name+" "+(p.nameEn||"")+" "+(p.cat||"")+" "+(p.catEn||"")).toLowerCase().includes(q)));
  list.sort((a,b)=>(a.out?1:0)-(b.out?1:0)||(b.pop||0)-(a.pop||0)||pname(a).localeCompare(pname(b),S.lang));
  const tt=totals();const pays=(c.pay||["cash"]);
@@ -485,7 +485,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.42.0";
+const CAT_VER="3.43.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -815,7 +815,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 const qaSeen=()=>{try{return+localStorage.getItem("qa_seen")||0}catch(e){return 0}};
 async function qaMine(){const s=qaS();if(!s)return null;try{const j=await(await fetch(apiU("action=qmy&s="+encodeURIComponent(s)))).json();if(j&&j.ok){S._qaMy=j.l||[];return S._qaMy}}catch(e){}return null}
 const qaNew=()=>(S._qaMy||[]).filter(x=>(x.rep||[]).some(r=>r.ts>qaSeen())).length;
-function qaDot(){const b=document.querySelector("header.top .ac-b");if(b)b.classList.toggle("qa-dot",qaNew()>0)}
+/* (3.43) every «حسابي» entry carries the dot — the header button, and the bottom bar's on phones */
+function qaDot(){const n=qaNew()>0;document.querySelectorAll('header.top .ac-b,#nv-d [data-a="acOpen"]').forEach(b=>b.classList.toggle("qa-dot",n))}
 {const _h=acHome;acHome=function(a){const r=_h.apply(this,arguments);try{const sh=document.querySelector("#scrim .sheet");const pos=sh&&sh.querySelector("#ac_msg");if(pos&&!sh.querySelector(".qa-my")){pos.insertAdjacentHTML("beforebegin",`<div class="fs-lb">💬 ${LL("أسئلتي وتعليقاتي","My questions")}</div><div class="qa-my"><p class="note">${LL("جارٍ التحميل…","Loading…")}</p></div>`);
  qaMine().then(l=>{const w=document.querySelector("#scrim .qa-my");if(!w)return;const seen=qaSeen();w.innerHTML=(l&&l.length)?l.map(x=>{const nw=(x.rep||[]).some(r=>r.ts>seen);const p=x.tg&&x.tg.startsWith("p_")?((S.cat.products||[]).find(y=>y.id===x.tg.slice(2))||{}).name:(stOf(String(x.tg||"").slice(2))||{}).name;return`<div class="qa-mi${nw?" nw":""}"><small>${x.tg&&x.tg.startsWith("p_")?"📦":"🏬"} ${esc(p||"")}${nw?` · <b>${LL("رد جديد","New reply")}</b>`:""}${x.hid?` · ${LL("مخفي","Hidden")}`:""}</small><p>${esc(x.t)}</p>${(x.rep||[]).map(r=>`<div class="qa-r ${r.by==="o"?"o":"m"}"><b>${r.by==="o"?"🛡️ "+LL("إدارة المنصة","Platform team"):"🏪 "+esc(r.n)}</b><p>${esc(r.t)}</p></div>`).join("")||`<span class="note">${LL("بانتظار الرد…","Waiting for a reply…")}</span>`}</div>`}).join(""):`<p class="note" style="margin:0">${LL("لم تكتب أسئلة بعد. اسأل من صفحة أي منتج أو متجر.","No questions yet. Ask from any product or store page.")}</p>`;
   try{localStorage.setItem("qa_seen",String(Date.now()))}catch(_){}qaDot()})}}catch(e){}return r}}
@@ -1561,7 +1562,7 @@ function fsPost(){if(!fsOn())return;const c=S.cat;const main=document.querySelec
  const hdr=document.querySelector("header.top .ssub");if(hdr&&c.fsq.slogan&&!hdr.dataset.fs){hdr.dataset.fs=1;hdr.textContent=LL(c.fsq.slogan,c.fsq.sloganEn||c.fsq.slogan)}
  const hw=document.querySelector("header.top .wrap");if(hw&&!hw.querySelector(".fs-favb")){const th=hw.querySelector("[data-a=thOpen]");const html=`<button class="hb fs-favb" data-a="fsFavs" aria-label="${LL("المفضلة","Favourites")}">♡<span class="fs-fc"></span></button>`;if(th)th.insertAdjacentHTML("beforebegin",html);else hw.insertAdjacentHTML("beforeend",html);fsFavCount()}
  const srch=document.querySelector(".srch");if(srch&&!srch.querySelector(".fs-fb")){const q=srch.querySelector("#q");if(q)q.insertAdjacentHTML("afterend",`<button class="fs-fb" data-a="fsFlt" aria-label="${LL("تصفية","Filters")}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${fsFn()?`<em>${fsFn()}</em>`:""}</button>`)}
- const isStore=!!Q.get("st");const home=!isStore&&!S.dept&&!S.q&&!S.c;
+ const isStore=!!S.st;const home=!isStore&&!S.dept&&!S.q&&!S.c;
  if(!isStore&&!document.getElementById("fs-top")){const hd=document.querySelector("#app header.top");if(hd)hd.insertAdjacentHTML("afterend",fsTop(home))}
  if(!isStore&&!document.getElementById("fs-home")){const anchor=document.getElementById("pfs")||main;anchor.insertAdjacentHTML("beforebegin",home?fsHome():fsDeptHead())}
  const lb=document.querySelector("header.top [data-a=lang]");if(lb&&innerWidth<=430&&!lb.dataset.fs){lb.dataset.fs=1;lb.setAttribute("aria-label",lb.textContent.trim());lb.textContent=S.lang==="ar"?"EN":"ع"}
@@ -1575,7 +1576,7 @@ function fsPost(){if(!fsOn())return;const c=S.cat;const main=document.querySelec
 function fsFavCount(){const n=favL().filter(id=>((S.cat&&S.cat.products)||[]).some(p=>p.id===id)).length;document.querySelectorAll(".fs-fc").forEach(x=>x.textContent=n||"")}
 function fsFavOpen(){const ps=favL().map(id=>(S.cat.products||[]).find(p=>p.id===id)).filter(Boolean);sheet(`<h2>♥ ${LL("المفضلة","Favourites")}</h2>${ps.length?`<div class="grid small fs-fg">${ps.map(p=>card(p)).join("")}</div>`:`<p class="note">${LL("اضغط ♡ على أي منتج ليُحفظ هنا.","Tap ♡ on any product to save it here.")}</p>`}`)}
 {const _dfs=draw;draw=function(){const r=_dfs.apply(this,arguments);try{fsPost()}catch(e){console.warn(e)}return r}}
-{let _fr=0;new MutationObserver(()=>{if(_fr||!fsOn())return;_fr=requestAnimationFrame(()=>{_fr=0;const need=(document.querySelector("#app main.wrap")&&(!document.getElementById("fs-home")||!document.getElementById("fs-top"))&&!Q.get("st"))||(document.querySelector(".srch")&&!document.querySelector(".fs-fb"));if(need)fsPost()})}).observe(document.body,{childList:true,subtree:true})}
+{let _fr=0;new MutationObserver(()=>{if(_fr||!fsOn())return;_fr=requestAnimationFrame(()=>{_fr=0;const need=(document.querySelector("#app main.wrap")&&(!document.getElementById("fs-home")||!document.getElementById("fs-top"))&&!S.st)||(document.querySelector(".srch")&&!document.querySelector(".fs-fb"));if(need)fsPost()})}).observe(document.body,{childList:true,subtree:true})}
 document.head.insertAdjacentHTML("beforeend",`<style>
 .fs-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 6px;scroll-snap-type:x proximity;max-width:1100px;margin:0 auto}.fs-strip::-webkit-scrollbar{display:none}
 .fs-d{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:78px;border:0;background:none;color:var(--ink);font:inherit;font-size:11.5px;line-height:1.3;cursor:pointer;scroll-snap-align:start;text-align:center}
@@ -1827,7 +1828,7 @@ function proTitle(){const c=proCat();const el=document.querySelector("#pfs .st-t
 function proNoProd(){const c=proCat();const on=!!(c&&c.stores&&c.stores.length&&!c.pOut&&!S.st&&!(S.q||"").trim()&&!S._all&&!S.dept&&!Q.get("m")&&!Q.get("d")&&Q.get("join")!=="1");document.body.classList.toggle("pf-noprod",on);
  const row=document.querySelector("#pfs .st-row");if(!row)return;const sh=(c&&c.shelves)||[];
  row.querySelectorAll(".st-c").forEach(b=>{const d=(sh.find(x=>x.mid===b.dataset.v)||{}).dept||"";b.classList.toggle("st-x",!!(on&&S.dept&&S.dept!=="offers"&&d!==S.dept))});
- const sec=document.getElementById("pfs");let h=sec&&sec.querySelector(".pf-hint");if(on&&sec&&!h)sec.querySelector(".st-ttl")?.insertAdjacentHTML("afterend",`<div class="pf-hint">${LL("اختر متجرًا لتشاهد منتجاته 👇","Pick a store to see its products 👇")} <button type="button" class="pf-all" data-a="pfAll">${LL("أو تصفّح كل المنتجات","or browse all products")}</button></div>`);if(!on&&h)h.remove()}
+ const sec=document.getElementById("pfs");let h=sec&&sec.querySelector(".pf-hint");if(on&&sec&&!h)sec.querySelector(".st-ttl")?.insertAdjacentHTML("afterend",`<div class="pf-hint">${LL("اختر رفًا لتشاهد منتجاته 👇","Pick a shelf to see its products 👇")} <button type="button" class="pf-all" data-a="pfAll">${LL("أو تصفّح كل المنتجات","or browse all products")}</button></div>`);if(!on&&h)h.remove()}
 /* 3) modern browsing — like leading shopping apps: header hides on scroll down and returns on scroll up,
       floating buttons step aside while scrolling, soft page transitions, gentle reveal of cards, back-to-top */
 const proFx=()=>{const c=proCat();return !(c&&c.fx===false)&&!matchMedia("(prefers-reduced-motion:reduce)").matches};
@@ -1850,7 +1851,7 @@ img.px-im{opacity:0;transition:opacity .4s ease}img.px-im.px-ok{opacity:1}
   const hh=(document.querySelector("header.top")||{}).offsetHeight||60;H.classList.toggle("px-mini",y>hh);
   if(Math.abs(d)>innerHeight*.8){acc=0}else if(d>0){acc=Math.max(0,acc)+d;if(acc>28&&y>hh+40)H.classList.add("px-hide")}else if(d<0){acc=Math.min(0,acc)+d;if(acc<-36||y<=hh)H.classList.remove("px-hide")}
   if(y>=max-2&&max>0)H.classList.remove("px-hide");
-  H.classList.add("px-scroll");clearTimeout(tm);tm=setTimeout(()=>H.classList.remove("px-scroll"),650);
+  H.classList.add("px-scroll");clearTimeout(tm);tm=setTimeout(()=>H.classList.remove("px-scroll"),450);
   let b=document.getElementById("px-top");if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="px-top" type="button" aria-label="${LL("للأعلى","Back to top")}">↑</button>`);b=document.getElementById("px-top")}b.classList.toggle("on",y>innerHeight*1.6&&!H.classList.contains("px-hide"))};
  addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(onS)}},{passive:true});
  document.addEventListener("click",e=>{const v=e.target.closest&&e.target.closest('[data-a="view"],[data-a="pfAll"]');if(v){S._all=1;if(v.dataset.a==="pfAll"){S._vt=1;try{draw()}catch(_){}}}},true);
@@ -1868,7 +1869,7 @@ function aboutHTML(){const c=proCat()||{};const nm=c.store||"";const t=proTerm()
  const step=(i,h,p)=>`<div class="ab-s"><span class="ab-n">${i}</span><div><b>${h}</b><p>${p}</p></div></div>`;
  return`<div class="ab"><h2>ℹ️ عن المنصة${nm?` — ${esc(nm)}`:""}</h2>
  <h3>💡 لماذا صُمّمت؟</h3><p>${esc(why)}</p>
- <h3>🛍️ كيف تتسوّق؟</h3>${step(1,"تصفّح المتاجر","اختر متجرًا من متاجر العائلة، أو ابحث عن منتج باسمه.")}${step(2,"أضف إلى السلة","اختر المقاس واللون إن وُجد، ويمكنك الشراء من أكثر من متجر في سلة واحدة.")}${step(3,"أرسل طلبك","ادفع إلكترونيًا أو عند الاستلام، وتصلك رسالة بتأكيد الطلب.")}${step(4,"استلم برمز","يصلك رمز تسليم من 4 أرقام تعطيه للمندوب عند الاستلام — حماية لك.")}
+ <h3>🛍️ كيف تتسوّق؟</h3>${step(1,"ادخل رفًا","لكل فرد من العائلة رف خاص. ادخل الرف لترى منتجاته وتصنيفاته وحده، واخرج منه بزر «↩ كل الرفوف» أو من «الرفوف» في الشريط السفلي. ويمكنك البحث عن منتج باسمه.")}${step(2,"أضف إلى السلة","اختر المقاس واللون إن وُجد. يمكنك الشراء من أكثر من رف في سلة واحدة، وتظهر السلة مقسّمة حسب الرف مع مجموع كل رف.")}${step(3,"أرسل طلبك","ادفع إلكترونيًا أو عند الاستلام، وتصلك رسالة بتأكيد الطلب.")}${step(4,"استلم برمز","يصلك رمز تسليم من 4 أرقام تعطيه للمندوب عند الاستلام — حماية لك.")}
  <h3>🏡 كيف يبيع أفراد العائلة؟</h3>${step(1,"طلب انضمام","يقدّم فرد العائلة طلبه من القائمة، وتراجعه الإدارة.")}${step(2,"رف ومتجر خاص","بعد الموافقة وتوقيع الاتفاق يحصل على رف مرقّم وصفحة متجر ورابط خاص.")}${step(3,"يضيف منتجاته","بالصور والأسعار والعروض، وتظهر للزبائن فورًا.")}${step(4,"يستلم أرباحه","بكشف حساب واضح لكل طلب، ويطلب تحويل مستحقاته من صفحته.")}
  <h3>🔒 الثقة والأمان</h3><ul><li>كل ${esc(many)} في المنصة من العائلة ومعروفون.</li><li>إدارة المنصة منفصلة تمامًا عن صفحات الزبائن، وبيانات كل شخص محمية.</li><li>تقييمات حقيقية من المشترين فقط، وشكاوى برقم متابعة.</li></ul>
  <p class="ab-sig">بإدارة وتصميم: م. ماجد الرميمي — Managed &amp; Designed by: Eng. MAJID ALRAMIMI<br>© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved</p>
@@ -2090,16 +2091,33 @@ const nvBack=()=>{if(document.getElementById("scrim")){try{closeS()}catch(e){}re
 const nvCartN=()=>{try{return Object.values(S.cart||{}).reduce((a,v)=>a+(+v>0?1:0),0)}catch(e){return 0}};
 /* the join page stays focused on the form: no «back / all stores» until the request is sent */
 const nvJoinOpen=()=>Q.get("join")==="1"&&!document.querySelector("#jp .jp-done");
+/* (3.43) on the platform the dock is the customer's bottom bar: الرئيسية · الرفوف · بحث · السلة · حسابي (or «متجري» for a member) */
+const nvPh=()=>matchMedia("(max-width:1023px)").matches;
+const nvSum=()=>{try{return`<span class="num" dir="ltr">${(+totals().sub||0).toFixed(3)}</span>`}catch(e){return LL("السلة","Cart")}};
+{let w=null;addEventListener("resize",()=>{const p=nvPh();if(w!==null&&p!==w&&nvPf()){try{draw()}catch(e){}}w=p},{passive:true})}
+const nvPf=()=>!!(S.cat&&S.cat.kind==="platform"&&!Q.get("d"));
+const NVI={home:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/>',shelf:'<path d="M3 9h18M3 19h18M5 4h4v5H5zM11 5.5h3V9h-3zM6 13h5v6H6zM14 15.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0"/>',find:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',cart:'<path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',me:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/>',store:'<path d="M4 9l1.5-4h13L20 9M4 9v10h16V9M4 9h16M9 19v-5h6v5"/>'};
+const nvIc=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NVI[k]}</svg>`;
 function navPaint(){if(MT||IT)return;if(nvJoinOpen()){const d0=document.getElementById("nv-d");if(d0)d0.remove();document.documentElement.classList.remove("nv-on");return}const mem=memGet();const deep=!!(S.st||Q.get("join")==="1"||Q.get("d"));let d=document.getElementById("nv-d");
- if(!deep&&!mem){if(d)d.remove();document.documentElement.classList.remove("nv-on");return}
+ if(nvPf()){const n=nvCartN();const it=(a,k,l,on,x)=>`<button type="button" data-a="${a}"${on?' class="on" aria-current="page"':""}${x||""}><b>${nvIc(k)}${a==="cart"&&n?`<i>${n}</i>`:""}</b><span>${l}</span></button>`;
+  const h=it("nvHome","home",LL("الرئيسية","Home"),!S.st&&Q.get("join")!=="1")+it("nvShelves","shelf",LL("الرفوف","Shelves"),!!S.st)+it("nvFind","find",LL("بحث","Search"),false)+it("cart","cart",n?nvSum():LL("السلة","Cart"),false)
+   +(mem?it("nvMem","store",S.st&&S.st===mem.mid?LL("إدارة متجري","Manage"):LL("متجري","My store"),false,' class="nv-mem"'):it("acOpen","me",LL("حسابي","Account"),false));
+  if(!d){document.body.insertAdjacentHTML("beforeend",`<nav id="nv-d" class="nv-pf" aria-label="${LL("التنقل","Navigation")}"></nav>`);d=document.getElementById("nv-d")}d.classList.add("nv-pf");if(d._h!==h){d._h=h;d.innerHTML=h;try{qaDot()}catch(e){}}document.documentElement.classList.add("nv-on","nv-pfon");
+  /* one cart entry per screen: on phones and tablets the bar's cart IS the cart button, so the old bottom cart bar is removed */
+  const ph=nvPh();if(ph)document.querySelectorAll("#app .bar").forEach(x=>x.remove());const cb=ph?null:nvCartBar();d.style.bottom=cb?`calc(${Math.round(innerHeight-cb.top+8)}px)`:"";nvMine(mem);return}
  const mine=mem&&S.st&&S.st===mem.mid;const cb=nvCartBar();const n=cb?0:nvCartN();
+ if(!deep&&!mem){if(d)d.remove();document.documentElement.classList.remove("nv-on");return}
  const h=`${deep?`<button type="button" data-a="nvBack" aria-label="${LL("رجوع","Back")}"><b>›</b><span>${LL("رجوع","Back")}</span></button><button type="button" data-a="nvHome"><b>🏠</b><span>${LL("كل المتاجر","All stores")}</span></button>`:""}${n&&Q.get("join")!=="1"?`<button type="button" data-a="nvCart"><b>🛒<i>${n}</i></b><span>${LL("السلة","Cart")}</span></button>`:""}${mem?`<button type="button" class="nv-mem" data-a="nvMem"><b>🏪</b><span>${mine?LL("إدارة متجري","Manage my store"):LL("لوحة متجري","My store panel")}</span></button>`:""}`;
- if(!d){document.body.insertAdjacentHTML("beforeend",`<nav id="nv-d" aria-label="${LL("التنقل","Navigation")}"></nav>`);d=document.getElementById("nv-d")}if(d.innerHTML!==h)d.innerHTML=h;document.documentElement.classList.add("nv-on");d.style.bottom=cb?`calc(${Math.round(innerHeight-cb.top+10)}px)`:"";
- /* the member's own store: say so, with the way back to managing it */
+ if(!d){document.body.insertAdjacentHTML("beforeend",`<nav id="nv-d" aria-label="${LL("التنقل","Navigation")}"></nav>`);d=document.getElementById("nv-d")}if(d.innerHTML!==h)d.innerHTML=h;document.documentElement.classList.add("nv-on");d.style.bottom=cb?`calc(${Math.round(innerHeight-cb.top+10)}px)`:"";nvMine(mem)}
+/* the member's own store: say so, with the way back to managing it */
+function nvMine(mem){const mine=mem&&S.st&&S.st===mem.mid;
  const bar=document.getElementById("nv-mine");if(mine&&!bar){const t=document.querySelector("#pfs .st-ttl")||document.querySelector("main.wrap");if(t)t.insertAdjacentHTML(t.id?"beforebegin":"afterbegin",`<div id="nv-mine"><span>👁️ ${LL("هذا متجرك كما يراه الزبائن","This is your store as customers see it")}</span><button type="button" data-a="nvMem">⚙️ ${LL("إدارة متجري","Manage")}</button><button type="button" data-a="nvMemAdd">＋ ${LL("منتج","Product")}</button></div>`)}else if(!mine&&bar)bar.remove()}
 {const _d=draw;draw=function(){const r=_d.apply(this,arguments);try{navPaint()}catch(e){}return r}}
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest('#nv-d [data-a="cart"]');if(c&&!nvCartN()&&typeof shfToast==="function")shfToast(LL("سلتك فارغة — أضف منتجًا من أي رف","Your cart is empty — add something from any shelf"))});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a^="nv"]');if(!b)return;const a=b.dataset.a;const mem=memGet();
- if(a==="nvBack")nvBack();else if(a==="nvHome")nvHome();else if(a==="nvCart"){const c=document.querySelector('[data-a="cart"]');if(c)c.click()}
+ if(a==="nvBack")nvBack();else if(a==="nvHome")nvHome();
+ else if(a==="nvShelves"){if(S.st){navSetSt("",true);draw();navPaint()}S.dept="";setTimeout(()=>{const t=document.querySelector("#pfs .st-row")?document.getElementById("pfs"):null;if(t)scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-12),behavior:"smooth"});else scrollTo({top:0,behavior:"smooth"})},60)}
+ else if(a==="nvFind"){document.documentElement.classList.remove("px-hide");const q=document.getElementById("q");if(q){scrollTo({top:Math.max(0,q.getBoundingClientRect().top+scrollY-110),behavior:"smooth"});setTimeout(()=>q.focus({preventScroll:true}),250)}}else if(a==="nvCart"){const c=document.querySelector('[data-a="cart"]');if(c)c.click()}
  else if((a==="nvMem"||a==="nvMemAdd")&&mem){const u=NAV_BASE();u.searchParams.set("m",mem.t);if(a==="nvMemAdd")u.searchParams.set("to","add");navTo(u,LL("لوحة متجري","My store panel"))}
  else if(a==="nvMemOff"){try{localStorage.removeItem("fs_mem")}catch(_){}navPaint()}});
 /* the store's own cart bar at the bottom: the dock sits just above it and drops its own cart button */
@@ -2114,18 +2132,80 @@ if(MT){const _h=ptHead;ptHead=function(m){try{localStorage.setItem("fs_mem",JSON
  if(Q.get("to")==="add"){let n=0;const t=()=>{if(typeof PT!=="undefined"&&PT.m&&PT.m.acc&&document.querySelector('[data-a="ptTab"]')){const a=document.querySelector('[data-a="ptTab"][data-v="add"]');if(a)a.click();else{try{PT.tab="add";ptDraw()}catch(e){}}return}if(++n<40)setTimeout(t,250)};setTimeout(t,600)}}
 {const st=document.createElement("style");st.textContent=`@view-transition{navigation:auto}
 #nv-d{position:fixed;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(12px + env(safe-area-inset-bottom));transform:translate3d(0,0,0);z-index:70;display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(23,49,44,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.28);transition:transform .3s ease,opacity .3s;max-width:calc(100vw - 24px)}
-html:has(#scrim) #nv-d,html:has(#zm) #nv-d{display:none}html.px-on.px-hide #nv-d{transform:translate3d(0,140%,0);opacity:0}
+html:has(#scrim) #nv-d,html:has(#zm) #nv-d,html:has(#vt-pop) #nv-d,html:has(#cm-ov) #nv-d,html:has(#mn.on) #nv-d{display:none}html.px-on.px-hide #nv-d:not(.nv-pf){transform:translate3d(0,140%,0);opacity:0}
+#nv-d.nv-pf{left:12px;right:12px;width:auto;max-width:560px;justify-content:space-around;gap:0;padding:6px 4px;border-radius:22px;bottom:calc(10px + env(safe-area-inset-bottom));box-shadow:0 10px 28px rgba(20,54,48,.28);transition:transform .28s ease,opacity .28s ease}
+html.px-on.px-scroll #nv-d.nv-pf{transform:translate3d(0,135%,0);opacity:0;pointer-events:none}
+#nv-d.nv-pf button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:6px 2px 5px;border-radius:16px;font-size:11px;font-weight:700;color:rgba(245,239,229,.78)}
+#nv-d.nv-pf button span{display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+#nv-d.nv-pf button.on{color:#D4AE68;background:rgba(212,174,104,.12)}#nv-d.nv-pf .nv-mem{background:transparent;color:#D4AE68}
+#nv-d.nv-pf button b{display:grid;place-items:center;height:24px;position:relative}#nv-d.nv-pf button.qa-dot b::after{content:"";position:absolute;top:-2px;inset-inline-end:-5px;width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px rgba(23,49,44,.94)}#nv-d.nv-pf button b i{top:-5px;inset-inline-end:-9px}
+@media(max-width:1023px){html.nv-pfon body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}@media(min-width:1024px){#nv-d.nv-pf{display:none}}@media(max-width:1023px){html.nv-pfon header.top .wrap>.hb[data-a="acOpen"]{display:none!important}}html.nv-pfon #px-top{bottom:calc(88px + env(safe-area-inset-bottom))!important}
 #nv-d button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:#F5EFE5;font:inherit;font-size:13.5px;font-weight:700;padding:9px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 #nv-d button:active{transform:scale(.96)}#nv-d button b{font-size:16px;line-height:1;position:relative}#nv-d button b i{position:absolute;top:-8px;inset-inline-end:-10px;min-width:16px;height:16px;border-radius:8px;background:#D4AE68;color:#171717;font-style:normal;font-size:10.5px;display:grid;place-items:center;padding:0 3px}
 #nv-d .nv-mem{background:#D4AE68;color:#171717}#nv-d button:focus-visible{outline:2px solid #D4AE68;outline-offset:2px}
 html.nv-on body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}html.nv-on #px-top{bottom:calc(84px + env(safe-area-inset-bottom))!important}
-@media (max-width:380px){#nv-d button span{display:none}#nv-d button{padding:10px 14px}}
+@media (max-width:380px){#nv-d:not(.nv-pf) button span{display:none}#nv-d button{padding:10px 14px}}
 #nv-mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:linear-gradient(120deg,#1f4d45,#2a6a5e);color:#F5EFE5;font-weight:700;font-size:14px}#nv-mine span{flex:1 1 180px}
 #nv-mine button{border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:800;background:#D4AE68;color:#171717;cursor:pointer}#nv-mine button+button{background:rgba(255,255,255,.16);color:inherit}
 .nv-swr{padding-top:0!important;padding-bottom:10px!important}.nv-sw{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.06);width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .nv-sw>*{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;white-space:nowrap;color:inherit;cursor:pointer}.nv-sw .on{background:#1f4d45;color:#F5EFE5}
 @media (prefers-reduced-motion:reduce){#nv-d{transition:none}@view-transition{navigation:none}}`;document.head.appendChild(st)}
 setTimeout(navPaint,600);
+
+/* ===== 3.43 boutique for customers: every partner is a shelf. Inside a shelf you see only that shelf's products and
+   categories; «اخرج إلى كل الرفوف» takes you back with a short note; the cart is grouped by shelf with a subtotal each. ===== */
+const shfOn=()=>!!(S.cat&&S.cat.kind==="platform"&&!MT&&!IT);
+/* 1) a shelf shows its own products only — this also keeps its category chips and search inside the shelf */
+function pfScope(p){return !(shfOn()&&S.st)||p.m===S.st}
+/* changing shelf starts with «الكل»: a category from the previous shelf would otherwise empty the new one */
+const shfReset=()=>{S.c=""};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="st"],[data-a="nvHome"],[data-a="nvShelves"]');if(!b||!shfOn())return;
+ const to=b.dataset.a==="st"?(b.dataset.v||""):"";if(to!==S.st){shfReset();if(S.st&&!to)shfLeft(S.st)}},true);
+window.addEventListener("popstate",()=>{if(!shfOn())return;const v=(new URLSearchParams(location.search).get("st")||"").replace(/[^\w-]/g,"").slice(0,40);if(v!==S.st){shfReset();if(S.st&&!v)shfLeft(S.st)}});
+/* 2) a short note when leaving a shelf */
+function shfToast(t){let el=document.getElementById("shf-t");if(!el){document.body.insertAdjacentHTML("beforeend",`<div id="shf-t" role="status" aria-live="polite"></div>`);el=document.getElementById("shf-t")}
+ el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2600)}
+function shfLeft(id){const s=stOf(id);if(s)setTimeout(()=>shfToast(LL(`خرجت من رف «${s.name}» — اختر رفًا آخر`,`You left «${s.name}» — pick another shelf`)),350)}
+/* 3) the shelf head: an awning, a compact card that leaves the products in view, and a clear way out */
+{const _f=pfStrip;pfStrip=function(){const r=_f.apply(this,arguments);try{const sec=document.getElementById("pfs");if(!sec||!shfOn())return r;
+ if(S.st){sec.classList.add("shf");const tl=document.querySelector("#app .tools");if(tl&&sec.nextElementSibling!==tl)tl.before(sec);const q=document.getElementById("q");if(q)q.placeholder=LL("ابحث في هذا الرف…","Search this shelf…");const h=sec.querySelector(".st-h");if(!h||h.dataset.shf)return r;h.dataset.shf=1;
+  const ex=h.querySelector('.pb2[data-a="st"]');if(ex){ex.classList.add("shf-x");ex.setAttribute("aria-label",LL("اخرج إلى كل الرفوف","Back to all shelves"));ex.title=ex.getAttribute("aria-label");ex.innerHTML=`<span aria-hidden="true">↩</span> ${LL("كل الرفوف","All shelves")}`}
+  const n=(S.cat.products||[]).filter(p=>p.m===S.st&&!(p.out&&S.cat.showOut==="hide")).length;const i=h.querySelector(".st-i");
+  if(i&&!i.querySelector(".shf-n"))i.querySelector("b")?.insertAdjacentHTML("afterend",`<span class="shf-n">${n} ${LL("منتج في هذا الرف","items on this shelf")}</span>`);
+  const p=i&&i.querySelector("p");if(p&&p.textContent.length>90){p.classList.add("shf-ab");p.insertAdjacentHTML("afterend",`<button type="button" class="shf-more" data-a="shfMore">${LL("المزيد","More")}</button>`)}
+  if(!sec.querySelector(".shf-aw"))sec.insertAdjacentHTML("afterbegin",`<div class="shf-aw" aria-hidden="true"></div>`)}
+ else sec.classList.remove("shf")}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="shfMore"]');if(!b)return;const p=b.previousElementSibling;if(p){const o=p.classList.toggle("open");b.textContent=o?LL("أقل","Less"):LL("المزيد","More")}});
+/* 4) the cart, grouped by shelf: each shelf's items under its name with a subtotal */
+function shfGroup(){const sh=document.querySelector("#scrim .sheet");if(!sh||!shfOn())return;const ls=[...sh.querySelectorAll(".line")].filter(l=>!l.closest(".shf-g"));if(!ls.length)return;
+ const ps=S.cat.products||[];const tl=(()=>{try{return totals().l}catch(e){return[]}})();const by=new Map();
+ ls.forEach(l=>{const k=(l.querySelector("[data-k]")||{}).dataset;const key=k&&k.k;const x=tl.find(y=>y.k===key);const id=key?String(key).split("|")[0]:"";const p=ps.find(y=>y.id===id);const m=(p&&p.m)||"";
+  if(!by.has(m))by.set(m,{ls:[],sub:0});const g=by.get(m);g.ls.push(l);if(x)g.sub+=x.qty*x.price});
+ if(by.size<2){sh.querySelector(".shf-note")?.remove();return}
+ const first=ls[0];const box=document.createElement("div");box.className="shf-gs";first.before(box);
+ for(const[m,g]of by){const s=stOf(m);const d=document.createElement("section");d.className="shf-g";
+  d.innerHTML=`<div class="shf-gh"><span class="shf-gl">${s?mLogo(s):"🏬"}</span><b>${esc(s?s.name:LL("المنصة","Platform"))}</b><span class="shf-gt">${money(r3(g.sub))}</span></div>`;g.ls.forEach(l=>d.appendChild(l));box.appendChild(d)}
+ if(!sh.querySelector(".shf-note"))box.insertAdjacentHTML("afterend",`<p class="shf-note">🧺 ${LL(`سلتك فيها منتجات من ${by.size} رفوف، ويجهّز كل رف منتجاته.`,`Your cart has items from ${by.size} shelves; each shelf prepares its own items.`)}</p>`)}
+{const _oc=openCart;openCart=function(){const r=_oc.apply(this,arguments);try{shfGroup()}catch(e){}return r}}
+{const st=document.createElement("style");st.textContent=`
+#pfs.shf{position:relative;padding-top:10px;padding-bottom:4px}
+#pfs.shf .shf-aw{height:16px;margin:0 6px -2px;border-radius:14px 14px 4px 4px;background:repeating-linear-gradient(90deg,var(--brand,#1E4D40) 0 18px,color-mix(in srgb,var(--accent,#C9973F) 75%,#fff) 18px 36px);box-shadow:0 4px 8px -4px rgba(0,0,0,.3)}
+#pfs.shf .st-h{flex-wrap:wrap;gap:10px 12px;padding:12px;border-radius:4px 4px 16px 16px;align-items:center}
+#pfs.shf .st-h .st-l{width:52px;height:52px;flex:0 0 52px}
+#pfs.shf .st-i{flex:1 1 160px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px}#pfs.shf .st-i>*{flex:1 1 100%}#pfs.shf .st-i>.qa-sb,#pfs.shf .st-i>.lk{flex:0 0 auto;width:auto;margin:2px 0 0}#pfs.shf .st-i>.qa-sb{min-height:34px;padding-inline:14px}#pfs.shf .st-i>.st-pol:empty{display:none}#pfs.shf .st-i b{font-size:17px;line-height:1.3}
+#pfs.shf .shf-n{font-size:12.5px;color:var(--muted)}
+#pfs.shf .st-i p.shf-ab{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#pfs.shf .st-i p.shf-ab.open{display:block}
+.shf-more{align-self:flex-start;border:0;background:none;padding:2px 0;color:var(--brand);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+#pfs.shf .st-h{position:relative}#pfs.shf .shf-x{position:absolute;top:10px;inset-inline-end:10px;display:flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:700;border:1.5px solid color-mix(in srgb,var(--brand) 35%,transparent);background:color-mix(in srgb,var(--brand) 6%,var(--card));color:var(--brand)}
+#pfs.shf .st-i>b{padding-inline-end:104px}#pfs.shf .st-i>.v38-sa{flex:0 0 auto;width:auto;margin:2px 0 0}
+#shf-t{position:fixed;left:50%;width:max-content;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:90;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:14px;background:rgba(23,49,44,.96);color:#F5EFE5;font-weight:700;font-size:14px;box-shadow:0 10px 26px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none;text-align:center}
+#shf-t.on{transform:translate(-50%,0)}
+.shf-g{border:1px solid var(--line);border-radius:14px;padding:4px 10px 2px;margin:0 0 10px;background:var(--card)}
+.shf-gh{display:flex;align-items:center;gap:8px;padding:8px 0 6px;border-bottom:1px dashed var(--line)}.shf-gh b{flex:1;min-width:0;font-size:14.5px}.shf-gt{font-weight:700;font-size:13.5px;color:var(--brand)}
+.shf-gl{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:8px;overflow:hidden;font-size:15px}.shf-gl>*{width:100%;height:100%}
+.shf-g .line:last-child{border-bottom:0}
+.shf-note{margin:0 0 6px;font-size:13px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){#shf-t{transition:none}}`;document.head.appendChild(st)}
 
 /* ===== input that reads whatever people type: Arabic-Indic (٠١٢) and Persian (۰۱۲) digits, Arabic decimal comma (٫),
    pasted phone numbers with spaces/dashes/brackets — and none of the invisible direction-override characters that can
@@ -2481,7 +2561,7 @@ function wlHTML(){const c=S.cat||{};const nm=c.store||"السوق العائلي
  return`<div class="wl"><div class="wl-hero"><div class="wl-lg">🏡</div><h1>أهلًا بك في ${esc(nm)}</h1><p>سوق عائلي يجمع منتجات الأسر المنتجة وأصحاب المشاريع المنزلية في مكان واحد، مرتب وموثوق.</p></div>
  <h2>💡 لماذا صمّمنا هذه المنصة؟</h2><p class="wl-p">في العائلة مواهب ومشاريع منزلية جميلة — حلويات، عطور، ملابس، أكلات، هدايا… لكن البيع كان متفرّقًا بين الرسائل والمعارف. صمّمنا هذه المنصة لنرتّب البيع والشراء داخل العائلة، ونوصل منتجات كل فرد إلى أكبر عدد ممكن من أفراد العائلة وغيرهم — بطريقة منظمة وموثوقة.</p>
  <div class="wl-g"><div><span>🤝</span><b>موثوقة</b><small>البائعون والإدارة — بقدر المستطاع — من الأهل والمعارف الموثوقين.</small></div><div><span>🧺</span><b>للأسر المنتجة</b><small>كل من عنده منتج يعرضه بسهولة في متجره الخاص.</small></div><div><span>🛡️</span><b>شراء مضمون</b><small>اشترِ عبر إدارة المتجر بضمان التسليم، أو مباشرة من البائع إن كنت تعرفه.</small></div><div><span>📋</span><b>منظّمة</b><small>طلبات برقم، تتبّع، تقييمات، وأسئلة تحت كل منتج.</small></div></div>
- <h2>🛍️ كيف تتسوّق؟</h2><ol class="wl-how"><li><b>اختر متجرًا</b>${st?` من ${st} متجر عائلي`:""}، أو ابحث عن منتج.</li><li><b>أضف إلى السلة</b> — حتى من أكثر من متجر.</li><li><b>أرسل طلبك</b> وتابعه برقمه، وقيّم ما أعجبك 👍</li></ol>
+ <h2>🛍️ كيف تتسوّق؟</h2><ol class="wl-how"><li><b>ادخل رفًا</b>${st?` من ${st} رف عائلي`:""} لترى منتجاته وحده، أو ابحث عن منتج. تخرج منه بزر «↩ كل الرفوف».</li><li><b>أضف إلى السلة</b> — حتى من أكثر من رف، وتظهر السلة مقسّمة حسب الرف.</li><li><b>أرسل طلبك</b> وتابعه برقمه، وقيّم ما أعجبك 👍</li></ol>
  ${wlInstallHTML()}
  <p class="wl-beta">🧪 المنصة في مرحلة التجربة، ونسعد باقتراحاتك من «💡 اقتراحاتك» في القائمة ☰</p>
  <button type="button" class="wl-go" data-a="wlDone">ابدأ التسوّق 🌷</button><p class="wl-ft">تجد هذه الصفحة دائمًا في القائمة ☰ ← «لماذا السوق العائلي؟»</p></div>`}
@@ -3326,7 +3406,7 @@ const pwNp=!!(typeof Q!=="undefined"&&Q.get("np")&&MT);if(pwNp){try{const u=new 
 const pwNeed=()=>{const m=PT.m||{};return!!(m.acc&&!m.susp&&(!m.lg||pwNp))};
 const pwN=s=>String(s||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).trim();
 function pwCard(){const m=PT.m||{};const ph=pwN(m.ph||"").replace(/\D/g,"").replace(/^968(?=\d{8}$)/,"");
- if(S._pwDone)return`<section class="pw-1 ok"><b>✅ تم إنشاء دخولك</b><p>من الآن تدخل متجرك من أي صفحة في المنصة: «🏪 دخول التاجر» أسفل الصفحة أو من القائمة ☰ أو «👤 حسابي» ← «التاجر».</p>
+ if(S._pwDone)return`<section class="pw-1 ok"><b>✅ تم إنشاء دخولك</b><p>من الآن تدخل متجرك من أي صفحة في المنصة: «🏪 دخول التاجر» أسفل الصفحة أو من القائمة ☰ أو «حسابي» ← «التاجر». وبعد أول دخول يظهر لك «متجري» في الشريط السفلي على الهاتف.</p>
   <div class="pw-sum"><div><span>رقم الدخول</span><b dir="ltr">${esc(S._pwDone.lg)}</b></div><div><span>الرمز السري</span><b dir="ltr">${"•".repeat(S._pwDone.n)}</b></div></div>
   <p class="note" style="margin:6px 0">احفظهما الآن — لا يظهر الرمز مرة أخرى. نسيته لاحقًا؟ «نسيت الرمز؟» في صفحة الدخول.</p>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="pwCopy">📋 نسخ بيانات الدخول</button>${ph?`<button class="btn" data-a="pwWa" data-v="${esc(ph)}">💬 أرسلها لنفسي على واتساب</button>`:""}<button class="btn ghost" data-a="pwClose">تم</button></div></section>`;
