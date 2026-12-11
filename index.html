@@ -681,11 +681,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.38.0";
+const APP_VER="3.39.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.38.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.39.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.39.0","«🗄️ قاعدة البيانات الجديدة (Supabase)»: ربط البرنامج بقاعدة بيانات Supabase. خادم Google (الإصدار 24) ينسخ إليها فورًا كل طلب (مع نصف الكيلو والخيارات ومن يدفع التوصيل)، وكل شكوى وطلب صور وبلاغ وحالتها، وكل منتج وسعر وإعدادات المنصة عند النشر، وكل تاجر عند تحديث التجار. إذا تعذّر الإرسال يُحفظ ويُعاد تلقائيًا فلا يضيع طلب. زر «📤 انقل كل البيانات الآن» ينقل الطلبات والشكاوى السابقة. المفتاح السري يُحفظ في خادمك فقط ولا يظهر في البرنامج أو المتجر. وفي «جاهزية الإطلاق» فحص جديد للاتصال. يتطلب تحديث الخادم إلى 24."],
  ["3.38.0","(1) «⏸️ إيقاف المنصة مؤقتًا» بضغطة من «الموقع الرئيسي (المنصة)» أو «جاهزية الإطلاق» أو مركز الإدارة: يرى الزبائن صفحة جميلة «نتجهّز لشيء أقوى» مع رسالة واعتذار وموعد العودة وزر واتساب (النص قابل للتعديل)، وروابط التجار ونماذج الانضمام تبقى تعمل؛ ويمكن إيقاف صفحة البيع الخاصة بك وحدها. (2) «📣 الحالات» أوضح وتملأ الشاشة في الهاتف والآيباد والكمبيوتر: تُحمَّل نسخة عالية الجودة بعد الصورة الخفيفة، واختيار «ملء الشاشة / الصورة كاملة / تلقائي»، وحالات فيديو قصيرة (حتى 30 ثانية) من الإدارة ومن التجار، مع زر الصوت. (3) «✅ تأكيد التوفر والتجهيز» داخل كل طلب: سؤال المحل المورد على واتساب بالعربي والإنجليزي (لكل صنف أو للكل) عن التوفر والكمية، تسجيل ردّه، إبلاغ الزبون بالتكلفة، طلب التجهيز من الشريك، طلب التحويل، وموعد التوصيل — مع عدّاد الخطوات 5/5. (4) «🚚 دفع رسوم التوصيل»: الزبون يختار «مع الطلب» أو «عند الاستلام» (أو تحدده أنت)، ويظهر في الطلب والإشعار ورسائل واتساب والفاتورة. (5) «📷 اطلب صورًا أو معلومات إضافية» في كل منتج ومتجر: يصل الطلب للإدارة برقم متابعة في «الشكاوى»، فتحوّله للشريك بضغطة أو ترسل من «🗂️ مكتبة الوسائط والخيارات» (صور، فيديو، مستندات لكل منتج). (6) «⚙️ خيارات المنتج» (المقاس، النوع، التقطيع، التنظيف…) و«⚖️ البيع بالكيلو» بنصف كيلو فأكثر. (7) «🐟 الأسماك واللحوم والدواجن»: قسم في أعلى السوق، تنبيه أن المنصة منظِّم للبيع فقط، بلاغات عن التجار، ونموذج انضمام بالأنواع والقدرة اليومية والأسبوعية والشهرية. (8) «🧑‍💼 تجّار نُدير لهم»: نموذج انضمام يُرسل عبر واتساب، إضافة منتجات التاجر من الإدارة، إرسال رابط صفحته، ويرى في صفحته «صفحتك تديرها المنصة». يتطلب تحديث الخادم إلى 23."],
  ["3.37.0","(1) «إضافة سريعة» للتاجر: صفحة «＋ منتج» صارت قصيرة — الطريقة الأساسية «📷 اختر صورًا كثيرة» (منتجات كثيرة دفعة واحدة وتُنشر فورًا بدون انتظار موافقة)، والنموذج المفصّل (محرر الصور بالقص والفلاتر، الصور الإضافية، الفيديو، الوصف الطويل) مطويّ تحت «منتج واحد بالتفاصيل» ويُفتح عند الحاجة فقط؛ بطاقة الرمز السري سطر واحد حتى يفتحها، وللتاجر الجديد تُخفى بطاقات الأرصدة و«الخطوة التالية»، و«انشر حالة» انتقلت إلى «صفحة متجري». (2) «✏️ تعديل» في «منتجاتي»: يغيّر التاجر لاحقًا الاسم والسعر والوصف والصورة الرئيسية ويضيف حتى 4 صور — وتُطبَّق فورًا. (3) «🧹 مراجعة ما نشره الشركاء» في «المنتجات والأسعار المقترحة»: آخر ما نُشر تلقائيًا مع «إخفاء» و«حذف». (4) «🚀 جاهزية الإطلاق»: صفحة تفحص كل ما يلمسه أول زبون وأول تاجر (الخادم، النشر، واتساب المنصة، بيانات التحويل، المتاجر والمنتجات، مرحلة الإطلاق، النشر السريع للصور، الشعار، الحالات، النسخة الاحتياطية، إنستغرام) مع نسبة جاهزية وزر «إصلاح» لكل بند، وتظهر في مركز الإدارة حتى تكتمل. بدون تحديث للخادم."],
  ["3.36.0","(1) «🏪 محطة المنصة» — إدارة السوق صارت في مكان واحد سهل: زر «🏪 المنصة» في أعلى البرنامج يفتحها بضغطة (والعودة «💼 إدارة أعمالي»، أو Alt+M)، والقائمة الجانبية وصفحة «المزيد» مرتبة حسب الأولوية: «اليوم — يحتاج متابعة» (الطلبات، الموافقات، الانضمام، الأسئلة، الشكاوى، الشحن، المندوبون) ثم الشركاء والمتاجر، ثم الزبائن والتسويق، ثم الموقع والواجهة، ثم التقارير — مع أرقام لما ينتظرك، وبحث سريع عن أي صفحة. ورابط مستقل (index.html?pf=1) يُثبَّت على الهاتف أو الكمبيوتر كأيقونة خاصة «إدارة السوق» تفتح مباشرة على «مركز الإدارة» بنفس بياناتك. (2) «📣 الحالات» في أعلى صفحة السوق مثل واتساب وإنستغرام: دائرة للمنصة بصورك وإعلاناتك (نص + زر لمتجر أو رابط، لمدة يوم أو 3 أيام أو أسبوع أو دائمة)، ودائرة لكل تاجر فيها منتجات عشوائية من متجره وما ينشره هو من صفحته (24 ساعة)؛ كل صورة 3 أو 5 أو 7 ثوانٍ، المس للتالي أو السابق، اضغط مطولًا للإيقاف، اسحب للأسفل للإغلاق، وزر «اطلب الآن» يفتح المنتج مباشرة. (3) «زر ثلاثي الأبعاد» — كل الأزرار في البرنامج والمتجر وبوابة التاجر بارزة وتنضغط للداخل عند اللمس مع اهتزاز خفيف في الهواتف التي تدعمه. (4) «📞 مركز التواصل والتسويق» (مجاني — بدون ربط مدفوع مع Meta): الزبائن (من الطلبات ودفتر الزبائن) والتجار والموظفون في قائمة واحدة مع مجموعات ذكية (مميز، جديد، منقطع، لم يوقّع، مستند ينتهي) وتصنيفات وملاحظات و«آخر تواصل»؛ رسائل جاهزة باسم كل شخص تفتح واتساب بيزنس بضغطة، و«إرسال متتابع» لمجموعة كاملة، وتصدير جهات الاتصال لعمل قائمة بث. وإنستغرام: رابط بايو يحسب الزيارات والطلبات القادمة من إنستغرام، وصانع منشورات وحالات بهوية المنصة مع النص والوسوم ومشاركة مباشرة، وخطة نشر أسبوعية مع تذكير يومي. بدون تحديث للخادم."],
@@ -1928,13 +1929,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 23 (Server v23)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 24 (Server v24)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 23; // server version — every reply reports this one number
+const SRV_V = 24; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2076,6 +2077,7 @@ function _apply(a) {
 function _mget(token) { return _jget("M_", token); }
 function _mreg(b) {
   if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  try { _sbQ("bridge_sync_sellers", _sbSellers(b.merchants), "sellers"); } catch (x) {}
   const old = _jlist("M_"); const PA = _props().getProperties();
   const now = []; (b.merchants || []).slice(0, 3000).forEach(function (m) {
     const t = _clean(m.token, 40); if (t.length < 16) return; now.push(t);
@@ -2152,7 +2154,7 @@ function _cmp(b) { _maybeGc();
     const no = "CMP-" + day + "-" + ("00" + n).slice(-3);
     const rec = { id: Utilities.getUuid(), no: no, ts: Date.now(), who: who, ref: ref, biz: _clean(a.biz, 40), name: name, phone: phone, cat: _clean(a.cat, 40), order: _clean(a.order, 40), text: text };
     _shN("الشكاوى", ["رقم الشكوى", "التاريخ", "النوع", "الاسم", "الهاتف", "التصنيف", "رقم الطلب", "النص", "id", "json"]).appendRow([no, new Date(), who === "customer" ? "زبون" : who === "partner" ? "شريك" : "مستثمر", name, "'" + phone, rec.cat, rec.order, text, rec.id, JSON.stringify(rec)]);
-    pr.setProperty("CT_" + no, JSON.stringify({ s: "new", r: "", p4: phone.slice(-4), at: Date.now() }));
+    pr.setProperty("CT_" + no, JSON.stringify({ s: "new", r: "", p4: phone.slice(-4), at: Date.now() })); try { _sbQ("bridge_ticket", rec, no); } catch (x) {}
     try { const cat = _catalog(rec.biz); const to = cat.notifyTo || Session.getEffectiveUser().getEmail(); if (to) MailApp.sendEmail(to, "⚠️ شكوى جديدة " + no + " — " + name, [ "من: " + name + " (" + phone + ")", "التصنيف: " + rec.cat, rec.order ? "الطلب: " + rec.order : "", "", text, "", "افتح «إدارة أعمالي» ← الشكاوى للرد.", _appLink(rec.biz, who === "customer" ? "s-cx" : "s-pcx", rec.no) ? "👉 افتح الشكوى مباشرة: " + _appLink(rec.biz, who === "customer" ? "s-cx" : "s-pcx", rec.no) : ""].filter(String).join("\n")); } catch (e) {}
     return _json({ ok: true, no: no });
   } finally { lock.releaseLock(); }
@@ -2162,6 +2164,7 @@ function _cmpst(p) { const no = _clean(p.no, 30).toUpperCase(); if (!_rate("cs_"
 function _cmpupd(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const pr = _props();
   (b.items || []).slice(0, 100).forEach(function (x) { const no = _clean(x.no, 30); let t = null; try { t = JSON.parse(pr.getProperty("CT_" + no) || "null"); } catch (e) {} if (!t) return;
     t.s = ["new", "open", "resolved", "closed"].indexOf(x.s) >= 0 ? x.s : t.s; t.r = _clean(x.r, 1200); t.at = Date.now(); pr.setProperty("CT_" + no, JSON.stringify(t)); });
+  try { _sbQ("bridge_ticket_status", { items: (b.items || []).slice(0, 100).map(function (x) { return { no: _clean(x.no, 30), s: x.s }; }) }, "st"); } catch (x) {}
   return _json({ ok: true }); }
 /* ---------- الدفع الإلكتروني عبر ثواني (صفحة دفع آمنة: Apple Pay، بطاقات، OmanNet) ---------- */
 function _payCfg() { const p = _props(); return { mode: p.getProperty("PAY_MODE") || "", sec: p.getProperty("PAY_SECRET") || "", pub: p.getProperty("PAY_PUB") || "" }; }
@@ -2803,6 +2806,63 @@ function _mvSet(b) {
   return _json({ ok: true, v: SRV_V, moved: to });
 }
 function _mvGate(a) { const to = _props().getProperty("MOVED_TO"); if (!to) return null; if (a === "mvstat" || a === "mvexp" || a === "mvset") return null; return _json({ ok: false, error: "moved", moved: to, v: SRV_V }); }
+/* ---------- (v24) Supabase: كل طلب وشكوى ومنتج وتاجر يُنسخ إلى قاعدة البيانات الجديدة ----------
+   المفتاح السري (service_role) يُحفظ في خصائص السكربت فقط — لا يُرسَل لأي صفحة ولا يُعاد أبدًا.
+   إذا تعذّر الإرسال يُحفظ في ورقة «مزامنة Supabase» ويُعاد تلقائيًا مع الإرسال التالي. */
+function _sbCfg() { const P = _props(); const u = String(P.getProperty("SUPABASE_URL") || "").replace(/\/+$/, ""); const k = String(P.getProperty("SUPABASE_SERVICE") || "");
+  return (/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u) && k.length > 30) ? { u: u, k: k } : null; }
+function _sbCall(fn, body, cfg) { const c = cfg || _sbCfg(); if (!c) return { ok: false, off: true };
+  try { const r = UrlFetchApp.fetch(c.u + "/rest/v1/rpc/" + fn, { method: "post", contentType: "application/json", headers: _sbHdr(c.k), payload: JSON.stringify({ p: body }), muteHttpExceptions: true });
+    const code = r.getResponseCode(); const t = String(r.getContentText() || ""); let j = null; try { j = JSON.parse(t); } catch (e) {}
+    if (code >= 200 && code < 300) { if (!cfg) _sbMark(true, fn); return j && typeof j === "object" ? j : { ok: true }; }
+    if (!cfg) _sbMark(false, fn + " " + code + " " + t.slice(0, 160)); return { ok: false, code: code, error: t.slice(0, 160) };
+  } catch (e) { if (!cfg) _sbMark(false, fn + " " + String(e).slice(0, 160)); return { ok: false, error: String(e).slice(0, 160) }; } }
+/* new secret keys (sb_secret_…) go only in «apikey»; old service_role keys (eyJ…) also in Authorization */
+function _sbHdr(k) { const h = { apikey: k }; if (/^eyJ/.test(k)) h.Authorization = "Bearer " + k; return h; }
+function _sbMark(ok, d) { try { const P = _props(); if (ok) P.setProperty("SB_OK", String(Date.now())); else P.setProperty("SB_ERR", JSON.stringify({ at: Date.now(), d: String(d).slice(0, 220) })); } catch (e) {} }
+function _sbQSheet() { return _shN("مزامنة Supabase", ["الوقت", "الدالة", "المرجع", "json", "الحالة", "المحاولات"]); }
+/* send now; if it fails keep it for a retry */
+function _sbQ(fn, body, ref) { if (!_sbCfg()) return; let r = null; try { r = _sbCall(fn, body); } catch (e) { r = { ok: false }; }
+  if (r && r.ok !== false) { try { _sbFlush(5); } catch (e) {} return; }
+  try { const s = JSON.stringify(body); if (s.length < 45000) _sbQSheet().appendRow([new Date(), fn, String(ref || "").slice(0, 60), s, "", 1]); } catch (e) {} }
+function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const n = sh.getLastRow(); if (n < 2) return 0; const rows = sh.getRange(2, 1, n - 1, 6).getValues(); let done = 0, tried = 0;
+  for (let i = 0; i < rows.length && tried < (max || 20); i++) { const r = rows[i]; if (r[4] === "ok" || +r[5] >= 25) continue; tried++; let b = null; try { b = JSON.parse(r[3]); } catch (e) {}
+    const res = b ? _sbCall(r[1], b) : { ok: false }; if (res && res.ok !== false) { sh.getRange(i + 2, 5).setValue("ok"); done++; } else sh.getRange(i + 2, 6).setValue((+r[5] || 0) + 1); }
+  return done; }
+function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); if (n < 2) return 0; return sh.getRange(2, 5, n - 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
+/* the published catalog → products + platform settings (pictures stay in the catalog; only public links travel) */
+function _sbCat(cat) { const plat = cat.kind === "platform"; const closed = !!cat.closed;
+  const P = closed ? [] : (cat.products || []).slice(0, 3000).map(function (p) { return { id: p.id, name: p.name, en: p.en || "", desc: String(p.desc || p.d || "").slice(0, 2000), price: p.price, unit: p.unit || "",
+    cat: p.cat || "", m: plat ? (p.m || "") : "", out: !!p.out, opts: Array.isArray(p.opts) ? p.opts.slice(0, 4) : [], kg: !!p.kg, fresh: !!p.fresh, img: /^https:\/\//.test(String(p.img || "")) ? String(p.img).slice(0, 1000) : "" }; });
+  return { biz: plat ? "platform" : (cat.biz || "own"), full: !closed, stores: plat ? (cat.stores || []).slice(0, 2000).map(function (s) { return { id: s.id, name: s.name }; }) : [], products: P,
+    settings: plat ? { name: cat.store || "", wa: cat.wa || "", paused: closed, pauseT: cat.closedT || "", pausedMsg: closed ? cat.closed : "", pauseSorry: cat.closedSorry || "", pauseBack: cat.closedBack || "", feeOpt: cat.feeOpt || "", fresh: cat.fresh || {} } : null }; }
+/* merchants sent by the app (same list the portal uses) */
+function _sbSellers(list) { return { merchants: (list || []).slice(0, 3000).filter(function (m) { return m && m.mid; }).map(function (m) {
+  return { id: _clean(m.mid, 40), name: _clean(m.name, 80), brand: _clean(m.brand, 80), ph: _clean(m.ph, 30), active: m.active !== false, model: m.model === "price" ? "price" : "commission", rate: +m.rate || 0,
+    managed: !!m.managed, fresh: !!m.fresh, cap: _clean(m.cap, 120), types: _clean(m.ftypes, 160) }; }) }; }
+/* owner: connect (url + service key are checked against Supabase before saving; the key never comes back) */
+function _sbSet(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const P = _props();
+  if (b.off) { P.deleteProperty("SUPABASE_URL"); P.deleteProperty("SUPABASE_SERVICE"); return _json({ ok: true, on: false }); }
+  const u = String(b.url || "").trim().replace(/\/+$/, ""); const k = String(b.service || "").trim();
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)) return _json({ ok: false, error: "url" });
+  if (k.length < 30) return _json({ ok: false, error: "keyfmt" });
+  const t = _sbCall("bridge_status", {}, { u: u, k: k }); if (!t || t.ok === false) return _json({ ok: false, error: t && (t.code === 401 || t.code === 403) ? "key" : t && t.code === 404 ? "schema" : "reach", code: t && t.code || 0 });
+  P.setProperty("SUPABASE_URL", u); P.setProperty("SUPABASE_SERVICE", k); _sbMark(true, "set");
+  return _json({ ok: true, on: true, status: t }); }
+function _sbStat(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const c = _sbCfg(); const P = _props(); let err = null; try { err = JSON.parse(P.getProperty("SB_ERR") || "null"); } catch (e) {}
+  if (!c) return _json({ ok: true, on: false });
+  const st = _sbCall("bridge_status", {}); return _json({ ok: true, on: true, url: c.u, reach: !!(st && st.ok !== false), status: st, lastOk: +P.getProperty("SB_OK") || 0, err: err, pending: _sbPending() }); }
+/* owner: copy everything already stored (orders + complaints), in pages */
+function _sbMigrate(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const from = Math.max(0, +b.from || 0), size = Math.min(150, Math.max(10, +b.size || 80)); const t0 = Date.now(); let sent = 0, failed = 0, total = 0;
+  const which = b.what === "cmp" ? "cmp" : "ord";
+  const sh = which === "ord" ? _sheet() : _shN("الشكاوى", ["رقم الشكوى"]); const n = sh.getLastRow(); total = Math.max(0, n - 1);
+  if (total > 0 && from < total) { const W = sh.getLastColumn(); const rows = sh.getRange(2 + from, 1, Math.min(size, total - from), W).getValues();
+    for (let i = 0; i < rows.length; i++) { if (Date.now() - t0 > 240000) break; let rec = null; const js = rows[i][W - 1]; try { rec = JSON.parse(js); } catch (e) {}
+      if (!rec || !(rec.id || rec.no)) { failed++; continue; }
+      const r = _sbCall(which === "ord" ? "bridge_order" : "bridge_ticket", rec); if (r && r.ok !== false) sent++; else failed++; } }
+  const next = Math.min(total, from + sent + failed);
+  return _json({ ok: true, what: which, total: total, from: from, next: next, sent: sent, failed: failed, done: next >= total, flushed: _sbFlush(20) }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -2876,7 +2936,7 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      _catDrop(biz); _catDrop("");
+      _catDrop(biz); _catDrop(""); try { _sbQ("bridge_sync_catalog", _sbCat(b.catalog || {}), "cat:" + biz); } catch (x) {}
       try { CacheService.getScriptCache().removeAll(["OVL_" + biz, "OVL_"]); } catch (x) {}
       return _json({ ok: true, at: Date.now(), v: SRV_V });
     }
@@ -2911,6 +2971,9 @@ function doPost(e) {
     if (b.action === "ireg") return _ireg(b);
     if (b.action === "cmp") return _cmp(b);
     if (b.action === "cmpupd") return _cmpupd(b);
+    if (b.action === "sbset") return _sbSet(b);
+    if (b.action === "sbstat") return _sbStat(b);
+    if (b.action === "sbmig") return _sbMigrate(b);
     if (b.action === "paycfg") return _paycfg(b);
     if (b.action === "paystart") return _paystart(b);
     if (b.action === "iacc") return _iacc(b);
@@ -2974,6 +3037,7 @@ function _order(o) {
     _post(ord, _pr, cat);
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
       items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
+    try { _sbQ("bridge_order", ord, ord.number); } catch (x) {}
     const res = JSON.stringify({ ok: true, disc: ord.disc || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
     if (cid) cache.put("cid_" + cid, res, 21600);
     try { _statBump(ord.biz, "o", ord.total); } catch (x) {}
@@ -9284,7 +9348,7 @@ function rdyChecks(){const pf=pfCfg(),w=wcfg?wcfg():{};const T=(f,d)=>{try{retur
  const add=(g,ok,t,d,fix,warn)=>L.push({g,s:ok?"ok":warn?"warn":"bad",t,d,fix});
  /* 1 — must work on day one */
  add("أساسي — يجب أن يعمل من أول يوم",T(()=>webOn(),false),"خادم Google متصل",T(()=>webOn(),false)?"الطلبات والتسجيل تصل لبرنامجك":"بدونه لا تصل الطلبات ولا التسجيلات",{go:"data"});
- add("أساسي — يجب أن يعمل من أول يوم",+(w.sv||0)>=23,"الخادم على آخر إصدار (23)",`الحالي: ${w.sv||"—"}`,{go:"data"});
+ add("أساسي — يجب أن يعمل من أول يوم",+(w.sv||0)>=24,"الخادم على آخر إصدار (24)",`الحالي: ${w.sv||"—"}`,{go:"data"});
  add("أساسي — يجب أن يعمل من أول يوم",!!pf.publishedAt,"المنصة منشورة",pf.publishedAt?"آخر نشر "+new Date(pf.publishedAt).toLocaleString("ar-OM",{dateStyle:"short",timeStyle:"short"}):"لم تُنشر بعد",{act:"rdyPub"});
  add("أساسي — يجب أن يعمل من أول يوم",!pf.publishedAt||T(()=>pf.sig===pfSig(),true),"آخر تعديلاتك منشورة","تغييرات لم تُنشر بعد تظهر للزبائن بعد النشر",{act:"rdyPub"},1);
  add("أساسي — يجب أن يعمل من أول يوم",!!(pf.wa||"").replace(/\D/g,""),"رقم واتساب المنصة","يظهر للزبائن والتجار للتواصل",{go:"s-ppf"});
@@ -9649,6 +9713,52 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .v38-lk{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px}.v38-lk code{font-size:12px;word-break:break-all;background:var(--bg2,#f4f4f4);padding:6px 8px;border-radius:8px}
 .v38-mr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.v38-mr .main{flex:1 1 200px}.v38-ul{margin:0;padding-inline-start:20px;font-size:13.5px;line-height:1.9}
 </style>`);
+
+/* (3.39.0) «🗄️ قاعدة البيانات الجديدة (Supabase)»: ربط ونقل ومتابعة.
+   خادم Google يرسل نسخة من كل طلب وشكوى ومنتج وتاجر إلى Supabase. المفتاح السري يُرسَل مرة واحدة إلى خادمك
+   ويُحفظ هناك فقط — لا يُخزَّن في البرنامج ولا يظهر في أي صفحة. */
+const SB={st:null,busy:0,log:[]};
+async function sbStat(force){if(!webOn()||+(wcfg().sv||0)<24)return null;if(SB.st&&!force&&now()-SB.st.at<60000)return SB.st;try{const j=await wPost({action:"sbstat",key:wcfg().key});SB.st={...j,at:now()}}catch(e){SB.st={ok:false,at:now(),net:1}}return SB.st}
+const sbN=x=>(+x||0).toLocaleString("en");
+function sbPanel(){const s=SB.st;const sv=+(wcfg().sv||0);
+ if(!webOn())return`<section class="panel"><h2>🗄️ قاعدة البيانات الجديدة</h2><div class="demo-note">اربط خادم Google أولًا من «النسخ والخادم».</div></section>`;
+ if(sv<24)return`<section class="panel sb-p"><h2>🗄️ قاعدة البيانات الجديدة (Supabase)</h2><div class="demo-note" style="border-style:solid">⚠️ <span class="sp">حدّث خادم Google إلى الإصدار 24 أولًا (Code.gs.txt الجديد) — هو الذي ينسخ البيانات إلى Supabase.</span></div></section>`;
+ if(!s)return`<section class="panel sb-p"><h2>🗄️ قاعدة البيانات الجديدة (Supabase)</h2><p class="muted">جارٍ الفحص…</p></section>`;
+ const on=s.on&&s.reach;const st=s.status||{};const err=s.err&&s.err.at&&(!s.lastOk||s.err.at>s.lastOk)?s.err:null;
+ return`<section class="panel sb-p${on?" on":""}"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><span class="sb-i">${on?"🟢":s.on?"🟠":"⚪"}</span><div style="flex:1;min-width:200px"><h2 style="margin:0">قاعدة البيانات الجديدة (Supabase)</h2>
+ <p class="muted" style="margin:2px 0 0;font-size:13px">${on?"متصلة — كل طلب وشكوى ومنتج وتاجر يُنسخ إليها تلقائيًا.":s.on?"مربوطة لكن تعذّر الوصول إليها الآن — ستُعاد المحاولة تلقائيًا.":"غير مربوطة بعد — اربطها مرة واحدة وتنتقل بياناتك إليها."}</p></div>
+ <button class="btn sm ghost" data-act="sbRefresh">↻ فحص</button></div>
+ ${on?`<div class="sb-k">${[["🏪","التجار",st.sellers],["📦","المنتجات",st.products],["🧾","الطلبات",st.orders],["💬","الشكاوى والطلبات",st.tickets]].map(([i,t,v])=>`<div><span>${i}</span><b class="num">${sbN(v)}</b><small>${t}</small></div>`).join("")}</div>
+  <p class="muted" style="font-size:12.5px;margin:8px 0 0">آخر مزامنة: ${st.last?new Date(st.last).toLocaleString("ar-OM",{dateStyle:"medium",timeStyle:"short"}):"—"}${s.pending?` · <b style="color:var(--warn,#b7791f)">${s.pending} بانتظار الإعادة</b>`:""}${st.paused?" · المنصة متوقفة مؤقتًا":""}</p>`:""}
+ ${err?`<div class="demo-note" style="border-style:solid;margin-top:8px">⚠️ <span class="sp">آخر خطأ: ${esc(String(err.d||"").slice(0,140))}</span></div>`:""}
+ <div class="v38-ab" style="margin-top:10px">${s.on?`<button class="btn primary" data-act="sbMove"${SB.busy?" disabled":""}>📤 ${SB.busy?"جارٍ النقل…":"انقل كل البيانات الآن"}</button><button class="btn" data-act="sbConnect">🔑 تغيير الربط</button><button class="btn ghost" data-act="sbOff">فصل</button>`:`<button class="btn primary" data-act="sbConnect">🔌 اربط Supabase</button>`}</div>
+ ${SB.log.length?`<ol class="sb-log">${SB.log.map(x=>`<li class="${x[0]}">${esc(x[1])}</li>`).join("")}</ol>`:""}</section>`}
+function sbConnect(){openForm({title:"🔌 ربط قاعدة البيانات الجديدة (Supabase)",fields:[
+ {type:"html",html:`<div class="muted" style="font-size:13px;line-height:1.8">من Supabase: افتح مشروعك ← (Project Settings) ← (API Keys).<br>انسخ <b>Project URL</b> ومفتاح <b>service_role</b> (secret).<br>🔒 يُرسَل المفتاح مرة واحدة إلى خادم Google الخاص بك ويُحفظ هناك فقط — لا يُحفظ في البرنامج ولا يظهر لأحد.</div>`},
+ {k:"u",label:"Project URL",req:1,ph:"https://xxxx.supabase.co",val:(SB.st&&SB.st.url)||""},{k:"k",label:"service_role key",req:1,type:"password",ph:"eyJ… أو sb_secret_…"}],
+ onSave:async v=>{const b=document.querySelector("#scrim .btn.primary");if(b){b.disabled=true;b.textContent="جارٍ التحقق…"}
+  let j=null;try{j=await wPost({action:"sbset",key:wcfg().key,url:v.u.trim(),service:v.k.trim()})}catch(e){j={ok:false,error:"net"}}
+  if(!j||!j.ok){if(b){b.disabled=false;b.textContent="حفظ"}return toast({url:"رابط المشروع غير صحيح — يجب أن يكون مثل https://xxxx.supabase.co",keyfmt:"المفتاح قصير — انسخ مفتاح service_role كاملًا",key:"المفتاح غير صحيح أو ليس service_role",schema:"قاعدة البيانات لم تُجهَّز بعد (دوال الربط غير موجودة)",reach:"تعذّر الوصول إلى Supabase — تحقق من الرابط",net:"تعذّر الاتصال بخادم Google",auth:"مفتاح خادم Google لا يطابق"}[j&&j.error]||"تعذّر الربط",5500)}
+  closeModal();SB.st=null;await sbStat(true);render();toast("✓ تم الربط — اضغط «انقل كل البيانات الآن»",4500)}})}
+async function sbMove(){if(SB.busy)return;SB.busy=1;SB.log=[];const L=(c,t)=>{if(c!=="go"&&SB.log.length&&SB.log[SB.log.length-1][0]==="go")SB.log.pop();SB.log.push([c,t]);if(S.view==="s-psb")render()};render();
+ try{L("go","نشر الكتالوج والمنصة…");try{if(wcfg().publishedAt)await publishCatalog(true)}catch(e){}try{if(pfCfg().publishedAt)await pfPublish(true)}catch(e){}L("ok","✓ المنتجات وإعدادات المنصة");
+  L("go","التجار…");try{await wPost({action:"mreg",key:wcfg().key,merchants:(S.db.merchants||[]).filter(m=>m.token).map(mkStatement)})}catch(e){}L("ok","✓ التجار");
+  for(const [w,t] of [["ord","الطلبات"],["cmp","الشكاوى وطلبات الصور"]]){let from=0,sent=0,failed=0,total=0;for(let i=0;i<60;i++){const j=await wPost({action:"sbmig",key:wcfg().key,what:w,from,size:80});if(!j||!j.ok)throw new Error(j&&j.error||"net");total=j.total;sent+=j.sent;failed+=j.failed;from=j.next;if(j.done)break}
+   L(failed?"warn":"ok",`${failed?"⚠️":"✓"} ${t}: ${sbN(sent)} من ${sbN(total)}${failed?` — ${failed} لم تُنقل (ستُعاد لاحقًا)`:""}`)}
+  await sbStat(true);L("ok","🎉 اكتمل النقل — كل جديد يُنسخ تلقائيًا من الآن")}
+ catch(e){L("bad","تعذّر الإكمال: "+(e.message==="off"?"الربط غير مفعّل":"تحقق من الاتصال ثم أعد المحاولة"))}finally{SB.busy=0;render()}}
+VIEWS["s-psb"]=()=>{if(!SB.st&&webOn())sbStat().then(()=>{if(S.view==="s-psb")render()});return`${sHead("🗄️ قاعدة البيانات الجديدة","Supabase — قاعدة بيانات احترافية لكل الطلبات والتجار والمنتجات والشكاوى، مع صلاحيات تحمي بياناتك. البرنامج والمتجر يعملان كما هما، وخادم Google ينسخ كل شيء إليها.","")}${sbPanel()}
+ <section class="panel"><h2>كيف تعمل</h2><ul class="v38-ul"><li>الزبون يطلب من المتجر كالمعتاد ← خادم Google يحفظ الطلب ← ينسخه فورًا إلى Supabase.</li><li>إذا تعذّر الإرسال يُحفظ ويُعاد تلقائيًا — لا يضيع طلب.</li><li>النشر يحدّث المنتجات والأسعار وإعدادات المنصة، وتحديث التجار يحدّث بياناتهم.</li><li>🔒 مفتاح Supabase السري عند خادمك فقط — المتجر وصفحات التجار لا تراه.</li></ul></section>`};
+{const _r=rdyChecks;rdyChecks=function(){const L=_r.apply(this,arguments);try{const s=SB.st;if(webOn()&&+(wcfg().sv||0)>=24)L.push({g:L[0]?L[0].g:"أساسي",s:s&&s.on&&s.reach?"ok":"warn",t:"قاعدة البيانات الجديدة (Supabase) متصلة",d:s&&s.on&&s.reach?`${sbN((s.status||{}).orders)} طلب · ${sbN((s.status||{}).products)} منتج`:"اربطها من «🗄️ قاعدة البيانات الجديدة»",fix:{go:"s-psb"}})}catch(e){}return L}}
+if(VIEWS["s-rdy"]){const _v=VIEWS["s-rdy"];VIEWS["s-rdy"]=function(){if(!SB.st&&webOn()&&+(wcfg().sv||0)>=24)sbStat().then(()=>{if(S.view==="s-rdy")render()});return _v.apply(this,arguments)}}
+/* the merchant list carries what Supabase needs */
+{const _ms=mkStatement;mkStatement=function(m){const o=_ms.apply(this,arguments);try{o.mid=o.mid||m.id;o.ph=m.phone||"";if(m.fresh)o.fresh=1;if(m.cap)o.cap=m.cap;if(m.ftypes)o.ftypes=m.ftypes}catch(e){}return o}}
+try{const k="s-psb";if(!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,"قاعدة البيانات الجديدة",FBI('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>')]);PSET.add(k)}const grp=STN[0][2];if(!grp.includes(k))grp.push(k);const G=stnGroups();SB_P.length=0;G.forEach(g=>SB_P.push(g))}catch(e){}
+Object.assign(ACT2,{sbRefresh:async()=>{await sbStat(true);render();toast("تم الفحص")},sbConnect:()=>sbConnect(),sbMove:()=>sbMove(),
+ sbOff:async()=>{if(!confirm("فصل قاعدة البيانات الجديدة؟ يتوقف النسخ إليها (البيانات الموجودة فيها تبقى)."))return;try{await wPost({action:"sbset",key:wcfg().key,off:true})}catch(e){}SB.st=null;await sbStat(true);render()}});
+document.head.insertAdjacentHTML("beforeend",`<style>.sb-p{border-inline-start:4px solid var(--line)}.sb-p.on{border-inline-start-color:var(--ok,#2e7d5b)}.sb-i{font-size:24px}
+.sb-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.sb-k div{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card)}.sb-k span{font-size:18px}.sb-k b{font-size:20px}.sb-k small{font-size:12px;color:var(--muted)}
+@media(max-width:520px){.sb-k{grid-template-columns:repeat(2,1fr)}}.sb-log{margin:10px 0 0;padding-inline-start:20px;font-size:13.5px;line-height:1.9}.sb-log .bad{color:var(--bad,#c0392b)}.sb-log .warn{color:var(--warn,#b7791f)}</style>`);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
