@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
 <style>
+@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* Store catalog: green shop-front header, product shelf grid, sticky basket bar, bottom-sheet checkout */
 :root{--bg:#f3f5f2;--card:#fff;--ink:#16231f;--muted:#5d6b64;--line:#dbe2dd;--brand:#1e4b41;--brand2:#2c6a5a;--on:#fff;--accent:#c98a1b;--ok:#2e7a4d;--bad:#b3372e;
  --fd:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--fb:"IBM Plex Sans Arabic",Tahoma,sans-serif;color-scheme:light}
@@ -233,7 +234,9 @@ function applyTh(){const th=S.cat&&S.cat.theme;let st=document.getElementById("t
 {const _drw=draw;draw=function(){const r=_drw.apply(this,arguments);try{applyTh();if(!LV.open&&S.cat&&S.cat.products){LV.open=true;setTimeout(()=>hb("open"),400)}}catch(e){}return r}}
 
 /* ---------- partners: buttons in the owner's catalog, the merchants' platform (stores), merchant portal (?m=), investor portal (?i=) ---------- */
-const MT=(Q.get("m")||"").replace(/[^\w-]/g,"").slice(0,40);const IT=(Q.get("i")||"").replace(/[^\w-]/g,"").slice(0,40);
+const MT=(Q.get("m")||(Q.has("acc")?(()=>{try{return localStorage.getItem("fs_ss")||""}catch(e){return""}})():"")).replace(/[^\w-]/g,"").slice(0,40);
+/* (3.46) opened with a login account: the page is the partner portal exactly as with «?m=» — kept in memory only, never in the address */
+if(MT&&!Q.get("m"))Q.set("m",MT);const IT=(Q.get("i")||"").replace(/[^\w-]/g,"").slice(0,40);
 const LL=(ar,en)=>S.lang==="en"?en:ar;
 const apiU=q=>API+(API.includes("?")?"&":"?")+q+"&t="+Date.now();
 async function apiP(body){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return r.json()}
@@ -267,7 +270,10 @@ const stOf=id=>((S.cat&&S.cat.stores)||[]).find(x=>x.id===id);
 function pfStrip(){if(!S.cat||S.cat.kind!=="platform"||document.getElementById("pfs"))return;const ss=S.cat.stores||[];const t=document.querySelector("#app .tools");if(!t)return;const s=S.st&&stOf(S.st);
  const logo=x=>mLogo(x);
  t.insertAdjacentHTML("afterend",s?`<section id="pfs" class="wrap"><div class="st-h"><div class="st-l">${logo(s)}</div><div class="st-i"><b>${esc(s.name)}</b>${s.city?`<span>📍 ${esc(s.city)}</span>`:""}${s.about?`<p>${esc(s.about)}</p>`:""}${s.links?`<span dir="ltr" style="text-align:right">${esc(s.links)}</span>`:""}</div><button class="pb2" data-a="st" data-v="">${LL("كل المتاجر","All stores")}</button></div></section>`
-  :ss.length?`<section id="pfs" class="wrap"><div class="st-ttl">${LL("شركاؤنا","Our partners")}</div><div class="st-row">${ss.map(x=>`<button class="st-c" data-a="st" data-v="${esc(x.id)}"><div class="st-l">${logo(x)}</div><b>${esc(x.name)}</b><span>${x.n||0} ${LL("منتج","items")}</span></button>`).join("")}</div></section>`:"")}
+  :ss.length?`<section id="pfs" class="wrap"><div class="st-ttl">${LL("شركاؤنا","Our partners")}</div><div class="st-row">${pfOrder(ss).map(x=>{const pw=x.id===pfPow();return`<button class="st-c${pw?" st-pow":""}" data-a="st" data-v="${esc(x.id)}">${pw?`<i class="st-star">⭐ ${LL("شريك الأسبوع","Partner of the week")}</i>`:""}<div class="st-l">${logo(x)}</div><b>${esc(x.name)}</b><span>${x.n||0} ${LL("منتج","items")}</span>${pw&&x.about?`<small class="st-ab">${esc(String(x.about).slice(0,80))}</small>`:""}</button>`}).join("")}</div></section>`:"")}
+/* (3.45) the owner's «partner of the week» leads the strip */
+function pfPow(){const f=(S.cat&&S.cat.fsq)||{};return f.pow&&f.pow!=="auto"?f.pow:((S.cat&&S.cat.stores||[]).find(s=>s.id===f.pow)||{}).id||""}
+function pfOrder(ss){const p=pfPow();if(!p)return ss;const i=ss.findIndex(x=>x.id===p);return i>0?[ss[i],...ss.slice(0,i),...ss.slice(i+1)]:ss}
 /* ---- merchant portal ---- */
 const PT={tab:"items",m:null,img:"",logo:"",edit:""};
 async function portal(){document.documentElement.dir="rtl";document.documentElement.lang="ar";document.title="بوابة الشريك";S.lang="ar";
@@ -354,6 +360,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .pst{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--bg);color:var(--brand);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700;cursor:pointer;margin:2px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pfs{margin-top:12px}.st-ttl{font-family:var(--fd);font-weight:700;margin:0 0 8px}.st-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.st-c{flex:0 0 118px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink)}.st-c b{font-size:13px;text-align:center;line-height:1.3}.st-c span{font-size:11.5px;color:var(--muted)}
 .st-l{width:56px;height:56px;border-radius:16px;overflow:hidden;background:var(--brand);color:var(--on);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:22px;flex-shrink:0}.st-l img{width:100%;height:100%;object-fit:cover}
+.st-c.st-pow{position:relative;border-color:color-mix(in srgb,#C9973F 70%,transparent)!important;box-shadow:0 0 0 2px color-mix(in srgb,#C9973F 30%,transparent)}.st-star{position:absolute;top:-9px;inset-inline-start:8px;font-style:normal;font-size:10.5px;font-weight:700;background:#C9973F;color:#fff;padding:2px 7px;border-radius:999px;white-space:nowrap}.st-ab{display:block;font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px;max-width:150px}
 .st-h{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.st-h .st-l{width:72px;height:72px}.st-i{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.st-i b{font-family:var(--fd);font-size:18px}.st-i span{font-size:12.5px;color:var(--muted)}.st-i p{margin:4px 0 0;font-size:13.5px;line-height:1.6}
 .pb2{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 10px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--ink)}
 .pt{display:flex;flex-direction:column;gap:14px;padding-top:16px}.pt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -485,7 +492,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.44.0";
+const CAT_VER="3.46.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -1549,7 +1556,7 @@ function fsHome(){const c=S.cat,f=c.fsq;const P=c.products||[];const row=(id,t,l
  return`<div id="fs-home">
  ${f.banner&&0?`<button class="fs-ban" data-a="fsBan" data-v="${esc(f.banner.to||"offers")}"${f.banner.img?` style="background-image:url(${f.banner.img})"`:""}><span class="fs-ban-t">${esc(f.banner.t||"")}</span><span class="fs-ban-s">${esc(f.banner.s||"")}</span><span class="fs-ban-go">${LL("تسوّق الآن","Shop now")} ←</span></button>`:""}
  ${rw.offers!==false?row("offers","🔥 "+LL("عروض اليوم","Today's offers"),P.filter(p=>+p.was>+p.price&&!p.out)):""}
- ${st?`<section class="fs-sec"><div class="fs-h"><h2>⭐ ${LL("شريك الأسبوع","Partner of the week")}</h2></div><button class="fs-pow" data-a="st" data-v="${esc(st.id)}"><span class="fs-pow-l fs-mlg">${mLogo(st)}</span><span class="fs-pow-t"><b>${esc(st.name)}</b>${st.shelf?`<em>${LL("رف","Shelf")} ${esc(st.shelf)} · ${esc(fsDN(st.dept))}</em>`:""}${st.about?`<span>${esc(st.about)}</span>`:""}</span><span class="fs-pow-go">${LL("زر الرف","Visit shelf")} ←</span></button></section>`:""}
+ ${/* (3.45) the partner of the week is the first, highlighted card of the partners strip (one button per shelf) */""}
  ${rw.best!==false?row("best","🏆 "+LL("الأكثر مبيعًا","Best sellers"),P.filter(p=>+p.pop>0&&!p.out).sort((a,b)=>b.pop-a.pop)):""}
  ${rw.newest!==false?row("new","✨ "+LL("وصل حديثًا","New arrivals"),P.filter(p=>p.isNew&&!p.out)):""}</div>`}
 function fsTop(home){const f=S.cat.fsq;return`<div id="fs-top">${fsStrip()}${home&&f.banner?`<div class="fs-tw"><button class="fs-ban" data-a="fsBan" data-v="${esc(f.banner.to||"offers")}"${f.banner.img?` style="background-image:url(${f.banner.img})"`:""}><span class="fs-ban-t">${esc(f.banner.t||"")}</span><span class="fs-ban-s">${esc(f.banner.s||"")}</span><span class="fs-ban-go">${LL("تسوّق الآن","Shop now")} ←</span></button></div>`:""}</div>`}
@@ -4021,6 +4028,138 @@ const SBC={src:"",at:0};
      return new Response(JSON.stringify({ok:true,catalog:hit.doc,src:"supabase"}),{status:200,headers:{"Content-Type":"application/json"}})}}}catch(e){}
   SBC.src="google"}
  return _f(u,o)}}
+
+/* ===== (3.46) partner login accounts and staff — upgrades the existing «دخول التاجر» sheet and the portal's «الحساب» tab:
+   • the old link and the PIN keep working exactly as before;
+   • «📧 الدخول بالبريد»: a store owner or a staff member signs in with e-mail + password (FamilySouq accounts — never the
+     owner's hub) and gets a portal session; the store's private link is never sent to a staff member's device;
+   • «الحساب» ← «حساب الدخول»: an owner on the old link connects the store to a login account in one step (no duplicate store);
+   • «👥 الموظفون»: invite by e-mail with exact permissions (18), change them or remove the person;
+   • a staff member sees only the tabs their permissions allow — the server checks every request again. ===== */
+const ACC_SK="fs_acc",ACC_SS="fs_ss";
+const accS=()=>{try{return JSON.parse(localStorage.getItem(ACC_SK)||"null")}catch(e){return null}};
+const accSet=s=>{try{if(s)localStorage.setItem(ACC_SK,JSON.stringify(s));else{localStorage.removeItem(ACC_SK);localStorage.removeItem(ACC_SS)}}catch(e){}};
+const ACC_P=[["المنتجات",[["products.view","عرض المنتجات"],["products.add","إضافة منتج"],["products.edit","تعديل بيانات المنتج"],["products.delete","حذف منتج"],["prices.edit","تعديل الأسعار"],["inventory.edit","تعديل المخزون"]]],
+ ["الطلبات والتوصيل",[["orders.view","عرض الطلبات"],["orders.confirm","تأكيد الطلبات"],["orders.cancel","إلغاء الطلبات"],["delivery.manage","إدارة التوصيل"]]],
+ ["العملاء",[["customers.view","عرض بيانات العملاء"],["qa.reply","الرد على أسئلة العملاء"]]],
+ ["المال",[["revenue.view","عرض الإيرادات والمستحقات"],["commissions.view","عرض العمولات"]]],
+ ["المتجر",[["offers.manage","العروض والخدمات"],["media.manage","الصور والوسائط"],["store.settings","إعدادات المتجر"],["staff.manage","إدارة الموظفين (للمالك فقط)"]]]];
+const ACC_ERR={invalid_credentials:"البريد أو كلمة المرور غير صحيحة.",email_not_confirmed:"أكّد بريدك أولًا من الرسالة التي وصلتك، ثم ادخل.",user_already_exists:"هذا البريد مسجّل — اختر «لدي حساب» وادخل بكلمة مرورك.",
+ weak_password:"كلمة المرور قصيرة — 8 أحرف على الأقل.",bad_code:"انتهت مهلة الربط — اضغط الزر مرة أخرى.",already_linked:"هذا المتجر مرتبط بحساب آخر بالفعل.",one_store_per_account:"هذا الحساب يملك متجرًا آخر — استخدم بريدًا مختلفًا.",
+ is_staff:"هذا الحساب موظف في متجر — استخدم بريدًا آخر لحساب المالك.",not_allowed:"ليست لديك صلاحية إدارة الموظفين.",owner_only:"هذا الإجراء لمالك المتجر فقط.",not_self:"لا يمكنك تعديل صلاحياتك بنفسك.",
+ bad_permission:"صلاحية غير معروفة.",is_owner_elsewhere:"هذا البريد يملك متجرًا آخر في المنصة.",no_store:"هذا الحساب غير مرتبط بأي متجر بعد. إن كنت موظفًا فاطلب من صاحب المتجر دعوتك بهذا البريد.",
+ jwt:"انتهت الجلسة — ادخل مرة أخرى.",session:"انتهت الجلسة — ادخل مرة أخرى.",perm:"هذا الإجراء خارج صلاحياتك — اطلبه من صاحب المتجر.",off:"خدمة الحسابات غير مفعّلة على الخادم بعد.",
+ sync:"لم يُنقل متجرك إلى قاعدة البيانات بعد — حاول بعد دقائق.",rate:"محاولات كثيرة — حاول بعد قليل.",net:"تعذّر الاتصال — تحقق من الإنترنت وحاول مرة أخرى.",old:"يلزم تحديث كود الخادم (الإصدار 28) ليعمل الدخول بالحساب — أبلغ إدارة المنصة."};
+const accMsg=e=>{const k=String(e&&e.message||e||"");for(const x of Object.keys(ACC_ERR))if(k.includes(x))return ACC_ERR[x];return"تعذّر إتمام العملية: "+esc(k.slice(0,80))};
+async function accAuth(path,body){if(!SBP)throw new Error("off");let r;try{r=await fetch(SBP.u+"/auth/v1/"+path,{method:"POST",headers:{apikey:SBP.k,"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error("net")}
+ const j=await r.json().catch(()=>({}));if(!r.ok){const c=j.error_code||j.code||j.error||"";const d=String(j.msg||j.error_description||j.message||"");
+  throw new Error(/not.?confirmed/i.test(d+c)?"email_not_confirmed":/invalid.?(login|grant|credentials)/i.test(d+c)?"invalid_credentials":/already/i.test(d+c)?"user_already_exists":/password/i.test(d+c)?"weak_password":(c||d||"net"))}return j}
+const accKeep=j=>{if(j&&j.access_token){const o=accS()||{};accSet({...o,at:j.access_token,rt:j.refresh_token,exp:Date.now()+((+j.expires_in||3600)-60)*1000,e:(j.user&&j.user.email)||o.e||""})}return j};
+async function accToken(){const s=accS();if(!s||!s.rt)throw new Error("session");if(Date.now()<s.exp)return s.at;
+ try{const j=await accAuth("token?grant_type=refresh_token",{refresh_token:s.rt});accKeep(j);return j.access_token}catch(e){if(e.message!=="net")accSet(null);throw e.message==="net"?e:new Error("session")}}
+async function accRpc(fn,args){const t=await accToken();let r;
+ try{r=await fetch(SBP.u+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SBP.k,Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(args||{})})}catch(e){throw new Error("net")}
+ if(r.status===401){accSet(null);throw new Error("session")}const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&(j.message||j.hint))||("http "+r.status));return j}
+async function accSignIn(email,pw,isNew){const e=String(email||"").trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))throw new Error("invalid_credentials");
+ if(isNew){if(String(pw).length<8)throw new Error("weak_password");const j=await accAuth("signup",{email:e,password:pw});if(!j.access_token)return null;return accKeep(j)}
+ return accKeep(await accAuth("token?grant_type=password",{email:e,password:pw}))}
+/* signed in → join any waiting staff invitation → ask the server for a portal session → open the store */
+async function accEnter(){const t=await accToken();try{await accRpc("accept_staff_invites")}catch(e){}
+ const j=await apiP({action:"mjwt",jwt:t});if(!j||!j.ok){const er=(j&&j.error)||"net";throw new Error(/^(action|unknown|bad)/.test(er)?"old":er)}
+ try{localStorage.setItem(ACC_SS,j.ss)}catch(e){}const u=new URL(location.href);["m","b","st","join","cx","pd","p","np","i","d"].forEach(k=>u.searchParams.delete(k));u.searchParams.set("acc","1");location.href=u.toString()}
+async function accOut(){try{const s=localStorage.getItem(ACC_SS);if(s)await apiP({action:"msout",ss:s})}catch(e){}try{const s=accS();if(s&&s.at)await fetch(SBP.u+"/auth/v1/logout",{method:"POST",headers:{apikey:SBP.k,Authorization:"Bearer "+s.at}})}catch(e){}
+ accSet(null);const u=new URL(location.href);u.searchParams.delete("acc");u.searchParams.delete("m");location.href=u.toString()}
+const accM=(t,ok,id)=>{const m=document.getElementById(id||"acc_msg");if(m)m.innerHTML=t?`<div class="${ok?"note":"err"}" style="margin-top:8px">${t}</div>`:""};
+/* ---- the sign-in sheet («🏪 دخول التاجر» → «📧 الدخول بالبريد») ---- */
+function accView(mode){const isNew=mode==="new",fg=mode==="forgot";
+ return`<div class="ac-h"><span class="ac-av">📧</span><div><h2>${fg?"استعادة كلمة المرور":isNew?"إنشاء حساب دخول":"الدخول بالبريد"}</h2><p>${fg?"نرسل رابط تعيين كلمة مرور جديدة إلى بريدك.":"لصاحب المتجر بعد ربط متجره بحساب، وللموظف الذي دعاه صاحب المتجر بهذا البريد."}</p></div></div>
+ <div class="pg-tabs ac-tabs"><button data-a="secM" data-v="login">🔐 بالرقم والرمز</button><button class="on" data-a="accSheet" data-v="in">📧 بالبريد</button></div>
+ <label class="pf"><span>البريد الإلكتروني</span><input id="acc_e" type="email" dir="ltr" autocomplete="email" value="${esc((accS()||{}).e||"")}"></label>
+ ${fg?"":`<label class="pf"><span>كلمة المرور${isNew?" (8 أحرف على الأقل)":""}</span><input id="acc_p" type="password" dir="ltr" autocomplete="${isNew?"new-password":"current-password"}"></label>`}
+ <button class="btn primary" data-a="accGo" data-v="${fg?"forgot":isNew?"new":"in"}" style="width:100%">${fg?"أرسل رابط الاستعادة":isNew?"إنشاء الحساب":"دخول إلى المتجر"}</button><div id="acc_msg"></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${mode!=="in"?`<button class="lnk" data-a="accSheet" data-v="in">لدي حساب — دخول</button>`:""}${!isNew?`<button class="lnk" data-a="accSheet" data-v="new">ليس لدي حساب — أنشئ حسابًا</button>`:""}${!fg?`<button class="lnk" data-a="accSheet" data-v="forgot">نسيت كلمة المرور؟</button>`:""}</div>
+ <p class="note" style="margin:8px 0 0;font-size:12px">موظف جديد؟ أنشئ حسابًا بنفس البريد الذي دعاك به صاحب المتجر، ثم ادخل — تُفتح لك صفحة المتجر بصلاحياتك.</p>`}
+{const _v=secMView;secMView=function(v){const h=_v.apply(this,arguments);if(v==="forgot")return h;
+  return h.replace(`<button class="on" data-a="secM" data-v="login">🏪 ${LL("التاجر","Seller")}</button></div>`,`<button class="on" data-a="secM" data-v="login">🏪 ${LL("التاجر","Seller")}</button></div><div class="row" style="margin:0 0 8px"><button class="btn ghost" data-a="accSheet" data-v="in" style="width:100%">📧 ${LL("الدخول بالبريد (حساب المتجر أو الموظف)","Sign in with e-mail (store or staff account)")}</button></div>`)}}
+/* ---- the portal ---- */
+const ACC_TAB={items:["products.view","products.edit","products.delete","prices.edit","inventory.edit"],add:["products.add"],store:["store.settings"],recv:["orders.view"],dir:["orders.view"],dlv:["delivery.manage","orders.view"],qa:["qa.reply"],pdf:["products.view"],svc:[],staff:["staff.manage"],acc:null,help:null};
+const accWho=()=>(PT.m&&PT.m.who)||null;
+const accCan=k=>{const w=accWho();return !w||w.r==="owner"||(w.p||[]).includes(k)};
+const accTabOk=t=>{const w=accWho();if(!w||w.r==="owner")return t!=="staff"||!!w;const need=ACC_TAB[t];if(need===null)return true;if(!need)return false;return need.some(k=>(w.p||[]).includes(k))};
+const accPL=k=>{for(const[,L] of ACC_P)for(const[x,l] of L)if(x===k)return l;return k};
+function accCard(){const m=PT.m||{},w=accWho(),s=accS();
+ if(w)return`<section class="acc-c"><div class="acc-h"><span>👤</span><div><b>${w.r==="owner"?"دخلت بحساب صاحب المتجر":"دخلت بحساب موظف"}</b><p dir="ltr" style="text-align:right">${esc(w.e||"")}</p></div><span class="sp"></span><button class="btn sm ghost" data-a="accOut">تسجيل الخروج</button></div>
+  ${w.r==="owner"?`<p class="note" style="margin:6px 0 0">تستطيع إضافة موظفين بصلاحيات محددة من تبويب «👥 الموظفون». الرابط الخاص ورمز الدخول بالرقم يعملان كما هما.</p>`:`<p class="note" style="margin:6px 0 0">صلاحياتك (${(w.p||[]).length}): ${(w.p||[]).map(k=>esc(accPL(k))).join("، ")||"—"}. لتغييرها تواصل مع صاحب المتجر.</p>`}</section>`;
+ return`<section class="acc-c" id="acc_link"><div class="acc-h"><span>📧</span><div><b>حساب الدخول بالبريد</b><p>اربط متجرك بحساب دخول (بريد وكلمة مرور) لتدخل من أي جهاز، وتضيف موظفين بصلاحيات محددة. لا يتغيّر شيء في بياناتك، ويبقى هذا الرابط ورمزك يعملان.</p></div></div>
+  <div class="pf2"><label class="pf"><span>البريد الإلكتروني</span><input id="accl_e" type="email" dir="ltr" autocomplete="email" value="${esc((s&&s.e)||m.lge||"")}"></label><label class="pf"><span>كلمة المرور (8 أحرف على الأقل)</span><input id="accl_p" type="password" dir="ltr" autocomplete="new-password"></label></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="accLink" data-v="new">إنشاء الحساب وربط متجري</button><button class="btn" data-a="accLink" data-v="in">لدي حساب — اربط</button></div><div id="accl_msg"></div></section>`}
+/* staff list (owner, or staff allowed to manage staff) */
+const ACC_ST={d:null,err:"",busy:false,ed:""};
+function accPerms(id,sel,lockOwner){return`<div class="acc-pg" id="${id}">${ACC_P.map(([g,L])=>`<fieldset><legend>${g}</legend>${L.map(([k,l])=>{const dis=k==="staff.manage"&&lockOwner;return`<label class="acc-ck${dis?" dis":""}"><input type="checkbox" value="${k}"${(sel||[]).includes(k)?" checked":""}${dis?" disabled":""}><span>${l}</span></label>`}).join("")}</fieldset>`).join("")}</div>`}
+const accPick=id=>[...document.querySelectorAll(`#${id} input:checked`)].map(x=>x.value);
+function accStaff(){const w=accWho();if(!w)return`<div class="pt-list"><div class="empty">اربط متجرك بحساب دخول أولًا من «الحساب».</div></div>`;
+ const d=ACC_ST.d,own=w.r==="owner";
+ if(!d&&!ACC_ST.err){accStaffLoad();return`<div class="pt-list"><div class="empty">جارٍ تحميل الموظفين…</div></div>`}
+ if(ACC_ST.err&&!d)return`<div class="pt-list"><div class="err">${ACC_ST.err}</div><button class="btn" data-a="accStRe">إعادة المحاولة</button></div>`;
+ const row=x=>ACC_ST.ed===x.user_id?`<div class="pt-row acc-ed"><div class="pt-n"><b dir="ltr">${esc(x.email)}</b></div>${accPerms("accp_"+x.user_id,x.permissions,!own)}<div class="row" style="gap:6px"><button class="btn sm primary" data-a="accStSave" data-v="${x.user_id}">حفظ الصلاحيات</button><button class="btn sm ghost" data-a="accStEd" data-v="">إلغاء</button></div></div>`
+  :`<div class="pt-row"><div class="pt-n"><b dir="ltr">${esc(x.email)}</b><span>${(x.permissions||[]).length} صلاحية: ${(x.permissions||[]).slice(0,4).map(k=>esc(accPL(k))).join("، ")}${(x.permissions||[]).length>4?"…":""}</span></div><span class="sp"></span><button class="btn sm" data-a="accStEd" data-v="${x.user_id}">✎ الصلاحيات</button><button class="btn sm ghost" data-a="accStDel" data-v="${x.user_id}">إزالة</button></div>`;
+ return`<div class="pt-list acc-st"><h3 style="margin:0 0 6px">👥 الموظفون</h3><p class="note" style="margin:0 0 10px">كل موظف يدخل بحسابه الخاص (البريد وكلمة المرور) من «🏪 دخول التاجر» ← «📧 بالبريد»، ويرى فقط ما تسمح به صلاحياته. لا يرى أي موظف رابط متجرك الخاص.</p>
+  ${(d.staff||[]).map(row).join("")||`<div class="empty" style="padding:10px">لا يوجد موظفون بعد.</div>`}
+  ${(d.invites||[]).map(x=>`<div class="pt-row"><div class="pt-n"><b dir="ltr">${esc(x.email)}</b><span>دعوة بانتظار إنشاء الحساب · ${(x.permissions||[]).length} صلاحية</span></div><span class="sp"></span><span class="pill warn">بانتظار</span><button class="btn sm ghost" data-a="accInvDel" data-v="${esc(x.email)}">إلغاء الدعوة</button></div>`).join("")}
+  <details class="acc-add"${(d.staff||[]).length||(d.invites||[]).length?"":" open"}><summary>＋ دعوة موظف</summary><label class="pf"><span>بريد الموظف</span><input id="acc_ie" type="email" dir="ltr" autocomplete="off"></label>
+   ${accPerms("acc_ip",["products.view","orders.view"],!own)}<button class="btn primary" data-a="accInv" style="width:100%">إرسال الدعوة</button><div id="acc_imsg"></div>
+   <p class="note" style="margin:6px 0 0;font-size:12px">أخبر الموظف أن ينشئ حسابًا بهذا البريد من «🏪 دخول التاجر» ← «📧 بالبريد». إن كان لديه حساب فيُضاف فورًا.</p></details></div>`}
+async function accStaffLoad(){if(ACC_ST.busy)return;ACC_ST.busy=true;try{ACC_ST.d=await accRpc("staff_list");ACC_ST.err=""}catch(e){ACC_ST.err=accMsg(e)}finally{ACC_ST.busy=false}if(PT.tab==="staff")ptDraw()}
+/* portal drawing: account card, staff tab, permission-filtered tabs */
+{const _d=ptDraw;ptDraw=function(){const w=accWho();if(w&&!accTabOk(PT.tab)){const first=["items","add","recv","dir","dlv","qa","store","staff","acc","help"].find(accTabOk);PT.tab=first||"help"}
+ if(w)S._pwLater=true;const isS=PT.tab==="staff";if(isS)PT.tab="items";let r;try{r=_d.apply(this,arguments)}finally{if(isS)PT.tab="staff"}
+ try{if(typeof PIC!=="undefined"&&!PIC.staff)PIC.staff='<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5 4.3"/>';if(typeof PTL!=="undefined"&&!PTL.staff)PTL.staff=["الموظفون","ادعُ موظفيك وحدد صلاحيات كل واحد"]}catch(_){}
+ try{const tabs=document.querySelector(".pt-tabs");if(tabs){
+   if(w&&w.r!=="owner")tabs.querySelectorAll('[data-a="ptTab"]').forEach(b=>{if(!accTabOk(b.dataset.v))b.remove()});
+   document.querySelectorAll('[data-a="ptTab"]').forEach(b=>{if(w&&w.r!=="owner"&&!accTabOk(b.dataset.v))b.remove()});
+   if(w&&accTabOk("staff")&&!tabs.querySelector('[data-v="staff"]')){const h=tabs.querySelector('[data-v="help"]');const t=`<button class="pt-tab${PT.tab==="staff"?" on":""}" data-a="ptTab" data-v="staff">👥 الموظفون</button>`;if(h)h.insertAdjacentHTML("beforebegin",t);else tabs.insertAdjacentHTML("beforeend",t)}
+   if(PT.tab==="staff"){tabs.querySelectorAll(".pt-tab").forEach(b=>b.classList.toggle("on",b.dataset.v==="staff"));let n=tabs.nextElementSibling;while(n){const x=n.nextElementSibling;if(!/^(STYLE|SCRIPT|LINK|TEMPLATE)$/.test(n.tagName))n.remove();n=x}tabs.insertAdjacentHTML("afterend",accStaff())}
+   if(PT.tab==="acc"){tabs.insertAdjacentHTML("afterend",accCard())}}
+  const sd=document.querySelector(".ptn-side");if(sd&&w&&accTabOk("staff")&&!sd.querySelector('[data-v="staff"]')){const ic=typeof pic==="function"?pic("staff"):"👥";const at=sd.querySelector('[data-v="help"]');const h=`<button class="ptn-b${PT.tab==="staff"?" on":""}" data-a="ptTab" data-v="staff">${ic}<span>الموظفون</span></button>`;at?at.insertAdjacentHTML("beforebegin",h):sd.insertAdjacentHTML("beforeend",h)}
+  if(PT.tab==="staff")document.querySelectorAll(".ptn .ptn-b[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==="staff"));
+  if(w&&w.r!=="owner"){const no=Object.keys(ACC_TAB).filter(t=>!accTabOk(t));let st=document.getElementById("acc_hide");if(!st){st=document.createElement("style");st.id="acc_hide";document.head.appendChild(st)}
+   st.textContent=no.map(t=>`[data-a="ptTab"][data-v="${t}"]`).concat(["#act-c",".pt-nx"]).join(",")+"{display:none!important}";
+   const hh=document.querySelector(".pt-hello h1");if(hh){const h=new Date().getHours();hh.textContent=(h<12?"صباح الخير":h<18?"مرحبًا":"مساء الخير")+" 👋"}if(!accCan("revenue.view"))document.querySelectorAll(".pt-cards").forEach(x=>x.remove());document.querySelectorAll('[data-a="secPw"],.pw-1').forEach(x=>x.remove());
+   const hd=document.querySelector(".pt");if(hd&&!document.getElementById("acc_who"))hd.insertAdjacentHTML("afterbegin",`<div id="acc_who" class="acc-who">👤 تعمل كموظف — ${(w.p||[]).length} صلاحية (تفاصيلها في «الحساب»)</div>`)}
+ }catch(e){}return r}}
+/* a session that ran out renews itself from the sign-in (once), otherwise back to the sign-in */
+if(Q.has("acc")){const _p=portal;portal=async function(){if(MT){let j=null;try{j=await(await fetch(apiU("action=mme&m="+MT))).json()}catch(e){}
+  if(j&&j.ok)return _p.apply(this,arguments);if(j&&j.error!=="session"&&j.error!=="token")return _p.apply(this,arguments)}
+ if(!sessionStorage.getItem("acc_try")&&accS()){sessionStorage.setItem("acc_try","1");try{return await accEnter()}catch(e){}}
+ sessionStorage.removeItem("acc_try");accSet(null);document.documentElement.dir="rtl";
+ document.getElementById("app").innerHTML=`<main class="wrap" style="max-width:520px;padding-top:12vh"><div class="sheet" style="position:static;transform:none;margin:auto">${accView("in")}</div></main>`};
+ if(!MT){load=async function(){await portal()}}else{try{sessionStorage.removeItem("acc_try")}catch(e){}}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-a^="acc"]');if(!b)return;const a=b.dataset.a;if(a==="acOpen")return;e.preventDefault();const g=id=>((document.getElementById(id)||{}).value||"").trim();
+ if(a==="accSheet"){const keep=g("acc_e");const h=accView(b.dataset.v||"in");const sh=document.querySelector("#scrim .sheet");if(sh&&document.getElementById("scrim")){const x=sh.querySelector(".x")||null;sh.innerHTML=h;if(x)sh.prepend(x)}else{const box=document.querySelector("#app .sheet");if(box)box.innerHTML=h;else sheet(h)}if(keep){const i=document.getElementById("acc_e");if(i)i.value=keep}return}
+ if(a==="accGo"){const v=b.dataset.v;b.disabled=true;try{if(v==="forgot"){await accAuth("recover",{email:g("acc_e").toLowerCase()});accM("📧 إن كان البريد مسجّلًا فستصلك رسالة لتعيين كلمة مرور جديدة.",1)}
+   else{const j=await accSignIn(g("acc_e"),(document.getElementById("acc_p")||{}).value||"",v==="new");if(!j){accM("✅ أنشأنا حسابك. افتح الرسالة التي وصلت بريدك لتأكيده، ثم ادخل هنا.",1)}else{accM("جارٍ فتح المتجر…",1);await accEnter()}}}
+  catch(er){accM(accMsg(er))}finally{b.disabled=false}return}
+ if(a==="accOut"){b.disabled=true;return accOut()}
+ if(a==="accLink"){const v=b.dataset.v;b.disabled=true;const M=t=>accM(t.t,t.ok,"accl_msg");
+  try{const j0=await accSignIn(g("accl_e"),(document.getElementById("accl_p")||{}).value||"",v==="new");if(!j0){M({t:"✅ أنشأنا الحساب. أكّد بريدك من الرسالة التي وصلتك، ثم ارجع هنا واضغط «لدي حساب — اربط».",ok:1});return}
+   const k=await apiP({action:"mlink",token:MT});if(!k||!k.ok)throw new Error((k&&k.error)==="token"?"session":(k&&k.error)||"old");
+   if(k.linked){M({t:`متجرك مرتبط بالفعل بالحساب <b dir="ltr">${esc(k.email||"")}</b>. ادخل بهذا البريد من «🏪 دخول التاجر» ← «📧 بالبريد».`,ok:1});return}
+   await accRpc("claim_seller_link",{code:k.code});M({t:"✅ تم ربط متجرك بالحساب. جارٍ فتح المتجر بحسابك…",ok:1});setTimeout(()=>accEnter().catch(er=>M({t:accMsg(er)})),900)}
+  catch(er){M({t:accMsg(er)})}finally{b.disabled=false}return}
+ if(a==="accStRe"){ACC_ST.err="";ACC_ST.d=null;return ptDraw()}
+ if(a==="accStEd"){ACC_ST.ed=b.dataset.v||"";return ptDraw()}
+ if(a==="accInv"){const em=g("acc_ie").toLowerCase(),ps=accPick("acc_ip");if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return accM("اكتب بريد الموظف بشكل صحيح.",0,"acc_imsg");if(!ps.length)return accM("اختر صلاحية واحدة على الأقل.",0,"acc_imsg");
+  b.disabled=true;try{const r=await accRpc("invite_staff",{p_email:em,p_perms:ps});ptToast(r&&r.joined?"✓ أُضيف الموظف":"✓ أُرسلت الدعوة — تُفعَّل عند إنشاء حسابه");ACC_ST.d=null;ptDraw()}catch(er){accM(accMsg(er),0,"acc_imsg")}finally{b.disabled=false}return}
+ if(a==="accStSave"){const id=b.dataset.v;b.disabled=true;try{await accRpc("staff_set",{p_user:id,p_perms:accPick("accp_"+id)});ACC_ST.ed="";ACC_ST.d=null;ptToast("✓ حُفظت الصلاحيات — تصل للموظف خلال دقائق");ptDraw()}catch(er){ptToast(accMsg(er))}finally{b.disabled=false}return}
+ if(a==="accStDel"){if(!confirm("إزالة هذا الموظف من متجرك؟ يتوقف دخوله خلال دقائق."))return;b.disabled=true;try{await accRpc("staff_remove",{p_user:b.dataset.v,p_email:null});ACC_ST.d=null;ptToast("✓ أُزيل الموظف");ptDraw()}catch(er){ptToast(accMsg(er))}finally{b.disabled=false}return}
+ if(a==="accInvDel"){b.disabled=true;try{await accRpc("staff_remove",{p_user:null,p_email:b.dataset.v});ACC_ST.d=null;ptToast("✓ أُلغيت الدعوة");ptDraw()}catch(er){ptToast(accMsg(er))}finally{b.disabled=false}return}
+});
+/* a request refused by the server for permissions explains itself instead of a generic error */
+{const _a=apiP;apiP=async function(body){const j=await _a.apply(this,arguments);try{if(j&&j.error==="perm"&&accWho())ptToast(ACC_ERR.perm);if(j&&j.error==="session"&&Q.has("acc")){sessionStorage.removeItem("acc_try");location.reload()}}catch(e){}return j}}
+document.head.insertAdjacentHTML("beforeend",`<style>.acc-c{border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:var(--card,#fff)}.acc-h{display:flex;gap:10px;align-items:flex-start}.acc-h>span:first-child{font-size:22px}.acc-h p{margin:2px 0 8px;font-size:13px;color:var(--muted,#666)}
+.acc-pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}.acc-pg fieldset{border:1px solid var(--line,#e5e5e5);border-radius:10px;padding:6px 10px;margin:0}.acc-pg legend{font-weight:700;font-size:13px;padding:0 4px}
+.acc-ck{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px;min-height:32px}.acc-ck input{width:18px;height:18px}.acc-ck.dis{opacity:.5}.acc-add summary{cursor:pointer;font-weight:700;padding:10px 0}.acc-ed{display:block}
+.acc-st .pt-n{min-width:0}.acc-st .pt-n b{overflow-wrap:anywhere}.acc-st .pt-row{flex-wrap:wrap}.acc-who{background:var(--soft,#f4f6f8);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13.5px}</style>`);
 
 load();
 }

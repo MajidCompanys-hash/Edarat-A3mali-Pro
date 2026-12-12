@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 27 (Server v27)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 28 (Server v28)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 27; // server version — every reply reports this one number
+const SRV_V = 28; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -1086,11 +1086,110 @@ function _sbBak(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "
   const g = function (k) { try { return JSON.parse(P.getProperty(k) || "null"); } catch (e) { return null; } };
   let trig = false; try { trig = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "sbBackupNow"; }); } catch (e) {}
   return _json({ ok: true, result: r, db: g("SB_BKLAST"), files: g("SB_FBLAST"), test: g("SB_RTLAST"), kept: (g("SB_BKL") || []).length, weekly: (g("SB_BKW") || []).length, monthly: (g("SB_BKM") || []).length, err: g("SB_BKERR"), auto: trig }); }
+/* ===== (v28) partner login accounts and staff permissions (FamilySouq Supabase Auth)
+   • the old private link + PIN keep working exactly as before;
+   • a partner who opened the page with the old link asks for a 15-minute code («mlink») and enters it after signing in → the
+     store becomes that account's (checked by the database, once, never duplicated);
+   • a signed-in owner or staff member exchanges the sign-in for a portal session («mjwt»): the session (ss…) is used wherever
+     the private link was used, but the private link itself never reaches a staff member's device;
+   • every request made with a session is checked against that person's permissions here, before the old code runs;
+   • the page data is trimmed to what the person may see (money, orders, customers, PIN sign-in details). ===== */
+const SS_TTL = 21600; // 6 hours — the page renews it from the sign-in by itself
+function _ssNew(s) { const id = "ss" + Utilities.getUuid().replace(/-/g, "").slice(0, 30); CacheService.getScriptCache().put("SS_" + id, JSON.stringify(s), SS_TTL); return id; }
+function _ssGet(id) { if (!/^ss[0-9a-f]{30}$/.test(String(id || ""))) return null; try { return JSON.parse(CacheService.getScriptCache().get("SS_" + id) || "null"); } catch (e) { return null; } }
+function _ssIs(v) { return /^ss[0-9a-f]{30}$/.test(String(v || "")); }
+function _ssCan(s, k) { return !!s && (s.r === "owner" || (s.p || []).indexOf(k) >= 0); }
+/* which permission each partner action needs when it comes with a session (anything not listed is refused) */
+function _ssNeed(a, b, s, m) {
+  if (a === "mme" || a === "mmget" || a === "qv" || a === "msout") return "";
+  if (a === "qm" || a === "qrep" || a === "qmset" || a === "qseen") return "qa.reply";
+  if (a === "mdeliv") return "delivery.manage";
+  if (a === "mmode" || a === "mcset") return "store.settings";
+  if (a === "pushsub") return _ssCan(s, "orders.view") ? "orders.view" : "qa.reply";
+  if (a === "mpwset" || a === "mlink") return "owner";
+  if (a === "msub") {
+    const p = b.prod || {}; const k = p.kind || "prod";
+    if (k === "prod") return "products.add";
+    if (k === "profile" || k === "doc") return "store.settings";
+    if (k === "conf") return "orders.confirm";
+    if (k === "feat") return "offers.manage";
+    if (k === "accept" || k === "plan" || k === "payout") return "owner";
+    if (k === "edit") { // the old portal sends the whole product: compare with what the store has now
+      const it = ((m && m.items) || []).filter(function (x) { return String(x.id) === String(p.pid); })[0] || {};
+      if (p.del || (p.info && p.info.del)) return "products.delete";
+      const need = []; const pr = m.model === "price" ? it.y : it.p;
+      if (pr !== undefined && +p.price !== +pr) need.push("prices.edit");
+      if ((p.info && p.info.restock) || (p.qty !== undefined && it.k !== undefined && Math.floor(+p.qty || 0) !== Math.floor(+it.k || 0))) need.push("inventory.edit");
+      const other = (it.n !== undefined && _clean(p.name, 100) !== _clean(it.n, 100)) || (p.imgs && p.imgs.length) || p.vid;
+      if (other || !need.length) need.push("products.edit");
+      return need;
+    }
+    return "owner";
+  }
+  return "owner";
+}
+/* turns a session into the store's private link for the old code; returns a reply only when the request must stop */
+function _ssIn(p, a, mode) {
+  if (mode !== "g" && a === "cmp" && p.c && _ssIs(p.c.token)) { // a message to the administration from the portal (owner or staff)
+    const sc = _ssGet(p.c.token); const mc = sc && _mget(sc.t); if (!mc || mc.mid !== sc.mid) return _json({ ok: false, error: "session" });
+    p.c.token = sc.t; p.__ss = sc; return null; }
+  const f = mode === "g" ? "m" : "token"; const v = p[f]; if (!_ssIs(v)) return null;
+  const s = _ssGet(v); if (!s) return _json({ ok: false, error: "session" });
+  if (Date.now() - (s.c || 0) > 600000) { // every 10 minutes: is this person still allowed, with the same permissions?
+    const a2 = _sbCall("bridge_account_session", { uid: s.u });
+    if (a2 && a2.ok === false && (a2.error === "no_store" || a2.error === "uid")) { /* the database said no; a network fault keeps the session */ CacheService.getScriptCache().remove("SS_" + v); return _json({ ok: false, error: "session" }); }
+    if (a2 && a2.ok) { if (a2.legacy !== s.mid) { CacheService.getScriptCache().remove("SS_" + v); return _json({ ok: false, error: "session" }); }
+      s.r = a2.role === "owner" ? "owner" : "staff"; s.p = (a2.permissions || []).slice(0, 18); }
+    s.c = Date.now(); CacheService.getScriptCache().put("SS_" + v, JSON.stringify(s), SS_TTL); }
+  const m = _mget(s.t); if (!m || m.mid !== s.mid) return _json({ ok: false, error: "session" });
+  let need = _ssNeed(a, p, s, m); if (!Array.isArray(need)) need = need ? [need] : [];
+  for (let i = 0; i < need.length; i++) { const k = need[i]; if (k === "owner" ? s.r !== "owner" : !_ssCan(s, k)) return _json({ ok: false, error: "perm", need: k }); }
+  p[f] = s.t; p.__ss = s; return null; }
+/* what a staff member's page receives */
+function _ssView(m, s) {
+  m.who = { r: s.r, e: s.e, p: s.r === "owner" ? [] : (s.p || []) }; m.lg = ""; m.lge = "";
+  if (s.r === "owner") return m;
+  const c = function (k) { return _ssCan(s, k); };
+  if (!c("revenue.view")) { m.pays = []; m.payreq = []; m.fee = null; m.st = {}; }
+  if (!c("commissions.view")) { m.rate = 0; m.model = ""; m.plans = []; }
+  if (!c("orders.view")) { m.dord = []; m.intakes = []; }
+  if (!c("customers.view")) { m.cx = []; m.dord = (m.dord || []).map(function (o) { const x = {}; Object.keys(o).forEach(function (k) { if (!/^(ph|phone|cn|name|addr|loc|wa|email)$/.test(k)) x[k] = o[k]; }); return x; }); }
+  if (!c("products.view") && !c("products.edit") && !c("prices.edit") && !c("inventory.edit")) m.items = [];
+  m.terms = []; m.link = "";
+  return m; }
+/* (signed-in) who is this, for which store, with what permissions */
+function _mjwt(b) {
+  const c = _sbCfg(); if (!c) return _json({ ok: false, error: "off" });
+  const jwt = String(b.jwt || ""); if (jwt.length < 40 || jwt.length > 4000) return _json({ ok: false, error: "jwt" });
+  if (!_rate("g_mjwt", 600, 3600)) return _json({ ok: false, error: "rate" });
+  let u = null; try { const r = UrlFetchApp.fetch(c.u + "/auth/v1/user", { method: "get", headers: { apikey: c.k, Authorization: "Bearer " + jwt }, muteHttpExceptions: true }); if (r.getResponseCode() === 200) u = JSON.parse(r.getContentText()); } catch (e) {}
+  if (!u || !u.id) return _json({ ok: false, error: "jwt" });
+  if (!_rate("mjw_" + u.id, 60, 3600)) return _json({ ok: false, error: "rate" });
+  const a = _sbCall("bridge_account_session", { uid: u.id });
+  if (!a || a.ok === false) return _json({ ok: false, error: (a && a.error) || "no_store" });
+  const t = _props().getProperty("MI_" + _clean(a.legacy, 40)); const m = t && _mget(t);
+  if (!m || m.mid !== a.legacy) return _json({ ok: false, error: "no_store" });
+  if (m.active === false) return _json({ ok: false, error: "token" });
+  const s = { t: t, mid: m.mid, r: a.role === "owner" ? "owner" : "staff", p: (a.permissions || []).slice(0, 18), e: _clean(u.email, 120), u: u.id, c: Date.now() };
+  _malLog(t, s.r === "owner" ? "دخول بالحساب" : "دخول موظف: " + s.e);
+  return _json({ ok: true, ss: _ssNew(s), r: s.r, p: s.r === "owner" ? [] : s.p, e: s.e }); }
+function _msout(b) { if (_ssIs(b.ss)) CacheService.getScriptCache().remove("SS_" + b.ss); return _json({ ok: true }); }
+/* (old link) the owner asks for a code to link the store to a login account */
+function _mlink(b) {
+  const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (b.__ss && b.__ss.r !== "owner") return _json({ ok: false, error: "perm" });
+  if (!_rate("mlk_" + t, 8, 3600)) return _json({ ok: false, error: "rate" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const r = _sbCall("bridge_seller_link_code", { legacy: m.mid });
+  if (!r || r.ok === false) return _json({ ok: false, error: (r && r.error) === "seller" ? "sync" : "net" });
+  if (!r.linked) _malLog(t, "طلب رمز ربط الحساب");
+  return _json({ ok: true, linked: !!r.linked, email: r.email || "", code: r.code || "", minutes: r.minutes || 0 }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     { const mg = _mvGate(p.action); if (mg) return mg; }
+    { const sg = _ssIn(p, p.action, "g"); if (sg) return sg; }
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
@@ -1109,7 +1208,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); _malLog(tk, "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmps") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, list: _rows(_shN("الشكاوى", ["رقم الشكوى"]), 10, +p.since || 0, 800) }); }
@@ -1149,6 +1248,10 @@ function doPost(e) {
   try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return _json({ ok: false, error: "json" }); }
   try {
     { const mg = _mvGate(b.action); if (mg) return mg; }
+    { const sg = _ssIn(b, b.action, "p"); if (sg) return sg; }
+    if (b.action === "mjwt") return _mjwt(b);
+    if (b.action === "msout") return _msout(b);
+    if (b.action === "mlink") return _mlink(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);

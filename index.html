@@ -681,11 +681,11 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.44.0";
+const APP_VER="3.46.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
-  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.44.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
+  <hr><div class="nm" style="font-size:17px">بإدارة وتصميم: م. ماجد الرميمي</div><div class="nm en" dir="ltr" style="font-size:15px">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</div><div class="rl en" dir="ltr" style="font-size:12px;opacity:.8">© <span class="cy">2026</span> MAJID ALRAMIMI · All rights reserved · v<span class="cv">3.46.0</span></div><div class="rl" style="margin-top:6px">تطبيق «إدارة أعمالي»</div><div class="rl en">“Idarat A'mali” App</div>
   <div class="rl" style="margin-top:4px">الإصدار <span class="num">${APP_VER}</span> · <span class="num">${new Date().getFullYear()}</span> ©</div></section>`}
 
 VIEWS.prefs=()=>{const sy=S.sync;
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.46.0","حسابات دخول للشركاء وموظفيهم: (1) «🏪 دخول التاجر» صار فيه «📧 الدخول بالبريد» لصاحب المتجر وللموظف. (2) من تبويب «الحساب» في بوابة الشريك يربط صاحب المتجر متجره بحساب بريد بخطوة واحدة — نفس المتجر وبياناته، دون نسخة مكررة، ويبقى الرابط الخاص ورمز الدخول يعملان. (3) تبويب «👥 الموظفون»: دعوة موظف بالبريد واختيار صلاحياته من 18 صلاحية (المنتجات، الأسعار، المخزون، الطلبات، التوصيل، العملاء، الإيرادات، العمولات، الأسئلة…)، وتعديلها أو إزالته. (4) الموظف يرى فقط ما تسمح به صلاحياته، ولا يصل إليه رابط المتجر الخاص، والخادم يفحص كل طلب، وتغيير الصلاحيات أو الإزالة يصل خلال دقائق. (5) إصلاح: منشور إنستغرام لخطة السبت «قصة من السوق» صار يفتح بنص وعنوان جاهزين. (6) يتطلب تحديث كود الخادم إلى الإصدار 28."], ["3.45.0","توحيد لوحة المنصة: (1) القائمة الجانبية وصفحة «المزيد» في الهاتف صارت 13 قسمًا بالترتيب المعتمد، وكل صفحة في مكان واحد. (2) الصفحات التي تؤدي العمل نفسه صارت مدخلًا واحدًا بتبويبات: «لوحة التحكم» و«الشركاء» و«واجهة البوتيك» و«الوسائط» و«صندوق الوارد» و«النصوص والتسميات»، وكل رابط قديم ما زال يعمل. (3) مسار «القسم › الصفحة» في صف «رجوع» الموجود. (4) البحث السريع (⌘K) يجد كل صفحات المنصة باسمها وقسمها. (5) شريط الهاتف السفلي عائم ويختفي أثناء التمرير. (6) إزالة التكرار: قائمة «كل أقسام المنصة» المكررة في لوحة التحكم، وزر «مركز المنصة العائلية» المكرر مع «رجوع»، و«شريك الأسبوع» صار أول بطاقة في شريط الشركاء بدل قسم منفصل. (7) إصلاح: صفحة «قاعدة البيانات الجديدة» كانت تُثقل البرنامج حتى يتوقف إذا لم يُعرف إصدار الخادم. لا يتطلب تحديث الخادم."],
  ["3.44.0","مركز إدارة منصاتي: (1) مشروع Supabase إداري مستقل للمركز، يحفظ أسماء المنصات وحالتها الملخّصة ومن يدير كل منصة وسجلًا للتغييرات فقط، ولا تنتقل إليه بيانات زبائن أو طلبات أو أموال. (2) صفحة «شركاتي المستقلة» صارت «مركز إدارة منصاتي»: بطاقات FamilySouq ومنصة المواد الغذائية وGlobal Store بحالتها، وبطاقة «إدارة أعمالي» خاصة بك وحدك. (3) دخول المركز بحساب خاص، وأول مرة برمز المالك الذي يُستعمل مرة واحدة. (4) «الأشخاص»: تمنح شخصًا إدارة منصة واحدة أو مشاهدتها، فلا يرى غيرها. (5) «بدء إعداد المنصة» ينشئ لها شركة مستقلة في برنامجك. (6) زر اسم الشركة أعلى البرنامج صار قائمة التنقل بين كل المنصات والشركات. لا يتطلب تحديث الخادم."],
  ["3.43.0","تجربة البوتيك للزبائن في المنصة: (1) كل شريك رف مستقل — داخل الرف تظهر منتجاته وتصنيفاته فقط، والبحث داخل الرف لا يجلب منتجات رف آخر. (2) رأس الرف مدمج بمظلة ملوّنة وعدد المنتجات، فتظهر المنتجات من أول شاشة في الهاتف. (3) زر «↩ كل الرفوف» للخروج مع رسالة قصيرة باسم الرف، وزر الرجوع في الهاتف يعيدك لكل الرفوف. (4) السلة مجمّعة حسب الرف مع مجموع كل رف. (5) شريط سفلي عائم للزبون: الرئيسية · الرفوف · بحث · السلة · حسابي — يختفي أثناء التمرير ويعود بعد توقفه. (6) منع التكرار: زر «حسابي» وزر السلة يظهران مرة واحدة في الهاتف — في الشريط السفلي، والسلة تعرض المجموع مكان شريط «مراجعة الطلب» القديم. وتحدّثت إرشادات «كيف تتسوّق؟» لتشرح الرفوف. لا يتطلب تحديث الخادم."],
  ["3.42.0","نتائج الفحص الشامل لـ Supabase: (1) صلاحيات موظف الشريك حسب الوظيفة (المنتجات، المخزون، الطلبات، المدفوعات، الوسائط) وصلاحيات أقسام لموظف الإدارة — المالية لمن يُمنح قسم «finance» فقط. (2) العميل: حالة الحساب وصورة شخصية ⭐ من ملفاته الخاصة. (3) مدير الوسائط: الأبعاد والمدة والغرض وحالة الرفع والأرشفة، والفواتير ومستندات التجار لا تُحذف نهائيًا بل تُؤرشف، وكل رفع وحذف يُسجَّل. (4) النسخ الاحتياطي: الملفات الجديدة يوميًا، والاحتفاظ بـ 14 نسخة يومية + 8 أسبوعية + 12 شهرية، واختبار استعادة الملفات فعليًا (رفع من Drive ثم مطابقة)، وسجل لكل عملية، وتنبيه بالبريد عند الفشل. (5) «🩺 تقرير الفحص الشامل» في لوحة Supabase. يتطلب تحديث الخادم إلى 27."],
@@ -1935,13 +1936,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 27 (Server v27)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 28 (Server v28)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 27; // server version — every reply reports this one number
+const SRV_V = 28; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -3022,11 +3023,110 @@ function _sbBak(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "
   const g = function (k) { try { return JSON.parse(P.getProperty(k) || "null"); } catch (e) { return null; } };
   let trig = false; try { trig = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "sbBackupNow"; }); } catch (e) {}
   return _json({ ok: true, result: r, db: g("SB_BKLAST"), files: g("SB_FBLAST"), test: g("SB_RTLAST"), kept: (g("SB_BKL") || []).length, weekly: (g("SB_BKW") || []).length, monthly: (g("SB_BKM") || []).length, err: g("SB_BKERR"), auto: trig }); }
+/* ===== (v28) partner login accounts and staff permissions (FamilySouq Supabase Auth)
+   • the old private link + PIN keep working exactly as before;
+   • a partner who opened the page with the old link asks for a 15-minute code («mlink») and enters it after signing in → the
+     store becomes that account's (checked by the database, once, never duplicated);
+   • a signed-in owner or staff member exchanges the sign-in for a portal session («mjwt»): the session (ss…) is used wherever
+     the private link was used, but the private link itself never reaches a staff member's device;
+   • every request made with a session is checked against that person's permissions here, before the old code runs;
+   • the page data is trimmed to what the person may see (money, orders, customers, PIN sign-in details). ===== */
+const SS_TTL = 21600; // 6 hours — the page renews it from the sign-in by itself
+function _ssNew(s) { const id = "ss" + Utilities.getUuid().replace(/-/g, "").slice(0, 30); CacheService.getScriptCache().put("SS_" + id, JSON.stringify(s), SS_TTL); return id; }
+function _ssGet(id) { if (!/^ss[0-9a-f]{30}$/.test(String(id || ""))) return null; try { return JSON.parse(CacheService.getScriptCache().get("SS_" + id) || "null"); } catch (e) { return null; } }
+function _ssIs(v) { return /^ss[0-9a-f]{30}$/.test(String(v || "")); }
+function _ssCan(s, k) { return !!s && (s.r === "owner" || (s.p || []).indexOf(k) >= 0); }
+/* which permission each partner action needs when it comes with a session (anything not listed is refused) */
+function _ssNeed(a, b, s, m) {
+  if (a === "mme" || a === "mmget" || a === "qv" || a === "msout") return "";
+  if (a === "qm" || a === "qrep" || a === "qmset" || a === "qseen") return "qa.reply";
+  if (a === "mdeliv") return "delivery.manage";
+  if (a === "mmode" || a === "mcset") return "store.settings";
+  if (a === "pushsub") return _ssCan(s, "orders.view") ? "orders.view" : "qa.reply";
+  if (a === "mpwset" || a === "mlink") return "owner";
+  if (a === "msub") {
+    const p = b.prod || {}; const k = p.kind || "prod";
+    if (k === "prod") return "products.add";
+    if (k === "profile" || k === "doc") return "store.settings";
+    if (k === "conf") return "orders.confirm";
+    if (k === "feat") return "offers.manage";
+    if (k === "accept" || k === "plan" || k === "payout") return "owner";
+    if (k === "edit") { // the old portal sends the whole product: compare with what the store has now
+      const it = ((m && m.items) || []).filter(function (x) { return String(x.id) === String(p.pid); })[0] || {};
+      if (p.del || (p.info && p.info.del)) return "products.delete";
+      const need = []; const pr = m.model === "price" ? it.y : it.p;
+      if (pr !== undefined && +p.price !== +pr) need.push("prices.edit");
+      if ((p.info && p.info.restock) || (p.qty !== undefined && it.k !== undefined && Math.floor(+p.qty || 0) !== Math.floor(+it.k || 0))) need.push("inventory.edit");
+      const other = (it.n !== undefined && _clean(p.name, 100) !== _clean(it.n, 100)) || (p.imgs && p.imgs.length) || p.vid;
+      if (other || !need.length) need.push("products.edit");
+      return need;
+    }
+    return "owner";
+  }
+  return "owner";
+}
+/* turns a session into the store's private link for the old code; returns a reply only when the request must stop */
+function _ssIn(p, a, mode) {
+  if (mode !== "g" && a === "cmp" && p.c && _ssIs(p.c.token)) { // a message to the administration from the portal (owner or staff)
+    const sc = _ssGet(p.c.token); const mc = sc && _mget(sc.t); if (!mc || mc.mid !== sc.mid) return _json({ ok: false, error: "session" });
+    p.c.token = sc.t; p.__ss = sc; return null; }
+  const f = mode === "g" ? "m" : "token"; const v = p[f]; if (!_ssIs(v)) return null;
+  const s = _ssGet(v); if (!s) return _json({ ok: false, error: "session" });
+  if (Date.now() - (s.c || 0) > 600000) { // every 10 minutes: is this person still allowed, with the same permissions?
+    const a2 = _sbCall("bridge_account_session", { uid: s.u });
+    if (a2 && a2.ok === false && (a2.error === "no_store" || a2.error === "uid")) { /* the database said no; a network fault keeps the session */ CacheService.getScriptCache().remove("SS_" + v); return _json({ ok: false, error: "session" }); }
+    if (a2 && a2.ok) { if (a2.legacy !== s.mid) { CacheService.getScriptCache().remove("SS_" + v); return _json({ ok: false, error: "session" }); }
+      s.r = a2.role === "owner" ? "owner" : "staff"; s.p = (a2.permissions || []).slice(0, 18); }
+    s.c = Date.now(); CacheService.getScriptCache().put("SS_" + v, JSON.stringify(s), SS_TTL); }
+  const m = _mget(s.t); if (!m || m.mid !== s.mid) return _json({ ok: false, error: "session" });
+  let need = _ssNeed(a, p, s, m); if (!Array.isArray(need)) need = need ? [need] : [];
+  for (let i = 0; i < need.length; i++) { const k = need[i]; if (k === "owner" ? s.r !== "owner" : !_ssCan(s, k)) return _json({ ok: false, error: "perm", need: k }); }
+  p[f] = s.t; p.__ss = s; return null; }
+/* what a staff member's page receives */
+function _ssView(m, s) {
+  m.who = { r: s.r, e: s.e, p: s.r === "owner" ? [] : (s.p || []) }; m.lg = ""; m.lge = "";
+  if (s.r === "owner") return m;
+  const c = function (k) { return _ssCan(s, k); };
+  if (!c("revenue.view")) { m.pays = []; m.payreq = []; m.fee = null; m.st = {}; }
+  if (!c("commissions.view")) { m.rate = 0; m.model = ""; m.plans = []; }
+  if (!c("orders.view")) { m.dord = []; m.intakes = []; }
+  if (!c("customers.view")) { m.cx = []; m.dord = (m.dord || []).map(function (o) { const x = {}; Object.keys(o).forEach(function (k) { if (!/^(ph|phone|cn|name|addr|loc|wa|email)$/.test(k)) x[k] = o[k]; }); return x; }); }
+  if (!c("products.view") && !c("products.edit") && !c("prices.edit") && !c("inventory.edit")) m.items = [];
+  m.terms = []; m.link = "";
+  return m; }
+/* (signed-in) who is this, for which store, with what permissions */
+function _mjwt(b) {
+  const c = _sbCfg(); if (!c) return _json({ ok: false, error: "off" });
+  const jwt = String(b.jwt || ""); if (jwt.length < 40 || jwt.length > 4000) return _json({ ok: false, error: "jwt" });
+  if (!_rate("g_mjwt", 600, 3600)) return _json({ ok: false, error: "rate" });
+  let u = null; try { const r = UrlFetchApp.fetch(c.u + "/auth/v1/user", { method: "get", headers: { apikey: c.k, Authorization: "Bearer " + jwt }, muteHttpExceptions: true }); if (r.getResponseCode() === 200) u = JSON.parse(r.getContentText()); } catch (e) {}
+  if (!u || !u.id) return _json({ ok: false, error: "jwt" });
+  if (!_rate("mjw_" + u.id, 60, 3600)) return _json({ ok: false, error: "rate" });
+  const a = _sbCall("bridge_account_session", { uid: u.id });
+  if (!a || a.ok === false) return _json({ ok: false, error: (a && a.error) || "no_store" });
+  const t = _props().getProperty("MI_" + _clean(a.legacy, 40)); const m = t && _mget(t);
+  if (!m || m.mid !== a.legacy) return _json({ ok: false, error: "no_store" });
+  if (m.active === false) return _json({ ok: false, error: "token" });
+  const s = { t: t, mid: m.mid, r: a.role === "owner" ? "owner" : "staff", p: (a.permissions || []).slice(0, 18), e: _clean(u.email, 120), u: u.id, c: Date.now() };
+  _malLog(t, s.r === "owner" ? "دخول بالحساب" : "دخول موظف: " + s.e);
+  return _json({ ok: true, ss: _ssNew(s), r: s.r, p: s.r === "owner" ? [] : s.p, e: s.e }); }
+function _msout(b) { if (_ssIs(b.ss)) CacheService.getScriptCache().remove("SS_" + b.ss); return _json({ ok: true }); }
+/* (old link) the owner asks for a code to link the store to a login account */
+function _mlink(b) {
+  const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (b.__ss && b.__ss.r !== "owner") return _json({ ok: false, error: "perm" });
+  if (!_rate("mlk_" + t, 8, 3600)) return _json({ ok: false, error: "rate" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const r = _sbCall("bridge_seller_link_code", { legacy: m.mid });
+  if (!r || r.ok === false) return _json({ ok: false, error: (r && r.error) === "seller" ? "sync" : "net" });
+  if (!r.linked) _malLog(t, "طلب رمز ربط الحساب");
+  return _json({ ok: true, linked: !!r.linked, email: r.email || "", code: r.code || "", minutes: r.minutes || 0 }); }
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     { const mg = _mvGate(p.action); if (mg) return mg; }
+    { const sg = _ssIn(p, p.action, "g"); if (sg) return sg; }
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
@@ -3045,7 +3145,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); _malLog(tk, "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmps") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, list: _rows(_shN("الشكاوى", ["رقم الشكوى"]), 10, +p.since || 0, 800) }); }
@@ -3085,6 +3185,10 @@ function doPost(e) {
   try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return _json({ ok: false, error: "json" }); }
   try {
     { const mg = _mvGate(b.action); if (mg) return mg; }
+    { const sg = _ssIn(b, b.action, "p"); if (sg) return sg; }
+    if (b.action === "mjwt") return _mjwt(b);
+    if (b.action === "msout") return _msout(b);
+    if (b.action === "mlink") return _mlink(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);
@@ -5497,7 +5601,7 @@ function mkOv({ms,reqs,subs}){const[a,b]=monthRange(0);const rows=ms.map(m=>({m,
  return`${!pf.on?`<div class="demo-note" style="border-style:solid">${MKI.hand}<span class="sp">المنصة غير منشورة بعد. أعدّ اسمها وألوانها وانشرها من تبويب «المنصة» لتحصل على رابطها المستقل.</span><button class="btn sm primary" data-act="mkTab" data-v="pf">إعداد المنصة</button></div>`:""}
  <div class="grid g4"><div class="stat"><span class="lbl">مبيعات المنصة (الشهر)</span><span class="val num">${M(T("gross"))}</span><span class="muted" style="font-size:12px">${T("units")} قطعة</span></div><div class="stat ok"><span class="lbl">ربحك (الشهر)</span><span class="val num">${M(T("profit"))}</span></div><div class="stat warn"><span class="lbl">مستحق للشركاء</span><span class="val num">${M(r3(rows.reduce((t,x)=>t+x.s.due,0)))}</span><span class="muted" style="font-size:12px">قابل للصرف ${M(r3(rows.reduce((t,x)=>t+x.s.avail,0)))}</span></div><div class="stat"><span class="lbl">تكاليف الشحن (الشهر)</span><span class="val num">${M(shipM)}</span></div></div>
  ${reqs.length||subs.length||unsigned.length?`<div class="demo-note" style="border-style:solid">${MKI.shield}<span class="sp">${[reqs.length?`<b>${reqs.length}</b> طلب انضمام`:"",subs.length?`<b>${subs.length}</b> طلب بانتظار موافقتك`:"",unsigned.length?`<b>${unsigned.length}</b> شريك لم يوقّع العقد (منتجاته لا تظهر)`:""].filter(Boolean).join(" · ")}</span>${subs.length?`<button class="btn sm primary" data-act="mkTab" data-v="sub">مراجعة</button>`:reqs.length?`<button class="btn sm" data-act="mkTab" data-v="req">مراجعة</button>`:""}</div>`:""}
- <div class="quick"><button data-act="mkIntake">${I.in||I.box}استلام بضاعة</button><button data-act="mkPayAll">${MKI.coin}تسوية المستحقات</button><button data-act="mkShipNew">${MKI.truck}شحنة جديدة</button><button data-act="mkTab" data-v="pf">${I.globe}رابط المنصة</button></div>
+ <div class="quick"><button data-act="mkIntake">${I.in||I.box}استلام بضاعة</button><button data-act="mkPayAll">${MKI.coin}تسوية المستحقات</button><button data-act="mkShipNew">${MKI.truck}شحنة جديدة</button>${pf.on?`<button data-act="mkTab" data-v="pf">${I.globe}رابط المنصة</button>`:""}</div>
  <section class="panel"><h2>${MKI.hand} الشركاء هذا الشهر</h2>${rows.length?`<div class="tblw"><table class="fin mk-t"><tr class="h"><td>الشريك</td><td>الاتفاق</td><td class="n">قطع</td><td class="n">المبيعات</td><td class="n">ربحك</td><td class="n">المستحق</td><td class="n">قابل للصرف</td><td></td></tr>${rows.map(({m,s})=>`<tr><td><button class="mk-l" data-act="mkOpen" data-id="${m.id}">${esc(mkName(m))}</button>${m.active===false?` <span class="pill">موقوف</span>`:!mkSigned(m)?` <span class="pill warn">لم يوقّع</span>`:""}</td><td class="muted" style="font-size:12.5px">${m.model==="price"?"سعر الشريك":`عمولة ${+m.rate||0}%`} · ضمان ${+m.hold||0} يوم</td><td class="n">${s.units}</td><td class="n">${money(s.gross)}</td><td class="n" style="color:var(--ok)">${money(s.profit)}</td><td class="n">${money(s.due)}</td><td class="n"><b>${money(s.avail)}</b></td><td>${s.avail>0.0005?`<button class="btn sm" data-act="mkPay" data-id="${m.id}">دفع</button>`:""}</td></tr>`).join("")}</table></div>`:`<div class="empty">لا يوجد تجار بعد. يصلك طلب الانضمام من زر «انضم كشريك» في كتالوجك أو في المنصة، أو أضف شريكًا بنفسك.</div>`}</section>
  ${mkAdvTop()}<section class="panel"><h2>${MKI.shield} ضمان حقوقك</h2><ul class="mk-g"><li><b>عقد رقمي:</b> لا تظهر منتجات الشريك قبل توقيعه على البنود، وأي تغيير في الاتفاق يتطلب توقيعًا جديدًا.</li><li><b>النشر حسب إعدادك:</b> منتجات الشريك وتعديلاته تُنشر فورًا (وتراجعها من «🧹 مراجعة ما نشره الشركاء» فتخفي أو تحذف)، أو تجعل شريكًا معيّنًا «أراجع أولًا». صفحة المتجر تبقى بموافقتك.</li><li><b>البضاعة بسندات:</b> الكميات لا تتغير إلا بسند استلام أو إرجاع، ويؤكده الشريك من بوابته.</li><li><b>التحصيل عندك:</b> الزبون يدفع للمنصة، وحصة الشريك محفوظة لحظة البيع وتُصرف بعد فترة الضمان.</li><li><b>التأمين والتسويات:</b> تأمين اختياري يُحتجز من المستحقات، وكل تسوية بسببها في كشف الحساب.</li><li><b>عدم التحويل:</b> بند يمنع الشريك من سحب زبائن المنصة للشراء خارجها.</li></ul></section>`}
 function mkPf(){const pf=pfCfg();const l=pf.publishedAt?pfLink():"";const n=S.db.products.filter(p=>{const m=p.merchantId&&mById(p.merchantId);return m&&m.active!==false&&mkListed(m)&&p.active!==false&&p.web!==false&&+p.price>0}).length;const th=pf.theme?ctTokens({...CT0,...pf.theme}).L:THEMES.emerald.L;
@@ -6020,8 +6124,8 @@ const ptNum=k=>k==="s-preq"?(S.db.preqs||[]).filter(r=>r.status==="new"&&r.type!
 function pSeg(m){return`<button class="${m==="a"?"on":""}" ${m==="a"?"":'data-act="toAdmin"'} title="الإدارة">${I.building}<span>الإدارة</span></button><button class="${m==="s"?"on":""}" ${m==="s"?"":'data-act="toSales"'} title="المبيعات">${I.cart}<span>المبيعات</span></button><button class="${m==="p"?"on":""}" ${m==="p"?"":'data-act="toPartners"'} title="إدارة المنصة العائلية">${MKI.hand}<span>المنصة العائلية</span></button>`}
 {const _sb=sbBuild;sbBuild=function(){const r=_sb.apply(this,arguments);try{const rl=document.querySelector(".rail");if(!rl)return r;const v=S.view,p=isP(v);
  document.documentElement.classList.toggle("pmode",p);const seg=rl.querySelector(".sb-seg");if(seg)seg.innerHTML=pSeg(p?"p":isS(v)?"s":"a");
- if(p){const sm=rl.querySelector(".sb-name small");if(sm)sm.textContent="إدارة المنصة العائلية";const by={};[...PRAIL,LOOKNAV].forEach(x=>by[x[0]]=x);const cur=v==="s-mrc"?"s-pmer":v;
-  const item=k=>{const x=by[k];return x?`<button class="sb-item${cur===k?" on":""}" data-go="${k}" title="${esc(x[1])}">${x[2]}<span class="l">${esc(x[1])}</span>${navBadge(k)}</button>`:""};
+ if(p){const sm=rl.querySelector(".sb-name small");if(sm)sm.textContent="إدارة المنصة العائلية";const by={};[...PRAIL,LOOKNAV].forEach(x=>by[x[0]]=x);const cur0=v==="s-mrc"?"s-pmer":v;const cur=(typeof STN_HEAD!=="undefined"&&STN_HEAD[cur0])||cur0;const lb=k=>(typeof STN_LBL!=="undefined"&&STN_LBL[k])||by[k][1];
+  const item=k=>{const x=by[k];return x?`<button class="sb-item${cur===k?" on":""}" data-go="${k}" title="${esc(lb(k))}">${x[2]}<span class="l">${esc(lb(k))}</span>${navBadge(k)}</button>`:""};
   rl.querySelector(".sb-nav").innerHTML=SB_P.map(([g,ks])=>`<div class="sb-g">${g?`<div class="sb-gl">${g}</div>`:""}${ks.map(item).join("")}</div>`).join("")}
  else rl.querySelectorAll(".sb-nav [data-go]").forEach(b=>{if(isP(b.dataset.go)){const g=b.parentElement;b.remove();if(g&&!g.querySelector("[data-go]"))g.remove()}})}catch(e){}return r}}
 /* page titles per screen; hide the old tab strip inside the partners section */
@@ -6989,7 +7093,7 @@ VIEWS["s-front"]=function(){const f=fsCfg(),pf=pfCfg();const ms=(S.db.merchants|
  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">${isFs?`<span class="pill ok">الهوية مطبّقة على المنصة ✓</span>`:`<button class="btn primary" data-act="fsApply">تطبيق هوية FamilySouq على المنصة</button>`}<button class="btn" data-act="fsName">✏️ الاسم والشعار</button></div></section>
  <section class="panel"><div class="row"><h3 style="margin:0;flex:1">🏷️ بانر العروض</h3><button class="btn sm${f.banner.on?" primary":""}" data-act="fsBanTg">${f.banner.on?"ظاهر":"مخفي"}</button><button class="btn sm" data-act="fsBan">✏️ تعديل</button></div>
  ${f.banner.on||f.banner.t?`<div class="fs-ban-p"${f.banner.img?` style="background-image:url(${f.banner.img})"`:""}><b>${esc(f.banner.t||"عنوان البانر")}</b><span>${esc(f.banner.s||"")}</span></div>`:`<p class="muted" style="font-size:13px">بانر أعلى الصفحة الرئيسية للمنصة: عنوان وجملة وصورة، ويأخذ الزبون إلى العروض أو قسم تختاره.</p>`}</section>
- <section class="panel"><h3 style="margin-top:0">⭐ شريك الأسبوع</h3><div class="row" style="gap:8px;flex-wrap:wrap"><select id="fsPow" style="flex:1;min-width:200px"><option value="auto"${f.pow==="auto"?" selected":""}>تلقائي — الأكثر مبيعًا</option><option value=""${!f.pow?" selected":""}>بدون</option>${ms.map(m=>`<option value="${m.id}"${f.pow===m.id?" selected":""}>${esc(mkName(m))}</option>`).join("")}</select></div></section>
+ <section class="panel"><h3 style="margin-top:0">⭐ شريك الأسبوع</h3><div class="row" style="gap:8px;flex-wrap:wrap"><select id="fsPow" style="flex:1;min-width:200px"><option value="auto"${f.pow==="auto"?" selected":""}>تلقائي — الأكثر مبيعًا</option><option value=""${!f.pow?" selected":""}>بدون</option>${ms.map(m=>`<option value="${m.id}"${f.pow===m.id?" selected":""}>${esc(mkName(m))}</option>`).join("")}</select></div><p class="muted" style="margin:6px 0 0;font-size:13px">يظهر أولًا في شريط الشركاء بالصفحة الرئيسية، مميزًا بـ ⭐ ومعه نبذته.</p></section>
  <section class="panel"><h3 style="margin-top:0">صفوف الصفحة الرئيسية</h3><div class="list">${[["offers","🔥 عروض اليوم","المنتجات التي لها سعر عرض"],["best","🏆 الأكثر مبيعًا","حسب المبيعات الفعلية"],["newest","✨ وصل حديثًا","المنتجات المضافة خلال 21 يومًا"]].map(([k,t,d])=>`<div class="item"><span class="main"><span class="t">${t}</span><div class="s">${d}</div></span><button class="btn sm${f.rows[k]!==false?" primary":""}" data-act="fsRow" data-v="${k}">${f.rows[k]!==false?"ظاهر":"مخفي"}</button></div>`).join("")}</div></section>`};
 VIEWS["s-shelf"]=function(){const L=shelvesL();const ms=(S.db.merchants||[]).filter(m=>!m.archived);const noShelf=ms.filter(m=>m.active!==false&&!L.some(s=>s.mid===m.id));
  const cnt=d=>S.db.products.filter(p=>p.active!==false&&(p.dept===d||(!p.dept&&(shelfOf(p.merchantId)||{}).dept===d))).length;
@@ -7741,15 +7845,11 @@ VIEWS["s-phub"]=function(){const pf=pfCfg(),nm=(pf.name)||"المنصة العا
   <button class="hub-a" data-act="hubSend" data-v="intro"><span>📣</span><b>رسالة التعريف</b><small>لماذا المنصة + الروابط</small></button>
   <button class="hub-a" data-go="s-plinks"><span>🔗</span><b>روابط الأعضاء</b><small>رابط خاص لكل عضو</small></button></div></section>
  <section class="hub-sec"><h2>📊 هذا الشهر</h2><div class="hub-k"><div><b class="num">${money(monthT)}</b><small>مبيعات المنصة</small></div><div><b class="num">${monthO.length}</b><small>طلب</small></div><div><b class="num">${signed}/${ms.length}</b><small>عضو فعّال</small></div><div><b class="num">${live}</b><small>منتج معروض</small></div></div></section>
- <section class="hub-sec"><div class="hub-h2"><h2>🛒 أحدث الطلبات</h2><button class="lnk" data-go="s-pord">الكل ←</button></div>${hubOrders().length?`<div class="hub-l">${hubOrders().slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,5).map(o=>`<button class="hub-r" data-act="hubOrd" data-id="${o.id}"><span class="hub-rt"><b>${esc(o.name||"زبون")}</b><small class="num">${esc(o.number||"")} · ${new Date(o.ts||0).toLocaleDateString("en-GB")}${o.area?" · "+esc(o.area):""}</small></span><span class="num">${money(+o.total||0)}</span><span class="pill${hubNew().includes(o)?" warn":""}">${hubNew().includes(o)?"جديد":esc(o.status||"")}</span></button>`).join("")}</div>`:`<p class="muted">لا طلبات بعد — أرسل رابط التسوّق للعائلة 👆</p>`}</section>
+ <section class="hub-sec"><div class="hub-h2"><h2>🛒 أحدث الطلبات</h2></div>${hubOrders().length?`<div class="hub-l">${hubOrders().slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,5).map(o=>`<button class="hub-r" data-act="hubOrd" data-id="${o.id}"><span class="hub-rt"><b>${esc(o.name||"زبون")}</b><small class="num">${esc(o.number||"")} · ${new Date(o.ts||0).toLocaleDateString("en-GB")}${o.area?" · "+esc(o.area):""}</small></span><span class="num">${money(+o.total||0)}</span><span class="pill${hubNew().includes(o)?" warn":""}">${hubNew().includes(o)?"جديد":esc(o.status||"")}</span></button>`).join("")}</div>`:`<p class="muted">لا طلبات بعد — أرسل رابط التسوّق للعائلة 👆</p>`}</section>
  <section class="hub-sec"><h2>👋 زبائن جدد (آخر 14 يومًا)</h2>${hubCustomers().length?`<div class="hub-l">${hubCustomers().map(o=>`<div class="hub-r"><span class="hub-rt"><b>${esc(o.name||"زبون")}</b><small>${esc(o.area||"")} · أول طلب ${new Date(o.ts||0).toLocaleDateString("en-GB")}</small></span><a class="btn sm" href="https://wa.me/${waNum(o.phone)}?text=${encodeURIComponent(`مرحبًا ${o.name||""} 🌷\nشكرًا لطلبك الأول من ${nm}! يسعدنا خدمتك دائمًا.`)}" target="_blank" rel="noopener">💬 ترحيب</a></div>`).join("")}</div>`:`<p class="muted">يظهر هنا كل زبون جديد لترحّب به.</p>`}</section>
  <section class="hub-sec"><div class="hub-h2"><h2>👥 الأعضاء (${ms.length})</h2><button class="lnk" data-go="s-pmer">إدارة ←</button></div>${ms.length?`<div class="hub-l">${ms.slice().sort((a,b)=>(+!!mkSigned(b))-(+!!mkSigned(a))).slice(0,12).map(m=>{const p=(typeof pkOf==="function"&&pkOf(m))||null;const np=(S.db.products||[]).filter(x=>x.merchantId===m.id&&!x.archived).length;let dueM=0;try{dueM=mkSum(m).due}catch(e){}
    return`<div class="hub-r"><span class="hub-av mlg-ico">${mkLogo(m)}</span><span class="hub-rt"><b>${esc(mkName(m))}</b><small>${mkSigned(m)?"✅ فعّال":"⏳ لم يوقّع"}${p?" · "+esc(p.n):""} · ${np} منتج${dueM>0?` · مستحق ${money(dueM)}`:""}</small></span><button class="btn sm" data-act="hubMem" data-id="${m.id}">فتح</button>${m.phone?`<a class="btn sm" href="https://wa.me/${waNum(m.phone)}" target="_blank" rel="noopener" aria-label="واتساب">💬</a>`:""}</div>`}).join("")}</div>`:`<p class="muted">لا أعضاء بعد — أرسل رابط «اصنع متجرك» 👆</p>`}</section>
- <section class="hub-sec"><h2>🗂️ كل أقسام المنصة</h2>
- ${sec("الطلبات والزبائن","🛒",[["s-pord","الطلبات والمبيعات","🛒"],["s-pcx","الشكاوى","⚠️"],["s-cxacc","حسابات الزبائن","👤"],["s-drivers","المندوبون","🚗"],["s-coupon","الكوبونات والولاء","🎟️"]])}
- ${sec("الأعضاء","👥",[["s-preq","طلبات الانضمام","🙋"],["s-pmer","الأعضاء ومتاجرهم","🏪"],["s-plinks","روابط الأعضاء","🔗"],["s-pfeat","الباقات والخدمات","🧩"],["s-preqpay","وثائق وتحويلات","📄"]])}
- ${sec("المنتجات والمحتوى","📦",[["s-psub","الموافقات","✅"],["s-shelf","الرفوف والأقسام","🗂️"],["s-pqa","الأسئلة والتعليقات","💬"],["s-reviews","التقييمات والإعجابات","⭐"],["s-pship","الاستلام والشحن","🚚"]])}
- ${sec("الموقع والترويج","📣",[["s-ppf","الموقع الرئيسي","🌐"],["s-psite","الموقع المستقل والنظام","⚙️"],["s-promo","الشريط والترويج","📣"],["s-geo","المناطق والمسافات","📍"],["s-padv","المستشار المالي","🧠"],["s-prep","تقارير المنصة","📊"]])}</section></div>`};
+ ${/* (3.45) the full list of sections lives in one place: the side menu and «المزيد» (13 sections) */""}</div>`};
 {const st=document.createElement("style");st.textContent=`.hub{display:grid;gap:12px}.hub-hd{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:16px;border-radius:20px;background:linear-gradient(120deg,#1f4d45,#2a6a5e);color:#F5EFE5}.hub-hd h1{margin:2px 0;font-size:22px}.hub-hd small,.hub-hd .muted{color:rgba(245,239,229,.8)}
 .hub-sec{background:var(--card,var(--surface));border:1px solid var(--line);border-radius:18px;padding:14px}.hub-sec h2{margin:0 0 10px;font-size:16px}.hub-h2{display:flex;justify-content:space-between;align-items:center}.hub-h2 h2{margin:0 0 10px}
 .hub-need{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hub-n{display:grid;justify-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;cursor:pointer;text-align:center}.hub-n b{font-size:20px;color:var(--ink)}.hub-n small{font-size:11.5px;line-height:1.3}.hub-n.on{border-color:color-mix(in srgb,var(--warn,#b5651d) 55%,var(--line));background:color-mix(in srgb,var(--warn,#b5651d) 8%,var(--bg));color:var(--ink)}.hub-ni{font-size:20px}
@@ -8840,6 +8940,8 @@ try{FEAT.ws={i:"building",view:"ws",title:"مركز إدارة منصاتي",wha
 header.top{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;view-transition-name:apphdr}
 @media (max-width:900px){html.ap-hide header.top{transform:translate3d(0,-110%,0)}html.ap-mini header.top{box-shadow:0 6px 22px rgba(0,0,0,.12)}}
 nav.nav{view-transition-name:appnav}
+@media (max-width:900px){nav.nav{inset:auto 12px calc(10px + env(safe-area-inset-bottom,0px)) 12px;border:1px solid var(--line);border-radius:22px;padding-bottom:0;box-shadow:0 10px 28px rgba(0,0,0,.16);transition:transform .28s ease,opacity .28s ease;overflow:hidden}
+ html.ap-scroll nav.nav{transform:translate3d(0,135%,0);opacity:0;pointer-events:none}html:has(#scrim) nav.nav,html:has(.modal-bg) nav.nav{transform:none;opacity:1}}
 .ap-rv{opacity:0;transform:translateY(16px)}.ap-rv.ap-in{opacity:1;transform:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
 #ap-top{position:fixed;inset-inline-start:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-ink,#fff);font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:scale(.6);pointer-events:none;transition:all .25s}
 #ap-top.on{opacity:.92;transform:none;pointer-events:auto}@media (min-width:901px){#ap-top{bottom:24px}}
@@ -8854,7 +8956,8 @@ nav.nav{view-transition-name:appnav}
   if(Math.abs(d)>innerHeight*.8)acc=0;else if(d>0){acc=Math.max(0,acc)+d;if(acc>28&&y>hh+40)H.classList.add("ap-hide")}else if(d<0){acc=Math.min(0,acc)+d;if(acc<-36||y<=hh)H.classList.remove("ap-hide")}
   if(y>=max-2&&max>0)H.classList.remove("ap-hide");
   let b=document.getElementById("ap-top");if(!b){document.body.insertAdjacentHTML("beforeend",`<button id="ap-top" type="button" aria-label="للأعلى">↑</button>`);b=document.getElementById("ap-top")}b.classList.toggle("on",y>innerHeight*1.6&&!H.classList.contains("ap-hide"))};
- addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(onS)}},{passive:true});
+ /* (3.45) the bottom bar steps aside while scrolling and comes back 450 ms after it stops — like the store's */
+ let tm=0;addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(onS)}if(!RM()&&!document.getElementById("scrim")){H.classList.add("ap-scroll");clearTimeout(tm);tm=setTimeout(()=>H.classList.remove("ap-scroll"),450)}},{passive:true});
  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#ap-top"))scrollTo({top:0,behavior:RM()?"auto":"smooth"})});
  document.addEventListener("focusin",e=>{if(e.target.closest&&e.target.closest("header.top"))H.classList.remove("ap-hide")});
  /* page changes: a short cross-fade, header and bottom bar stay put */
@@ -9519,11 +9622,11 @@ async function igStat(){try{const bs=[...new Set([...(S.db.companies||[]).map(c=
  const d=today();const C=cmCfg();if(!C.igd[d]||C.igd[d].v!==v||C.igd[d].o!==o){const g={...C.igd,[d]:{v,o}};const ks=Object.keys(g).sort();ks.slice(0,Math.max(0,ks.length-120)).forEach(k=>delete g[k]);cmSet({igd:g})}}catch(e){}}
 /* the post maker */
 function igForm(k,pid,d){const P=pfProducts().filter(p=>p.img).slice(0,500);const p=pid?prodById(pid):null;const pf=pfCfg();
- const cap0=k==="offer"?`🎁 عرض خاص في ${pf.name||"السوق"}!\n\nلا تفوّت الفرصة — الرابط في البايو 🔗`:k==="greet"?`🌙 جمعة مباركة من ${pf.name||"السوق"}\n\nتسوّق من متاجر العائلة — الرابط في البايو 🔗`:"";
+ const cap0=k==="offer"?`🎁 عرض خاص في ${pf.name||"السوق"}!\n\nلا تفوّت الفرصة — الرابط في البايو 🔗`:k==="greet"?`🌙 جمعة مباركة من ${pf.name||"السوق"}\n\nتسوّق من متاجر العائلة — الرابط في البايو 🔗`:k==="story"?`📖 قصة من ${pf.name||"السوق"}\n\n(اكتب هنا قصة قصيرة: كيف بدأ أحد المتاجر، أو منتج تصنعه أسرة بيدها، أو رسالة شكر من زبون.)\n\nتعرّف على متاجر العائلة — الرابط في البايو 🔗\n\n${["#"+String(pf.name||"السوق").trim().replace(/\s+/g,"_"),"#عمان","#منتجات_عمانية"].join(" ")}`:"";
  return`<h2>🎨 منشور إنستغرام</h2><div class="ig-mk"><div class="ig-pv"><canvas id="ig_cv" width="1080" height="1080"></canvas></div><div class="ig-fm">
  <div class="fld"><label>الشكل</label><div class="cm-tp"><button class="chip on" data-act="igFmt" data-v="sq">⬛ منشور 1:1</button><button class="chip" data-act="igFmt" data-v="st">📱 حالة (ستوري) 9:16</button></div></div>
  <div class="fld"><label>المنتج</label><select id="ig_p"><option value="">— صورة من جهازي —</option>${P.map(x=>`<option value="${x.id}"${p&&p.id===x.id?" selected":""}>${esc(x.name)}</option>`).join("")}</select><input type="file" id="ig_f" accept="image/*" style="margin-top:6px${p?";display:none":""}"></div>
- <div class="fld"><label>العنوان على الصورة</label><input id="ig_t" maxlength="60" value="${esc(p?p.name:k==="offer"?"عرض خاص 🎁":k==="greet"?"جمعة مباركة":"")}"></div>
+ <div class="fld"><label>العنوان على الصورة</label><input id="ig_t" maxlength="60" value="${esc(p?p.name:k==="offer"?"عرض خاص 🎁":k==="greet"?"جمعة مباركة":k==="story"?"قصة من السوق 📖":"")}"></div>
  <div class="fld"><label>سطر ثانٍ (سعر أو خصم)</label><input id="ig_s" maxlength="40" value="${esc(p&&+p.price?(+p.price).toFixed(3)+" ر.ع":k==="offer"?"خصم حتى 20%":"")}"></div>
  <div class="fld"><label>النص (الكابشن)</label><textarea id="ig_c" rows="6">${esc(p?igCap(p):cap0)}</textarea></div>
  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="igShare" data-d="${d||""}">📤 مشاركة إلى إنستغرام</button><button class="btn" data-act="igDl">⬇️ حفظ الصورة</button><button class="btn" data-act="igCapCopy">📋 نسخ النص</button></div>
@@ -9704,17 +9807,35 @@ try{const st=document.createElement("style");st.textContent=`.rdy{max-width:900p
 const STN_PF=new URLSearchParams(location.search).get("pf")==="1";
 const STN_X={"s-psec":["الأمان ودخول التجار",'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'],"s-pbuy":["الشراء والتحويل وحجز المتاجر",'<path d="M3 10h18M5 10V20M19 10V20M9 10v10M15 10v10M3 20h18M12 3 3 8h18z"/>'],
  "s-plbl":["أسماء البطاقات والأقسام",'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/>'],"s-ptrm":["التسميات",'<path d="M4 6h16M4 12h10M4 18h7"/>']};
-const STN=[["اليوم — يحتاج متابعة","⚡",["s-pord","s-psub","s-preq","s-pqa","s-pcx","s-pship","s-drivers"]],
- ["الشركاء والمتاجر","🤝",["s-pmer","s-pman","s-plinks","s-pfee","s-preqpay","s-pfeat","s-pact","s-pwarn","s-psec"]],
- ["الزبائن والتسويق","🛍️",["s-cmc","s-cxacc","s-reviews","s-coupon","s-promo","s-pbuy"]],
- ["الموقع والواجهة","🎨",["s-ppf","s-front","s-shelf","s-geo","s-plbl","s-ptrm","s-psite"]],
- ["التقارير والتحليل","📊",["s-pov","s-prep","s-padv"]]];
+/* (3.45) the 13 approved sections. Every page keeps its id and its links; pages that did the same job are shown as one
+   entry with tabs (STN_MG) instead of several menu items — the first page of each group is the entry. */
+const STN=[["الرئيسية ومركز التحكم","🏠",["s-phub","s-rdy"]],
+ ["الشركاء والمتاجر","🤝",["s-pmer","s-preq","s-pwarn"]],
+ ["المنتجات والمخزون","📦",["s-psub","s-pfr"]],
+ ["العملاء","👥",["s-cxacc","s-reviews"]],
+ ["الطلبات والمبيعات","🛒",["s-pord","s-pbuy"]],
+ ["التوصيل","🚚",["s-drivers","s-pship","s-geo"]],
+ ["الحسابات والمالية","💰",["s-pfee","s-pfeat","s-preqpay","investors"]],
+ ["التسويق والعروض","📣",["s-front","s-coupon","s-promo"]],
+ ["الوسائط والملفات","🖼️",["s-pmm"]],
+ ["التواصل","💬",["s-pqa"]],
+ ["الموظفون والصلاحيات","🔐",["s-psec","s-pact"]],
+ ["التقارير والتحليلات","📊",["s-prep","s-padv"]],
+ ["إعدادات النظام","⚙️",["s-psite","s-plbl","s-psb","s-move"]]];
+const STN_MG=[["s-phub","لوحة التحكم",["s-phub","s-pov"]],["s-pmer","الشركاء",["s-pmer","s-pman","s-plinks","s-pmgd"]],["s-front","واجهة البوتيك",["s-front","s-ppf","s-shelf"]],
+ ["s-pmm","الوسائط",["s-pmm","s-pmed"]],["s-pqa","صندوق الوارد",["s-pqa","s-pcx","s-cmc"]],["s-plbl","النصوص والتسميات",["s-plbl","s-ptrm"]]];
+const STN_LBL={},STN_HEAD={},STN_SEC={};STN_MG.forEach(([h,l,ks])=>{STN_LBL[h]=l;ks.forEach(k=>STN_HEAD[k]=h)});STN.forEach(([t,,ks])=>ks.forEach(k=>STN_SEC[k]=t));
+/* two tools that had no menu place join their sections */
+try{[["investors","المستثمرون",'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11l2 2 4-4"/>'],["s-move","نقل الخادم",'<path d="M4 7h13l-3-3M20 17H7l3 3"/>']].forEach(([k,t,p])=>{if(VIEWS[k]&&!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,t,FBI(p)]);PSET.add(k)}})}catch(e){}
 /* the extra pages join the platform side menu */
 try{Object.entries(STN_X).forEach(([k,[t,p]])=>{if(VIEWS[k]&&!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,t,FBI(p)]);PSET.add(k)}})}catch(e){}
 /* the side menu, by priority; anything not listed lands in «أخرى» so no page is ever lost */
-const stnGroups=()=>{const have=new Set(PRAIL.map(x=>x[0]));const used=new Set(["s-phub","s-rdy","s-pmore","look"]);const G=[["",["s-phub",...(VIEWS["s-rdy"]?["s-rdy"]:[])]]];
- STN.forEach(([t,,ks])=>{const l=ks.filter(k=>have.has(k)&&VIEWS[k]);l.forEach(k=>used.add(k));if(l.length)G.push([t,l])});
- const rest=PRAIL.map(x=>x[0]).filter(k=>!used.has(k)&&VIEWS[k]);if(rest.length)G.push(["أخرى",rest]);G.push(["الإعدادات",["look"]]);return G};
+const stnGroups=()=>{const have=new Set(PRAIL.map(x=>x[0]));const used=new Set(["s-pmore","look"]);STN_MG.forEach(([,,ks])=>ks.forEach(k=>used.add(k)));const G=[];
+ STN.forEach(([t,,ks])=>{const l=ks.filter(k=>have.has(k)&&VIEWS[k]);l.forEach(k=>used.add(k));if(t==="إعدادات النظام")l.push("look");if(l.length)G.push([t,l])});
+ const rest=PRAIL.map(x=>x[0]).filter(k=>!used.has(k)&&VIEWS[k]);if(rest.length)G.push(["أخرى",rest]);return G};
+const stnLbl=k=>STN_LBL[k]||((PRAIL.find(x=>x[0]===k)||[])[1])||"";
+/* a merged entry's badge adds up its pages' badges */
+{const _nb=navBadge;navBadge=function(k){const g=STN_MG.find(x=>x[0]===k);if(!g)return _nb.apply(this,arguments);let n=0,bad=false;g[2].forEach(m=>{const h=_nb.call(this,m)||"";const x=+(h.replace(/<[^>]*>/g,"").trim())||0;n+=x;if(/\bbad\b/.test(h))bad=true});return n?`<em class="sb-b${bad?" bad":""}">${n}</em>`:""}}
 try{const G=stnGroups();SB_P.length=0;G.forEach(g=>SB_P.push(g))}catch(e){}
 /* collapsible groups (the first two stay open) */
 {const _sb=sbBuild;sbBuild=function(){const r=_sb.apply(this,arguments);try{if(!document.documentElement.classList.contains("pmode"))return r;const C=S.local.stnC||{};
@@ -9725,12 +9846,14 @@ document.addEventListener("click",e=>{const gl=e.target.closest&&e.target.closes
 {const _m=VIEWS["s-pmore"];VIEWS["s-pmore"]=function(){let old="";try{old=_m.apply(this,arguments)}catch(e){}const d=document.createElement("div");d.innerHTML=old;const info={};
  d.querySelectorAll("[data-go]").forEach(b=>{info[b.dataset.go]={s:(b.querySelector(".s")||{}).textContent||"",pill:(b.querySelector(".pill")||{}).textContent||""}});
  const by={};PRAIL.forEach(x=>by[x[0]]=x);const badge=k=>{let n=0;try{n=typeof ptNum==="function"?ptNum(k):0}catch(e){}const p=(info[k]||{}).pill;return n||(+p||0)};
- const tile=k=>{const x=by[k];if(!x)return"";const n=badge(k);const s=(info[k]||{}).s||"";return`<button class="stn-t" data-go="${k}"><span class="stn-i">${x[2]}</span><span class="stn-x"><b>${esc(x[1])}</b>${s?`<small>${esc(s.trim().slice(0,70))}</small>`:""}</span>${n?`<em class="stn-n">${n}</em>`:""}</button>`};
- const G=stnGroups().filter(g=>g[0]&&g[0]!=="الإعدادات");const extra=Object.keys(info).filter(k=>!by[k]);
- return`<div class="stn"><div class="stn-hd"><h1>🏪 محطة المنصة</h1><p class="muted">كل صفحات إدارة السوق مرتبة حسب الأولوية. ما يحتاج متابعتك عليه رقم.</p>
- <input class="stn-q" id="stn_q" type="search" placeholder="ابحث عن صفحة… (مثال: الشحن، الروابط، الحالات)" autocomplete="off"></div>
- ${by["s-rdy"]?`<section class="stn-g"><div class="stn-grid">${tile("s-rdy")}</div></section>`:""} ${G.map(([t,ks])=>{const e=(STN.find(x=>x[0]===t)||[])[1]||"📁";return`<section class="stn-g"><h2>${e} ${esc(t)}</h2><div class="stn-grid">${ks.map(tile).join("")}</div></section>`}).join("")}
- ${extra.length?`<section class="stn-g"><h2>🧰 أدوات</h2><div class="stn-grid">${extra.map(k=>{const b=d.querySelector(`[data-go="${k}"]`);return b?`<button class="stn-t" data-go="${k}"><span class="stn-i">${(b.querySelector(".ico")||{}).innerHTML||"🧰"}</span><span class="stn-x"><b>${esc(((b.querySelector(".t")||b).textContent||"").trim())}</b><small>${esc((info[k].s||"").slice(0,70))}</small></span></button>`:""}).join("")}</div></section>`:""}
+ const tile=k=>{const x0=by[k];if(!x0)return"";const x=[x0[0],stnLbl(k),x0[2]];const n=STN_MG.some(g=>g[0]===k)?(STN_MG.find(g=>g[0]===k)[2].reduce((a,m)=>a+badge(m),0)):badge(k);const s=(info[k]||{}).s||"";return`<button class="stn-t" data-go="${k}"><span class="stn-i">${x[2]}</span><span class="stn-x"><b>${esc(x[1])}</b>${s?`<small>${esc(s.trim().slice(0,70))}</small>`:""}</span>${n?`<em class="stn-n">${n}</em>`:""}</button>`};
+ const G=stnGroups().map(([t,ks])=>[t,ks.filter(k=>k!=="look")]).filter(g=>g[1].length);const EXM={data:"إعدادات النظام",bk:"إعدادات النظام"};
+ const xt=k=>{const b=d.querySelector(`[data-go="${k}"]`);return b?`<button class="stn-t" data-go="${k}"><span class="stn-i">${(b.querySelector(".ico")||{}).innerHTML||"🧰"}</span><span class="stn-x"><b>${esc(((b.querySelector(".t")||b).textContent||"").trim())}</b><small>${esc((info[k].s||"").slice(0,70))}</small></span></button>`:""};
+ const extra=Object.keys(info).filter(k=>!by[k]&&!(EXM[k]&&G.some(g=>g[0]===EXM[k])));const placed=k=>Object.keys(info).filter(x=>!by[x]&&EXM[x]===k).map(xt).join("");
+ return`<div class="stn"><div class="stn-hd"><h1>🏪 محطة المنصة</h1><p class="muted">كل صفحات إدارة السوق في 13 قسمًا. ما يحتاج متابعتك عليه رقم.</p>
+ <input class="stn-q" id="stn_q" type="search" placeholder="ابحث عن صفحة… (مثال: الشحن، الروابط، صندوق الوارد)" autocomplete="off"></div>
+ ${G.map(([t,ks])=>{const e=(STN.find(x=>x[0]===t)||[])[1]||"📁";return`<section class="stn-g"><h2>${e} ${esc(t)}</h2><div class="stn-grid">${ks.map(tile).join("")}${placed(t)}</div></section>`}).join("")}
+ ${extra.length?`<section class="stn-g"><h2>🧰 أدوات</h2><div class="stn-grid">${extra.map(xt).join("")}</div></section>`:""}
  ${stnInstall()}</div>`}}
 document.addEventListener("input",e=>{if(!e.target||e.target.id!=="stn_q")return;const q=e.target.value.trim();document.querySelectorAll(".stn-t").forEach(b=>{b.hidden=!!q&&!b.textContent.includes(q)});document.querySelectorAll(".stn-g").forEach(g=>{g.hidden=!!q&&![...g.querySelectorAll(".stn-t")].some(b=>!b.hidden)})});
 /* install card: its own icon on the phone */
@@ -9762,6 +9885,29 @@ try{const st=document.createElement("style");st.textContent=`
 .stn-n{font-style:normal;background:#e5484d;color:#fff;border-radius:999px;min-width:22px;height:22px;line-height:22px;font-size:12px;text-align:center;padding:0 6px;font-weight:700}
 .stn-in{margin:18px 0;padding:14px;border:1px dashed var(--brand);border-radius:16px;background:color-mix(in srgb,var(--brand) 5%,transparent);display:grid;gap:8px}.stn-in p{margin:0;font-size:13px}.stn-url{font-size:12px;word-break:break-all;padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 @media(max-width:600px){.stn-grid{grid-template-columns:1fr}}`;document.head.appendChild(st)}catch(e){}
+/* (3.45) pages that do one job show as tabs of one entry, and the existing «رجوع» row says where you are: «القسم › الصفحة» */
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(typeof isP!=="function"||!isP(S.view))return r;const v=S.view==="s-mrc"?"s-pmer":S.view;const m=document.querySelector("main");if(!m)return r;
+ const g=STN_MG.find(x=>x[2].includes(v));
+ if(g&&!m.querySelector(".mg-tabs")){const by={};PRAIL.forEach(x=>by[x[0]]=x);const tabs=g[2].filter(k=>by[k]&&VIEWS[k]);
+  const h=`<div class="mg-tabs" role="tablist" aria-label="${esc(g[1])}">${tabs.map(k=>`<button type="button" role="tab" class="mg-t${k===v?" on":""}" aria-selected="${k===v}" data-go="${k}">${esc(by[k][1])}${navBadge(k)}</button>`).join("")}</div>`;
+  const ph=m.querySelector(".page-h");if(ph)ph.insertAdjacentHTML("beforebegin",h);else m.insertAdjacentHTML("afterbegin",h)}
+ const sec=STN_SEC[(g&&g[0])||v];const nr=m.querySelector(".navrow");
+ /* «المزيد» is itself a top menu (the bar's last item): no «رجوع» row above its own list of entries */
+ if(v==="s-pmore"&&nr){nr.remove();return r}
+ /* one button per destination in the row: «رجوع» already leads to the hub when the home chip would */
+ if(nr){const seen=new Set();nr.querySelectorAll("button[data-go]").forEach(b=>{if(seen.has(b.dataset.go))b.remove();else seen.add(b.dataset.go)})}
+ if(sec&&nr&&!nr.querySelector(".crumb")){const pg=g?g[1]:stnLbl(v);nr.insertAdjacentHTML("beforeend",`<span class="crumb" aria-label="مكانك"><span>${esc(sec)}</span>${pg&&pg!==sec?`<i aria-hidden="true">›</i><b>${esc(pg)}</b>`:""}</span>`)}}catch(e){}return r}}
+try{const st=document.createElement("style");st.textContent=`.mg-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:4px 0 10px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);max-width:100%}.mg-tabs::-webkit-scrollbar{display:none}
+.mg-t{flex:0 0 auto;border:0;background:transparent;color:inherit;font:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.mg-t.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.08);color:var(--brand)}.mg-t .sb-b{position:static}
+.navrow .crumb{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:0 6px;min-width:0}.navrow .crumb b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.navrow .crumb i{font-style:normal;opacity:.6}
+@media(max-width:640px){.navrow .crumb{flex:1 1 100%;padding:4px 4px 0}.mg-tabs{flex-wrap:wrap;overflow:visible}.mg-t{flex:1 1 auto;justify-content:center;padding:8px 10px}}`;document.head.appendChild(st)}catch(e){}
+/* (3.45) quick search (⌘K) knows every platform page — by its own name, its entry's name and its section */
+{const _ci=cmdItems;cmdItems=function(q){const out=_ci.apply(this,arguments);try{const qn=nName(q||"");const pm=typeof isP==="function"&&isP(S.view);const by={};PRAIL.forEach(x=>by[x[0]]=x);const P=[];
+ PRAIL.forEach(([k,l,ic])=>{if(k==="s-pmore"||!VIEWS[k])return;const h=STN_HEAD[k];const isHead=h===k;const sec=STN_SEC[h||k]||"";
+  P.push({g:"صفحات المنصة",t:l,s:"المنصة · "+sec+(h&&!isHead?" · "+STN_LBL[h]:""),ic,run:()=>go(k),_menu:!h||(!isHead)?!h:false})});
+ STN_MG.forEach(([h,l])=>{if(by[h]&&VIEWS[h])P.unshift({g:"صفحات المنصة",t:l,s:"المنصة · "+(STN_SEC[h]||""),ic:by[h][2],run:()=>go(h),_menu:true})});
+ const keep=qn?P.filter(x=>nName(x.t+" "+x.s).includes(qn)):pm?P.filter(x=>x._menu):[];
+ const rest=pm&&!qn?out.filter(x=>x.g!=="الصفحات"):out;return[...keep.map(({_menu,...x})=>x),...rest]}catch(e){return out}}}
 
 /* (3.36.0) «زر ثلاثي الأبعاد» — every button looks raised and sinks when pressed (with a short vibration on phones that support it),
    so a press is felt. Solid buttons get a raised bottom edge; light/link/icon buttons get a press-down. Reduced-motion is respected. */
@@ -9949,7 +10095,7 @@ if(VIEWS["s-rdy"]){const _v=VIEWS["s-rdy"];VIEWS["s-rdy"]=function(){const h=_v.
 if(VIEWS["s-phub"]){const _v=VIEWS["s-phub"];VIEWS["s-phub"]=function(){const h=_v.apply(this,arguments);if(!pfCfg().paused)return h;return`<button class="webcard v38-hub" data-act="v38PzTg"><span class="ico">⏸️</span><span class="main"><b>المنصة متوقفة مؤقتًا</b><span>يرى الزبائن صفحة «${esc(pfCfg().pauseT||V38T.t)}». اضغط لإعادة التشغيل.</span></span><span class="go">تشغيل ←</span></button>`+h}}
 {const _r=rdyChecks;rdyChecks=function(){const L=_r.apply(this,arguments);try{const pf=pfCfg();L.splice(Math.min(2,L.length),0,{g:L[0]?L[0].g:"أساسي",s:pf.paused?"bad":"ok",t:"المنصة تعمل (غير متوقفة)",d:pf.paused?"متوقفة مؤقتًا — الزبائن يرون صفحة الإيقاف":"الزبائن يتصفحون ويطلبون",fix:{act:"v38PzTg"}})}catch(e){}return L}}
 /* the new pages join the platform menu */
-try{[["s-pmed","مكتبة الوسائط والخيارات",'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',1],["s-pmgd","تجّار نُدير لهم",'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M16 11l2 2 4-4"/>',1],["s-pfr","الأسماك واللحوم والدواجن",'<path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2z"/><circle cx="8" cy="11" r="1"/>',1]].forEach(([k,t,p,g])=>{if(!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,t,FBI(p)]);PSET.add(k)}const grp=STN[g][2];if(!grp.includes(k))grp.push(k)});
+try{[["s-pmed","مكتبة الوسائط والخيارات",'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',1],["s-pmgd","تجّار نُدير لهم",'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M16 11l2 2 4-4"/>',1],["s-pfr","الأسماك واللحوم والدواجن",'<path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2z"/><circle cx="8" cy="11" r="1"/>',1]].forEach(([k,t,p,g])=>{if(!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,t,FBI(p)]);PSET.add(k)}/* (3.45) sections are set in STN (stn.js) */});
  const G=stnGroups();SB_P.length=0;G.forEach(g=>SB_P.push(g))}catch(e){}
 /* ---------- actions ---------- */
 Object.assign(ACT2,{
@@ -10046,13 +10192,13 @@ async function sbMove(){if(SB.busy)return;SB.busy=1;SB.log=[];const L=(c,t)=>{if
    L(failed?"warn":"ok",`${failed?"⚠️":"✓"} ${t}: ${sbN(sent)} من ${sbN(total)}${failed?` — ${failed} لم تُنقل (ستُعاد لاحقًا)`:""}`)}
   SB.rep=null;await sbStat(true);L("ok","🎉 اكتمل النقل — كل جديد يُنسخ تلقائيًا من الآن")}
  catch(e){L("bad","تعذّر الإكمال: "+(e.message==="off"?"الربط غير مفعّل":"تحقق من الاتصال ثم أعد المحاولة"))}finally{SB.busy=0;render()}}
-VIEWS["s-psb"]=()=>{if(!SB.st&&webOn())sbStat().then(()=>{if(S.view==="s-psb")render()});return`${sHead("🗄️ قاعدة البيانات الجديدة","Supabase — قاعدة بيانات احترافية لكل الطلبات والتجار والمنتجات والشكاوى، مع صلاحيات تحمي بياناتك. البرنامج والمتجر يعملان كما هما، وخادم Google ينسخ كل شيء إليها.","")}${sbPanel()}
+VIEWS["s-psb"]=()=>{/* (3.45) ask once at a time, and only a server that can answer — otherwise an unknown version redrew this page forever */if(!SB.st&&webOn()&&+(wcfg().sv||0)>=24&&!SB._stq){SB._stq=1;sbStat().then(()=>{SB._stq=0;if(S.view==="s-psb")render()},()=>{SB._stq=0})}return`${sHead("🗄️ قاعدة البيانات الجديدة","Supabase — قاعدة بيانات احترافية لكل الطلبات والتجار والمنتجات والشكاوى، مع صلاحيات تحمي بياناتك. البرنامج والمتجر يعملان كما هما، وخادم Google ينسخ كل شيء إليها.","")}${sbPanel()}
  <section class="panel"><h2>كيف تعمل</h2><ul class="v38-ul"><li>🌐 موقعك على GitHub يقرأ المنتجات والأسعار والإعدادات من Supabase مباشرة، والصور من شبكته السريعة — بلا Google Drive في الطريق.</li><li>🧾 الزبون يطلب فلا ينتظر: يُسجَّل الطلب فورًا ويُرسل إلى Supabase في الخلفية، وإذا تعذّر الإرسال يُعاد تلقائيًا — لا يضيع طلب.</li><li>📤 النشر يحدّث المنتجات والأسعار وإعدادات المنصة في Supabase، وتحديث التجار يحدّث بياناتهم.</li><li>💾 نسخة يومية مستقلة لقاعدة البيانات في Google Drive، ونسخة أسبوعية للملفات، واختبار استعادة كل أسبوع.</li><li>🔒 مفتاح Supabase السري عند خادمك فقط — المتجر وصفحات التجار لا تراه.</li></ul></section>`};
 {const _r=rdyChecks;rdyChecks=function(){const L=_r.apply(this,arguments);try{const s=SB.st;if(webOn()&&+(wcfg().sv||0)>=24)L.push({g:L[0]?L[0].g:"أساسي",s:s&&s.on&&s.reach?"ok":"warn",t:"قاعدة البيانات الجديدة (Supabase) متصلة",d:s&&s.on&&s.reach?`${sbN((s.status||{}).orders)} طلب · ${sbN((s.status||{}).products)} منتج`:"اربطها من «🗄️ قاعدة البيانات الجديدة»",fix:{go:"s-psb"}})}catch(e){}return L}}
 if(VIEWS["s-rdy"]){const _v=VIEWS["s-rdy"];VIEWS["s-rdy"]=function(){if(!SB.st&&webOn()&&+(wcfg().sv||0)>=24)sbStat().then(()=>{if(S.view==="s-rdy")render()});return _v.apply(this,arguments)}}
 /* the merchant list carries what Supabase needs */
 {const _ms=mkStatement;mkStatement=function(m){const o=_ms.apply(this,arguments);try{o.mid=o.mid||m.id;o.ph=m.phone||"";if(m.fresh)o.fresh=1;if(m.cap)o.cap=m.cap;if(m.ftypes)o.ftypes=m.ftypes}catch(e){}return o}}
-try{const k="s-psb";if(!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,"قاعدة البيانات الجديدة",FBI('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>')]);PSET.add(k)}const grp=STN[0][2];if(!grp.includes(k))grp.push(k);const G=stnGroups();SB_P.length=0;G.forEach(g=>SB_P.push(g))}catch(e){}
+try{const k="s-psb";if(!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,"قاعدة البيانات الجديدة",FBI('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>')]);PSET.add(k)}/* (3.45) its section is set in STN (stn.js) */const G=stnGroups();SB_P.length=0;G.forEach(g=>SB_P.push(g))}catch(e){}
 Object.assign(ACT2,{sbRefresh:async()=>{SB.rep=null;await sbStat(true);render();toast("تم الفحص")},sbConnect:()=>sbConnect(),sbMove:()=>sbMove(),
  sbOff:async()=>{if(!confirm("فصل قاعدة البيانات الجديدة؟ يتوقف النسخ إليها (البيانات الموجودة فيها تبقى)."))return;try{await wPost({action:"sbset",key:wcfg().key,off:true})}catch(e){}SB.st=null;await sbStat(true);render()}});
 document.head.insertAdjacentHTML("beforeend",`<style>.sb-p{border-inline-start:4px solid var(--line)}.sb-p.on{border-inline-start-color:var(--ok,#2e7d5b)}.sb-i{font-size:24px}
@@ -10126,7 +10272,7 @@ VIEWS["s-pmm"]=()=>{const sv=+(wcfg().sv||0);const m=SB.mm;if(webOn()&&sv>=26&&(
  ${(m.sellers||[]).length?`<div class="sb-q">${m.sellers.map(x=>{const p=pct(x.used,x.quota);return`<div class="${p>=100?"bad":p>=80?"warn":""}"><span>${esc(x.name)}</span><i style="--p:${p}%"></i><small>${sbKB(x.used)} من ${sbKB(x.quota)} · ${sbN(x.n)} ملف${p>=80?` · ${p>=100?"⛔ ممتلئة":"⚠️ قاربت"}`:""}</small></div>`}).join("")}</div>`:`<p class="muted">لا تجار بعد.</p>`}</section>
  <section class="panel"><h2>أكبر الملفات</h2>${(m.largest||[]).length?`<ol class="sb-tl">${m.largest.map(x=>`<li><span>${esc(x.product||x.name||x.path)}</span><b class="num">${sbKB(x.bytes)}</b><small>${x.bucket==="customer-private"?"🔒 ملف عميل":"🌐 "+esc(x.seller||"المنصة")} · ${sbAgo(x.created_at)}</small></li>`).join("")}</ol>`:`<p class="muted">لا ملفات بعد — تظهر بعد أول نشر.</p>`}
  <p class="muted" style="font-size:12.5px;margin:10px 0 0">🕰️ صور لم تُستخدم منذ 90 يومًا: ${sbN(m.stale.n)} (${sbKB(m.stale.bytes)})</p></section>`};
-try{const k="s-pmm";if(!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,"مدير الوسائط",FBI('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>')]);PSET.add(k)}const grp=STN[0][2];if(!grp.includes(k))grp.push(k);const G=stnGroups();SB_P.length=0;G.forEach(g=>SB_P.push(g))}catch(e){}
+try{const k="s-pmm";if(!PRAIL.some(x=>x[0]===k)){PRAIL.push([k,"مدير الوسائط",FBI('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/>')]);PSET.add(k)}/* (3.45) its section is set in STN (stn.js) */const G=stnGroups();SB_P.length=0;G.forEach(g=>SB_P.push(g))}catch(e){}
 /* 🔒 customer private files — inside the customer's card */
 SB.cf={};
 async function sbCf(ref,op,extra){const j=await wPost({action:"sbcf",key:wcfg().key,ref,op,...(extra||{})});if(j&&j.ok&&j.files)SB.cf[ref]=j.files;return j}
