@@ -1192,12 +1192,19 @@ function _maccs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "
   const P = _props(); const out = {}; Object.keys(r.l || {}).forEach(function (mid) { if (P.getProperty("MI_" + _clean(mid, 40))) out[mid] = r.l[mid]; });
   return _json({ ok: true, l: out }); }
 
+/* (v30, 3.51) for the platform owner: the AI agents as the database has them (read only) */
+function _aiag(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  if (!_sbCfg()) return _json({ ok: true, l: null, off: true });
+  const r = _sbCall("bridge_ai_agents", {}); if (!r || r.ok === false) return _json({ ok: false, error: "db" });
+  return _json({ ok: true, l: r.l || [] }); }
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     { const mg = _mvGate(p.action); if (mg) return mg; }
     { const sg = _ssIn(p, p.action, "g"); if (sg) return sg; }
     if (p.action === "maccs") return _maccs(p);
+    if (p.action === "aiag") return _aiag(p);
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
