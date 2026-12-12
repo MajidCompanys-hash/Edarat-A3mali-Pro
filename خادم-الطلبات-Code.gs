@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 28 (Server v28)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 29 (Server v29)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 28; // server version — every reply reports this one number
+const SRV_V = 29; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -1185,11 +1185,19 @@ function _mlink(b) {
   if (!r.linked) _malLog(t, "طلب رمز ربط الحساب");
   return _json({ ok: true, linked: !!r.linked, email: r.email || "", code: r.code || "", minutes: r.minutes || 0 }); }
 
+/* (v28, 3.47) for the platform owner: which stores are linked to a login account, their staff and waiting invitations */
+function _maccs(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  if (!_sbCfg()) return _json({ ok: true, l: {}, off: true });
+  const r = _sbCall("bridge_accounts_summary", {}); if (!r || r.ok === false) return _json({ ok: false, error: "db" });
+  const P = _props(); const out = {}; Object.keys(r.l || {}).forEach(function (mid) { if (P.getProperty("MI_" + _clean(mid, 40))) out[mid] = r.l[mid]; });
+  return _json({ ok: true, l: out }); }
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     { const mg = _mvGate(p.action); if (mg) return mg; }
     { const sg = _ssIn(p, p.action, "g"); if (sg) return sg; }
+    if (p.action === "maccs") return _maccs(p);
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
