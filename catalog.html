@@ -492,7 +492,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.54.0";
+const CAT_VER="3.55.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -4173,6 +4173,77 @@ document.head.insertAdjacentHTML("beforeend",`<style>.acc-c{border:1px solid var
 .acc-pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}.acc-pg fieldset{border:1px solid var(--line,#e5e5e5);border-radius:10px;padding:6px 10px;margin:0}.acc-pg legend{font-weight:700;font-size:13px;padding:0 4px}
 .acc-ck{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px;min-height:32px}.acc-ck input{width:18px;height:18px}.acc-ck.dis{opacity:.5}.acc-add summary{cursor:pointer;font-weight:700;padding:10px 0}.acc-ed{display:block}
 .acc-st .pt-n{min-width:0}.acc-st .pt-n b{overflow-wrap:anywhere}.acc-st .pt-row{flex-wrap:wrap}.acc-who{background:var(--soft,#f4f6f8);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13.5px}</style>`);
+
+/* ===== (3.55) «الدفع عند الراتب» in the partner portal — phase 2: the merchant approves each salary-payment order.
+   • a «💳 الدفع عند الراتب» tab appears only for a store the owner switched on, or that has requests;
+   • each request shows the store's own products and amounts only — never the customer's name, phone or address;
+   • «موافقة» / «عدم الموافقة» (a reason is required; the administration sees it first) / «مراجعة الطلب»;
+   • the store owner may sign a written, limited auto-approval and revoke it (for the future only);
+   • staff: «orders.view» to see, «orders.confirm» to decide; the auto-approval is the owner's alone (checked on the server). ===== */
+const SPM={d:null,busy:false,err:"",at:0,open:{}};
+const spmB=b=>(Math.round(+b||0)/1000).toFixed(3);
+const spmW=()=>(typeof accWho==="function"?accWho():null);
+const spmCan=k=>{const w=spmW();return !w||w.r==="owner"||(w.p||[]).includes(k)};
+const spmOwner=()=>{const w=spmW();return !w||w.r==="owner"};
+const spmPending=()=>((SPM.d&&SPM.d.requests)||[]).filter(r=>r.status==="pending"||r.status==="review").length;
+const spmShow=()=>!!(MT&&SPM.d&&(SPM.d.enabled||(SPM.d.requests||[]).length)&&spmCan("orders.view"));
+const SPM_ST={pending:["⏳","بانتظار قرارك"],review:["🔎","قيد مراجعتك"],approved:["✅","وافقت"],auto_approved:["🤖","وافقت تلقائيًا (بتفويضك)"],rejected:["✖️","لم توافق"],expired:["⌛","انتهت"]};
+async function spmLoad(force){if(!MT||SPM.busy||(!force&&Date.now()-SPM.at<60000))return;SPM.busy=true;
+ try{const j=await apiP({action:"spm",token:MT});if(j&&j.ok&&!j.off){SPM.d=j;SPM.err=""}else SPM.err=(j&&j.error)||""}catch(e){SPM.err="net"}finally{SPM.busy=false;SPM.at=Date.now()}
+ try{ptDraw()}catch(e){}}
+function spmView(){const d=SPM.d||{};const L=d.requests||[];const dec=spmCan("orders.confirm");const own=spmOwner();const live=(d.consents||[]).filter(c=>!c.revoked&&c.to>=new Date().toISOString().slice(0,10));
+ const card=r=>{const st=SPM_ST[r.status]||["•",r.status];const wait=r.status==="pending"||r.status==="review";const late=wait&&d.hours&&(Date.now()-new Date(r.at))>d.hours*3600e3;
+  return`<article class="spm-r${wait?" on":""}"><div class="spm-h"><b>طلب ${esc(r.ref||"")}</b><span class="spm-st">${st[0]} ${st[1]}</span></div>
+  ${late?`<p class="spm-late">⏰ مرّت مهلة الرد (${d.hours} ساعة) — نرجو قرارك. عدم الرد لا يُعدّ موافقة.</p>`:""}
+  <div class="spm-g"><span>منتجاتك في الطلب</span><b>${+r.n||0}</b><span>قيمتها</span><b>${spmB(r.products)} ر.ع</b><span>الدفعة الأولى</span><b>${spmB(r.deposit)} ر.ع</b><span>المؤجل</span><b>${spmB(r.deferred)} ر.ع</b><span>تاريخ السداد المقترح</span><b>${esc(r.due||"")}</b></div>
+  ${(r.items||[]).length?`<ul class="spm-i">${r.items.map(i=>`<li>${esc(i.name)} × ${+i.qty}</li>`).join("")}</ul>`:""}
+  ${r.reason&&r.status==="rejected"?`<p class="note" style="margin:6px 0 0">سببك (تراه الإدارة فقط): ${esc(r.reason)}</p>`:""}
+  ${wait&&dec?`<div class="spm-a"><button class="btn" data-a="spmDec" data-v="approved" data-k="${esc(r.id)}">موافقة</button><button class="btn ghost" data-a="spmDec" data-v="review" data-k="${esc(r.id)}"${r.status==="review"?" disabled":""}>مراجعة الطلب</button><button class="btn ghost spm-no" data-a="spmNo" data-k="${esc(r.id)}">عدم الموافقة</button></div>
+   ${SPM.open[r.id]?`<div class="spm-why"><label for="spm_w_${esc(r.id)}">سبب عدم الموافقة (يراه فريق الإدارة فقط، ولا يُرسل للزبون تلقائيًا)</label><textarea id="spm_w_${esc(r.id)}" rows="2"></textarea><button class="btn" data-a="spmDec" data-v="rejected" data-k="${esc(r.id)}">تأكيد عدم الموافقة</button></div>`:""}`:wait?`<p class="note">القرار لمن عنده صلاحية «تأكيد الطلبات».</p>`:""}</article>`};
+ return`<div class="pt-list spm"><h3 style="margin:0 0 6px">💳 الدفع عند الراتب</h3>
+ <p class="note" style="margin:0 0 10px">زبون اختار أن يدفع جزءًا الآن والباقي عند راتبه. لا يُعتمد الطلب إلا بموافقتك ثم موافقة الإدارة واتفاقية يوقّعها الزبون. لا تظهر لك بيانات الزبون في هذه المرحلة. أنت تمنح الأجل وتتحمل مخاطره، فوافق فقط على ما يناسبك.</p>
+ ${SPM.err&&!SPM.d?`<p class="note">تعذّر التحميل — حاول لاحقًا.</p>`:""}
+ ${L.length?L.map(card).join(""):`<p class="note">لا طلبات بعد.</p>`}
+ <section class="spm-c"><h4 style="margin:0 0 6px">🤖 الموافقة التلقائية (اختيارية)</h4>
+  <p class="note" style="margin:0 0 8px">تفويض مكتوب ومحدود: يوافق النظام عنك فقط على الطلبات التي تقع كلها داخل الحدود التي تكتبها هنا. تستطيع إلغاءه في أي وقت، والإلغاء لا يمس الطلبات السابقة.</p>
+  ${live.length?live.map(c=>`<div class="spm-k"><div><b>حتى ${spmB(c.max_order)} ر.ع للطلب · مؤجل حتى ${spmB(c.max_deferred)} ر.ع · دفعة أولى ${+c.min_pct}% على الأقل</b><p class="note" style="margin:2px 0 0">${(c.cats||[]).length?"الأقسام: "+c.cats.map(esc).join("، "):"كل منتجاتك"} · من ${esc(c.from)} إلى ${esc(c.to)}${c.except?" · مستثنى: "+esc(c.except):""}</p></div>${own?`<button class="btn sm ghost" data-a="spmRev" data-k="${esc(c.id)}">إلغاء التفويض</button>`:""}</div>`).join(""):`<p class="note">لا تفويض حاليًا — كل طلب ينتظر قرارك.</p>`}
+  ${own?(SPM.open.cons?`<div class="spm-f"><label>أعلى قيمة للطلب (ر.ع)<input id="spm_mo" inputmode="decimal" dir="ltr"></label><label>أعلى مبلغ مؤجل (ر.ع)<input id="spm_md" inputmode="decimal" dir="ltr"></label><label>أقل نسبة للدفعة الأولى (%)<input id="spm_mp" inputmode="decimal" dir="ltr" value="50"></label>
+   <label>الأقسام المشمولة (فارغ = كل منتجاتك، افصل بفاصلة)<input id="spm_ct"></label><label>من تاريخ<input id="spm_fr" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label>إلى تاريخ<input id="spm_to" type="date"></label><label>الحالات المستثناة<input id="spm_ex"></label>
+   <label class="spm-ok"><input type="checkbox" id="spm_ag"> أفوّض المنصة بالموافقة نيابة عني على طلبات الدفع عند الراتب التي تقع كلها داخل هذه الحدود فقط، وأتحمل الأجل الممنوح فيها، وأعلم أنني أستطيع إلغاء هذا التفويض للمستقبل في أي وقت.</label>
+   <button class="btn" data-a="spmCons">حفظ التفويض</button></div>`:`<button class="btn ghost" data-a="spmOpen">＋ تفويض جديد</button>`):`<p class="note">التفويض لصاحب المتجر فقط.</p>`}</section></div>`}
+const SPM_TERMS="أفوّض المنصة بالموافقة نيابة عني على طلبات الدفع عند الراتب التي تقع كلها داخل هذه الحدود فقط، وأتحمل الأجل الممنوح فيها، وأعلم أنني أستطيع إلغاء هذا التفويض للمستقبل في أي وقت.";
+{const _d=ptDraw;ptDraw=function(){const isS=PT.tab==="sal";if(isS&&!spmShow())PT.tab="items";if(PT.tab==="sal")PT.tab="items";let r;try{r=_d.apply(this,arguments)}finally{if(isS&&spmShow())PT.tab="sal"}
+ try{if(typeof PIC!=="undefined"&&!PIC.sal)PIC.sal='<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>';if(typeof PTL!=="undefined"&&!PTL.sal)PTL.sal=["الدفع عند الراتب","وافق أو لا توافق على طلبات الدفع عند الراتب"]}catch(_){}
+ try{if(MT&&!SPM.d&&!SPM.busy&&!SPM.at)spmLoad();
+  if(spmShow()){const n=spmPending();const badge=n?` <span class="spm-n">${n}</span>`:"";
+   const tabs=document.querySelector(".pt-tabs");if(tabs&&!tabs.querySelector('[data-v="sal"]')){const h=tabs.querySelector('[data-v="help"]');const t=`<button class="pt-tab${PT.tab==="sal"?" on":""}" data-a="ptTab" data-v="sal">💳 الدفع عند الراتب${badge}</button>`;h?h.insertAdjacentHTML("beforebegin",t):tabs.insertAdjacentHTML("beforeend",t)}
+   const sd=document.querySelector(".ptn-side");if(sd&&!sd.querySelector('[data-v="sal"]')){const ic=typeof pic==="function"?pic("sal"):"💳";const at=sd.querySelector('[data-v="help"]');const h=`<button class="ptn-b${PT.tab==="sal"?" on":""}" data-a="ptTab" data-v="sal">${ic}<span>الدفع عند الراتب${badge}</span></button>`;at?at.insertAdjacentHTML("beforebegin",h):sd.insertAdjacentHTML("beforeend",h)}
+   if(PT.tab==="sal"&&tabs){tabs.querySelectorAll(".pt-tab").forEach(b=>b.classList.toggle("on",b.dataset.v==="sal"));document.querySelectorAll(".ptn .ptn-b[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==="sal"));
+    let n2=tabs.nextElementSibling;while(n2){const x=n2.nextElementSibling;if(!/^(STYLE|SCRIPT|LINK|TEMPLATE)$/.test(n2.tagName))n2.remove();n2=x}tabs.insertAdjacentHTML("afterend",spmView())}}}catch(e){}
+ return r}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-a^="spm"]');if(!b)return;e.preventDefault();const a=b.dataset.a,k=b.dataset.k;
+ const say=(t,ok)=>{try{toast(t)}catch(_){alert(t)}};
+ if(a==="spmNo"){SPM.open[k]=!SPM.open[k];ptDraw();setTimeout(()=>{const t=document.getElementById("spm_w_"+k);if(t)t.focus()},50);return}
+ if(a==="spmOpen"){SPM.open.cons=true;ptDraw();return}
+ if(a==="spmDec"){const v=b.dataset.v;let reason="";if(v==="rejected"){reason=((document.getElementById("spm_w_"+k)||{}).value||"").trim();if(reason.length<3)return say("اكتب سبب عدم الموافقة")}
+  b.disabled=true;try{const j=await apiP({action:"spmdec",token:MT,id:k,decision:v,reason});if(!j||!j.ok){say(j&&j.error==="already_decided"?"هذا الطلب حُسم من قبل":j&&j.error==="perm"?"ليست لديك صلاحية القرار":"تعذّر الحفظ — حاول مرة أخرى");b.disabled=false;return}
+   SPM.open[k]=false;say(v==="approved"?"تمت الموافقة ✓ — انتقل الطلب للإدارة":v==="review"?"سُجّل أنك تراجع الطلب":"سُجّل عدم الموافقة — ستراجعه الإدارة");await spmLoad(true)}catch(er){say("تعذّر الاتصال");b.disabled=false}return}
+ if(a==="spmRev"){if(!confirm("إلغاء التفويض؟ الطلبات الجديدة ستنتظر قرارك، والسابقة لا تتغير."))return;b.disabled=true;try{const j=await apiP({action:"spmcons",token:MT,act:"revoke",id:k});if(j&&j.ok){SPM.d=j;say("أُلغي التفويض ✓");ptDraw()}else{say("تعذّر الإلغاء");b.disabled=false}}catch(er){say("تعذّر الاتصال");b.disabled=false}return}
+ if(a==="spmCons"){const g=id=>((document.getElementById(id)||{}).value||"").trim();const n=v=>Math.round((parseFloat(String(v).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)))||0)*1000);
+  if(!(document.getElementById("spm_ag")||{}).checked)return say("ضع علامة الموافقة على نص التفويض");
+  const c={max_order_baisa:n(g("spm_mo")),max_deferred_baisa:n(g("spm_md")),min_deposit_pct:parseFloat(g("spm_mp"))||0,cats:g("spm_ct").split(/[,،]/).map(x=>x.trim()).filter(Boolean),from:g("spm_fr"),to:g("spm_to"),except:g("spm_ex"),terms:SPM_TERMS};
+  if(!c.max_order_baisa||!c.max_deferred_baisa||!c.from||!c.to)return say("أكمل الحدود والتواريخ");
+  b.disabled=true;try{const j=await apiP({action:"spmcons",token:MT,act:"add",c});if(j&&j.ok){SPM.d=j;SPM.open.cons=false;say("حُفظ التفويض ✓");ptDraw()}else{say(j&&j.error==="invalid"?"قيم غير مقبولة — راجع الحدود والتواريخ":"تعذّر الحفظ");b.disabled=false}}catch(er){say("تعذّر الاتصال");b.disabled=false}return}});
+if(typeof ACC_TAB!=="undefined")ACC_TAB.sal=["orders.view"];
+{const st=document.createElement("style");st.textContent=`.spm .spm-r{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:var(--card,#fff)}.spm .spm-r.on{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.spm .spm-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.spm .spm-st{font-size:13px;color:var(--muted)}
+.spm .spm-g{display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:8px 0;font-size:13.5px}.spm .spm-g span{color:var(--muted)}.spm .spm-g b{text-align:end}
+.spm .spm-i{margin:4px 0 0;padding-inline-start:18px;font-size:13px}.spm .spm-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.spm .spm-a .btn{flex:1 1 120px}
+.spm .spm-no{color:#b3261e}.spm .spm-why{display:grid;gap:6px;margin-top:8px}.spm .spm-why textarea{width:100%;box-sizing:border-box}
+.spm .spm-late{margin:6px 0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,#e0a100 12%,transparent);font-size:13px}
+.spm .spm-c{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}.spm .spm-k{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+.spm .spm-f{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.spm .spm-f label{display:grid;gap:4px;font-size:13px}.spm .spm-f input{min-width:0;max-width:100%}.spm .spm-f .spm-ok{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start}
+.spm-n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#b3261e;color:#fff;font-size:11px;line-height:18px;text-align:center}`;document.head.appendChild(st)}
 
 load();
 }

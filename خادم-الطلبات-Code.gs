@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 31 (Server v31)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 32 (Server v32)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 31; // server version — every reply reports this one number
+const SRV_V = 32; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -1107,6 +1107,9 @@ function _ssNeed(a, b, s, m) {
   if (a === "mmode" || a === "mcset") return "store.settings";
   if (a === "pushsub") return _ssCan(s, "orders.view") ? "orders.view" : "qa.reply";
   if (a === "mpwset" || a === "mlink") return "owner";
+  if (a === "spm") return "orders.view";
+  if (a === "spmdec") return "orders.confirm";
+  if (a === "spmcons") return "owner";
   if (a === "msub") {
     const p = b.prod || {}; const k = p.kind || "prod";
     if (k === "prod") return "products.add";
@@ -1216,6 +1219,27 @@ function _spverify(b) { if (!_spOwner(b)) return _json({ ok: false, error: "auth
 function _spquote(b) { if (!_spOwner(b)) return _json({ ok: false, error: "auth" });
   const r = _sbCall("bridge_sp_quote", b.q || {}); return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
 
+/* (v32, 3.55) «الدفع عند الراتب» — phase 2: merchant approvals. The partner's private link or session identifies the store;
+   the database returns only that store's own requests (its products and amounts — never the customer). Session staff need
+   «orders.view» to see, «orders.confirm» to decide; only the store owner signs a written auto-approval. */
+function _spmSeller(b) { const m = _mget(_clean(b.token, 40)); return m && m.mid ? m.mid : ""; }
+function _spm(b) { const mid = _spmSeller(b); if (!mid) return _json({ ok: false, error: "token" });
+  if (!_sbCfg()) return _json({ ok: true, off: true });
+  const r = _sbCall("bridge_sp_merchant", { legacy: mid }); return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _spmdec(b) { const mid = _spmSeller(b); if (!mid) return _json({ ok: false, error: "token" });
+  const by = b.__ss ? (b.__ss.r === "owner" ? "owner" : "staff:" + _clean(b.__ss.e, 80)) : "link";
+  const r = _sbCall("bridge_sp_decide", { legacy: mid, id: _clean(b.id, 40), decision: _clean(b.decision, 10), reason: _clean(b.reason, 300), by: by });
+  return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _spmcons(b) { const mid = _spmSeller(b); if (!mid) return _json({ ok: false, error: "token" });
+  const c = b.c || {}; const r = _sbCall("bridge_sp_consent", { legacy: mid, action: _clean(b.act, 8), id: _clean(b.id, 40),
+    cats: (c.cats || []).slice(0, 30).map(function (x) { return _clean(x, 60); }), max_order_baisa: +c.max_order_baisa || 0, max_deferred_baisa: +c.max_deferred_baisa || 0,
+    min_deposit_pct: +c.min_deposit_pct || 0, from: _clean(c.from, 10), to: _clean(c.to, 10), except: _clean(c.except, 300), terms: _clean(c.terms, 1500) });
+  return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _spreq(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  if (!_sbCfg()) return _json({ ok: true, off: true });
+  const s = _sbCall("bridge_sp_sweep", {}); const r = _sbCall("bridge_sp_requests", {}); if (!r || r.ok === false) return _json({ ok: false, error: "db" });
+  r.sweep = s && s.ok ? s : null; return _json(r); }
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
@@ -1224,6 +1248,7 @@ function doGet(e) {
     if (p.action === "maccs") return _maccs(p);
     if (p.action === "aiag") return _aiag(p);
     if (p.action === "spget") return _spget(p);
+    if (p.action === "spreq") return _spreq(p);
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
@@ -1290,6 +1315,9 @@ function doPost(e) {
     if (b.action === "spscope") return _spscope(b);
     if (b.action === "spverify") return _spverify(b);
     if (b.action === "spquote") return _spquote(b);
+    if (b.action === "spm") return _spm(b);
+    if (b.action === "spmdec") return _spmdec(b);
+    if (b.action === "spmcons") return _spmcons(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);
