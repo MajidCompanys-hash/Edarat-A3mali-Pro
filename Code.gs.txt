@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 35 (Server v35)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 36 (Server v36)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 35; // server version — every reply reports this one number
+const SRV_V = 36; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -361,7 +361,7 @@ function _pubCat(c) {
   if (!c) return c; const o = JSON.parse(JSON.stringify(c));
   ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons", "appUrl"].forEach(function (k) { delete o[k]; });
   if (o.coupons0) delete o.coupons0;
-  (o.products || []).forEach(function (p) { delete p.sku; delete p.bc; });
+  (o.products || []).forEach(function (p) { delete p.sku; delete p.bc; delete p.vars; });
   _mmApply(o);
   if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
@@ -921,6 +921,8 @@ function _sbCat(cat) { const plat = cat.kind === "platform"; const closed = !!ca
   const P = closed ? [] : (cat.products || []).slice(0, 3000).map(function (p) { const o = { id: p.id, name: p.name, en: p.en || "", desc: String(p.desc || p.d || "").slice(0, 2000), price: p.price, unit: p.unit || "",
     cat: p.cat || "", m: plat ? (p.m || "") : "", out: !!p.out, opts: Array.isArray(p.opts) ? p.opts.slice(0, 4) : [], kg: !!p.kg, fresh: !!p.fresh, img: /^https:\/\//.test(String(p.img || "")) ? String(p.img).slice(0, 1000) : "" };
     if (p.bc !== undefined || p.sku !== undefined) { o.bc = String(p.bc || "").slice(0, 20); o.sku = String(p.sku || "").slice(0, 40); o.brand = String(p.brand || "").slice(0, 80); o.model = String(p.model || "").slice(0, 80); o.attrs = p.attrs && typeof p.attrs === "object" && !Array.isArray(p.attrs) ? p.attrs : {}; }
+    if (Array.isArray(p.vars)) o.vars = p.vars.slice(0, 200).map(function (v) { const x = { k: String(v.k || "").slice(0, 120), attrs: v.attrs && typeof v.attrs === "object" && !Array.isArray(v.attrs) ? v.attrs : {}, bc: String(v.bc || "").slice(0, 20), sku: String(v.sku || "").slice(0, 40), off: !!v.off };
+      if (typeof v.stock === "number" && isFinite(v.stock)) x.stock = Math.max(0, v.stock); return x; }).filter(function (v) { return v.k; });
     return o; });
   return { biz: plat ? "platform" : (cat.biz || "own"), full: !closed, stores: plat ? (cat.stores || []).slice(0, 2000).map(function (s) { return { id: s.id, name: s.name }; }) : [], products: P,
     settings: plat ? { name: cat.store || "", wa: cat.wa || "", paused: closed, pauseT: cat.closedT || "", pausedMsg: closed ? cat.closed : "", pauseSorry: cat.closedSorry || "", pauseBack: cat.closedBack || "", feeOpt: cat.feeOpt || "", fresh: cat.fresh || {} } : null }; }
@@ -1323,7 +1325,8 @@ function _pbDupFor(m, p) { if (!_sbCfg() || !m || !m.mid) return null; const q =
   if (!q.bc && !q.sku) return null; let r = null; try { r = _sbCall("bridge_product_check", q); } catch (e) { return null; }
   const c = r && r.certain && r.certain[0]; return c ? { name: c.name, reason: c.reason, internal: c.internal } : null; }
 function _pbCodesFor(mid) { if (!_sbCfg() || !mid) return {}; const k = "PBC_" + _clean(mid, 40); const cc = CacheService.getScriptCache(); const hit = cc.get(k); if (hit) { try { return JSON.parse(hit); } catch (e) {} }
-  const r = _sbCall("bridge_product_codes", { seller: _clean(mid, 40) }); const out = {}; Object.keys((r && r.codes) || {}).forEach(function (id) { const x = r.codes[id]; out[id] = { i: x.internal || "", b: x.bc || "", s: x.sku || "" }; });
+  const r = _sbCall("bridge_product_codes", { seller: _clean(mid, 40) }); const out = {}; Object.keys((r && r.codes) || {}).forEach(function (id) { const x = r.codes[id]; out[id] = { i: x.internal || "", b: x.bc || "", s: x.sku || "" };
+    if (x.vars) { out[id].v = {}; Object.keys(x.vars).forEach(function (k) { const y = x.vars[k] || {}; out[id].v[k] = { i: y.internal || "", b: y.bc || "" }; }); } });
   try { const t = JSON.stringify(out); if (t.length < 90000) cc.put(k, t, 600); } catch (e) {} return out; }
 function _mpcheck(b) { const m = _mget(_clean(b.token, 40)); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
   if (!_rate("mpc_" + _clean(b.token, 40), 240, 3600)) return _json({ ok: false, error: "rate" }); if (!_sbCfg()) return _json({ ok: true, off: true });
@@ -1513,6 +1516,7 @@ function _order(o) {
       if (!p || p.out) { skipped.push(_clean(p ? p.name : it.id, 80)); return; }
       const piece = it.mode === "piece" && +p.piecePrice > 0;
       const vv = _clean(it.v, 60);
+      if (vv && Array.isArray(p.vout) && p.vout.indexOf(vv) >= 0) { skipped.push(_clean(p.name + " — " + vv, 80)); return; }
       items.push({ v: vv, id: p.id, name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
     });
     if (!items.length) return _json({ ok: false, error: "items", skipped: skipped });
