@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 34 (Server v34)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 35 (Server v35)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 34; // server version — every reply reports this one number
+const SRV_V = 35; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -171,6 +171,7 @@ function _msub(b) {
   const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
   if (!_rate("ms_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
   const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf", "doc", "payout", "feat", "plan"].indexOf(p.kind) >= 0 ? p.kind : "prod";
+  if (kind === "prod") { const dd = _pbDupFor(m, p); if (dd) return _json({ ok: false, error: "dup", name: dd.name, reason: dd.reason, internal: dd.internal || "" }); }
   if (kind === "prod" && +m.lim > 0) { const used = (m.items || []).length + (m.pend || []).filter(function (x) { return x.kind === "prod"; }).length; if (used >= +m.lim) return _json({ ok: false, error: "limit", lim: +m.lim }); }
   const name = _clean(p.name, 100); if (!name && (kind === "prod" || kind === "accept")) return _json({ ok: false, error: "name" });
   const img = String(p.img || ""); let imgId = "";
@@ -178,7 +179,7 @@ function _msub(b) {
   const imgIds = []; let vidId = ""; if (kind === "conf" && p.vid && String(p.pid || "").indexOf("st:") === 0) { vidId = _mdSave(p.vid, "vid"); if (!vidId) return _json({ ok: false, error: "vid" }); }
   if (kind === "prod" || kind === "edit") { (Array.isArray(p.imgs) ? p.imgs : []).slice(0, 4).forEach(function (x) { const id = _mdSave(x, "img"); if (id) imgIds.push(id); }); if (p.vid) { vidId = _mdSave(p.vid, "vid"); if (!vidId) return _json({ ok: false, error: "vid" }); } }
   const rec = { id: Utilities.getUuid(), ts: Date.now(), token: t, kind: kind, pid: _clean(p.pid, 60), ver: _clean(p.ver, 20), about: _clean(p.about, 800), city: _clean(p.city, 60), links: _clean(p.links, 300), biz: m.biz || "", name: name, nameEn: _clean(p.nameEn, 100), price: Math.max(0, +p.price || 0), qty: Math.max(0, Math.floor(+p.qty || 0)),
-    unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId, imgIds: imgIds, vidId: vidId };
+    unit: _clean(p.unit, 30), category: _clean(p.category, 60), desc: _clean(p.desc, 600), sku: _clean(p.sku, 40), bc: _clean(p.bc, 20), info: _clean(JSON.stringify(p.info || {}), 3000), imgId: imgId, imgIds: imgIds, vidId: vidId };
   _shN("منتجات التجار", ["التاريخ", "التاجر", "المنتج", "السعر", "الكمية", "القسم", "id", "json"]).appendRow([new Date(), m.brand || m.name, name, rec.price, rec.qty, rec.category, rec.id, JSON.stringify(rec)]);
   const cur = _mget(t); cur.pend = (cur.pend || []).concat([{ ts: rec.ts, kind: kind, pid: rec.pid, name: name, price: rec.price, qty: rec.qty }]).slice(-30);
   if (kind === "accept" && rec.ver && rec.ver === cur.ver) { const at = Utilities.formatDate(new Date(), "Asia/Muscat", "dd/MM/yyyy, HH:mm");
@@ -1105,6 +1106,7 @@ function _ssCan(s, k) { return !!s && (s.r === "owner" || (s.p || []).indexOf(k)
 /* which permission each partner action needs when it comes with a session (anything not listed is refused) */
 function _ssNeed(a, b, s, m) {
   if (a === "mme" || a === "mmget" || a === "qv" || a === "msout") return "";
+  if (a === "mpcheck") return _ssCan(s, "products.add") ? "products.add" : "products.edit";
   if (a === "qm" || a === "qrep" || a === "qmset" || a === "qseen") return "qa.reply";
   if (a === "mdeliv") return "delivery.manage";
   if (a === "mmode" || a === "mcset") return "store.settings";
@@ -1160,7 +1162,7 @@ function _ssView(m, s) {
   if (!c("commissions.view")) { m.rate = 0; m.model = ""; m.plans = []; }
   if (!c("orders.view")) { m.dord = []; m.intakes = []; }
   if (!c("customers.view")) { m.cx = []; m.dord = (m.dord || []).map(function (o) { const x = {}; Object.keys(o).forEach(function (k) { if (!/^(ph|phone|cn|name|addr|loc|wa|email)$/.test(k)) x[k] = o[k]; }); return x; }); }
-  if (!c("products.view") && !c("products.edit") && !c("prices.edit") && !c("inventory.edit")) m.items = [];
+  if (!c("products.view") && !c("products.edit") && !c("prices.edit") && !c("inventory.edit")) { m.items = []; m.codes = {}; }
   m.terms = []; m.link = "";
   return m; }
 /* (signed-in) who is this, for which store, with what permissions */
@@ -1309,6 +1311,26 @@ function _pdupset(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth"
 function _pprinted(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
   return _pbRes(_sbCall("bridge_product_printed", { ids: (b.ids || []).slice(0, 500).map(function (x) { return _clean(x, 60); }), copies: Math.max(1, Math.min(500, +b.copies || 1)), by: "owner" })); }
 
+/* (v35, 3.58) the partner's own duplicate check before adding (one product or a batch), the same rules as the database */
+function _pbQ(m, q) { q = q || {}; const inf = q.info && typeof q.info === "object" ? q.info : {};
+  return { seller: _clean(m.mid, 40), name: _clean(q.name, 120), bc: _clean(q.bc, 20), sku: _clean(q.sku, 40), brand: _clean(q.brand || inf.brand, 80), model: _clean(q.model || inf.model, 80),
+    unit: _clean(q.unit, 20), exclude: _clean(q.exclude, 60), attrs: (q.size || inf.size) ? { size: _clean(q.size || inf.size, 60) } : {} }; }
+/* an older page sends the printed barcode in «sku»: a valid GTIN there is read as the barcode */
+function _gtinOk(v) { v = String(v || "").replace(/[\s\-]/g, ""); if (!/^\d+$/.test(v) || [8, 12, 13, 14].indexOf(v.length) < 0 || /^0+$/.test(v)) return false;
+  let s = 0; const n = v.length; for (let i = 0; i < n - 1; i++) s += (+v[i]) * ((n - 1 - i) % 2 === 1 ? 3 : 1); return (10 - s % 10) % 10 === +v[n - 1]; }
+function _pbFix(q) { if (!q.bc && _gtinOk(q.sku)) { q.bc = String(q.sku).replace(/[\s\-]/g, ""); q.sku = ""; } return q; }
+function _pbDupFor(m, p) { if (!_sbCfg() || !m || !m.mid) return null; const q = _pbFix(_pbQ(m, { name: p.name, bc: p.bc, sku: p.sku, unit: p.unit, info: p.info }));
+  if (!q.bc && !q.sku) return null; let r = null; try { r = _sbCall("bridge_product_check", q); } catch (e) { return null; }
+  const c = r && r.certain && r.certain[0]; return c ? { name: c.name, reason: c.reason, internal: c.internal } : null; }
+function _pbCodesFor(mid) { if (!_sbCfg() || !mid) return {}; const k = "PBC_" + _clean(mid, 40); const cc = CacheService.getScriptCache(); const hit = cc.get(k); if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  const r = _sbCall("bridge_product_codes", { seller: _clean(mid, 40) }); const out = {}; Object.keys((r && r.codes) || {}).forEach(function (id) { const x = r.codes[id]; out[id] = { i: x.internal || "", b: x.bc || "", s: x.sku || "" }; });
+  try { const t = JSON.stringify(out); if (t.length < 90000) cc.put(k, t, 600); } catch (e) {} return out; }
+function _mpcheck(b) { const m = _mget(_clean(b.token, 40)); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (!_rate("mpc_" + _clean(b.token, 40), 240, 3600)) return _json({ ok: false, error: "rate" }); if (!_sbCfg()) return _json({ ok: true, off: true });
+  const list = Array.isArray(b.l) ? b.l.slice(0, 60) : [b.q || {}]; const out = [];
+  list.forEach(function (q) { let r = null; try { r = _sbCall("bridge_product_check", _pbFix(_pbQ(m, q))); } catch (e) {} out.push(r && r.ok !== false ? { bc: r.bc, certain: r.certain || [], high: r.high || [], partial: r.partial || [] } : { err: 1 }); });
+  return _json({ ok: true, r: Array.isArray(b.l) ? out : null, one: Array.isArray(b.l) ? null : out[0] }); }
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
@@ -1339,7 +1361,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmps") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, list: _rows(_shN("الشكاوى", ["رقم الشكوى"]), 10, +p.since || 0, 800) }); }
@@ -1390,6 +1412,7 @@ function doPost(e) {
     if (b.action === "pcheck") return _pcheck(b);
     if (b.action === "pdupset") return _pdupset(b);
     if (b.action === "pprinted") return _pprinted(b);
+    if (b.action === "mpcheck") return _mpcheck(b);
     if (b.action === "spm") return _spm(b);
     if (b.action === "spmdec") return _spmdec(b);
     if (b.action === "spmcons") return _spmcons(b);
