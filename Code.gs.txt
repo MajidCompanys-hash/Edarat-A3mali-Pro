@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 36 (Server v36)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 38 (Server v38)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 36; // server version — every reply reports this one number
+const SRV_V = 38; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -1109,6 +1109,7 @@ function _ssCan(s, k) { return !!s && (s.r === "owner" || (s.p || []).indexOf(k)
 function _ssNeed(a, b, s, m) {
   if (a === "mme" || a === "mmget" || a === "qv" || a === "msout") return "";
   if (a === "mpcheck") return _ssCan(s, "products.add") ? "products.add" : "products.edit";
+  if (a === "mprep") return _ssCan(s, "products.view") ? "products.view" : _ssCan(s, "inventory.edit") ? "inventory.edit" : "products.edit";
   if (a === "qm" || a === "qrep" || a === "qmset" || a === "qseen") return "qa.reply";
   if (a === "mdeliv") return "delivery.manage";
   if (a === "mmode" || a === "mcset") return "store.settings";
@@ -1305,11 +1306,40 @@ function _plookup(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth"
   return _pbRes(_sbCall("bridge_product_lookup", { code: _clean(p.code, 64), seller: _clean(p.seller, 40), scan: p.scan === "1", by: "owner" })); }
 function _pdups(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true, l: [] });
   return _pbRes(_sbCall("bridge_dup_list", { status: _clean(p.status, 16) || "pending", seller: _clean(p.seller, 40) })); }
+/* (v37) تقارير المنتجات — المرحلة 6: read-only. The owner sees every seller (or one); a partner only their own store, and a staff
+   member without «revenue.view» gets the quantities without the money. */
+function _prepClean(r) { return r && r.ok ? r : { ok: false, error: (r && r.error) || "db" }; }
+function _prep(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
+  return _json(_prepClean(_sbCall("bridge_product_report", { seller: _clean(p.seller, 40), days: +p.days || 30, idle: +p.idle || 30, limit: +p.limit || 10 }))); }
+function _mprep(p) { const tk = _clean(p.m, 40); const m = _mget(tk); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (!_rate("mprep_" + tk, 60, 3600)) return _json({ ok: false, error: "rate" }); if (!_sbCfg()) return _json({ ok: true, off: true });
+  const r = _prepClean(_sbCall("bridge_product_report", { seller: m.mid, days: +p.days || 30, idle: +p.idle || 30, limit: +p.limit || 10 }));
+  if (!r.ok) return _json(r); delete r.by_seller;
+  const money = !p.__ss || _ssCan(p.__ss, "revenue.view");
+  const strip = function (x) { if (!x) return x; delete x.seller; delete x.mid; if (!money) { delete x.rev; delete x.rev_all; delete x.price; } return x; };
+  ["top_qty", "top_rev", "least", "idle_list", "restock", "outs_list"].forEach(function (k) { r[k] = (r[k] || []).map(strip); });
+  if (!money) { r.top_rev = []; if (r.kpi) delete r.kpi.rev; r.nomoney = true; }
+  return _json(r); }
 function _pcheck(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
   const q = b.q || {}; return _pbRes(_sbCall("bridge_product_check", { seller: _clean(q.seller, 40), name: _clean(q.name, 120), bc: _clean(q.bc, 20), sku: _clean(q.sku, 40),
     brand: _clean(q.brand, 80), model: _clean(q.model, 80), unit: _clean(q.unit, 20), exclude: _clean(q.exclude, 60), attrs: q.attrs && typeof q.attrs === "object" ? q.attrs : {} })); }
 function _pdupset(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
   return _pbRes(_sbCall("bridge_dup_review", { id: _clean(b.id, 40), decision: _clean(b.decision, 16), note: _clean(b.note, 300), by: "owner" })); }
+/* (v38) دمج المنتجات المكررة — المرحلة 7: owner only. The database does the whole merge in one locked transaction (same store only),
+   logs who / when / what moved, and can undo it. The partner's code cache is cleared so their page shows the new state. */
+function _pbMid(id) { try { const r = _sbCall("bridge_product_lookup", { code: _clean(id, 60), by: "owner" }); const m = r && (r.matches || [])[0]; return m && m.seller || ""; } catch (e) { return ""; } }
+function _pmerge(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(15000)) return _json({ ok: false, error: "busy" });
+  try { const r = _sbCall("bridge_dup_merge", { keep: _clean(b.keep, 60), drop: _clean(b.drop, 60), pair: _clean(b.pair, 40), note: _clean(b.note, 300), stock: +b.stock || 0, by: _clean(b.by, 60) || "owner" });
+    if (r && r.ok) { const mid = _pbMid(b.keep); if (mid) CacheService.getScriptCache().remove("PBC_" + _clean(mid, 40)); }
+    return _pbRes(r); } finally { lock.releaseLock(); } }
+function _punmerge(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(15000)) return _json({ ok: false, error: "busy" });
+  try { const r = _sbCall("bridge_dup_unmerge", { id: _clean(b.id, 40), by: _clean(b.by, 60) || "owner" });
+    if (r && r.ok && b.keep) { const mid = _pbMid(b.keep); if (mid) CacheService.getScriptCache().remove("PBC_" + _clean(mid, 40)); }
+    return _pbRes(r); } finally { lock.releaseLock(); } }
+function _pmerges(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true, l: [] });
+  return _pbRes(_sbCall("bridge_merge_list", { limit: Math.max(1, Math.min(200, +p.limit || 50)) })); }
 function _pprinted(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
   return _pbRes(_sbCall("bridge_product_printed", { ids: (b.ids || []).slice(0, 500).map(function (x) { return _clean(x, 60); }), copies: Math.max(1, Math.min(500, +b.copies || 1)), by: "owner" })); }
 
@@ -1346,6 +1376,9 @@ function doGet(e) {
     if (p.action === "pcodes") return _pcodes(p);
     if (p.action === "plookup") return _plookup(p);
     if (p.action === "pdups") return _pdups(p);
+    if (p.action === "pmerges") return _pmerges(p);
+    if (p.action === "prep") return _prep(p);
+    if (p.action === "mprep") return _mprep(p);
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
@@ -1414,6 +1447,8 @@ function doPost(e) {
     if (b.action === "spquote") return _spquote(b);
     if (b.action === "pcheck") return _pcheck(b);
     if (b.action === "pdupset") return _pdupset(b);
+    if (b.action === "pmerge") return _pmerge(b);
+    if (b.action === "punmerge") return _punmerge(b);
     if (b.action === "pprinted") return _pprinted(b);
     if (b.action === "mpcheck") return _mpcheck(b);
     if (b.action === "spm") return _spm(b);

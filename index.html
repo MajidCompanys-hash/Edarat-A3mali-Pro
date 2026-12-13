@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.60.0";
+const APP_VER="3.62.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.62.0","دمج المنتجات المكررة — المرحلة 7: زر «🔀 دمج» على كل زوج في «المنتجات المكررة» (من قاعدة البيانات أو من فحص هذا الجهاز). تختار المنتج الرئيسي بمقارنة جنبًا إلى جنب (السعر، المتوفر، المبيعات، تاريخ الإضافة، الرموز)، ولا يُحذف شيء: المنتج الآخر يُؤرشف ويُشار إلى أنه «مدموج في» الرئيسي؛ مبيعاته وطلباته السابقة تنتقل للرئيسي مع بقاء أسمائها وأسعارها وتواريخها؛ مخزونه يُضاف (اختياري)؛ الباركود التجاري ورمز SKU ينتقلان فقط إن لم يكن لدى الرئيسي مثلهما؛ رموزه الداخلية FS تبقى له ولا تُعاد. الدمج داخل المتجر الواحد فقط. «🗂️ سجل الدمج» يعرض كل عملية مع من نفذها ومتى وما الذي انتقل، و«↩️ تراجع» يعيد كل شيء. مسح ملصق المنتج المدموج يفتح الرئيسي. في قاعدة البيانات (خادم 38) الدمج عملية واحدة مقفلة، ولا يستطيع نشر قديم إعادة المنتج المدموج."],
+ ["3.61.0","تحليل المنتجات — المرحلة 6: صفحة «📊 تحليل المنتجات» (من صفحة المنتجات وتقارير المبيعات وقائمة المنتجات والمخزون) للمنصة كلها أو لكل متجر على حدة: عدد المنتجات والنشطة وغير المنشورة، ومن لديه باركود تجاري ورمز داخلي، والمكررات المكتشفة وما ينتظر المراجعة؛ الأكثر مبيعًا والأعلى قيمة والأقل مبيعًا؛ المنتجات التي لم تتحرك منذ 30 أو 60 أو 90 يومًا؛ ما يحتاج إعادة تخزين مع «يكفي كم يوم»؛ نسبة النفاد ومرات النفاد خلال الفترة؛ جدول حسب المتجر مع «التفاصيل»؛ وتصدير CSV. من قاعدة البيانات (كل القنوات وطلبات الشركاء) عند تحديث الخادم إلى 37، وإلا من بيانات هذا الجهاز. وفي صفحة الشريك «📊 تقرير منتجاتي» بنفس الأقسام لمتجره فقط، والموظف بدون صلاحية «عرض الإيرادات» يرى الكميات دون المبالغ."],
  ["3.60.0","مسح الباركود — المرحلة 5 من نظام إدارة المنتجات: (1) «📷 مسح» في صفحة المنتجات و«المنتجات المكررة»: بكاميرا الهاتف، أو من صورة، أو بقارئ باركود USB/بلوتوث (يعمل في أي مكان بالبرنامج، حتى مع لوحة المفاتيح العربية)، أو بكتابة الرمز. (2) يقبل أي رمز: FS-PRD أو FS-VAR أو الباركود المطبوع أو رمز SKU أو رابط QR للمنتج، ويفتح المنتج أو الخيار نفسه مباشرة. (3) نافذة النتيجة: السعر والمتوفر وحد التنبيه ومبيعات الشهر، ومن قاعدة البيانات: الكمية المباعة وإجمالي المبيعات وعدد الطلبات وآخر بيع وتغيّر السعر. (4) تحديث المخزون فورًا: إضافة / خصم / «هذه هي الكمية الفعلية» مع السبب (استلام، جرد، تالف، تصحيح)، ويُسجَّل في سجل النشاط، ومع الخيارات يُعدَّل مخزون الخيار نفسه. (5) رمز غير موجود وهو باركود صحيح ← «➕ منتج بهذا الباركود». (6) في صفحة الشريك: «📷 مسح باركود منتج» في «منتجاتي» يفتح منتجه أو خياره مع «توفّر المخزون» والتعديل والملصق. أداة القراءة scan.min.js (مكتبة html5-qrcode، رخصة Apache 2.0) تُحمَّل عند المسح فقط."],
  ["3.59.0","الخيارات (Variants) — المرحلة 4 من نظام إدارة المنتجات: (1) كل مقاس × لون في المنتج صار صنفًا قابلًا للبيع له رمز داخلي خاص FS-VAR-… تنشئه قاعدة البيانات تلقائيًا، وباركود وSKU اختياريان لا يتكرران مع أي منتج أو خيار آخر في المتجر. (2) «مخزون لكل خيار» (اختياري): مخزون المنتج = مجموع الخيارات، والبيع والمرتجع يحرّكان مخزون الخيار نفسه، و«إضافة مخزون» تفتح الخيارات. (3) الخيار النافد أو الموقوف لا يُطلب في المتجر، والخادم يرفضه أيضًا. (4) في نافذة المنتج: جدول الخيارات بمخزونها ورموزها، و«✏️ الخيارات والمخزون»، و«🖨️ ملصقات الخيارات» بعدد المخزون. (5) الخيار الذي يُحذف يُؤرشف في قاعدة البيانات ولا يُحذف رمزه. (6) خصوصية: صفحة المتجر في Supabase لم تعد تحمل أكواد الكوبونات ورمز الدعوة العائلي ورابط برنامجك ورموز SKU والباركود ومخزون الخيارات — كما يفعل خادم Google. يتطلب تحديث الخادم إلى الإصدار 36."],
  ["3.58.0","هوية المنتج والباركود — المرحلة 3 (صفحة الشريك): (1) نموذج «إضافة منتج» للشريك فيه الباركود المطبوع على المنتج (مع التحقق من رقم الفحص)، ورمز SKU الخاص به، والعلامة والموديل والحجم. (2) قبل الإرسال يُفحص متجر الشريك نفسه: نفس الباركود أو نفس SKU يُرفض مع عرض المنتج الموجود؛ نفس الاسم أو اسم متشابه جدًا بلا فرق يظهر كتحذير ولا يُرسل إلا بقراره؛ والاختلاف الحقيقي في الحجم أو اللون أو الوزن مسموح. (3) «إضافة عدة منتجات دفعة واحدة» (صور أو Excel): تُعلَّم البطاقات المكررة داخل الدفعة، ويُفحص الكل مرة واحدة مقابل المتجر، مع خيار «انشر غير المتشابهة فقط». (4) الخادم يرفض المنتج المكرر المؤكد مهما كانت الصفحة التي أرسلته. (5) لكل منتج عند الشريك رمزه الداخلي FS-PRD-… مع باركود قابل للمسح وطباعة ملصق وتنزيل. (6) عند اعتمادك منتج شريك (يدويًا أو تلقائيًا) يُكتب عليه الباركود والعلامة والموديل والحجم، وتظهر في نافذة الاعتماد المنتجات المشابهة عند الشريك نفسه. يتطلب تحديث الخادم إلى الإصدار 35."],
@@ -1940,13 +1942,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 36 (Server v36)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 38 (Server v38)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 36; // server version — every reply reports this one number
+const SRV_V = 38; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -3050,6 +3052,7 @@ function _ssCan(s, k) { return !!s && (s.r === "owner" || (s.p || []).indexOf(k)
 function _ssNeed(a, b, s, m) {
   if (a === "mme" || a === "mmget" || a === "qv" || a === "msout") return "";
   if (a === "mpcheck") return _ssCan(s, "products.add") ? "products.add" : "products.edit";
+  if (a === "mprep") return _ssCan(s, "products.view") ? "products.view" : _ssCan(s, "inventory.edit") ? "inventory.edit" : "products.edit";
   if (a === "qm" || a === "qrep" || a === "qmset" || a === "qseen") return "qa.reply";
   if (a === "mdeliv") return "delivery.manage";
   if (a === "mmode" || a === "mcset") return "store.settings";
@@ -3246,11 +3249,40 @@ function _plookup(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth"
   return _pbRes(_sbCall("bridge_product_lookup", { code: _clean(p.code, 64), seller: _clean(p.seller, 40), scan: p.scan === "1", by: "owner" })); }
 function _pdups(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true, l: [] });
   return _pbRes(_sbCall("bridge_dup_list", { status: _clean(p.status, 16) || "pending", seller: _clean(p.seller, 40) })); }
+/* (v37) تقارير المنتجات — المرحلة 6: read-only. The owner sees every seller (or one); a partner only their own store, and a staff
+   member without «revenue.view» gets the quantities without the money. */
+function _prepClean(r) { return r && r.ok ? r : { ok: false, error: (r && r.error) || "db" }; }
+function _prep(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
+  return _json(_prepClean(_sbCall("bridge_product_report", { seller: _clean(p.seller, 40), days: +p.days || 30, idle: +p.idle || 30, limit: +p.limit || 10 }))); }
+function _mprep(p) { const tk = _clean(p.m, 40); const m = _mget(tk); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (!_rate("mprep_" + tk, 60, 3600)) return _json({ ok: false, error: "rate" }); if (!_sbCfg()) return _json({ ok: true, off: true });
+  const r = _prepClean(_sbCall("bridge_product_report", { seller: m.mid, days: +p.days || 30, idle: +p.idle || 30, limit: +p.limit || 10 }));
+  if (!r.ok) return _json(r); delete r.by_seller;
+  const money = !p.__ss || _ssCan(p.__ss, "revenue.view");
+  const strip = function (x) { if (!x) return x; delete x.seller; delete x.mid; if (!money) { delete x.rev; delete x.rev_all; delete x.price; } return x; };
+  ["top_qty", "top_rev", "least", "idle_list", "restock", "outs_list"].forEach(function (k) { r[k] = (r[k] || []).map(strip); });
+  if (!money) { r.top_rev = []; if (r.kpi) delete r.kpi.rev; r.nomoney = true; }
+  return _json(r); }
 function _pcheck(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
   const q = b.q || {}; return _pbRes(_sbCall("bridge_product_check", { seller: _clean(q.seller, 40), name: _clean(q.name, 120), bc: _clean(q.bc, 20), sku: _clean(q.sku, 40),
     brand: _clean(q.brand, 80), model: _clean(q.model, 80), unit: _clean(q.unit, 20), exclude: _clean(q.exclude, 60), attrs: q.attrs && typeof q.attrs === "object" ? q.attrs : {} })); }
 function _pdupset(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
   return _pbRes(_sbCall("bridge_dup_review", { id: _clean(b.id, 40), decision: _clean(b.decision, 16), note: _clean(b.note, 300), by: "owner" })); }
+/* (v38) دمج المنتجات المكررة — المرحلة 7: owner only. The database does the whole merge in one locked transaction (same store only),
+   logs who / when / what moved, and can undo it. The partner's code cache is cleared so their page shows the new state. */
+function _pbMid(id) { try { const r = _sbCall("bridge_product_lookup", { code: _clean(id, 60), by: "owner" }); const m = r && (r.matches || [])[0]; return m && m.seller || ""; } catch (e) { return ""; } }
+function _pmerge(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(15000)) return _json({ ok: false, error: "busy" });
+  try { const r = _sbCall("bridge_dup_merge", { keep: _clean(b.keep, 60), drop: _clean(b.drop, 60), pair: _clean(b.pair, 40), note: _clean(b.note, 300), stock: +b.stock || 0, by: _clean(b.by, 60) || "owner" });
+    if (r && r.ok) { const mid = _pbMid(b.keep); if (mid) CacheService.getScriptCache().remove("PBC_" + _clean(mid, 40)); }
+    return _pbRes(r); } finally { lock.releaseLock(); } }
+function _punmerge(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(15000)) return _json({ ok: false, error: "busy" });
+  try { const r = _sbCall("bridge_dup_unmerge", { id: _clean(b.id, 40), by: _clean(b.by, 60) || "owner" });
+    if (r && r.ok && b.keep) { const mid = _pbMid(b.keep); if (mid) CacheService.getScriptCache().remove("PBC_" + _clean(mid, 40)); }
+    return _pbRes(r); } finally { lock.releaseLock(); } }
+function _pmerges(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true, l: [] });
+  return _pbRes(_sbCall("bridge_merge_list", { limit: Math.max(1, Math.min(200, +p.limit || 50)) })); }
 function _pprinted(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
   return _pbRes(_sbCall("bridge_product_printed", { ids: (b.ids || []).slice(0, 500).map(function (x) { return _clean(x, 60); }), copies: Math.max(1, Math.min(500, +b.copies || 1)), by: "owner" })); }
 
@@ -3287,6 +3319,9 @@ function doGet(e) {
     if (p.action === "pcodes") return _pcodes(p);
     if (p.action === "plookup") return _plookup(p);
     if (p.action === "pdups") return _pdups(p);
+    if (p.action === "pmerges") return _pmerges(p);
+    if (p.action === "prep") return _prep(p);
+    if (p.action === "mprep") return _mprep(p);
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
@@ -3355,6 +3390,8 @@ function doPost(e) {
     if (b.action === "spquote") return _spquote(b);
     if (b.action === "pcheck") return _pcheck(b);
     if (b.action === "pdupset") return _pdupset(b);
+    if (b.action === "pmerge") return _pmerge(b);
+    if (b.action === "punmerge") return _punmerge(b);
     if (b.action === "pprinted") return _pprinted(b);
     if (b.action === "mpcheck") return _mpcheck(b);
     if (b.action === "spm") return _spm(b);
@@ -10959,13 +10996,13 @@ VIEWS["s-pdup"]=function(){const on=pbOn();if(on)pbDupLoad();pbLoadCodes();const
  const head=`<div class="page-h"><div><h1>🔁 المنتجات المكررة</h1><div class="sub">المنتج نفسه لا يُضاف مرتين في متجر واحد. التطابق المؤكد يُمنع، والتشابه المرتفع ينتظر قرارك هنا، والاختلاف الحقيقي في الحجم أو اللون أو الوزن مسموح. لا يُحذف أي منتج تلقائيًا.</div></div>${on?`<button class="btn" data-act="pbDupRe">🔄 تحديث</button>`:""}</div>`;
  const issH=iss.length?`<section class="panel"><h2 style="margin-top:0">⚠️ رموز لم تقبلها قاعدة البيانات في آخر نشر</h2><div class="list">${iss.map(x=>{const p=prodById(x.id);return`<div class="item" style="cursor:default"><span class="main"><span class="t">${esc(x.name||"")}</span><div class="s">${x.bc?`الباركود التجاري ${esc(x.bc_value||"")} ${PB_IS[x.bc]||x.bc}${x.bc_with&&prodById(x.bc_with)?` («${esc(prodById(x.bc_with).name)}»)`:""}`:""}${x.bc&&x.sku?" · ":""}${x.sku?`رمز SKU ${PB_IS[x.sku]||x.sku}${x.sku_with&&prodById(x.sku_with)?` («${esc(prodById(x.sku_with).name)}»)`:""}`:""}</div></span>${p?`<button class="btn sm" data-act="editProd" data-id="${p.id}">تصحيح</button>`:""}</div>`}).join("")}</div><p class="muted" style="font-size:12.5px;margin-bottom:0">صحّح الرمز في المنتج؛ يختفي التنبيه مع النشر التالي.</p></section>`:"";
  if(!on){const L=pbLocalPairs();return head+issH+`<section class="panel"><div class="tip">🔌<span>المراجعة الكاملة والقرار يحتاجان قاعدة بيانات المنصة وتحديث خادم Google إلى الإصدار ${PB_V}. إلى ذلك الحين هذا فحص من بيانات هذا الجهاز.</span><button class="btn sm" data-act="lvCode">📋 نسخ كود الخادم الجديد</button></div></section>
-  <section class="panel"><h2 style="margin-top:0">في بيانات هذا الجهاز: ${L.length}</h2>${L.length?`<div class="pb-pairs">${L.map(x=>`<div class="pb-pair lv-${x.level}"><div class="pb-ph"><span class="pill ${x.level==="certain"?"bad":"warn"}">${x.level==="certain"?"تطابق مؤكد":"تشابه مرتفع"}</span> <span class="muted">${esc(x.why)}</span></div><div class="pb-sides">${pbSide(x.a,1)}${pbSide(x.b,1)}</div></div>`).join("")}</div>`:`<div class="empty">لا يوجد تكرار.</div>`}</section>`}
+  <section class="panel"><h2 style="margin-top:0">في بيانات هذا الجهاز: ${L.length}</h2>${L.length?`<div class="pb-pairs">${L.map(x=>`<div class="pb-pair lv-${x.level}"><div class="pb-ph"><span class="pill ${x.level==="certain"?"bad":"warn"}">${x.level==="certain"?"تطابق مؤكد":"تشابه مرتفع"}</span> <span class="muted">${esc(x.why)}</span></div><div class="pb-sides">${pbSide(x.a,1)}${pbSide(x.b,1)}</div><div class="row" style="gap:6px"><button class="btn sm primary" data-act="mgOpen" data-a="${esc(x.a.id)}" data-b="${esc(x.b.id)}">🔀 دمج</button></div></div>`).join("")}</div>`:`<div class="empty">لا يوجد تكرار.</div>`}</section>`}
  const C=(J&&J.counts)||{};const ch=(v,l)=>`<button class="chip${st===v?" on":""}" data-act="pbDupSt" data-v="${v}">${l}</button>`;
  return head+issH+`<div class="grid g4"><div class="stat ${+C.pending?"warn":"ok"}"><span class="lbl">ينتظر المراجعة</span><span class="val num">${+C.pending||0}</span></div><div class="stat ${+C.certain?"bad":""}"><span class="lbl">منها تطابق مؤكد</span><span class="val num">${+C.certain||0}</span></div><div class="stat"><span class="lbl">تمت مراجعته</span><span class="val num">${+C.reviewed||0}</span></div></div>
  <div class="chips">${ch("pending","ينتظر المراجعة")}${ch("confirmed","مكرر مؤكد")}${ch("not_duplicate","ليس مكررًا")}${ch("all","الكل")}</div>
  <section class="panel">${!J?`<p class="muted">${S.pbDupErr==="nodb"?"قاعدة بيانات المنصة غير مربوطة بالخادم بعد.":S.pbDupErr?"تعذّر التحميل — حاول لاحقًا.":"جارٍ التحميل…"}</p>`:(J.l||[]).length?`<div class="pb-pairs">${J.l.map(x=>`<div class="pb-pair lv-${x.level}"><div class="pb-ph"><span class="pill ${x.level==="certain"?"bad":"warn"}">${x.level==="certain"?"تطابق مؤكد":"تشابه مرتفع"}</span> <span class="muted">${(x.reasons||[]).map(r=>PB_WHY[r]||r).join(" · ")}${+x.score&&+x.score<1?" · "+Math.round(x.score*100)+"%":""}</span><span class="sp"></span><span class="pill">${PB_ST[x.status]||x.status}</span></div>
   <div class="pb-sides">${pbSide(x.a||{})}${pbSide(x.b||{})}</div>${x.note?`<div class="muted" style="font-size:12.5px">ملاحظة: ${esc(x.note)}</div>`:""}
-  <div class="row" style="gap:6px;flex-wrap:wrap">${x.status!=="not_duplicate"?`<button class="btn sm" data-act="pbDupSet" data-id="${x.id}" data-v="not_duplicate">✓ ليس مكررًا</button>`:""}${x.status!=="confirmed"?`<button class="btn sm" data-act="pbDupSet" data-id="${x.id}" data-v="confirmed">مكرر مؤكد</button>`:""}${x.status!=="pending"?`<button class="btn sm ghost" data-act="pbDupSet" data-id="${x.id}" data-v="pending">إعادة للمراجعة</button>`:""}</div></div>`).join("")}</div>`:`<div class="empty">${st==="pending"?"لا يوجد ما ينتظر المراجعة ✓":"لا توجد عناصر."}</div>`}</section>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${x.status==="merged"?`<span class="muted" style="font-size:12.5px">🔀 تم الدمج — للتراجع: «سجل الدمج» أسفل الصفحة</span>`:""}${x.status!=="merged"&&x.status!=="not_duplicate"?`<button class="btn sm primary" data-act="mgOpen" data-a="${esc((x.a||{}).id||"")}" data-b="${esc((x.b||{}).id||"")}" data-pair="${esc(x.id||"")}">🔀 دمج</button>`:""}${x.status!=="merged"&&x.status!=="not_duplicate"?`<button class="btn sm" data-act="pbDupSet" data-id="${x.id}" data-v="not_duplicate">✓ ليس مكررًا</button>`:""}${x.status!=="merged"&&x.status!=="confirmed"?`<button class="btn sm" data-act="pbDupSet" data-id="${x.id}" data-v="confirmed">مكرر مؤكد</button>`:""}${x.status!=="merged"&&x.status!=="pending"?`<button class="btn sm ghost" data-act="pbDupSet" data-id="${x.id}" data-v="pending">إعادة للمراجعة</button>`:""}</div></div>`).join("")}</div>`:`<div class="empty">${st==="pending"?"لا يوجد ما ينتظر المراجعة ✓":"لا توجد عناصر."}</div>`}</section>
  <section class="panel"><p class="muted" style="margin:0;font-size:13px">«مكرر مؤكد» يحفظ قرارك فقط: الدمج الآمن (اختيار السجل الرئيسي ونقل الطلبات والمخزون مع السجل) يأتي في مرحلة لاحقة، ولا يُفقد أي طلب أو مبيعات. وللتخلص من نسخة الآن: افتح المنتج المكرر ← تعديل ← «أرشفة».</p></section>`};
 Object.assign(ACT2,{
  pbAns:ds=>{const f=S._pbRes;S._pbRes=null;f&&f(ds.v)},
@@ -11152,6 +11189,172 @@ Object.assign(ACT2,{scanOpen:()=>scanOpen(),scGo:()=>scResolve(($("#sc_in")||{})
 document.head.insertAdjacentHTML("beforeend",`<style>.sc-v{width:100%;max-width:460px;margin:0 auto;border-radius:14px;overflow:hidden;background:#000;min-height:40px}.sc-v video{width:100%!important;display:block}
 .sc-adj{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:4px}.sc-adj input,.sc-adj select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .sc-dbb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}.sc-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.sc-g div{display:grid;gap:2px;background:var(--bg);border-radius:10px;padding:6px 8px}.sc-g span{font-size:12px;color:var(--muted)}</style>`);
+
+/* ===== (3.61) تحليل المنتجات — المرحلة 6: one page for the whole platform or one partner. From the platform database when it is
+   connected (server 37: every channel, including partner and portal orders, plus stock-out history); otherwise from this device.
+   Best and least selling, highest value, idle products, restock with days of cover, stock-out rate, codes and duplicates. ===== */
+const PN_V=37;
+const pnF=()=>S.f.pn||(S.f.pn={days:30,idle:30,mid:""});
+const pnDb=()=>pbOn()&&(+((S.db.settings.web||{}).sv)||0)>=PN_V;
+const pnD=v=>v?String(v).slice(0,10):"—";
+function pnLocal(f){const days=f.days,idle=f.idle,mid=f.mid;const T=today();const a=addDays(-(days-1),T),ia=addDays(-idle,T);
+ const P=S.db.products.filter(p=>!mid?true:mid==="__house__"?!p.merchantId:p.merchantId===mid);const ids=new Set(P.map(p=>p.id));
+ const st={};const add=(s,i,per)=>{if(!ids.has(i.productId))return;const o=st[i.productId]||(st[i.productId]={q:0,rv:0,o:new Set(),qa:0,ra:0,oa:new Set(),last:""});const q=+i.qty||0,r=q*(+i.price||0);o.qa+=q;o.ra+=r;o.oa.add(s.id);if(s.date>o.last)o.last=s.date;if(per){o.q+=q;o.rv+=r;o.o.add(s.id)}};
+ liveSales("0000-01-01",T).forEach(s=>{const per=s.date>=a&&s.date<=T;(s.items||[]).forEach(i=>add(s,i,per))});
+ const it=P.map(p=>{const o=st[p.id]||{q:0,rv:0,o:new Set(),qa:0,ra:0,oa:new Set(),last:""};const tr=p.track!=="no"&&p.track!=="bundle";const m=p.merchantId&&mById(p.merchantId);
+  const status=p.active===false?"archived":p.web===false?"hidden":"active";const created=p.created||"";
+  return{id:p.id,name:p.name,seller:m?mkName(m):"متجري",mid:p.merchantId||"__house__",internal:pInt(p)||"",status,price:+p.price||0,stock:tr?+p.stock||0:null,track:tr,thr:+p.minStock||0,
+   q:r3(o.q),rev:r3(o.rv),orders:o.o.size,q_all:r3(o.qa),rev_all:r3(o.ra),orders_all:o.oa.size,last_at:o.last||null,created_at:created||null,updated_at:p.u?ymd(new Date(p.u)):null,outs:0,
+   cover:tr&&o.q>0?Math.round(Math.max(+p.stock||0,0)/(o.q/days)*10)/10:null,_bc:!!pBC(p),_old:!created||created<ia}});
+ const act=it.filter(x=>x.status==="active");const idleL=act.filter(x=>x._old&&(!x.last_at||x.last_at<ia));const lim=10;
+ const dupN=Object.entries(pbCodes()).filter(([id,x])=>ids.has(id)&&+x.dups).length;
+ const kpi={total:it.filter(x=>x.status!=="archived").length,active:act.length,unpublished:it.filter(x=>x.status==="hidden").length,archived:it.filter(x=>x.status==="archived").length,
+  with_bc:it.filter(x=>x._bc&&x.status!=="archived").length,with_internal:it.filter(x=>x.internal&&x.status!=="archived").length,tracked:act.filter(x=>x.track).length,
+  out_now:act.filter(x=>x.track&&x.stock<=0).length,low:act.filter(x=>x.track&&x.stock>0&&x.stock<=x.thr).length,out_events:null,out_products:null,
+  sold_products:it.filter(x=>x.q>0).length,q:r3(it.reduce((s,x)=>s+x.q,0)),rev:r3(it.reduce((s,x)=>s+x.rev,0)),idle:idleL.length};
+ const orders=new Set();it.forEach(x=>{const o=st[x.id];if(o)o.o.forEach(v=>orders.add(v))});
+ const by={};if(!mid)it.forEach(x=>{const b=by[x.mid]||(by[x.mid]={mid:x.mid,name:x.seller,products:0,active:0,q:0,rev:0,out:0,low:0,idle:0});if(x.status!=="archived")b.products++;if(x.status==="active"){b.active++;if(x.track&&x.stock<=0)b.out++;else if(x.track&&x.stock<=x.thr)b.low++}b.q+=x.q;b.rev=r3(b.rev+x.rev)});
+ idleL.forEach(x=>{if(by[x.mid])by[x.mid].idle++});
+ const srt=(L,f)=>L.slice().sort(f);
+ return{ok:true,local:true,days,idle,kpi,orders:orders.size,dups:{products:dupN,pending:null},
+  top_qty:srt(it.filter(x=>x.q>0),(x,y)=>y.q-x.q||y.rev-x.rev).slice(0,lim),top_rev:srt(it.filter(x=>x.rev>0),(x,y)=>y.rev-x.rev).slice(0,lim),
+  least:srt(act.filter(x=>x.q>0),(x,y)=>x.q-y.q||x.rev-y.rev).slice(0,lim),idle_list:srt(idleL,(x,y)=>String(x.last_at||x.created_at||"").localeCompare(String(y.last_at||y.created_at||""))).slice(0,lim),
+  restock:srt(act.filter(x=>x.track&&(x.stock<=x.thr||(x.cover!==null&&x.cover<7))),(x,y)=>x.stock-y.stock||y.q-x.q).slice(0,20),outs_list:[],
+  by_seller:mid?null:Object.values(by).sort((x,y)=>y.rev-x.rev||y.products-x.products)}}
+function pnLoad(force){const f=pnF();const k=[f.days,f.idle,f.mid].join("|");if(!pnDb())return;if(S._pnBusy)return;if(!force&&S.pnR&&S.pnR._k===k&&now()-S.pnR._at<120000)return;
+ S._pnBusy=1;wGet({action:"prep",key:wcfg().key,days:f.days,idle:f.idle,seller:f.mid,limit:10}).then(j=>{S.pnR=j&&j.ok&&!j.off?{...j,_k:k,_at:now()}:{err:(j&&(j.off?"nodb":j.error))||"err",_k:k,_at:now()}})
+  .catch(()=>{S.pnR={err:"net",_k:k,_at:now()}}).finally(()=>{S._pnBusy=0;if(S.view==="s-pana")render()})}
+function pnData(){const f=pnF();if(pnDb()){pnLoad();const r=S.pnR;const k=[f.days,f.idle,f.mid].join("|");if(r&&r._k===k&&!r.err)return r;if(!r||r._k!==k||S._pnBusy)return{wait:1,...pnLocal(f)};return{...pnLocal(f),dbErr:r.err}}return pnLocal(f)}
+function pnRow(x,mode){const p=prodById(x.id);const mon=x.rev!==undefined;
+ const side=mode==="rev"?`<b class="num">${M(x.rev)}</b><small>${x.q} قطعة</small>`:mode==="restock"?`<b class="num ${x.stock<=0?"pn-bad":""}">${x.stock<=0?"نفد":x.stock}</b><small>${x.cover!==null&&x.cover!==undefined?"يكفي ≈ "+x.cover+" يوم":"حد التنبيه "+x.thr}</small>`
+  :mode==="idle"?`<b class="num">${x.last_at?pnD(x.last_at):"لم يُبع"}</b><small>${x.last_at?"آخر بيع":"أُضيف "+pnD(x.created_at)}</small>`:mode==="outs"?`<b class="num">${x.outs}×</b><small>آخر نفاد ${pnD(x.last_out)}</small>`
+  :`<b class="num">${x.q}</b><small>${mon?M(x.rev):""}</small>`;
+ return`<${p?`button data-act="pnOpen" data-id="${esc(x.id)}"`:"div"} class="item pn-it"><span class="main"><span class="t">${esc(x.name||"")}</span><div class="s">${pnF().mid?"":esc(x.seller||"")+" · "}${x.internal?`<span class="num" dir="ltr">${esc(x.internal)}</span> · `:""}${x.track&&x.stock!==null&&mode!=="restock"?"المتوفر "+x.stock+" · ":""}${x.status&&x.status!=="active"?(x.status==="archived"?"مؤرشف":"غير منشور")+" · ":""}${x.orders_all!==undefined?"كل الفترات: "+(x.q_all||0)+" قطعة في "+(x.orders_all||0)+" طلب":""}</div></span><span class="pn-sd">${side}</span></${p?"button":"div"}>`}
+function pnList(t,L,mode,empty,extra){return`<section class="panel"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0;flex:1">${t}</h2>${extra||""}</div>${L&&L.length?`<div class="list">${L.map(x=>pnRow(x,mode)).join("")}</div>`:`<div class="empty" style="padding:14px">${empty}</div>`}</section>`}
+VIEWS["s-pana"]=function(){const f=pnF();const d=pnData();const K=d.kpi||{};pbLoadCodes();
+ const ch=(k,v,l)=>`<button class="chip${f[k]===v?" on":""}" data-act="pnSet" data-k="${k}" data-v="${v}">${l}</button>`;
+ const ms=(S.db.merchants||[]).filter(m=>!m.archived);const mName=f.mid==="__house__"?"متجري":f.mid?(mById(f.mid)?mkName(mById(f.mid)):f.mid):"";
+ const src=d.local?(pnDb()?(d.wait?"⏳ جارٍ جلب بيانات قاعدة البيانات… المعروض الآن من هذا الجهاز":`⚠️ تعذّر جلب قاعدة البيانات (${esc(d.dbErr||"")}) — المعروض من هذا الجهاز`):`📱 من بيانات هذا الجهاز (طلبات البرنامج فقط). لكل القنوات وطلبات الشركاء وسجل النفاد: اربط قاعدة البيانات وحدّث الخادم إلى ${PN_V}.`):`🗄️ من قاعدة بيانات المنصة — كل القنوات · ${new Date(d.at||Date.now()).toLocaleTimeString("ar-OM",{hour:"numeric",minute:"2-digit"})}`;
+ const rate=K.tracked?Math.round(K.out_now/K.tracked*100):0;const need=(+K.out_now||0)+(+K.low||0);
+ const st=(l,v,cls,sub,go)=>`<div class="stat ${cls||""}"${go?` role="button" tabindex="0" data-go="${go}" style="cursor:pointer"`:""}><span class="lbl">${l}</span><span class="val num">${v}</span>${sub?`<span class="muted" style="font-size:12px">${sub}</span>`:""}</div>`;
+ return`<div class="page-h"><div><h1>📊 تحليل المنتجات${mName?" — "+esc(mName):""}</h1><div class="sub">الأكثر والأقل مبيعًا، والراكد، وما يحتاج إعادة تخزين، ونسبة النفاد — للمنصة كلها أو لكل شريك على حدة.</div></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-act="pnRe">🔄 تحديث</button><button class="btn" data-act="pnCsv">CSV</button><button class="btn" data-act="scanOpen">📷 مسح</button></div></div>
+ <div class="tip" style="margin-bottom:10px">${src}</div>
+ <section class="panel"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="muted">الفترة:</span><div class="chips" style="margin:0">${ch("days",7,"7 أيام")}${ch("days",30,"30 يومًا")}${ch("days",90,"90 يومًا")}${ch("days",365,"سنة")}</div><span class="sp"></span>
+ <label class="muted" for="pn_mid">المتجر:</label><select id="pn_mid"><option value="">كل المتاجر</option><option value="__house__"${f.mid==="__house__"?" selected":""}>متجري (منتجاتي)</option>${ms.map(m=>`<option value="${esc(m.id)}"${f.mid===m.id?" selected":""}>${esc(mkName(m))}</option>`).join("")}</select></div></section>
+ <div class="grid g4">${st("المنتجات",+K.total||0,"",`${+K.active||0} نشط · ${+K.unpublished||0} غير منشور`)}${st("المبيعات في الفترة",M(+K.rev||0),"ok",`${+K.q||0} قطعة · ${+d.orders||0} طلب · ${+K.sold_products||0} منتج بِيع`)}
+ ${st("تحتاج إعادة تخزين",need,need?"warn":"ok",`${+K.out_now||0} نفد · ${+K.low||0} منخفض`)}${st("نسبة النفاد الآن",rate+"%",rate>=30?"bad":rate>=10?"warn":"",K.out_events===null||K.out_events===undefined?`من ${+K.tracked||0} منتج متابَع المخزون`:`${+K.out_events} مرة نفاد في الفترة · ${+K.out_products||0} منتج`)}
+ ${st("باركود تجاري",+K.with_bc||0,"",`من ${+K.total||0}`)}${st("رمز داخلي FS",+K.with_internal||0,(+K.with_internal||0)<(+K.total||0)?"warn":"ok",(+K.with_internal||0)<(+K.total||0)?"انشر الكتالوج ليحصل الباقي على رمز":"كل المنتجات")}
+ ${st("مكررات مكتشفة",+(d.dups||{}).products||0,+(d.dups||{}).pending?"warn":"",(d.dups||{}).pending!=null?`${+(d.dups||{}).pending} زوج ينتظر المراجعة`:"منتجات في أزواج تنتظر المراجعة","s-pdup")}${st(`لم تتحرك منذ ${f.idle} يومًا`,+K.idle||0,+K.idle?"warn":"ok","منتج نشط بلا بيع")}</div>
+ ${!f.mid&&d.by_seller&&d.by_seller.length?`<section class="panel"><h2>حسب المتجر</h2><div class="tblw"><table class="fin"><tr class="h"><td>المتجر</td><td class="n">المنتجات</td><td class="n">المبيعات</td><td class="n">الكمية</td><td class="n">نفد</td><td class="n">منخفض</td><td class="n">راكد</td><td></td></tr>${d.by_seller.map(b=>`<tr><td>${esc(b.mid==="__house__"?"متجري":b.name||"")}</td><td class="n">${b.products}<small class="muted"> (${b.active} نشط)</small></td><td class="n">${M(+b.rev||0)}</td><td class="n">${+b.q||0}</td><td class="n${+b.out?" pn-bad":""}">${+b.out||0}</td><td class="n">${+b.low||0}</td><td class="n">${+b.idle||0}</td><td><button class="btn sm" data-act="pnSet" data-k="mid" data-v="${esc(b.mid)}">التفاصيل</button></td></tr>`).join("")}</table></div></section>`:""}
+ <div class="pn-2">${pnList("🔥 الأكثر مبيعًا (بالكمية)",d.top_qty,"q","لا مبيعات في هذه الفترة.")}${pnList("💰 الأعلى قيمة في المبيعات",d.top_rev,"rev","لا مبيعات في هذه الفترة.")}</div>
+ ${pnList("📦 تحتاج إعادة تخزين",d.restock,"restock","لا يوجد منتج نافد أو قريب من النفاد ✓",`<span class="muted" style="font-size:12.5px">«يكفي» = المتوفر ÷ متوسط البيع اليومي في الفترة</span>`)}
+ <div class="pn-2">${pnList("🐢 الأقل مبيعًا",d.least,"q","—")}${pnList(`💤 لم تتحرك منذ ${f.idle} يومًا`,d.idle_list,"idle","كل المنتجات النشطة تحركت ✓",`<div class="chips" style="margin:0">${ch("idle",30,"30")}${ch("idle",60,"60")}${ch("idle",90,"90")}</div>`)}</div>
+ ${d.local?"":pnList("📉 نفدت خلال الفترة",d.outs_list,"outs","لم ينفد أي منتج في هذه الفترة. (يُحسب من تغيّرات المخزون المسجّلة في قاعدة البيانات)")}`};
+function pnCsv(){const d=pnData();const f=pnF();const rows=[["القائمة","المنتج","المتجر","الرمز الداخلي","الحالة","السعر","المتوفر","الكمية في الفترة","المبيعات في الفترة","طلبات الفترة","الكمية كل الفترات","المبيعات كل الفترات","آخر بيع","يكفي (يوم)","مرات النفاد","تاريخ الإضافة","آخر تحديث"]];
+ [["الأكثر مبيعًا",d.top_qty],["الأعلى قيمة",d.top_rev],["تحتاج إعادة تخزين",d.restock],["الأقل مبيعًا",d.least],["لم تتحرك",d.idle_list],["نفدت",d.outs_list]].forEach(([n,L])=>(L||[]).forEach(x=>rows.push([n,x.name,x.seller,x.internal,x.status,x.price,x.stock,x.q,x.rev,x.orders,x.q_all,x.rev_all,pnD(x.last_at),x.cover,x.outs,pnD(x.created_at),pnD(x.updated_at)])));
+ const csv="﻿"+rows.map(r=>r.map(v=>{v=v===null||v===undefined?"":String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=`تحليل-المنتجات-${f.days}-يوم-${today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+Object.assign(ACT2,{pnSet:ds=>{const f=pnF();f[ds.k]=ds.k==="mid"?ds.v:+ds.v;render();if(ds.k==="mid")window.scrollTo(0,0)},pnRe:()=>{S.pnR=null;pnLoad(true);render()},pnCsv:()=>pnCsv(),
+ pnOpen:ds=>{const p=prodById(ds.id);if(p)openProd(p.id)}});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="pn_mid"){pnF().mid=e.target.value;render()}});
+/* where to find it: the products page, sales reports, and the platform menu */
+{const _v=VIEWS["s-prod"];VIEWS["s-prod"]=function(){return _v.apply(this,arguments).replace('<button class="btn" data-act="pbLabelsUI">','<button class="btn" data-go="s-pana">📊 التحليل</button><button class="btn" data-act="pbLabelsUI">')}}
+{const _v=VIEWS["s-rep"];VIEWS["s-rep"]=function(){return _v.apply(this,arguments).replace('<button class="btn" data-act="sRepCsv">','<button class="btn" data-go="s-pana">📊 تحليل المنتجات</button><button class="btn" data-act="sRepCsv">')}}
+try{if(!PRAIL.some(x=>x[0]==="s-pana"))PRAIL.push(["s-pana","تحليل المنتجات",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>']);PSET.add("s-pana");
+ const g=STN.find(x=>x[0]==="المنتجات والمخزون")||STN.find(x=>x[2].includes("s-pdup"));if(g&&!g[2].includes("s-pana"))g[2].splice(Math.max(0,g[2].indexOf("s-pdup")),0,"s-pana");STN_SEC["s-pana"]=g?g[0]:"المنتجات والمخزون";
+ if(typeof stnGroups==="function"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style>.pn-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.pn-2>.panel{margin:0}.pn-it{width:100%;text-align:start}.pn-sd{display:grid;justify-items:end;gap:1px;min-width:88px}.pn-sd small{font-size:11.5px;color:var(--muted)}.pn-bad{color:var(--bad,#b5452f)}#pn_mid{padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;max-width:240px}</style>`);
+
+/* ===== (3.62) دمج المنتجات المكررة — المرحلة 7: «🔀 دمج» on every duplicate pair. You pick the main product; nothing is deleted:
+   the other one is archived and points to the main one, its past sales and orders move to the main product (names, prices and
+   dates on them stay as they were), its stock is added (if you choose), its retail barcode / SKU move only when the main product
+   has none, its own internal codes stay with it for ever. Same store only. Every merge is logged with who / when / what moved,
+   and «↩️ تراجع» puts everything back. On the database (server 38) the whole merge is one locked transaction. ===== */
+const MG_V=38;
+const mgDbOn=()=>pbOn()&&(+((S.db.settings.web||{}).sv)||0)>=MG_V;
+const mgLog=()=>S.db.settings.pmerges||(S.db.settings.pmerges=[]);
+function mgSold(id){let q=0,n=0;S.db.sales.forEach(s=>{if(s.cancelled)return;let hit=0;(s.items||[]).forEach(i=>{if(i.productId===id){q+=+i.qty||0;hit=1}});n+=hit});return{q:r3(q),n}}
+function mgTrack(p){return p&&p.track!=="no"&&p.track!=="bundle"}
+function mgCard(p,x,on){const m=p&&p.merchantId&&mById(p.merchantId);const sd=p?mgSold(p.id):null;const nm=p?p.name:(x&&x.name)||"—";
+ const codes=p?[pInt(p),pBC(p),pSKU(p)].filter(Boolean):[(x||{}).internal,(x||{}).bc,(x||{}).sku].filter(Boolean);
+ return`<label class="mg-c${on?" on":""}"><input type="radio" name="mg_keep" value="${esc(p?p.id:x.id)}"${on?" checked":""}><span class="mg-b">الرئيسي</span>
+ <b>${esc(nm)}</b><span class="muted">${p?(m?esc(mkName(m)):"متجري"):(x&&x.seller_name)||""}</span>
+ <dl class="kv"><dt>السعر</dt><dd>${p?(+p.price>0?M(p.price):"—"):(x&&x.price?money(x.price)+" ر.ع":"—")}</dd>${p&&mgTrack(p)?`<dt>المتوفر</dt><dd class="num">${+p.stock||0}</dd>`:""}${sd?`<dt>المبيعات</dt><dd>${sd.q} قطعة · ${sd.n} عملية</dd>`:""}
+ ${p&&p.created?`<dt>أُضيف</dt><dd class="num">${esc(p.created)}</dd>`:""}${codes.length?`<dt>الرموز</dt><dd class="num" dir="ltr" style="text-align:right">${codes.map(esc).join("<br>")}</dd>`:""}${p&&(p.vars||[]).length?`<dt>الخيارات</dt><dd>${p.vars.length}</dd>`:""}</dl></label>`}
+function mgOpen(aId,bId,pair){const a=prodById(aId),b=prodById(bId);
+ if(!a&&!b)return toast("المنتجان غير موجودين في هذا الجهاز");
+ if(a&&b&&(a.merchantId||"")!==(b.merchantId||""))return modal(`<h2>🔀 لا يمكن الدمج</h2><p>المنتجان من متجرين مختلفين، وبيع المنتج نفسه من أكثر من متجر مسموح. الدمج يكون داخل المتجر الواحد فقط.</p><div class="row-end"><span class="sp"></span><button class="btn" data-act="close">حسنًا</button></div>`);
+ if(!a||!b){if(!mgDbOn())return toast("أحد المنتجين غير موجود في هذا الجهاز — الدمج يحتاج قاعدة البيانات وتحديث الخادم إلى "+MG_V,5000)}
+ if((a&&a.mergedInto)||(b&&b.mergedInto))return toast("أحد المنتجين مدموج من قبل — راجع «سجل الدمج»",4500);
+ /* default main: the one with more sales, then the older one */
+ let keep=a&&b?(()=>{const sa=mgSold(a.id).q,sb=mgSold(b.id).q;if(sa!==sb)return sa>sb?a:b;return String(a.created||"9")<=String(b.created||"9")?a:b})():(a||b);
+ S._mg={a:aId,b:bId,pair:pair||""};const tr=a&&b&&mgTrack(a)&&mgTrack(b);
+ modal(`<h2>🔀 دمج منتجين مكررين</h2><p class="muted" style="margin-top:0">اختر المنتج <b>الرئيسي</b> الذي يبقى. لا يُحذف شيء، ويمكنك التراجع لاحقًا من «سجل الدمج».</p>
+ <div class="mg-g">${mgCard(a,{id:aId},keep&&keep.id===aId)}${mgCard(b,{id:bId},keep&&keep.id===bId)}</div>
+ <div class="mg-what"><b>ما الذي سيحدث للمنتج الآخر:</b><ul>
+ <li>يُؤرشف ويُخفى من المتجر، ويُشار إلى أنه «مدموج في» الرئيسي. مسح ملصقه القديم يفتح الرئيسي.</li>
+ <li>مبيعاته وطلباته السابقة تنتقل إلى الرئيسي، وتبقى أسماؤها وأسعارها وتواريخها كما هي — لا يضيع أي سجل.</li>
+ <li>الباركود التجاري ورمز SKU ينتقلان فقط إن لم يكن لدى الرئيسي مثلهما. رموزه الداخلية FS تبقى له ولا تُعاد لأحد.</li>
+ ${(a&&(a.vars||[]).length)||(b&&(b.vars||[]).length)?"<li>خيارات المنتج الآخر تُؤرشف معه. أضف ما ينقص الرئيسي من «الخيارات والمخزون» بعد الدمج.</li>":""}</ul></div>
+ ${tr?`<label class="chk"><input type="checkbox" id="mg_st" checked> أضف مخزون المنتج الآخر إلى الرئيسي</label>`:""}
+ <div class="fld"><label for="mg_note">ملاحظة (اختياري)</label><input id="mg_note" maxlength="300" placeholder="مثال: نفس العطر أُضيف مرتين"></div>
+ <div class="row-end"><button class="btn ghost" data-act="close">إلغاء</button><span class="sp"></span><button class="btn primary" data-act="mgGo">🔀 دمج</button></div>`);
+ document.querySelectorAll('input[name="mg_keep"]').forEach(r=>r.addEventListener("change",()=>document.querySelectorAll(".mg-c").forEach(c=>c.classList.toggle("on",c.querySelector("input").checked))))}
+/* the local half: what the app itself holds (products, sales lines, stock, codes); returns what it changed, so it can be put back */
+function mgApply(keep,drop,withStock){const mv={sales:[],stock:0,bc:"",sku:"",prev:{active:drop.active,web:drop.web,stock:drop.stock}};
+ for(const [coll,arr] of Object.entries(S.db))if(Array.isArray(arr))for(const r of arr){if(!r||!Array.isArray(r.items))continue;let ch=0;r.items.forEach((it,i)=>{if(it&&it.productId===drop.id){it.productId=keep.id;mv.sales.push([coll,r.id,i]);ch=1}});if(ch){r.u=now();upsert(coll,{...r})}}
+ if(withStock&&mgTrack(keep)&&mgTrack(drop)&&+drop.stock>0){mv.stock=r3(+drop.stock);if(vxOn(keep)&&(keep.vars||[]).length){keep.vars[0].stock=r3((+keep.vars[0].stock||0)+mv.stock);keep.stock=vxSum(keep)}else keep.stock=r3((+keep.stock||0)+mv.stock);drop.stock=0}
+ if(!pBC(keep)&&pBC(drop)){mv.bc=pBC(drop);keep.bc=mv.bc;drop.bc=""}
+ if(!pSKU(keep)&&pSKU(drop)&&skuNorm(drop.sku||"")){mv.sku=drop.sku;keep.sku=drop.sku;drop.sku=""}
+ drop.active=false;drop.web=false;drop.mergedInto=keep.id;keep.u=drop.u=now();upsert("products",{...keep});upsert("products",{...drop});return mv}
+function mgRevert(e){const keep=prodById(e.keep),drop=prodById(e.drop);const mv=e.mv||{};let warn="";
+ (mv.sales||[]).forEach(([coll,id,i])=>{const r=(S.db[coll]||[]).find(x=>x.id===id);const it=r&&r.items&&r.items[i];if(it&&it.productId===e.keep){it.productId=e.drop;r.u=now();upsert(coll,{...r})}});
+ if(keep&&drop){if(mv.stock){const have=vxOn(keep)&&(keep.vars||[]).length?(+keep.vars[0].stock||0):(+keep.stock||0);const back=Math.min(have,mv.stock);if(back<mv.stock)warn=`بِيع جزء من المخزون المنقول: أُعيد ${back} من ${mv.stock}.`;
+   if(vxOn(keep)&&(keep.vars||[]).length){keep.vars[0].stock=r3(have-back);keep.stock=vxSum(keep)}else keep.stock=r3(have-back);drop.stock=r3(back)}
+  if(mv.bc&&pBC(keep)===mv.bc){keep.bc="";drop.bc=mv.bc}if(mv.sku&&keep.sku===mv.sku){keep.sku="";drop.sku=mv.sku}}
+ if(drop){drop.active=(mv.prev||{}).active;drop.web=(mv.prev||{}).web;delete drop.mergedInto;drop.u=now();upsert("products",{...drop})}if(keep){keep.u=now();upsert("products",{...keep})}
+ return warn}
+const MG_ERR={seller:"المنتجان من متجرين مختلفين — الدمج داخل المتجر الواحد فقط.",already:"أحد المنتجين مدموج من قبل.",missing:"أحد المنتجين غير موجود في قاعدة البيانات بعد — انشر الكتالوج والمنصة ثم حاول.",
+ busy:"عملية دمج أخرى تجري الآن — حاول بعد ثوانٍ.",off:"قاعدة البيانات غير مربوطة بالخادم.",auth:"مفتاح الخادم لا يطابق.",undone:"تم التراجع عن هذا الدمج من قبل.",args:"بيانات ناقصة."};
+async function mgGo(){const g=S._mg;if(!g||S._mgBusy)return;const sel=document.querySelector('input[name="mg_keep"]:checked');if(!sel)return toast("اختر المنتج الرئيسي");
+ const keepId=sel.value,dropId=keepId===g.a?g.b:g.a;const keep=prodById(keepId),drop=prodById(dropId);const withStock=!!($("#mg_st")||{}).checked;const note=(($("#mg_note")||{}).value||"").trim().slice(0,300);
+ S._mgBusy=1;const btn=document.querySelector('[data-act="mgGo"]');if(btn){btn.disabled=true;btn.textContent="جارٍ الدمج…"}
+ let db=null;
+ try{if(mgDbOn()){db=await wPost({action:"pmerge",key:wcfg().key,keep:keepId,drop:dropId,pair:g.pair,note,stock:withStock&&drop?+drop.stock||0:0,by:devName()});
+   if(!db||!db.ok){S._mgBusy=0;if(btn){btn.disabled=false;btn.textContent="🔀 دمج"}return toast("لم يتم الدمج: "+(MG_ERR[db&&db.error]||"تعذّر الاتصال بقاعدة البيانات — لم يتغير شيء."),6000)}}
+  else if(pbOn())toast("قاعدة البيانات تحتاج خادم الإصدار "+MG_V+" — دُمج في هذا الجهاز، وانتقال الطلبات في قاعدة البيانات يتم بعد التحديث بدمج جديد",6500);
+  let mv=null;if(keep&&drop)mv=mgApply(keep,drop,withStock);
+  const e={id:uid(),at:now(),by:devName(),keep:keepId,drop:dropId,keepName:keep?keep.name:"",dropName:drop?drop.name:"",note,mv,db:db&&db.id||"",dbr:db?{orders:db.orders,codes:db.codes,variants:db.variants,pairs:db.pairs}:null,pair:g.pair};
+  const L=mgLog();L.unshift(e);if(L.length>300)L.length=300;
+  try{logIt("دمج منتج مكرر في «"+(keep?keep.name:keepId)+"»","products",{id:dropId,name:drop?drop.name:dropId})}catch(_){}
+  await save();closeModal();if(keep)pbRepublish(keep);S._pbDL=0;S.pbDup=null;S._mgL=null;
+  toast(`تم الدمج ✓${mv&&mv.sales.length?` · ${mv.sales.length} سطر مبيعات`:""}${db?` · ${+db.orders||0} طلب في قاعدة البيانات`:""}${mv&&mv.stock?` · +${mv.stock} مخزون`:""}`,5000);render()}
+ catch(x){toast("تعذّر الدمج: "+String(x&&x.message||x).slice(0,120),6000)}
+ finally{S._mgBusy=0}}
+async function mgUndo(id,dbId){const e=mgLog().find(x=>x.id===id||(dbId&&x.db===dbId));const keepN=e?e.keepName:"";
+ if(!confirm(`التراجع عن الدمج${keepN?" في «"+keepN+"»":""}؟ يعود المنتج الآخر كما كان، ومعه مبيعاته ورموزه${e&&e.mv&&e.mv.stock?" ومخزونه":""}.`))return;
+ const did=dbId||(e&&e.db);
+ if(did){if(!mgDbOn())return toast("التراجع يحتاج قاعدة البيانات وخادم الإصدار "+MG_V,5000);const j=await wPost({action:"punmerge",key:wcfg().key,id:did,keep:e?e.keep:"",by:devName()}).catch(()=>null);
+  if(!j||!j.ok){if(!(j&&j.error==="undone"))return toast("لم يتم التراجع: "+(MG_ERR[j&&j.error]||"تعذّر الاتصال — لم يتغير شيء."),6000)}}
+ let warn="";if(e&&!e.undone){warn=mgRevert(e);e.undone=now();e.undoneBy=devName()}
+ try{logIt("تراجع عن دمج منتج","products",{id:e?e.drop:"",name:e?e.dropName:""})}catch(_){}
+ await save();const k=e&&prodById(e.keep);if(k)pbRepublish(k);S._pbDL=0;S.pbDup=null;S._mgL=null;toast("تم التراجع ✓"+(warn?" — "+warn:""),6000);render()}
+function mgLoadDb(){if(!mgDbOn()||S._mgLB||(S._mgL&&now()-S._mgL.at<60000))return;S._mgLB=1;wGet({action:"pmerges",key:wcfg().key,limit:50}).then(j=>{S._mgL={at:now(),l:j&&j.ok?j.l||[]:[],err:j&&!j.ok}}).catch(()=>{S._mgL={at:now(),l:[],err:1}}).finally(()=>{S._mgLB=0;if(S.view==="s-pdup")render()})}
+function mgSection(){mgLoadDb();const loc=mgLog();const dbl=(S._mgL&&S._mgL.l)||[];const seen=new Set();const rows=[];
+ loc.forEach(e=>{if(e.db)seen.add(e.db);const d=e.db&&dbl.find(x=>x.id===e.db);rows.push({id:e.id,db:e.db,at:e.at,by:e.by,keep:e.keepName,drop:e.dropName,note:e.note,undone:e.undone||(d&&d.undone_at),
+  info:[e.mv&&e.mv.sales.length?e.mv.sales.length+" سطر مبيعات":"",e.dbr?(+e.dbr.orders||0)+" طلب في قاعدة البيانات":"",e.mv&&e.mv.stock?"+"+e.mv.stock+" مخزون":"",e.mv&&(e.mv.bc||e.mv.sku)?"نُقل رمز":""].filter(Boolean).join(" · ")})});
+ dbl.forEach(d=>{if(seen.has(d.id))return;rows.push({id:"",db:d.id,at:Date.parse(d.at)||0,by:d.by,keep:(d.keep||{}).name,drop:(d.merged||{}).name,note:d.note,undone:d.undone_at,info:[(+d.orders||0)+" طلب",d.seller_name||""].filter(Boolean).join(" · ")+" · من جهاز آخر"})});
+ rows.sort((x,y)=>(+y.at||0)-(+x.at||0));
+ return`<section class="panel" id="mg_log"><h2 style="margin-top:0">🗂️ سجل الدمج</h2>${rows.length?`<div class="list">${rows.slice(0,60).map(r=>`<div class="item" style="cursor:default"><span class="main"><span class="t">«${esc(r.drop||"—")}» ← «${esc(r.keep||"—")}»</span><div class="s">${new Date(+r.at||Date.now()).toLocaleString("ar-OM",{dateStyle:"medium",timeStyle:"short"})} · ${esc(r.by||"")}${r.info?" · "+esc(r.info):""}${r.note?" · "+esc(r.note):""}</div></span>${r.undone?`<span class="pill">تم التراجع</span>`:`<button class="btn sm" data-act="mgUndo" data-id="${esc(r.id)}" data-db="${esc(r.db||"")}">↩️ تراجع</button>`}</div>`).join("")}</div>`:`<div class="empty" style="padding:12px">لم يُدمج أي منتج بعد.</div>`}</section>`}
+Object.assign(ACT2,{mgOpen:ds=>mgOpen(ds.a,ds.b,ds.pair),mgGo:()=>mgGo(),mgUndo:ds=>mgUndo(ds.id,ds.db)});
+{const _v=VIEWS["s-pdup"];VIEWS["s-pdup"]=function(){return _v.apply(this,arguments)+mgSection()}}
+/* a merged product never counts as a duplicate again, and scanning its old label opens the main product */
+{const _c=pbCheck;pbCheck=function(){const R=_c.apply(this,arguments);if(R)for(const k of["certain","high","partial"])if(Array.isArray(R[k]))R[k]=R[k].filter(x=>!(x&&x.p&&x.p.mergedInto));return R}}
+{const _f=scFind;scFind=function(){return _f.apply(this,arguments).map(h=>{const k=h&&h.p&&h.p.mergedInto&&prodById(h.p.mergedInto);return k?{p:k,how:h.how+" — مدموج في هذا المنتج"}:h})}}
+document.head.insertAdjacentHTML("beforeend",`<style>.mg-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:6px 0 10px}
+.mg-c{display:grid;gap:4px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;position:relative}.mg-c input{position:absolute;inset-inline-end:10px;top:12px;width:18px;height:18px}.mg-c.on{border-color:var(--brand,#1f5c4a);background:color-mix(in srgb,var(--brand,#1f5c4a) 6%,transparent)}
+.mg-b{display:none;font-size:11.5px;font-weight:700;color:var(--brand,#1f5c4a)}.mg-c.on .mg-b{display:block}.mg-c dl{margin:4px 0 0}.mg-what{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:8px}.mg-what ul{margin:4px 0 0;padding-inline-start:18px;display:grid;gap:3px}</style>`);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
