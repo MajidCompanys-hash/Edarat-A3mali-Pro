@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 39 (Server v39)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 40 (Server v40)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 39; // server version — every reply reports this one number
+const SRV_V = 40; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -1137,6 +1137,7 @@ function _ssNeed(a, b, s, m) {
   if (a === "mpcheck") return _ssCan(s, "products.add") ? "products.add" : "products.edit";
   if (a === "mprep") return _ssCan(s, "products.view") ? "products.view" : _ssCan(s, "inventory.edit") ? "inventory.edit" : "products.edit";
   if (a === "qm" || a === "qrep" || a === "qmset" || a === "qseen") return "qa.reply";
+  if (/^mch[a-z]+$/.test(a)) return "qa.reply";
   if (a === "mdeliv") return "delivery.manage";
   if (a === "mmode" || a === "mcset") return "store.settings";
   if (a === "pushsub") return _ssCan(s, "orders.view") ? "orders.view" : "qa.reply";
@@ -1458,6 +1459,84 @@ function doGet(e) {
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
 }
 
+/* ---------- (v40) الرسائل بين الزبون والمتجر ----------
+   One private conversation per customer and store, kept in the platform database (conversations / messages / message_attachments,
+   read marks, blocks, reports). The customer appears there only as the same HMAC key as the likes, never the phone number.
+   Every request is checked here first: a customer by their account session, a store by its private link (or a staff session with
+   «الرد على الأسئلة»), the owner by the key for the house store and for reports. The database then refuses any conversation
+   that is not the caller's own, so no customer can read another's messages and no store another store's.
+   Pictures go to the private bucket chat-private and are shown through links that expire after an hour.
+   «Anything new?» is answered from memory (no database call) so an open conversation can check every few seconds. */
+function _chTxt(s) { return String(s == null ? "" : s).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 1000); }
+function _chBump(k) { try { CacheService.getScriptCache().put("CV_" + k, String(_now()), 21600); } catch (e) {} }
+function _chVer(k) { try { return CacheService.getScriptCache().get("CV_" + k) || "0"; } catch (e) { return "0"; } }
+function _chOnline(mid) { try { return !!CacheService.getScriptCache().get("ON_" + mid); } catch (e) { return false; } }
+function _chHouseName() { try { const c = _catalog("") || {}; return _clean(c.name || c.title || "FamilySouq", 60); } catch (e) { return "FamilySouq"; } }
+/* who is asking — the customer (ch…), a store (mch…) or the owner for the house store (och…) */
+function _chWho(b) { const a = String(b.action || "");
+  if (a.charAt(0) === "m") { const m = _mget(_clean(b.token, 40)); if (!m || !m.mid || m.active === false) return { err: "token" };
+    return { role: "seller", mid: m.mid, label: _clean(m.brand || m.name, 40) || "المتجر", vk: "m_" + m.mid, staff: b.__ss ? (b.__ss.r === "owner" ? "" : _clean(b.__ss.e, 60)) : "" }; }
+  if (a.charAt(0) === "o") { if (b.key !== OWNER_KEY) return { err: "auth" }; return { role: "seller", mid: "__house__", label: _chHouseName(), vk: "m___house__", owner: true }; }
+  const ph = _acSess(b.s); if (!ph) return { err: "session" }; const acc = _acGet(ph); if (!acc) return { err: "session" };
+  const key = _rxKey(ph); return { role: "customer", ph: ph, key: key, name: _clean(String(acc.name || "").split(" ")[0], 30) || "زبون", vk: "c_" + key }; }
+function _chP(w, o) { o = o || {}; o.role = w.role; if (w.role === "customer") o.customer = w.key; else o.seller = w.mid; return o; }
+/* short-lived links to the pictures of a conversation (one call for all of them, remembered for 50 minutes) */
+function _chSign(list) { const paths = []; const c = CacheService.getScriptCache(); const got = {};
+  (list || []).forEach(function (m) { (m.att || []).forEach(function (a) { if (!a || !a.path) return; const h = c.get("CU_" + a.path); if (h) got[a.path] = h; else if (paths.indexOf(a.path) < 0) paths.push(a.path); }); });
+  if (paths.length) { try { const r = _sbStorage("post", "object/sign/chat-private", { contentType: "application/json", payload: JSON.stringify({ expiresIn: 3600, paths: paths.slice(0, 100) }) });
+      let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {} const base = _sbCfg().u + "/storage/v1";
+      (Array.isArray(j) ? j : []).forEach(function (x) { const su = x && (x.signedURL || x.signedUrl); if (!su || !x.path) return; const u = base + (su.charAt(0) === "/" ? su : "/" + su); got[x.path] = u; try { c.put("CU_" + x.path, u, 3000); } catch (e) {} }); } catch (e) {} }
+  (list || []).forEach(function (m) { (m.att || []).forEach(function (a) { if (a) { a.url = got[a.path] || ""; delete a.path; } }); }); return list; }
+function _chNotify(w, r, text, conv, hasImg) { const body = text ? text.slice(0, 140) : hasImg ? "📷 صورة" : "🛍️ سؤال عن منتج"; const c = CacheService.getScriptCache();
+  if (c.get("CP_" + conv + w.role)) return; try { c.put("CP_" + conv + w.role, "1", 45); } catch (e) {} // one alert per burst of messages
+  if (w.role === "customer") { const mid = String(r.seller || "");
+    if (mid === "__house__") { _push("o", { t: "✉️ رسالة من " + w.name, b: body, u: { go: "s-chat", url: _appLink("", "s-chat", conv) || "" }, tag: "ch_" + conv }); _PUSHED_O = true; }
+    else if (mid) _push("m:" + mid, { t: "✉️ رسالة من زبون: " + w.name, b: body, u: { v: "chat", cv: conv }, tag: "ch_" + conv }); }
+  else { const ph = _props().getProperty("CK_" + String(r.customer || "").slice(2)); if (ph) _push("c:" + ph, { t: "✉️ رد من " + w.label, b: body, u: { v: "chat", cv: conv }, tag: "ch_" + conv }); } }
+function _chApi(b) { if (!_sbCfg()) return _json({ ok: false, error: "off" }); const w = _chWho(b); if (w.err) return _json({ ok: false, error: w.err });
+  const op = String(b.action).replace(/^[mo]?ch/, ""); const conv = _clean(b.conv, 40);
+  if (op === "v") { if (w.role === "seller" && !w.owner) { try { CacheService.getScriptCache().put("ON_" + w.mid, "1", 150); } catch (e) {} } return _json({ ok: true, v: _chVer(w.vk) }); }
+  if (!_rate("chq_" + w.vk, w.role === "customer" ? 400 : 1500, 3600)) return _json({ ok: false, error: "rate" });
+  if (op === "open") { if (w.role !== "customer") return _json({ ok: false, error: "role" }); if (!_rate("cho_" + w.key, 30, 3600)) return _json({ ok: false, error: "rate" });
+    const mid = _clean(b.st, 40) || "__house__"; const r = _sbCall("bridge_chat_open", { seller: mid, customer: w.key, name: w.name }); if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) || "db" });
+    try { const P = _props(); if (P.getProperty("CK_" + w.key.slice(2)) !== w.ph) P.setProperty("CK_" + w.key.slice(2), w.ph); } catch (e) {}
+    return _json({ ok: true, conv: r.conv, on: mid === "__house__" ? false : _chOnline(mid), rt: mid === "__house__" ? 0 : _qRt(mid) }); }
+  if (op === "send") { const text = _chTxt(b.text); const pid = _clean(b.pid, 60); const img = String(b.img || ""); const client = _clean(b.client, 40);
+    if (!text && !pid && !img) return _json({ ok: false, error: "empty" }); const bad = text ? _qBad(text) : ""; if (bad) return _json({ ok: false, error: bad });
+    if (!_rate("chs_" + w.vk, w.role === "customer" ? 40 : 300, 3600)) return _json({ ok: false, error: "rate" });
+    let att = null, path = "";
+    if (img) { const m = /^data:(image\/(?:jpeg|png|webp));base64,/.exec(img); if (!m) return _json({ ok: false, error: "type" }); if (!_rate("chi_" + w.vk, w.role === "customer" ? 15 : 60, 3600)) return _json({ ok: false, error: "rate" });
+      const bytes = Utilities.base64Decode(img.slice(img.indexOf(",") + 1)); if (bytes.length > 1572864) return _json({ ok: false, error: "size" });
+      path = "c/" + conv.replace(/[^0-9a-f-]/g, "") + "/" + Utilities.getUuid().replace(/-/g, "").slice(0, 20) + "." + (m[1] === "image/png" ? "png" : m[1] === "image/webp" ? "webp" : "jpg");
+      const up = _sbStorage("post", "object/chat-private/" + path, { contentType: m[1], payload: bytes, headers: { "x-upsert": "false", "cache-control": "no-store" } }); if (!up || up.getResponseCode() >= 300) return _json({ ok: false, error: "upload" });
+      att = { path: path, mime: m[1], size: bytes.length, w: Math.min(5000, +b.w || 0) || "", h: Math.min(5000, +b.h || 0) || "" }; }
+    const r = _sbCall("bridge_chat_send", _chP(w, { conv: conv, body: text, product: pid, client: client, label: w.role === "seller" ? (w.staff ? w.label + " — " + w.staff.split("@")[0] : w.label) : w.name, att: att }));
+    if (!r || !r.ok) { if (path) { try { _sbStorage("delete", "object/chat-private/" + path); } catch (e) {} } return _json({ ok: false, error: (r && r.error) || "db", by: r && r.by }); }
+    if (!r.dup) { _chBump("m_" + r.seller); if (r.customer) _chBump("c_" + r.customer); try { _chNotify(w, r, text, conv, !!att); } catch (e) {} }
+    return _json({ ok: true, id: r.id, at: r.at, dup: !!r.dup }); }
+  if (op === "list") { const r = _sbCall("bridge_chat_list", _chP(w, {})); if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) || "db" });
+    if (w.role === "customer") (r.l || []).forEach(function (x) { x.on = x.store === "__house__" ? false : _chOnline(x.store); if (x.store === "__house__") x.store_name = _chHouseName(); delete x.name; });
+    else { r.qr = []; try { r.qr = JSON.parse(_props().getProperty("CQR_" + w.mid) || "[]"); } catch (e) {} }
+    r.v = _chVer(w.vk); return _json(r); }
+  if (op === "unread") { const r = _sbCall("bridge_chat_unread", _chP(w, {})); return _json(r && r.ok ? { ok: true, n: +r.n || 0, v: _chVer(w.vk) } : { ok: false, error: "db" }); }
+  if (op === "msgs") { const r = _sbCall("bridge_chat_msgs", _chP(w, { conv: conv, before: _clean(b.before, 40), mark: b.mark !== false }));
+    if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) || "db" }); _chSign(r.l || []);
+    if (+r.marked > 0) { if (w.role === "customer") _chBump("m_" + r.store); else if (r.customer) _chBump("c_" + r.customer); }
+    if (w.role === "customer") { r.on = r.store === "__house__" ? false : _chOnline(r.store); r.store_name = r.store === "__house__" ? _chHouseName() : ""; delete r.name; }
+    delete r.customer; r.v = _chVer(w.vk); return _json(r); }
+  if (op === "block") { const r = _sbCall("bridge_chat_block", _chP(w, { conv: conv, on: b.on !== false, reason: _clean(b.reason, 200) })); if (r && r.ok) { _chBump(w.vk); } return _json(r && r.ok ? r : { ok: false, error: (r && r.error) || "db" }); }
+  if (op === "report") { if (!_rate("chr_" + w.vk, 10, 3600)) return _json({ ok: false, error: "rate" });
+    const r = _sbCall("bridge_chat_report", _chP(w, { conv: conv, message: _clean(b.msg, 40), reason: _clean(b.reason, 40) || "other", note: _clean(b.note, 500) }));
+    if (r && r.ok && !r.dup) { try { _push("o", { t: "🚩 بلاغ عن محادثة", b: (w.role === "customer" ? "من زبون" : "من متجر «" + w.label + "»") + " — " + (_clean(b.reason, 40) || ""), u: { go: "s-chat", url: _appLink("", "s-chat", "rep") || "" }, tag: "chrep" }); _PUSHED_O = true; } catch (e) {} }
+    return _json(r && r.ok ? { ok: true } : { ok: false, error: (r && r.error) || "db" }); }
+  if (op === "qr") { if (w.role !== "seller") return _json({ ok: false, error: "role" }); const l = (Array.isArray(b.list) ? b.list : []).map(function (x) { return _chTxt(x).slice(0, 200); }).filter(function (x) { return x.length > 1; }).slice(0, 12);
+    _props().setProperty("CQR_" + w.mid, JSON.stringify(l)); return _json({ ok: true, qr: l }); }
+  if (op === "reports" || op === "review") { if (!w.owner) return _json({ ok: false, error: "auth" });
+    if (op === "reports") { const r = _sbCall("bridge_chat_reports", { status: _clean(b.status, 12) || "open" }); return _json(r && r.ok ? r : { ok: false, error: "db" }); }
+    const d = _clean(b.decision, 12); if (["dismiss", "hide", "ban", "unban"].indexOf(d) < 0) return _json({ ok: false, error: "decision" });
+    const r = _sbCall("bridge_chat_review", { id: _clean(b.id, 40), decision: d, note: _clean(b.note, 200), by: "owner" }); return _json(r && r.ok ? r : { ok: false, error: (r && r.error) || "db" }); }
+  return _json({ ok: false, error: "action" }); }
+
 function doPost(e) {
   let b = {};
   try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return _json({ ok: false, error: "json" }); }
@@ -1552,6 +1631,7 @@ function doPost(e) {
     if (b.action === "mdput") return _mdput(b);
     if (b.action === "vote") return _vote(b);
     if (b.action === "lkmine") return _lkmine(b);
+    if (/^[mo]?ch[a-z]+$/.test(String(b.action || ""))) return _chApi(b);
     if (b.action === "mmode") return _mmode(b);
     if (b.action === "mcset") return _mcset(b);
     if (b.action === "prate") return _prate(b);
