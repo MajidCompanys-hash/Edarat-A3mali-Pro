@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 33 (Server v33)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 34 (Server v34)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 33; // server version — every reply reports this one number
+const SRV_V = 34; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -360,6 +360,7 @@ function _pubCat(c) {
   if (!c) return c; const o = JSON.parse(JSON.stringify(c));
   ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons", "appUrl"].forEach(function (k) { delete o[k]; });
   if (o.coupons0) delete o.coupons0;
+  (o.products || []).forEach(function (p) { delete p.sku; delete p.bc; });
   _mmApply(o);
   if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
@@ -916,8 +917,10 @@ function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBac
   Logger.log("✓ تم التفعيل: مزامنة كل 5 دقائق · نسخة يومية لقاعدة البيانات 3 فجرًا (مع نسخ أسبوعية وشهرية محفوظة) · نسخ يومي للملفات الجديدة 4 فجرًا · اختبار استعادة القاعدة والملفات كل جمعة"); }
 /* the published catalog → products + platform settings (pictures stay in the catalog; only public links travel) */
 function _sbCat(cat) { const plat = cat.kind === "platform"; const closed = !!cat.closed;
-  const P = closed ? [] : (cat.products || []).slice(0, 3000).map(function (p) { return { id: p.id, name: p.name, en: p.en || "", desc: String(p.desc || p.d || "").slice(0, 2000), price: p.price, unit: p.unit || "",
-    cat: p.cat || "", m: plat ? (p.m || "") : "", out: !!p.out, opts: Array.isArray(p.opts) ? p.opts.slice(0, 4) : [], kg: !!p.kg, fresh: !!p.fresh, img: /^https:\/\//.test(String(p.img || "")) ? String(p.img).slice(0, 1000) : "" }; });
+  const P = closed ? [] : (cat.products || []).slice(0, 3000).map(function (p) { const o = { id: p.id, name: p.name, en: p.en || "", desc: String(p.desc || p.d || "").slice(0, 2000), price: p.price, unit: p.unit || "",
+    cat: p.cat || "", m: plat ? (p.m || "") : "", out: !!p.out, opts: Array.isArray(p.opts) ? p.opts.slice(0, 4) : [], kg: !!p.kg, fresh: !!p.fresh, img: /^https:\/\//.test(String(p.img || "")) ? String(p.img).slice(0, 1000) : "" };
+    if (p.bc !== undefined || p.sku !== undefined) { o.bc = String(p.bc || "").slice(0, 20); o.sku = String(p.sku || "").slice(0, 40); o.brand = String(p.brand || "").slice(0, 80); o.model = String(p.model || "").slice(0, 80); o.attrs = p.attrs && typeof p.attrs === "object" && !Array.isArray(p.attrs) ? p.attrs : {}; }
+    return o; });
   return { biz: plat ? "platform" : (cat.biz || "own"), full: !closed, stores: plat ? (cat.stores || []).slice(0, 2000).map(function (s) { return { id: s.id, name: s.name }; }) : [], products: P,
     settings: plat ? { name: cat.store || "", wa: cat.wa || "", paused: closed, pauseT: cat.closedT || "", pausedMsg: closed ? cat.closed : "", pauseSorry: cat.closedSorry || "", pauseBack: cat.closedBack || "", feeOpt: cat.feeOpt || "", fresh: cat.fresh || {} } : null }; }
 /* merchants sent by the app (same list the portal uses) */
@@ -1283,6 +1286,29 @@ function _spccan(b) { const ph = _spcPh(b); if (!ph) return _json({ ok: false, e
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
   const r = _sbCall("bridge_sp_ccancel", { phone: ph, id: _clean(b.id, 40) }); return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
 
+/* (v34, 3.57) product identity & barcodes: the catalog sync reports refused codes; the owner reads the platform codes,
+   looks a product up by any code, checks a new product for duplicates and decides on the pairs the database found. Owner key only. */
+function _sbCatSync(body, ref) { if (!_sbCfg()) return [];
+  let r = null; try { r = _sbCall("bridge_sync_catalog", body); } catch (e) { r = { ok: false }; }
+  if (r && r.ok !== false) { try { _sbFlush(5); } catch (e) {} return (r.code_issues || []).slice(0, 100); }
+  try { const s = JSON.stringify(body); if (s.length < 45000) _sbQSheet().appendRow([new Date(), "bridge_sync_catalog", String(ref || "").slice(0, 60), s, "", 1]); } catch (e) {}
+  return []; }
+function _pbOwner(p) { return p.key === OWNER_KEY; }
+function _pbRes(r) { return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _pcodes(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true, codes: {} });
+  return _pbRes(_sbCall("bridge_product_codes", { seller: _clean(p.seller, 40) })); }
+function _plookup(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  return _pbRes(_sbCall("bridge_product_lookup", { code: _clean(p.code, 64), seller: _clean(p.seller, 40), scan: p.scan === "1", by: "owner" })); }
+function _pdups(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true, l: [] });
+  return _pbRes(_sbCall("bridge_dup_list", { status: _clean(p.status, 16) || "pending", seller: _clean(p.seller, 40) })); }
+function _pcheck(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
+  const q = b.q || {}; return _pbRes(_sbCall("bridge_product_check", { seller: _clean(q.seller, 40), name: _clean(q.name, 120), bc: _clean(q.bc, 20), sku: _clean(q.sku, 40),
+    brand: _clean(q.brand, 80), model: _clean(q.model, 80), unit: _clean(q.unit, 20), exclude: _clean(q.exclude, 60), attrs: q.attrs && typeof q.attrs === "object" ? q.attrs : {} })); }
+function _pdupset(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  return _pbRes(_sbCall("bridge_dup_review", { id: _clean(b.id, 40), decision: _clean(b.decision, 16), note: _clean(b.note, 300), by: "owner" })); }
+function _pprinted(b) { if (!_pbOwner(b)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
+  return _pbRes(_sbCall("bridge_product_printed", { ids: (b.ids || []).slice(0, 500).map(function (x) { return _clean(x, 60); }), copies: Math.max(1, Math.min(500, +b.copies || 1)), by: "owner" })); }
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
@@ -1292,6 +1318,9 @@ function doGet(e) {
     if (p.action === "aiag") return _aiag(p);
     if (p.action === "spget") return _spget(p);
     if (p.action === "spreq") return _spreq(p);
+    if (p.action === "pcodes") return _pcodes(p);
+    if (p.action === "plookup") return _plookup(p);
+    if (p.action === "pdups") return _pdups(p);
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
@@ -1358,6 +1387,9 @@ function doPost(e) {
     if (b.action === "spscope") return _spscope(b);
     if (b.action === "spverify") return _spverify(b);
     if (b.action === "spquote") return _spquote(b);
+    if (b.action === "pcheck") return _pcheck(b);
+    if (b.action === "pdupset") return _pdupset(b);
+    if (b.action === "pprinted") return _pprinted(b);
     if (b.action === "spm") return _spm(b);
     if (b.action === "spmdec") return _spmdec(b);
     if (b.action === "spmcons") return _spmcons(b);
@@ -1377,9 +1409,9 @@ function doPost(e) {
       const biz = _clean((b.catalog || {}).biz, 40); const main = _catalog("");
       if (biz) _catFile(biz).setContent(s);
       if (!biz || !main.products || main.biz === biz) _catFile("").setContent(s);
-      _catDrop(biz); _catDrop(""); try { if (_sbCfg()) { const pd = _sbCall("bridge_publish_doc", { biz: biz, main: (!biz || !main.products || main.biz === biz), doc: b.catalog || {} }); if (!pd || pd.ok === false) _sbEnq("bridge_publish_doc", { biz: biz, main: (!biz || !main.products || main.biz === biz), doc: b.catalog || {} }, "doc:" + biz); } } catch (x) {} try { _sbQ("bridge_sync_catalog", _sbCat(b.catalog || {}), "cat:" + biz); } catch (x) {} try { _sbRegFlush(); } catch (x) {}
+      _catDrop(biz); _catDrop(""); try { if (_sbCfg()) { const pd = _sbCall("bridge_publish_doc", { biz: biz, main: (!biz || !main.products || main.biz === biz), doc: b.catalog || {} }); if (!pd || pd.ok === false) _sbEnq("bridge_publish_doc", { biz: biz, main: (!biz || !main.products || main.biz === biz), doc: b.catalog || {} }, "doc:" + biz); } } catch (x) {} let codeIssues = []; try { codeIssues = _sbCatSync(_sbCat(b.catalog || {}), "cat:" + biz); } catch (x) {} try { _sbRegFlush(); } catch (x) {}
       try { CacheService.getScriptCache().removeAll(["OVL_" + biz, "OVL_"]); } catch (x) {}
-      return _json({ ok: true, at: Date.now(), v: SRV_V });
+      return _json({ ok: true, at: Date.now(), v: SRV_V, codeIssues: codeIssues });
     }
     if (b.key && b.key !== OWNER_KEY) _secBad("key", b.action || "");
     if (b.action === "seccfg") return _seccfg(b);
