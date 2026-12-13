@@ -156,9 +156,9 @@ async function send(){readMe();const tt=totals();const msg=$("#msg");msg.innerHT
  if(!S.me.name||S.me.phone.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").length<7){msg.innerHTML=`<div class="err">${t("req")}</div>`;return}
  if((S.cat.areas||[]).length&&!S.me.area){msg.innerHTML=`<div class="err">${t("reqArea")}</div>`;return}
  saveMe();const b=$("[data-a=send]");b.disabled=true;b.textContent=t("sending");const sig=JSON.stringify([S.cart,S.me]);let pend=store.get("pend",null);if(!pend||pend.sig!==sig){pend={sig,cid:Date.now().toString(36)+Math.random().toString(36).slice(2,10)};store.set("pend",pend)}
- const order={shop:S.me.shop,name:S.me.name,phone:S.me.phone,area:S.me.area||"",address:S.me.address,notes:S.me.notes,pay:S.me.pay||(S.cat.pay||["cash"])[0],lang:S.lang,cid:pend.cid,coupon:(S.cp&&S.cp.code)||"",acct:store.get("acs","")||"",pts:S.usePts?1e9:0,items:tt.l.map(x=>({id:x.id,mode:x.mode,qty:x.qty,v:x.v||""})),feePay:(typeof v38Fee==="function"?v38Fee():"")};if(tt.l.some(x=>x.v))order.notes=((order.notes||"")+"\n"+tt.l.filter(x=>x.v).map(x=>pname(x.p)+": "+x.v+" ×"+x.qty).join(" | ")).trim();
+ const order={shop:S.me.shop,name:S.me.name,phone:S.me.phone,area:S.me.area||"",address:S.me.address,notes:S.me.notes,pay:S.me.pay||(S.cat.pay||["cash"])[0],lang:S.lang,cid:pend.cid,coupon:(S.cp&&S.cp.code)||"",acct:store.get("acs","")||"",...(typeof spOrd==="function"?spOrd():{}),pts:S.usePts?1e9:0,items:tt.l.map(x=>({id:x.id,mode:x.mode,qty:x.qty,v:x.v||""})),feePay:(typeof v38Fee==="function"?v38Fee():"")};if(tt.l.some(x=>x.v))order.notes=((order.notes||"")+"\n"+tt.l.filter(x=>x.v).map(x=>pname(x.p)+": "+x.v+" ×"+x.qty).join(" | ")).trim();
  const local={...order,items:tt.l.map(x=>({id:x.id,sh:typeof shfLbl==="function"?shfLbl(x.id):"",name:pname(x.p),unit:x.unit,qty:x.qty,price:x.price})),subtotal:tt.sub,fee:tt.fee,total:tt.total};
- try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"order",order:{...order,biz:BZ||(S.cat&&S.cat.biz)||"",ful:S.ful||""}})});const j=await r.json();S._ordRes=j;
+ try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"order",order:{...order,biz:BZ||(S.cat&&S.cat.biz)||"",ful:S.ful||""}})});const j=await r.json();S._ordRes=j;if(typeof spAfter==="function")spAfter(j);
   if(!j.ok){if(j.error==="items"){store.set("pend",null);await load(true);openCart();const m=$("#msg");if(m)m.innerHTML=`<div class="err">${t("allOut")}</div>`;else sheet(`<p class="center">${t("allOut")}</p><button class="btn sec" data-a="close">OK</button>`);return}const e=j.error==="min"?t("minErr"):j.error==="area"?t("areaErr"):j.error==="contact"?t("req"):t("fail");b.disabled=false;b.innerHTML=`${t("send")} · ${money(tt.total)}`;msg.innerHTML=`<div class="err">${e}</div>`;return}
   const done={...local,number:j.number,subtotal:j.subtotal,fee:j.fee,total:j.total,items:j.items.map(i=>({id:i.id,sh:typeof shfLbl==="function"?shfLbl(i.id):"",name:(S.lang==="en"&&(S.cat.products.find(p=>p.id===i.id)||{}).nameEn)||i.name,unit:i.unit,qty:i.qty,price:i.price}))};
   S.last={number:j.number,total:j.total,cart:{...S.cart}};store.set("last",S.last);{const rec={...done,dcode:j.dcode||"",ful:j.ful||"",ts:j.ts||Date.now(),lang:S.lang,store:sname(),wa:S.cat.wa||"",vatInc:S.cat.vatInc!==false,areaName:(S.cat.areas||[]).find(a=>a.name===done.area)};const h=store.get("hist",[]).filter(x=>x.number!==rec.number);h.unshift(rec);store.set("hist",h.slice(0,15))}store.set("pend",null);S.cart={};saveCart();const skip=(j.skipped||[]).length?`<div class="err">${t("skipped")}: ${esc(j.skipped.map(n=>{const p=S.cat.products.find(x=>x.name===n);return p?pname(p):n}).join("، "))}</div>`:"";
@@ -492,7 +492,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.pi-d{border:1px solid var(
 .pd-pol{background:color-mix(in srgb,var(--brand) 6%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}.pd-b{display:flex;gap:8px;padding-top:6px}
 .st-tag{display:block;font-style:normal;font-weight:600;color:var(--brand);margin-top:2px}.st-pol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.st-pol span{font-size:12.5px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 10px}</style>`);
 /* credit + version on every page (catalog, platform, partner page) */
-const CAT_VER="3.55.0";
+const CAT_VER="3.56.0";
 const crHTML=()=>`<div class="mr-cr" dir="ltr">© ${new Date().getFullYear()} MAJID ALRAMIMI · All rights reserved · v${esc((S.cat&&S.cat.appv)||CAT_VER)}</div>`;
 {const app=document.getElementById("app");const ensure=()=>{if(!app||!app.firstElementChild)return;const last=app.lastElementChild;if(last&&last.classList.contains("mr-cr"))return;const old=app.querySelector(":scope > .mr-cr");if(old)old.remove();app.insertAdjacentHTML("beforeend",crHTML())};
  if(app){new MutationObserver(ensure).observe(app,{childList:true});ensure()}}
@@ -4244,6 +4244,137 @@ if(typeof ACC_TAB!=="undefined")ACC_TAB.sal=["orders.view"];
 .spm .spm-c{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}.spm .spm-k{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px}
 .spm .spm-f{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.spm .spm-f label{display:grid;gap:4px;font-size:13px}.spm .spm-f input{min-width:0;max-width:100%}.spm .spm-f .spm-ok{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start}
 .spm-n{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#b3261e;color:#fff;font-size:11px;line-height:18px;text-align:center}`;document.head.appendChild(st)}
+
+/* ===== (3.56) «الدفع عند الراتب» for the customer — phase 3: the option at checkout and the agreement.
+   • appears only for a signed-in customer, and only when the service is on for them (test mode: the owner's test phones);
+   • the database computes every amount from stored prices; the page only shows them and sends the customer's choices;
+   • nothing is owed before the merchant and the administration approve and the customer accepts the agreement
+     (five boxes, none ticked in advance; offers by message are a separate, optional box). ===== */
+const SPC={q:null,sig:"",busy:false,due:"",dep:"",choice:"",list:null,res:null};
+const spcB=b=>money((+b||0)/1000);
+const SPC_WHY={customer_not_verified:LL("لم يُتحقق من حسابك بعد لهذه الخدمة. تواصل مع المتجر لإتمام التحقق (هوية أو رمز دعوة عائلية).","Your account is not verified for this service yet. Contact the store to complete verification."),
+ below_minimum:LL("قيمة المنتجات أقل من الحد الأدنى لهذه الخدمة.","The products total is below this service's minimum."),
+ seller_not_enabled:LL("بعض المنتجات من متاجر لا تقدّم الدفع عند الراتب.","Some products are from stores that don't offer this."),
+ product_blocked:LL("بعض المنتجات غير مشمولة بالدفع عند الراتب.","Some products are not covered."),
+ product_unavailable:LL("بعض المنتجات غير متاحة الآن.","Some products are unavailable."),
+ customer_blocked:LL("الخدمة غير متاحة لحسابك حاليًا.","Not available for your account right now."),
+ deposit_out_of_range:LL("الدفعة الأولى خارج الحدود المسموحة.","The first payment is outside the allowed range."),
+ nothing_deferred:LL("الدفعة الأولى تغطي المبلغ كله — اختر طريقة دفع أخرى.","The first payment covers everything — choose another payment method."),
+ custom_deposit_off:LL("تعديل الدفعة الأولى غير متاح.","Changing the first payment is not available."),
+ delivery_defer_off:LL("تأجيل رسوم التوصيل غير متاح.","Deferring the delivery fee is not available."),
+ delivery_receipt_off:LL("دفع التوصيل عند الاستلام غير متاح.","Paying delivery on receipt is not available."),
+ empty:LL("السلة فارغة.","Your cart is empty."),db:LL("تعذر الاتصال بالخدمة الآن.","The service can't be reached right now.")};
+const SPC_ERR={sal_login:LL("سجّل الدخول إلى حسابك لاختيار الدفع عند الراتب.","Sign in to choose salary payment."),
+ sal_phone:LL("رقم الهاتف في الطلب يجب أن يكون رقم حسابك نفسه.","The order phone must be your account's phone."),
+ sal_disc:LL("لا يُجمع الدفع عند الراتب مع الكوبونات أو النقاط.","Salary payment can't be combined with coupons or points."),
+ sal_piece:LL("الدفع عند الراتب للبيع بالوحدة الكاملة فقط (ليس بالحبة).","Salary payment is for whole units only."),
+ sal_due:LL("اختر تاريخ السداد.","Choose the payment date.")};
+const SPC_ST={eligibility_check:"⏳ "+LL("قيد التحقق","Checking"),merchant_approval_pending:"⏳ "+LL("بانتظار موافقة التاجر","Waiting for the store"),
+ merchant_approved:"✅ "+LL("وافق التاجر — بانتظار المراجعة","Store approved — under review"),merchant_rejected:"🔎 "+LL("قيد المراجعة","Under review"),
+ admin_review_pending:"🔎 "+LL("قيد مراجعة الإدارة","Under review"),admin_approved:"✅ "+LL("تمت الموافقة","Approved"),
+ customer_agreement_pending:"✍️ "+LL("بانتظار موافقتك على الاتفاقية","Waiting for your agreement"),deposit_pending:"💳 "+LL("بانتظار الدفعة الأولى","Waiting for the first payment"),
+ reserved:"📦 "+LL("محجوز لك","Reserved"),partially_paid:"💳 "+LL("مدفوع جزئيًا","Partly paid"),preparing:"📦 "+LL("قيد التجهيز","Preparing"),
+ out_for_delivery:"🚚 "+LL("في الطريق","On the way"),delivered:"✅ "+LL("تم التسليم","Delivered"),balance_due:"📅 "+LL("الرصيد مستحق","Balance due"),
+ overdue:"📅 "+LL("متأخر","Overdue"),disputed:"⚖️ "+LL("شكوى قيد المراجعة","Dispute under review"),cancelled:"✖️ "+LL("ملغى","Cancelled"),
+ refunded:"↩️ "+LL("مسترد","Refunded"),fully_paid:"✅ "+LL("مدفوع بالكامل","Fully paid")};
+const SPC_CANCEL=["eligibility_check","merchant_approval_pending","merchant_approved","merchant_rejected","admin_review_pending","admin_approved","customer_agreement_pending"];
+const SPC_DLV={on_receipt:LL("أدفع التوصيل عند الاستلام","Pay delivery on receipt"),deferred:LL("أضِف التوصيل إلى المبلغ المؤجل","Add delivery to the deferred amount"),paid_now:LL("أدفع التوصيل مع الدفعة الأولى","Pay delivery with the first payment")};
+(function(){if(document.getElementById("spc_css"))return;const st=document.createElement("style");st.id="spc_css";st.textContent=`
+.spc-box{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;margin:10px 0;background:var(--card,#fff)}
+.spc-box h4{margin:0 0 8px;font-size:15px}.spc-rows{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
+.spc-rows b{text-align:end}.spc-rows .spc-now{font-weight:700}.spc-box label.pf{display:block;margin-top:8px}
+.spc-box input,.spc-box select{width:100%;box-sizing:border-box}.spc-why{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
+.spc-why li{padding:3px 0}.spc-tip{overflow:hidden;white-space:nowrap;margin-top:10px;font-size:13px;opacity:.85;border-top:1px dashed var(--line,#ddd);padding-top:8px}
+.spc-tip span{display:inline-block;padding-inline-start:100%;animation:spcTk 28s linear infinite}
+@keyframes spcTk{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.spc-tip{white-space:normal}.spc-tip span{animation:none;padding:0}}
+.spc-o{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;margin:8px 0}.spc-ag{max-height:46vh;overflow:auto;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px;font-size:13px;line-height:1.7}
+.spc-ag table{width:100%;border-collapse:collapse}.spc-ag td{padding:3px 4px;border-bottom:1px solid var(--line,#eee)}
+.spc-ck{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px}.spc-ck input{margin-top:3px;flex:none}`;document.head.appendChild(st)})();
+function spcItems(){const tt=totals();return tt.l.map(x=>({id:x.id,qty:x.qty,mode:x.mode}))}
+function spcSig(){const tt=totals();return JSON.stringify([spcItems(),tt.fee,SPC.choice,SPC.dep])}
+async function spcQuote(force){if(!acS())return null;const sig=spcSig();if(!force&&SPC.sig===sig&&SPC.q)return SPC.q;if(SPC.busy)return SPC.q;SPC.busy=true;
+ try{const tt=totals();const j=await apiP({action:"spcq",s:acS(),items:spcItems().map(i=>({id:i.id,qty:i.qty})),fee:tt.fee,choice:SPC.choice,dep:SPC.dep===""?"":Math.round(+SPC.dep*1000)});
+  if(j&&j.ok){SPC.q=j;SPC.sig=sig}else if(j&&j.error==="session")SPC.q=null}catch(e){}SPC.busy=false;return SPC.q}
+const spcHidden=q=>!q||(q.why||[]).some(w=>w==="service_off"||w==="service_paused"||w==="test_only");
+function spcPanel(q){if(!q)return"";const why=(q.why||[]).filter(w=>SPC_WHY[w]);
+ const soft=["deposit_out_of_range","nothing_deferred","custom_deposit_off","delivery_defer_off","delivery_receipt_off"];const fix=!q.eligible&&(q.why||[]).length&&(q.why||[]).every(w=>soft.includes(w));
+ if(!q.eligible&&!fix)return`<div class="spc-box" id="spc_box"><h4>💳 ${LL("الدفع عند الراتب","Pay on salary")}</h4><ul class="spc-why">${(why.length?why:["db"]).map(w=>`<li>• ${esc(SPC_WHY[w])}</li>`).join("")}</ul>${spcTips(q)}</div>`;
+ const fee=+q.delivery_fee_baisa||0;const dl=[q.allow_fee_on_receipt&&"on_receipt",q.allow_defer_fee&&"deferred","paid_now"].filter(Boolean);
+ return`<div class="spc-box" id="spc_box"><h4>💳 ${LL("الدفع عند الراتب","Pay on salary")}${q.mode==="test"?` <small class="note">(${LL("تجريبي","test")})</small>`:""}</h4>
+ ${fix?`<ul class="spc-why" role="alert">${why.map(w=>`<li class="err">• ${esc(SPC_WHY[w])}</li>`).join("")}</ul>`:""}
+ <div class="spc-rows"><span>${LL("قيمة المنتجات","Products")}</span><b>${spcB(q.products_baisa)}</b>
+ <span class="spc-now">${LL("الدفعة الأولى الآن","First payment now")}</span><b class="spc-now">${spcB(q.deposit_baisa)}</b>
+ <span>${LL("المبلغ المؤجل إلى الراتب","Deferred to payday")}</span><b>${spcB(q.deferred_baisa)}</b>
+ ${fee?`<span>${LL("التوصيل عند الاستلام","Delivery on receipt")}</span><b>${spcB(q.on_receipt_baisa)}</b>`:""}</div>
+ ${fee&&dl.length>1?`<label class="pf"><span>${LL("رسوم التوصيل","Delivery fee")}</span><select id="spc_dl">${dl.map(v=>`<option value="${v}"${q.delivery_choice===v?" selected":""}>${esc(SPC_DLV[v])}</option>`).join("")}</select></label>`:""}
+ ${q.allow_custom?`<label class="pf"><span>${LL(`الدفعة الأولى (ر.ع) — الافتراضي ${q.deposit_pct}%`,`First payment (OMR) — default ${q.deposit_pct}%`)}</span><input id="spc_dep" inputmode="decimal" dir="ltr" placeholder="${((+q.deposit_default_baisa||0)/1000).toFixed(3)}" value="${esc(SPC.dep)}"></label>`:""}
+ <label class="pf"><span>${LL("تاريخ سداد المبلغ المؤجل","Date to pay the deferred amount")}</span><input id="spc_due" type="date" dir="ltr" min="${esc(q.min_due_on)}" max="${esc(q.max_due_on)}" value="${esc(SPC.due)}"></label>
+ <p class="note" style="margin:8px 0 0">${LL("الأجل يمنحه التاجر نفسه، والمنصة ليست جهة تمويل. يُراجع طلبك التاجرُ ثم الإدارة، ثم تصلك الاتفاقية في «حسابي» لتقرأها وتوافق عليها — لا تدفع شيئًا قبل ذلك. لا غرامات تأخير.","The store itself grants the deferral; the platform is not a lender. The store and the administration review your order, then the agreement reaches «My account» for you to read and accept — pay nothing before that. No late fees.")}</p>
+ ${spcTips(q)}</div>`}
+function spcTips(q){const t=(q&&q.tips)||[];return t.length?`<div class="spc-tip" aria-label="${LL("نصائح","Tips")}"><span>💡 ${t.map(esc).join("  ·  💡 ")}</span></div>`:""}
+function spcOff(pays){if(S.me.pay!=="salary")return;S.me.pay="";const f=pays&&pays.querySelector("input[name=pay]:not([value=salary])");if(f)f.checked=true}
+function spcInject(){const sh=document.querySelector("#scrim .sheet");const pays=sh&&sh.querySelector(".pays");if(!pays)return;if(!acS())return spcOff(pays);const q=SPC.q;
+ pays.querySelectorAll(".spc-r").forEach(n=>n.remove());const old=sh.querySelector("#spc_box");if(old)old.remove();if(spcHidden(q)){if(q)spcOff(pays);return}
+ pays.insertAdjacentHTML("beforeend",`<label class="spc-r"><input type="radio" name="pay" value="salary"${S.me.pay==="salary"?" checked":""}> 💳 ${LL("الدفع عند الراتب","Pay on salary")}</label>`);
+ if(S.me.pay==="salary"){pays.closest(".fld").insertAdjacentHTML("afterend",spcPanel(q))}}
+{const _oc=openCart;openCart=function(){const r=_oc.apply(this,arguments);try{if(acS()){spcInject();spcQuote().then(()=>{if(document.querySelector("#scrim .pays"))spcInject()})}}catch(e){}return r}}
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#scrim"))return;
+ if(t.name==="pay"){readMe();spcInject();if(S.me.pay==="salary")spcQuote(true).then(spcInject);return}
+ if(t.id==="spc_due"){SPC.due=t.value;return}
+ if(t.id==="spc_dl"){SPC.choice=t.value;spcQuote(true).then(spcInject);return}
+ if(t.id==="spc_dep"){SPC.dep=t.value.trim();spcQuote(true).then(spcInject)}});
+function spOrd(){if(S.me.pay!=="salary")return{};const d=document.getElementById("spc_due");if(d)SPC.due=d.value;
+ return{spd:SPC.choice||(SPC.q&&SPC.q.delivery_choice)||"",spdep:SPC.dep===""?"":Math.round(+SPC.dep*1000),spdue:SPC.due}}
+{const _sd=send;send=async function(){readMe();if(S.me.pay==="salary"){const m=document.getElementById("msg");const d=document.getElementById("spc_due");if(d)SPC.due=d.value;
+  const q=SPC.q;const say=x=>{if(m)m.innerHTML=`<div class="err">${esc(x)}</div>`};
+  if(!acS())return say(SPC_ERR.sal_login);if(!q||!q.eligible)return say(LL("الدفع عند الراتب غير متاح لهذا الطلب — راجع السبب أعلاه أو اختر طريقة أخرى.","Salary payment isn't available for this order — see why above or choose another method."));
+  if(!SPC.due)return say(SPC_ERR.sal_due)}
+ return _sd.apply(this,arguments)}}
+function spAfter(j){SPC.res=j;
+ if(!j.ok&&/^sal/.test(j.error||"")){const why=(j.why||[]).map(w=>SPC_WHY[w]).filter(Boolean);setTimeout(()=>{const m=document.getElementById("msg");if(m)m.innerHTML=`<div class="err">${esc(SPC_ERR[j.error]||why.join(" ")||SPC_WHY.db)}</div>`},0);SPC.sig="";return}
+ if(j.ok&&j.sp)setTimeout(()=>{const sh=document.querySelector("#scrim .sheet");if(!sh||sh.querySelector(".spc-done"))return;const ok=j.sp.ok;
+  const box=`<div class="spc-box spc-done" role="status"><h4>💳 ${LL("الدفع عند الراتب","Pay on salary")}</h4><p style="margin:0">${ok?LL("أُرسل طلبك إلى التاجر للموافقة. تابع حالته من «حسابي ← الدفع عند الراتب». ستصلك الاتفاقية هناك لتقرأها وتوافق عليها — لا تدفع شيئًا قبل ذلك.","Your order went to the store for approval. Follow it in «My account → Pay on salary». The agreement will reach you there — pay nothing before that."):LL("سُجّل طلبك، لكن تعذّر تسجيل الدفع عند الراتب الآن. سيتواصل معك المتجر لترتيب الدفع.","Your order was recorded, but salary payment couldn't be set up now. The store will contact you.")}</p>${ok?`<button class="btn sec" data-a="spcOpen" style="margin-top:8px">${LL("عرض طلبات الدفع عند الراتب","See my salary orders")}</button>`:""}</div>`;
+  const h=sh.querySelector("h2");if(h&&h.parentNode===sh)h.nextElementSibling?h.nextElementSibling.insertAdjacentHTML("afterend",box):h.insertAdjacentHTML("afterend",box);else sh.insertAdjacentHTML("afterbegin",box);
+  if(ok){S.me.pay="";SPC.due="";SPC.dep="";SPC.choice=""}},0)}
+/* «حسابي»: the customer's salary orders and the agreement */
+async function spcLoad(){if(!acS())return null;try{const j=await apiP({action:"spcl",s:acS()});if(j&&j.ok){SPC.list=j.orders||[];return SPC.list}}catch(e){}return SPC.list}
+{const _ah=acHome;acHome=function(a){const r=_ah.apply(this,arguments);const add=()=>{const sh=document.querySelector("#scrim .sheet");const m=sh&&sh.querySelector("#ac_msg");if(!m||sh.querySelector(".spc-acc")||!(SPC.list||[]).length)return;
+  const n=SPC.list.filter(o=>o.status==="customer_agreement_pending").length;
+  m.insertAdjacentHTML("beforebegin",`<div class="fs-lb spc-acc">💳 ${LL("الدفع عند الراتب","Pay on salary")}</div><button class="btn sec" data-a="spcOpen">${LL(`طلباتي بالدفع عند الراتب (${SPC.list.length})`,`My salary orders (${SPC.list.length})`)}${n?` · ✍️ ${LL(`${n} بانتظار موافقتك`,`${n} need your agreement`)}`:""}</button>`)};
+ try{add();spcLoad().then(add)}catch(e){}return r}}
+function spcList(){const L=SPC.list||[];
+ sheet(`<h2>💳 ${LL("طلباتي بالدفع عند الراتب","My salary orders")}</h2>${L.length?L.map(o=>`<div class="spc-o"><div class="row" style="justify-content:space-between"><b class="num" dir="ltr">${esc(o.ref||"")}</b><span>${esc(SPC_ST[o.status]||o.status)}</span></div>
+ ${o.test?`<small class="note">${LL("طلب تجريبي","Test order")}</small>`:""}
+ <div class="spc-rows" style="margin-top:6px"><span>${LL("الدفعة الأولى","First payment")}</span><b>${spcB(o.deposit)}</b><span>${LL("المؤجل","Deferred")}</span><b>${spcB(o.deferred)}</b><span>${LL("تاريخ السداد","Due on")}</span><b dir="ltr">${esc(o.due||"")}</b>${o.agreed?`<span>${LL("المتبقي","Outstanding")}</span><b>${spcB(o.outstanding)}</b>`:""}</div>
+ ${o.status==="customer_agreement_pending"?`<button class="btn" data-a="spcAg" data-v="${esc(o.id)}" style="margin-top:8px">✍️ ${LL("اقرأ الاتفاقية ووافق","Read and accept the agreement")}</button>`:""}
+ ${o.status==="deposit_pending"?`<p class="note" style="margin:6px 0 0">${LL("وافقت على الاتفاقية. سيتواصل معك المتجر لاستلام الدفعة الأولى بالتحويل البنكي، ويُحجز طلبك بعد التحقق منها.","You accepted. The store will contact you for the first payment by bank transfer; your order is reserved once it's verified.")}</p>`:""}
+ ${SPC_CANCEL.includes(o.status)?`<button class="lnk" data-a="spcCan" data-v="${esc(o.id)}" style="margin-top:6px">${LL("إلغاء الطلب","Cancel order")}</button>`:""}</div>`).join(""):`<p class="note">${LL("لا طلبات بالدفع عند الراتب.","No salary orders.")}</p>`}
+ <div id="spc_msg"></div><button class="btn sec" data-a="acOpen">${LL("رجوع إلى حسابي","Back to my account")}</button>`)}
+function spcAgView(o){const A=o.agreement||{};const P=A.policies||{};const it=A.items||[];
+ sheet(`<h2>✍️ ${LL("اتفاقية الدفع عند الراتب","Salary payment agreement")}</h2><div class="spc-ag" tabindex="0">
+ <p><b>${esc(A.platform||"")}</b> — ${LL("طلب","Order")} <b dir="ltr">${esc(A.order_ref||"")}</b> — ${LL("الإصدار","Version")} ${esc(A.terms_version||"")}</p>
+ <p>${LL("الزبون","Customer")}: ${esc((A.customer||{}).name||"")} — <span dir="ltr">${esc((A.customer||{}).phone||"")}</span><br>${LL("المتجر","Store")}: ${esc((A.stores||[]).join("، "))}</p>
+ <table><tbody>${it.map(i=>`<tr><td>${esc(i.name)} × ${esc(i.qty)}</td><td>${spcB(i.price)}</td><td>${spcB(i.total)}</td></tr>`).join("")}</tbody></table>
+ <div class="spc-rows" style="margin:8px 0"><span>${LL("المنتجات","Products")}</span><b>${spcB(A.products_baisa)}</b><span>${LL("التوصيل","Delivery")}</span><b>${spcB(A.delivery_fee_baisa)} — ${esc(SPC_DLV[A.delivery_choice]||"")}</b><span>${LL("الإجمالي","Total")}</span><b>${spcB(A.total_baisa)}</b>
+ <span class="spc-now">${LL("الدفعة الأولى","First payment")}</span><b class="spc-now">${spcB(A.deposit_baisa)}</b><span class="spc-now">${LL("المبلغ المؤجل","Deferred")}</span><b class="spc-now">${spcB(A.deferred_baisa)}</b><span class="spc-now">${LL("تاريخ السداد","Due on")}</span><b class="spc-now" dir="ltr">${esc(A.due_on||"")}</b></div>
+ <p>${LL("يستلم الدفعاتِ","Payments are collected by")}: ${LL("التاجر","the store")}. ${esc(P.not_financing_entity||"")}</p>
+ <p><b>${LL("الإلغاء","Cancellation")}:</b> ${esc(P.cancel||"")}</p><p><b>${LL("الاسترداد","Refunds")}:</b> ${esc(P.refund||"")}</p>
+ <p><b>${LL("المسؤوليات","Responsibilities")}:</b> ${esc(P.responsibilities||"")}</p><p><b>${LL("الشكاوى","Complaints")}:</b> ${esc(P.complaints||"")}</p>
+ <p><b>${LL("التأخر في السداد","Late payment")}:</b> ${esc(P.delay||"")}</p>${A.contact?`<p>${LL("للتواصل","Contact")}: <span dir="ltr">${esc(A.contact)}</span></p>`:""}</div>
+ ${[["read",LL("قرأت الاتفاقية كاملة وفهمتها.","I read and understood the whole agreement.")],["amounts",LL("أوافق على المبالغ: الدفعة الأولى والمبلغ المؤجل.","I agree to the amounts: first payment and deferred amount.")],["date",LL("ألتزم بالسداد في التاريخ المحدد.","I will pay on the agreed date.")],["delivery",LL("أوافق على طريقة دفع التوصيل المذكورة.","I agree to how delivery is paid.")],["contact",LL("أوافق على التواصل معي بخصوص هذا الطلب وتذكيري بالسداد.","I agree to be contacted about this order and reminded to pay.")]].map(([k,t])=>`<label class="spc-ck"><input type="checkbox" class="spc-c" data-k="${k}"> <span>${esc(t)}</span></label>`).join("")}
+ <label class="spc-ck"><input type="checkbox" id="spc_mk"> <span>${LL("(اختياري) أرغب في تلقي العروض برسائل.","(Optional) Send me offers by message.")}</span></label>
+ <div id="spc_msg"></div><button class="btn" data-a="spcAgree" data-v="${esc(o.id)}" disabled>${LL("أوافق على الاتفاقية","I accept the agreement")}</button><button class="btn sec" data-a="spcOpen">${LL("رجوع","Back")}</button>`)}
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains("spc-c"))return;const b=document.querySelector('#scrim [data-a="spcAgree"]');if(b)b.disabled=[...document.querySelectorAll("#scrim .spc-c")].some(c=>!c.checked)});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a^=spc]");if(!b)return;const a=b.dataset.a;const msg=x=>{const m=document.getElementById("spc_msg");if(m)m.innerHTML=x?`<div class="err">${esc(x)}</div>`:""};
+ if(a==="spcOpen"){e.preventDefault();await spcLoad();spcList()}
+ else if(a==="spcAg"){const o=(SPC.list||[]).find(x=>x.id===b.dataset.v);if(o)spcAgView(o)}
+ else if(a==="spcAgree"){const c={};document.querySelectorAll("#scrim .spc-c").forEach(x=>c[x.dataset.k]=x.checked);if(Object.values(c).some(v=>!v))return msg(LL("ضع علامة على المربعات الخمسة للموافقة.","Tick all five boxes to accept."));
+  b.disabled=true;const j=await apiP({action:"spcag",s:acS(),id:b.dataset.v,consents:c,marketing:!!(document.getElementById("spc_mk")||{}).checked,ua:navigator.userAgent.slice(0,80)}).catch(()=>({ok:false}));
+  if(!j.ok){b.disabled=false;return msg(j.error==="consents"?LL("ضع علامة على المربعات الخمسة للموافقة.","Tick all five boxes."):j.error==="state"?LL("تغيّرت حالة الطلب. حدّث القائمة.","The order changed. Refresh the list."):SPC_WHY.db)}
+  await spcLoad();spcList();const m=document.getElementById("spc_msg");if(m)m.innerHTML=`<div class="note">✅ ${LL("تم حفظ موافقتك ونسخة ثابتة من الاتفاقية. الخطوة التالية: الدفعة الأولى.","Your agreement and a fixed copy were saved. Next: the first payment.")}</div>`}
+ else if(a==="spcCan"){if(!confirm(LL("إلغاء هذا الطلب؟ لا يترتب عليك أي التزام.","Cancel this order? You owe nothing.")))return;const j=await apiP({action:"spccan",s:acS(),id:b.dataset.v}).catch(()=>({ok:false}));
+  if(!j.ok)return msg(j.error==="state"?LL("لا يمكن الإلغاء من هنا بعد الموافقة — تواصل مع المتجر.","Can't cancel here after agreeing — contact the store."):SPC_WHY.db);await spcLoad();spcList()}});
 
 load();
 }
