@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 30 (Server v30)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 31 (Server v31)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 30; // server version — every reply reports this one number
+const SRV_V = 31; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -1198,6 +1198,24 @@ function _aiag(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "a
   const r = _sbCall("bridge_ai_agents", {}); if (!r || r.ok === false) return _json({ ok: false, error: "db" });
   return _json({ ok: true, l: r.l || [] }); }
 
+/* (v31, 3.54) «الدفع عند الراتب» — phase 1: settings, scopes, manual verification. Owner key only; the database checks
+   every value itself (and refuses «live» without the legal-review reference). No customer-facing action yet. */
+function _spOwner(p) { return p.key === OWNER_KEY && !!_sbCfg(); }
+function _spget(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  if (!_sbCfg()) return _json({ ok: true, off: true });
+  const a = _sbCall("bridge_sp_get", {}); if (!a || a.ok === false) return _json({ ok: false, error: "db" });
+  const v = _sbCall("bridge_sp_verifs", {}); a.verifs = (v && v.verifs) || []; return _json(a); }
+function _spset(b) { if (!_spOwner(b)) return _json({ ok: false, error: "auth" });
+  const r = _sbCall("bridge_sp_set", { by: "owner", settings: b.settings || {} }); return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _spscope(b) { if (!_spOwner(b)) return _json({ ok: false, error: "auth" });
+  const r = _sbCall("bridge_sp_scope", { kind: _clean(b.kind, 12), ref: _clean(b.ref, 80), allow: !!b.allow, reason: _clean(b.reason, 200), id: _clean(b.id, 40), remove: !!b.remove, by: "owner" });
+  return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _spverify(b) { if (!_spOwner(b)) return _json({ ok: false, error: "auth" });
+  const r = _sbCall("bridge_sp_verify", { phone: _clean(b.phone, 20), result: _clean(b.result, 10), note: _clean(b.note, 300), by: "owner" });
+  return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _spquote(b) { if (!_spOwner(b)) return _json({ ok: false, error: "auth" });
+  const r = _sbCall("bridge_sp_quote", b.q || {}); return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
@@ -1205,6 +1223,7 @@ function doGet(e) {
     { const sg = _ssIn(p, p.action, "g"); if (sg) return sg; }
     if (p.action === "maccs") return _maccs(p);
     if (p.action === "aiag") return _aiag(p);
+    if (p.action === "spget") return _spget(p);
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
@@ -1267,6 +1286,10 @@ function doPost(e) {
     if (b.action === "mjwt") return _mjwt(b);
     if (b.action === "msout") return _msout(b);
     if (b.action === "mlink") return _mlink(b);
+    if (b.action === "spset") return _spset(b);
+    if (b.action === "spscope") return _spscope(b);
+    if (b.action === "spverify") return _spverify(b);
+    if (b.action === "spquote") return _spquote(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);
