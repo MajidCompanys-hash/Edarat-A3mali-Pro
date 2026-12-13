@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 38 (Server v38)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 39 (Server v39)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 38; // server version — every reply reports this one number
+const SRV_V = 39; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -365,7 +365,7 @@ function _pubCat(c) {
   _mmApply(o);
   if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
-  try { const lk = _lkAgg(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c && (c[0] || c[1])) p.lk = c; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c && (c[0] || c[1])) s.lk = c; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
+  try { const lk = _lkPub(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c) p.lk = c; else delete p.lk; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c) s.lk = c; else delete s.lk; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
   try { const qn = {}; ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { qn[e.t] = (qn[e.t] || 0) + 1; }); (o.products || []).forEach(function (p) { if (qn["p_" + p.id]) p.qn = qn["p_" + p.id]; }); } catch (e) {}
   return o;
 }
@@ -610,12 +610,38 @@ function _media(p) { const id = _clean(p.id, 80); if (!id || !_props().getProper
 function _mddel(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); (b.ids || []).slice(0, 50).forEach(function (id) { id = _clean(id, 80); if (_props().getProperty("MD_" + id)) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} _props().deleteProperty("MD_" + id); } }); return _json({ ok: true }); }
 /* ---------- الإعجاب وعدم الإعجاب بالمنتجات والمتاجر + تقييم المنصة (الإصدار 14 من الخادم) ---------- */
 function _lkVoter(b) { const ph = b.s ? _acSess(b.s) : null; return ph ? "a" + ph : "d" + _clean(b.dv, 24).replace(/[^\w-]/g, ""); }
-function _vote(b) { const t = _qT(b.t); const who = _lkVoter(b); if (!t || who.length < 9) return _json({ ok: false, error: "t" }); if (!_rate("lk_" + who, 80, 3600)) return _json({ ok: false, error: "rate" }); if (who.charAt(0) === "d" && (!_rate("lkt_" + t, 40, 3600) || !_rate("g_lkanon", 500, 3600))) return _json({ ok: false, error: "rate" });
+/* (v39) product likes live in the platform database (product_reactions): one vote per account per product, changed or cancelled
+   at will, a sign-in required. The account appears there only as an HMAC of the phone, never the number. The votes kept here so far
+   are carried over once (device votes included, so no count drops). Dislike counts are shown only to the owner and the product's store. */
+function _rxKey(ph) { return "a:" + _hmac(OWNER_KEY, Utilities.newBlob("fs-react|" + ph).getBytes()).map(function (x) { return ((x + 256) % 256).toString(16).padStart(2, "0"); }).join("").slice(0, 40); }
+function _rxOn() { return !!_sbCfg(); }
+function _lkMig() { const P = _props(); if (P.getProperty("LKMIG") || !_rxOn()) return; const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  try { if (P.getProperty("LKMIG")) return; const A = (_jget("LK_", "agg") || { m: {} }).m; const rows = [];
+    Object.keys(A).forEach(function (t) { if (t.indexOf("p_") !== 0) return; const T = _jget("LK_", t) || { v: {} }; Object.keys(T.v || {}).forEach(function (w) { const v = +T.v[w]; if (v !== 1 && v !== -1) return;
+      const u = w.charAt(0) === "a" ? _rxKey(w.slice(1)) : "d:" + _clean(w.slice(1), 40); rows.push({ pid: t.slice(2), user: u, v: v }); }); });
+    for (let i = 0; i < rows.length; i += 400) _sbCall("bridge_react_import", { rows: rows.slice(i, i + 400) });
+    P.setProperty("LKMIG", String(Date.now())); try { CacheService.getScriptCache().remove("LKX"); } catch (e) {} } finally { lock.releaseLock(); } }
+function _rxCounts() { if (!_rxOn()) return null; const c = CacheService.getScriptCache(); const h = c.get("LKX"); if (h) { try { return JSON.parse(h); } catch (e) {} }
+  try { _lkMig(); } catch (e) {} let m = null; try { const r = _sbCall("bridge_reaction_counts", {}); if (r && r.ok) m = r.m || {}; } catch (e) {} if (!m) return null;
+  try { const t = JSON.stringify(m); if (t.length < 90000) c.put("LKX", t, 60); } catch (e) {} return m; }
+/* full counts (owner, a store's own page): old store votes + database product votes */
+function _lkFull() { const A = JSON.parse(JSON.stringify(_lkAgg())); const m = _rxCounts(); if (m) { Object.keys(A).forEach(function (k) { if (k.indexOf("p_") === 0) delete A[k]; }); Object.keys(m).forEach(function (id) { A["p_" + id] = m[id]; }); } return A; }
+/* what the public sees: likes only */
+function _lkPub() { const A = _lkFull(); const o = {}; Object.keys(A).forEach(function (k) { const c = A[k] || []; if (+c[0] > 0) o[k] = [+c[0], 0]; }); return o; }
+function _lkmine(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, error: "session" }); if (!_rxOn()) return _json({ ok: true, my: {} });
+  if (!_rate("lkm_" + ph, 40, 3600)) return _json({ ok: false, error: "rate" }); try { _lkMig(); } catch (e) {} const r = _sbCall("bridge_my_reactions", { user: _rxKey(ph) }); return _json(r && r.ok ? r : { ok: false, error: "db" }); }
+function _vote(b) { const t0 = _qT(b.t);
+  if (t0 && t0.indexOf("p_") === 0 && _rxOn()) { const ph = b.s ? _acSess(b.s) : null; if (!ph) return _json({ ok: false, error: "login" });
+    if (!_rate("lk_a" + ph, 80, 3600)) return _json({ ok: false, error: "rate" }); const v = +b.v === 1 ? 1 : +b.v === -1 ? -1 : 0; try { _lkMig(); } catch (e) {}
+    const r = _sbCall("bridge_react", { pid: t0.slice(2), user: _rxKey(ph), v: v }); if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) || "db" });
+    try { CacheService.getScriptCache().remove("LKX"); CacheService.getScriptCache().remove("OVL_" + _clean(b.b, 40)); } catch (e) {}
+    return _json({ ok: true, v: v, lk: [+(r.lk || [])[0] || 0, 0] }); }
+  const t = _qT(b.t); const who = _lkVoter(b); if (!t || who.length < 9) return _json({ ok: false, error: "t" }); if (!_rate("lk_" + who, 80, 3600)) return _json({ ok: false, error: "rate" }); if (who.charAt(0) === "d" && (!_rate("lkt_" + t, 40, 3600) || !_rate("g_lkanon", 500, 3600))) return _json({ ok: false, error: "rate" });
   const v = +b.v === 1 ? 1 : +b.v === -1 ? -1 : 0; const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try { const T = _jget("LK_", t) || { v: {} }; const old = +(T.v[who] || 0); if (old === v) return _json({ ok: true, same: true });
     if (v) T.v[who] = v; else delete T.v[who]; const ks = Object.keys(T.v); if (ks.length > 3000) delete T.v[ks[0]]; _jput("LK_", t, T);
     const A = _jget("LK_", "agg") || { m: {} }; const c = A.m[t] || [0, 0]; if (old === 1) c[0]--; if (old === -1) c[1]--; if (v === 1) c[0]++; if (v === -1) c[1]++; c[0] = Math.max(0, c[0]); c[1] = Math.max(0, c[1]); A.m[t] = c; _jput("LK_", "agg", A);
-    try { CacheService.getScriptCache().remove("LKAGG"); } catch (e) {} return _json({ ok: true, lk: c, v: v });
+    try { CacheService.getScriptCache().remove("LKAGG"); } catch (e) {} return _json({ ok: true, lk: [c[0], 0], v: v });
   } finally { lock.releaseLock(); } }
 function _lkAgg() { const c = CacheService.getScriptCache(); const k = c.get("LKAGG"); if (k) return JSON.parse(k); const A = (_jget("LK_", "agg") || { m: {} }).m; try { c.put("LKAGG", JSON.stringify(A), 600); } catch (e) {} return A; }
 /* platform rating (stars + optional words), one per person, can be changed */
@@ -624,7 +650,7 @@ function _prate(b) { const who = _lkVoter(b); if (who.length < 9 || !_rate("pr_"
   try { const R = _jget("PR_", "all") || { l: [] }; R.l = R.l.filter(function (x) { return x.w !== who; }); R.l.unshift({ w: who, st: st, t: text, n: _clean(b.n, 30), ts: _now() }); R.l = R.l.slice(0, 2000); _jput("PR_", "all", R);
     const n = R.l.length, avg = Math.round(R.l.reduce(function (a, x) { return a + x.st; }, 0) / n * 10) / 10; return _json({ ok: true, avg: avg, n: n }); } finally { lock.releaseLock(); } }
 function _prates(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const R = (_jget("PR_", "all") || { l: [] }).l; const d = [0, 0, 0, 0, 0]; R.forEach(function (x) { d[x.st - 1]++; });
-  return _json({ ok: true, n: R.length, avg: R.length ? Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 : 0, dist: d, l: R.filter(function (x) { return x.t; }).slice(0, 100).map(function (x) { return { st: x.st, t: x.t, n: x.n, ts: x.ts }; }), lk: _lkAgg() }); }
+  return _json({ ok: true, n: R.length, avg: R.length ? Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 : 0, dist: d, l: R.filter(function (x) { return x.t; }).slice(0, 100).map(function (x) { return { st: x.st, t: x.t, n: x.n, ts: x.ts }; }), lk: _lkFull() }); }
 function _prpub() { const R = (_jget("PR_", "all") || { l: [] }).l; return R.length ? { n: R.length, avg: Math.round(R.reduce(function (a, x) { return a + x.st; }, 0) / R.length * 10) / 10 } : null; }
 /* ---------- العضو يختار طريقة البيع وطريقة تواصل الزبائن معه (الإصدار 14 من الخادم) ---------- */
 function _mmOf(mid) { const P = _props(); let ct = null; try { ct = JSON.parse(P.getProperty("MC_" + mid) || "null"); } catch (e) {} return { mode: P.getProperty("MM_" + mid) || "", ct: ct }; }
@@ -643,7 +669,7 @@ function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _
 function _ovl(p) { const b = _clean(p.b, 40); const c = CacheService.getScriptCache(); const k = "OVL_" + b; const hit = c.get(k); if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
   const cat = _catalog(b) || {}; const st = {}; (cat.stores || []).forEach(function (s) { const x = _mmOf(s.id); const o = {}; if (x.mode) { o.mode = x.mode; o.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) o.ct = x.ct; if (Object.keys(o).length) st[s.id] = o; });
   const qn = {}; try { ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { if (e.t.indexOf("p_") === 0) qn[e.t.slice(2)] = (qn[e.t.slice(2)] || 0) + 1; }); } catch (e) {}
-  let rv = {}; try { rv = _rvAgg(); } catch (e) {} let lk = {}; try { lk = _lkAgg(); } catch (e) {}
+  let rv = {}; try { rv = _rvAgg(); } catch (e) {} let lk = {}; try { lk = _lkPub(); } catch (e) {}
   const out = JSON.stringify({ ok: true, pts: +cat.pubTs || 0, closed: cat.closed || null, st: st, qn: qn, rv: rv, lk: lk, prate: _prpub() });
   try { if (out.length < 95000) c.put(k, out, 60); } catch (e) {} return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON); }
 /* capacity: settings storage, Drive, e-mails left today, catalog sizes — owner only */
@@ -1397,7 +1423,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmps") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, list: _rows(_shN("الشكاوى", ["رقم الشكوى"]), 10, +p.since || 0, 800) }); }
@@ -1525,6 +1551,7 @@ function doPost(e) {
     if (b.action === "qmod") return _qmod(b);
     if (b.action === "mdput") return _mdput(b);
     if (b.action === "vote") return _vote(b);
+    if (b.action === "lkmine") return _lkmine(b);
     if (b.action === "mmode") return _mmode(b);
     if (b.action === "mcset") return _mcset(b);
     if (b.action === "prate") return _prate(b);
