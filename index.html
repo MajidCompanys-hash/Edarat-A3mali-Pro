@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.59.0";
+const APP_VER="3.60.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.60.0","مسح الباركود — المرحلة 5 من نظام إدارة المنتجات: (1) «📷 مسح» في صفحة المنتجات و«المنتجات المكررة»: بكاميرا الهاتف، أو من صورة، أو بقارئ باركود USB/بلوتوث (يعمل في أي مكان بالبرنامج، حتى مع لوحة المفاتيح العربية)، أو بكتابة الرمز. (2) يقبل أي رمز: FS-PRD أو FS-VAR أو الباركود المطبوع أو رمز SKU أو رابط QR للمنتج، ويفتح المنتج أو الخيار نفسه مباشرة. (3) نافذة النتيجة: السعر والمتوفر وحد التنبيه ومبيعات الشهر، ومن قاعدة البيانات: الكمية المباعة وإجمالي المبيعات وعدد الطلبات وآخر بيع وتغيّر السعر. (4) تحديث المخزون فورًا: إضافة / خصم / «هذه هي الكمية الفعلية» مع السبب (استلام، جرد، تالف، تصحيح)، ويُسجَّل في سجل النشاط، ومع الخيارات يُعدَّل مخزون الخيار نفسه. (5) رمز غير موجود وهو باركود صحيح ← «➕ منتج بهذا الباركود». (6) في صفحة الشريك: «📷 مسح باركود منتج» في «منتجاتي» يفتح منتجه أو خياره مع «توفّر المخزون» والتعديل والملصق. أداة القراءة scan.min.js (مكتبة html5-qrcode، رخصة Apache 2.0) تُحمَّل عند المسح فقط."],
  ["3.59.0","الخيارات (Variants) — المرحلة 4 من نظام إدارة المنتجات: (1) كل مقاس × لون في المنتج صار صنفًا قابلًا للبيع له رمز داخلي خاص FS-VAR-… تنشئه قاعدة البيانات تلقائيًا، وباركود وSKU اختياريان لا يتكرران مع أي منتج أو خيار آخر في المتجر. (2) «مخزون لكل خيار» (اختياري): مخزون المنتج = مجموع الخيارات، والبيع والمرتجع يحرّكان مخزون الخيار نفسه، و«إضافة مخزون» تفتح الخيارات. (3) الخيار النافد أو الموقوف لا يُطلب في المتجر، والخادم يرفضه أيضًا. (4) في نافذة المنتج: جدول الخيارات بمخزونها ورموزها، و«✏️ الخيارات والمخزون»، و«🖨️ ملصقات الخيارات» بعدد المخزون. (5) الخيار الذي يُحذف يُؤرشف في قاعدة البيانات ولا يُحذف رمزه. (6) خصوصية: صفحة المتجر في Supabase لم تعد تحمل أكواد الكوبونات ورمز الدعوة العائلي ورابط برنامجك ورموز SKU والباركود ومخزون الخيارات — كما يفعل خادم Google. يتطلب تحديث الخادم إلى الإصدار 36."],
  ["3.58.0","هوية المنتج والباركود — المرحلة 3 (صفحة الشريك): (1) نموذج «إضافة منتج» للشريك فيه الباركود المطبوع على المنتج (مع التحقق من رقم الفحص)، ورمز SKU الخاص به، والعلامة والموديل والحجم. (2) قبل الإرسال يُفحص متجر الشريك نفسه: نفس الباركود أو نفس SKU يُرفض مع عرض المنتج الموجود؛ نفس الاسم أو اسم متشابه جدًا بلا فرق يظهر كتحذير ولا يُرسل إلا بقراره؛ والاختلاف الحقيقي في الحجم أو اللون أو الوزن مسموح. (3) «إضافة عدة منتجات دفعة واحدة» (صور أو Excel): تُعلَّم البطاقات المكررة داخل الدفعة، ويُفحص الكل مرة واحدة مقابل المتجر، مع خيار «انشر غير المتشابهة فقط». (4) الخادم يرفض المنتج المكرر المؤكد مهما كانت الصفحة التي أرسلته. (5) لكل منتج عند الشريك رمزه الداخلي FS-PRD-… مع باركود قابل للمسح وطباعة ملصق وتنزيل. (6) عند اعتمادك منتج شريك (يدويًا أو تلقائيًا) يُكتب عليه الباركود والعلامة والموديل والحجم، وتظهر في نافذة الاعتماد المنتجات المشابهة عند الشريك نفسه. يتطلب تحديث الخادم إلى الإصدار 35."],
  ["3.57.0","هوية المنتج والباركود — المرحلة 2 من نظام إدارة المنتجات ومنع التكرار: (1) لكل منتج ثلاثة رموز منفصلة: الباركود التجاري المطبوع عليه (EAN/UPC، يُتحقق من رقم الفحص ويُحفظ كما هو)، ورمز SKU الخاص بك (فريد داخل المتجر)، والرمز الداخلي للمنصة FS-PRD-… الذي تنشئه قاعدة البيانات تلقائيًا لكل منتج ولا يتغير أبدًا. (2) منع التكرار بثلاث درجات داخل المتجر الواحد: نفس الباركود أو نفس SKU يُمنع مع عرض المنتج الموجود؛ نفس الاسم أو اسم متشابه جدًا بلا فرق يظهر كتحذير مع المنتج الموجود ولا يُحفظ إلا بقرارك؛ ونفس الاسم مع اختلاف حقيقي في الحجم أو الوزن أو اللون أو الوحدة مسموح. التاجر الآخر يبيع المنتج نفسه بسعره ومخزونه دون منع. (3) في نافذة المنتج: لوحة «هوية المنتج والباركود» مع صورة باركود Code 128 وطباعة ملصق وتنزيل الباركود ورمز QR يفتح صفحة المنتج. (4) «🏷️ ملصقات الباركود» في صفحة المنتجات: ملصق 50×30 مم أو ورقة A4، بعدد النسخ أو بعدد المخزون. (5) صفحة «🔁 المنتجات المكررة»: الأزواج التي وجدتها قاعدة البيانات مع القرار (ليس مكررًا / مكرر مؤكد)، ورموز لم تقبلها القاعدة في آخر نشر. لا يُحذف أي منتج تلقائيًا. (6) البحث في المنتجات بالباركود والرمز الداخلي. الرمز القديم في «الرمز / الباركود» إن كان باركودًا صحيحًا يُقرأ تلقائيًا كباركود تجاري. يتطلب تحديث الخادم إلى الإصدار 34."],
@@ -11062,6 +11063,95 @@ Object.assign(ACT2,{vxEdit:ds=>vxEdit(ds.id),vxSave:ds=>vxSave(ds.id),vxLabels:d
 {const _fp=formProd;formProd=function(p){const r=_fp.apply(this,arguments);try{if(vxOn(p)){const st=$("#f_stock");if(st){st.readOnly=true;st.value=vxSum(p);const l=st.closest(".fld");if(l&&!l.querySelector(".vx-n"))l.insertAdjacentHTML("beforeend",`<small class="muted vx-n">مجموع مخزون الخيارات — يُعدَّل من «الخيارات والمخزون»</small>`)}}}catch(e){}return r}}
 {const _fr=formRestock;formRestock=function(id){const p=prodById(id);if(vxOn(p)){toast("المخزون لكل خيار: أضف الكمية للخيار نفسه",3500);return vxEdit(id)}return _fr.apply(this,arguments)}}
 document.head.insertAdjacentHTML("beforeend",`<style>.vx-tb{overflow:auto;max-height:55vh}.vx-tb table{width:100%;border-collapse:collapse;font-size:13px}.vx-tb th,.vx-tb td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.vx-tb .n{text-align:end}.vx-off td{opacity:.55}.vx-tb input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}</style>`);
+
+/* ===== (3.60) مسح الباركود — المرحلة 5: phone camera (scan.min.js, loaded only when needed), a photo, or a USB / Bluetooth
+   barcode reader (it types the code and Enter — caught anywhere in the app, even with the Arabic keyboard layout).
+   Any code works: the platform code FS-PRD / FS-VAR, the printed barcode, the seller SKU, or a product QR link.
+   The result shows the product (or the exact variant), its price, stock, sales and price history, and lets the owner correct the
+   stock on the spot; every correction is written to the activity log. ===== */
+const SC_JS="scan.min.js";
+const SC_AR={"ض":"Q","ص":"W","ث":"E","ق":"R","ف":"T","غ":"Y","ع":"U","ه":"I","خ":"O","ح":"P","ش":"A","س":"S","ي":"D","ب":"F","ل":"G","ا":"H","ت":"J","ن":"K","م":"L","ئ":"Z","ء":"X","ؤ":"C","ر":"V","ى":"N","ة":"M"};
+/* a reader typing on an Arabic keyboard layout sends Arabic letters for the Latin ones: read them back */
+const scLatin=t=>{t=nDig(String(t||"").trim());if(!/[ء-ي]/.test(t))return t;return t.replace(/لا/g,"B").replace(/[ء-ي]/g,c=>SC_AR[c]||c)};
+function scLib(){return window.__Html5QrcodeLibrary__?Promise.resolve():loadScript(SC_JS)}
+function scFormats(){const F=(window.__Html5QrcodeLibrary__||{}).Html5QrcodeSupportedFormats||{};return["CODE_128","EAN_13","EAN_8","UPC_A","UPC_E","QR_CODE","CODE_39","ITF"].map(k=>F[k]).filter(x=>x!==undefined)}
+function scFind(raw){raw=String(raw||"").trim();const out=[];
+ try{if(/^https?:\/\//i.test(raw)){const u=new URL(raw);const pd=u.searchParams.get("pd");const p=pd&&prodById(pd);if(p)out.push({p,how:"رابط المنتج (QR)"});return out}}catch(e){}
+ const t=scLatin(raw),n=bcNorm(t),nd=n.replace(/-/g,""),low=skuNorm(t).toLowerCase();if(!nd)return out;
+ for(const p of S.db.products){const VC=((pbCodes()[p.id]||{}).vars)||{};
+  if(pInt(p)&&pInt(p).replace(/-/g,"")===nd){out.push({p,how:"الرمز الداخلي "+pInt(p)});continue}
+  if(pBC(p)&&pBC(p)===n){out.push({p,how:"الباركود التجاري"});continue}
+  if(pSKU(p)&&pSKU(p).toLowerCase()===low){out.push({p,how:"رمز SKU"});continue}
+  if(p.id===raw){out.push({p,how:"معرّف المنتج"});continue}
+  let hit=(p.vars||[]).find(v=>{const c=VC[v.k]||{};return(c.internal&&c.internal.replace(/-/g,"")===nd)||(v.bc&&bcNorm(v.bc)===n)||(v.sku&&skuNorm(v.sku).toLowerCase()===low)});
+  if(!hit){const k=Object.keys(VC).find(k=>(VC[k].internal||"").replace(/-/g,"")===nd);if(k)hit=(p.vars||[]).find(v=>v.k===k)||{k}}
+  if(hit)out.push({p,v:hit,how:"رمز الخيار «"+hit.k+"»"})}
+ return out}
+async function scStop(){const q=S._sc;S._sc=null;if(q){try{await q.stop()}catch(e){}try{q.clear()}catch(e){}}}
+{const _cm=closeModal;closeModal=function(){if(S._sc)scStop();return _cm.apply(this,arguments)}}
+async function scanOpen(){await scStop();S._scBusy=0;
+ modal(`<h2>📷 مسح الباركود</h2><div id="sc_v" class="sc-v"></div><div id="sc_st" class="muted" style="font-size:13px;text-align:center">جارٍ تشغيل الكاميرا…</div>
+ <div class="fld"><label for="sc_in">أو اكتب الرمز — أو امسحه بقارئ الباركود</label><div class="row" style="gap:6px"><input id="sc_in" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FS-PRD-000001 · 6281… · SKU" style="flex:1;min-width:0"><button type="button" class="btn primary" data-act="scGo">بحث</button></div></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sm" for="sc_f">🖼️ من صورة</label><input id="sc_f" type="file" accept="image/*" hidden><div id="sc_tmp" hidden></div></div>
+ <div class="row-end"><span class="sp"></span><button class="btn ghost" data-act="close">إغلاق</button></div>`);
+ const inp=$("#sc_in");inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();scResolve(inp.value)}});
+ $("#sc_f").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const st=$("#sc_st");if(st)st.textContent="جارٍ قراءة الصورة…";
+  try{await scLib();const L=window.__Html5QrcodeLibrary__;await scStop();const q=new L.Html5Qrcode("sc_tmp",{formatsToSupport:scFormats(),verbose:false});const t=await q.scanFile(f,false);try{q.clear()}catch(x){}scResolve(t)}
+  catch(x){if(st)st.textContent="لم أجد باركودًا في الصورة — صوّره أقرب وبإضاءة جيدة، أو اكتب الرمز."}});
+ if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$("#sc_st").textContent="الكاميرا غير متاحة هنا — استخدم «من صورة» أو اكتب الرمز.";inp.focus();return}
+ try{await scLib();const L=window.__Html5QrcodeLibrary__;if(!document.getElementById("sc_v"))return;
+  const q=new L.Html5Qrcode("sc_v",{formatsToSupport:scFormats(),verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true}});S._sc=q;
+  await q.start({facingMode:"environment"},{fps:12,qrbox:(w,h)=>({width:Math.max(120,Math.min(Math.floor(w*.9),380)),height:Math.max(80,Math.min(Math.floor(h*.5),180))})},
+   t=>{if(S._scBusy)return;S._scBusy=1;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}scStop().then(()=>scResolve(t))},()=>{});
+  const st=$("#sc_st");if(st)st.textContent="وجّه الكاميرا إلى الباركود أو رمز QR"}
+ catch(e){const st=$("#sc_st");if(st)st.textContent=/Permission|NotAllowed/i.test(String(e))?"لم يُسمح باستخدام الكاميرا — اسمح بها من إعدادات المتصفح، أو استخدم «من صورة».":"تعذّر تشغيل الكاميرا — استخدم «من صورة» أو اكتب الرمز."}}
+function scResolve(t){t=String(t||"").trim();if(!t)return;const L=scFind(t);scStop();
+ if(L.length===1)return scShow(L[0]);
+ if(L.length>1){S._scL=L;return modal(`<h2>🔎 أكثر من منتج بهذا الرمز</h2><p class="muted" style="margin-top:0">${esc(t)}</p><div class="list">${L.map((x,i)=>`<button class="item" data-act="scPick" data-i="${i}"><span class="main"><span class="t">${esc(x.p.name)}${x.v?" — "+esc(x.v.k):""}</span><div class="s">${esc(x.how)}${x.p.merchantId&&mById(x.p.merchantId)?" · "+esc(mkName(mById(x.p.merchantId))):""}</div></span></button>`).join("")}</div><div class="row-end"><span class="sp"></span><button class="btn" data-act="scanOpen">مسح آخر</button></div>`)}
+ const bc=bcNorm(scLatin(t));const g=gtinOk(bc);
+ modal(`<h2>🔎 لا يوجد منتج بهذا الرمز</h2><p class="num" dir="ltr" style="text-align:center;font-size:18px">${esc(scLatin(t))}</p>${g?`<p class="muted">باركود تجاري صحيح (${gtinKind(bc)}). يمكنك إضافة المنتج الآن وسيُحفظ معه.</p>`:`<p class="muted">تأكد من الرمز، أو انشر الكتالوج والمنصة ليحصل كل منتج على رمزه الداخلي.</p>`}
+ <div class="row-end"><button class="btn ghost" data-act="close">إغلاق</button><span class="sp"></span><button class="btn" data-act="scanOpen">مسح آخر</button>${g?`<button class="btn primary" data-act="scNew" data-v="${esc(bc)}">➕ منتج بهذا الباركود</button>`:""}</div>`)}
+/* the result: product or variant, stock, sales, quick stock correction, data from the database */
+function scSold(p,vk){const[ma,mb]=monthRange(0);let q=0,rev=0;liveSales(ma,mb).forEach(s=>s.items.forEach(i=>{if(i.productId!==p.id)return;if(vk){const v=vxOf(p,i);if(!v||v.k!==vk)return}q+=+i.qty||0;rev+=(+i.qty||0)*(+i.price||0)}));return{q,rev:r3(rev)}}
+function scShow(h){const p=prodById(h.p.id)||h.p;const v=h.v&&(p.vars||[]).find(x=>x.k===h.v.k)||h.v||null;S._scCur={id:p.id,vk:v?v.k:""};
+ const tr=p.track!=="no"&&p.track!=="bundle";const vOn=vxOn(p);const stock=v&&vOn?(+v.stock||0):+p.stock||0;const low=tr&&stock<=(+p.minStock||0);const sd=scSold(p,v&&vOn?v.k:"");
+ const code=v?(((vxCodes(p)[v.k]||{}).internal)||bcNorm(v.bc||"")):pbLabelCode(p);const m=p.merchantId&&mById(p.merchantId);
+ modal(`<div class="row" style="align-items:flex-start;gap:10px"><span class="ico">${I.box}</span><div style="flex:1;min-width:0"><h2 style="margin:0">${esc(p.name)}${v?` <span class="pill info">${esc(v.k)}</span>`:""}</h2><div class="muted" style="font-size:12.5px">تعرّف عليه عبر ${esc(h.how)}${m?" · "+esc(mkName(m)):""}</div></div>${low?`<span class="pill bad">مخزون منخفض</span>`:""}${p.active===false?`<span class="pill">مؤرشف</span>`:""}</div>
+ ${code?`<div class="pb-bar" style="max-width:300px">${c128svg(code,{h:40,w:"100%"})}</div>`:""}
+ <dl class="kv"><dt>سعر البيع</dt><dd>${+p.price>0?M(p.price):"—"}</dd>${tr?`<dt>المتوفر ${v&&vOn?"من هذا الخيار":""}</dt><dd><b class="num" style="font-size:18px">${stock}</b> ${esc(p.unit||"")}</dd><dt>حد التنبيه</dt><dd>${+p.minStock||0}</dd>`:`<dt>النوع</dt><dd>${p.track==="bundle"?"باقة":"خدمة"}</dd>`}
+ <dt>بيع هذا الشهر</dt><dd>${sd.q} · ${M(sd.rev)}</dd>${pInt(p)?`<dt>الرمز الداخلي</dt><dd class="num" dir="ltr" style="text-align:right">${esc(pInt(p))}</dd>`:""}${pBC(p)?`<dt>الباركود</dt><dd class="num" dir="ltr" style="text-align:right">${esc(pBC(p))}</dd>`:""}</dl>
+ ${tr?(vOn&&!v?`<div class="tip">🧩<span>المخزون هنا لكل خيار — امسح رمز الخيار نفسه لتعديل كميته، أو افتح «الخيارات والمخزون».</span><button class="btn sm" data-act="vxEdit" data-id="${p.id}">الخيارات</button></div>`
+  :`<div class="sc-adj"><b>تحديث المخزون</b><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><input id="sc_q" inputmode="decimal" dir="ltr" placeholder="الكمية" style="width:110px">
+  <select id="sc_r"><option>استلام بضاعة</option><option>جرد</option><option>تالف أو مفقود</option><option>تصحيح</option></select></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm primary" data-act="scAdj" data-v="add">➕ إضافة</button><button class="btn sm" data-act="scAdj" data-v="sub">➖ خصم</button><button class="btn sm" data-act="scAdj" data-v="set">= هذه هي الكمية الفعلية</button></div>
+  <div class="muted" style="font-size:12px;margin-top:4px">يُسجَّل كل تعديل في «سجل النشاط». لتسجيل تكلفة الشراء كمصروف استخدم «إضافة مخزون» في نافذة المنتج.</div></div>`):""}
+ <div id="sc_db" class="sc-db">${pbOn()?`<span class="muted" style="font-size:12.5px">جارٍ جلب المبيعات وسجل الأسعار من قاعدة البيانات…</span>`:""}</div>
+ <div class="row-end" style="flex-wrap:wrap"><button class="btn ghost" data-act="close">إغلاق</button><span class="sp"></span><button class="btn" data-act="openProd" data-id="${p.id}">فتح المنتج</button><button class="btn" data-act="editProd" data-id="${p.id}">تعديل</button>${code?`<button class="btn" data-act="scLabel">🖨️ ملصق</button>`:""}<button class="btn primary" data-act="scanOpen">📷 مسح التالي</button></div>`);
+ if(pbOn()){const look=pInt(p)||p.id;wGet({action:"plookup",key:wcfg().key,code:look,scan:"1"}).then(j=>{const el=$("#sc_db");if(!el)return;const c=j&&j.ok&&(j.matches||[]).find(x=>x.id===p.id);if(!c){el.innerHTML="";return}
+  const s=c.sales||{};const ph=(c.price_history||[]).slice(0,4);
+  el.innerHTML=`<div class="sc-dbb"><b>📊 من قاعدة البيانات (كل الفترات)</b><div class="sc-g"><div><span>الكمية المباعة</span><b class="num">${+s.qty||0}</b></div><div><span>المبيعات</span><b class="num">${money(+s.revenue||0)}</b></div><div><span>الطلبات</span><b class="num">${+s.orders||0}</b></div><div><span>آخر بيع</span><b class="num">${s.last_at?String(s.last_at).slice(0,10):"—"}</b></div></div>${ph.length?`<div class="muted" style="font-size:12.5px">تغيّر السعر: ${ph.map(x=>`${String(x.at).slice(0,10)}: ${money(+x.from||0)} ← ${money(+x.to||0)}`).join(" · ")}</div>`:""}${+c.pending_dups?`<div class="muted" style="font-size:12.5px">🔁 في زوج ينتظر المراجعة في «المنتجات المكررة».</div>`:""}</div>`}).catch(()=>{const el=$("#sc_db");if(el)el.innerHTML=""})}
+ setTimeout(()=>{const q=$("#sc_q");if(q&&window.matchMedia("(min-width:700px)").matches)q.focus()},60)}
+async function scAdj(mode){const c=S._scCur;const p=c&&prodById(c.id);if(!p)return;const q=r3(+nDig($("#sc_q").value||"").replace(",",".")||0);const why=$("#sc_r").value;
+ if(!(q>0)&&!(mode==="set"&&String($("#sc_q").value).trim()!==""))return toast("اكتب الكمية");
+ const v=c.vk&&vxOn(p)?(p.vars||[]).find(x=>x.k===c.vk):null;const from=v?(+v.stock||0):(+p.stock||0);const to=r3(mode==="add"?from+q:mode==="sub"?Math.max(0,from-q):Math.max(0,q));
+ if(to===from)return toast("الكمية كما هي");
+ if(v){v.stock=to;p.stock=vxSum(p)}else p.stock=to;p.u=now();upsert("products",{...p});
+ try{logIt("تعديل مخزون بالمسح ("+why+")","products",{id:p.id,name:p.name+(v?" — "+v.k:""),stock:to,from})}catch(e){}
+ await save();pbRepublish(p);toast(`تم: ${from} ← ${to}${v?" ("+v.k+")":""}`);scShow({p,v,how:"المسح"})}
+function scLabel(){const c=S._scCur;const p=c&&prodById(c.id);if(!p)return;if(c.vk){const code=((vxCodes(p)[c.vk]||{}).internal)||bcNorm(((p.vars||[]).find(x=>x.k===c.vk)||{}).bc||"");if(code)return pbPrint([{p:{...p,name:p.name+" — "+c.vk,size:""},code,n:1}],"lbl",false)}pbLabelsUI(p.id)}
+Object.assign(ACT2,{scanOpen:()=>scanOpen(),scGo:()=>scResolve(($("#sc_in")||{}).value),scPick:ds=>{const x=(S._scL||[])[+ds.i];if(x)scShow(x)},scAdj:ds=>scAdj(ds.v),scLabel:()=>scLabel(),
+ scNew:ds=>{closeModal();setTimeout(()=>formProd({bc:ds.v}),40)}});
+/* a USB / Bluetooth reader: fast keys ending in Enter, outside any text field */
+{let buf="",last=0;document.addEventListener("keydown",e=>{const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const nowT=Date.now();if(nowT-last>80)buf="";last=nowT;
+ if(e.key==="Enter"){if(buf.length>=6){e.preventDefault();const c=buf;buf="";if(document.getElementById("scrim")&&!document.getElementById("sc_v")&&!document.getElementById("sc_db"))return;scResolve(c)}buf="";return}
+ const m=/^Key([A-Z])$/.exec(e.code||"")||/^(?:Digit|Numpad)(\d)$/.exec(e.code||"");const ch=m?m[1]:(e.code==="Minus"||e.code==="NumpadSubtract")?"-":e.key&&e.key.length===1?e.key:"";if(ch)buf+=ch},true)}
+/* where to start: the products page and the platform hub */
+{const _v=VIEWS["s-prod"];VIEWS["s-prod"]=function(){return _v.apply(this,arguments).replace('<button class="btn" data-act="pbLabelsUI">','<button class="btn primary" data-act="scanOpen">📷 مسح</button><button class="btn" data-act="pbLabelsUI">')}}
+{const _v=VIEWS["s-pdup"];VIEWS["s-pdup"]=function(){return _v.apply(this,arguments).replace('<button class="btn" data-act="pbDupRe">','<button class="btn" data-act="scanOpen">📷 مسح</button><button class="btn" data-act="pbDupRe">')}}
+document.head.insertAdjacentHTML("beforeend",`<style>.sc-v{width:100%;max-width:460px;margin:0 auto;border-radius:14px;overflow:hidden;background:#000;min-height:40px}.sc-v video{width:100%!important;display:block}
+.sc-adj{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:4px}.sc-adj input,.sc-adj select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
+.sc-dbb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}.sc-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}.sc-g div{display:grid;gap:2px;background:var(--bg);border-radius:10px;padding:6px 8px}.sc-g span{font-size:12px;color:var(--muted)}</style>`);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){

@@ -265,3 +265,6 @@ FamilySouq Online — المرحلة أ: هوية «فاميلي سوق أونل
 
 ---
 بإدارة وتصميم: م. ماجد الرميمي — Managed & Designed by: Eng. MAJID ALRAMIMI
+
+
+- `scan.min.js` — html5-qrcode 2.3.8 (Apache-2.0, © Minhaz) used for barcode / QR scanning; loaded on demand.
