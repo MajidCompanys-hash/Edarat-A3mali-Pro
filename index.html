@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.66.0";
+const APP_VER="3.67.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.67.0","«🗑️ المحذوفات والسجل» (خادم 44): كل حذف في المنصة يذهب لسلة محذوفات واحدة في قاعدة البيانات — المنتجات والشركاء والطلبات تُعلَّم «محذوفة / مؤرشفة» هناك أيضًا فتختفي من كل الواجهات لا من هذه الشاشة فقط، وتعود لمكانها عند الاسترجاع (مع فحص تعارض الباركود). الحذف النهائي لك وحدك وبتأكيدين، ويُرفض لما عليه طلبات أو مدفوعات (يبقى مؤرشفًا). والصور التي لم يعد يستخدمها أي منتج تذهب للسلة تلقائيًا عند النشر. وسجل تدقيق محمي: من غيّر ماذا ومتى (القيمة القديمة ← الجديدة) والمحاولات المرفوضة، مع «استرجاع القيمة السابقة» للمنتجات. وصور المنتجات تظهر كاملة بلا قص في كل الشاشات. وفي قاعدة البيانات: أُوقف الحذف المتسلسل للطلبات والمدفوعات والتجار، وأُصلح خطأ كان يُخفي منتجات «متجري الخاص» عند نشر الكتالوج."],
  ["3.66.0","«🛍️ إدارة متجري الخاص» (خادم 43 لموقع المتجر 3.69): متجر جديد مستقل تبيع فيه منتجات محلات وموردين من خارج المنصة دون تسجيلهم شركاء، ولا يدخله الشركاء. فيه: لوحة تحكم بما يحتاج إجراءً، وسجل موردين سري (الأرقام والأسعار المتفق عليها وبطاقات العمل وعروض الأسعار في مخزن خاص)، ومنتجات بسعر بيع وسعر شراء وهامش ربح ومورّد، ونظام «تأكيد التوفر مع المورد» برسائل واتساب جاهزة قابلة للتعديل يُسجَّل وقتها وردّها وتنبيه إن تأخر الرد، وطلبات بـ12 مرحلة (لا تؤكَّد للعميل ولا يُفتح له الدفع قبل تأكيد التوفر والسعر، ثم يؤكد العميل من صفحة طلبه)، والشراء من المورد (يُسجَّل تلقائيًا كفاتورة مورد في «لك وعليك» ويتزامن السداد)، و3 طرق توصيل، وأرباح منفصلة عن عمولات الشركاء لا تصبح نهائية إلا بعد التسليم والتحصيل وسداد المورد. وللموظفين صفحة دخول مستقلة (ps.html) برمز ورقم سري وصلاحيات منفصلة: المنتجات، الموردون، الطلبات، المالية. أسعار الشراء والموردون في قاعدة البيانات فقط، ولا تظهر للعملاء أبدًا."],
  ["3.65.0","التقييمات والتوصيات — المرحلة 5 (خادم 41 لموقع المتجر 3.67): في نافذة المنتج صفوف «🛒 يشتريه الزبائن معه» (من الطلبات الحقيقية في قاعدة البيانات — رموز المنتجات وأعدادها فقط، بلا أي بيانات زبائن)، و«🧩 منتجات مشابهة»، و«👀 شاهدتها مؤخرًا» (محفوظة في هاتف الزبون فقط). وفي الرئيسية — حين تعرض المنتجات — «⭐ الأعلى تقييمًا» و«👍 الأكثر إعجابًا» و«شاهدتها مؤخرًا». الترتيب الافتراضي للمنتجات صار يجمع المبيعات والتقييم والإعجاب والمخزون والجديد والعروض، والنافد يبقى آخرًا، و«الأكثر مبيعًا» يبقى بالمبيعات فقط. المنتج النافد فيه زر «🔔 أبلغني عند توفره» يحفظه في مفضلة الزبون ويفعّل إشعاراته، فيصله التنبيه تلقائيًا عند إعادة التوفير. التقييمات تظهر بعلامة «✓ مشترٍ موثّق». وأُصلح خلل قديم: ضغطة ♡ لم تكن تُرسل المفضلة لحساب الزبون إلا في الزيارة التالية، فكان تنبيه التوفر يتأخر."],
  ["3.64.0","رسائل الزبائن — المرحلة 4 (خادم 40 لموقع المتجر 3.66): صفحة «💬 رسائل الزبائن» بجانب «الأسئلة والتعليقات». فيها محادثات الزبائن الخاصة مع متجرك (منتجات «متجري» في المنصة): ترد، ترسل صورة، تستخدم ردودًا سريعة، وتحظر من يزعج؛ وعلامة «✓✓ قرأها» عندما يقرأ الزبون. وفيها «🚩 البلاغات» عن أي محادثة في المنصة مع آخر رسائلها: إخفاء الرسالة، أو إيقاف الزبون عن المراسلة في كل المنصة (ويمكن رفعه)، أو تجاهل البلاغ. التجار يردون على زبائنهم من صفحاتهم (تبويب «💬 الرسائل»، والموظف يحتاج صلاحية «الرد على الأسئلة»)، ولا تظهر لك هنا محادثات المتاجر الأخرى. يصلك إشعار عند رسالة جديدة لمتجرك أو بلاغ. المحادثات في قاعدة بيانات المنصة: لا يُحفظ رقم هاتف الزبون فيها، والصور في مخزن خاص بروابط تنتهي بعد ساعة، ولا تُقبل أرقام الهواتف والروابط في الرسائل."],
@@ -1946,13 +1947,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 43 (Server v43)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 44 (Server v44)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 43; // server version — every reply reports this one number
+const SRV_V = 44; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2637,7 +2638,7 @@ function _psWho(b) {
     const r = _sbCall("bridge_ps_staff", { op: "check", id: s.id });
     if (r && r.ok === false && r.error === "session") { c.remove("PSS_" + id); return { err: "session" }; }
     if (r && r.ok) { s.perms = r.perms || []; s.n = r.name || s.n; } s.c = Date.now(); c.put("PSS_" + id, JSON.stringify(s), 21600); }
-  try { const kk = +_props().getProperty("PSK_" + s.id) || 0; if (kk && kk > (s.t0 || 0)) { c.remove("PSS_" + id); return { err: "session" }; } } catch (e) {}
+  try { const kk = +_props().getProperty("PSK_" + s.id) || 0; if (kk && kk >= (s.t0 || 0)) { c.remove("PSS_" + id); return { err: "session" }; } } catch (e) {}
   return { p: { owner: false, perms: (s.perms || []).filter(function (x) { return PS_PERMS.indexOf(x) >= 0; }), actor: "staff:" + _clean(s.n, 60) }, s: s, sid: id }; }
 const PS_MIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
 const PS_OPS = { settings: "bridge_ps_settings", suppliers: "bridge_ps_suppliers", supplier: "bridge_ps_supplier", contact: "bridge_ps_contact",
@@ -2684,6 +2685,7 @@ function _psApi(b) {
   const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
   body.owner = P.owner; body.perms = P.perms; body.actor = P.actor; // set by the server only, never by the page
   const r = _sbCall(fn, body);
+  if (r && r.ok === false && r.error === "perm") { try { if (_rate("psdeny_" + (w.sid || "o"), 30, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:" + op + (body.do ? ":" + body.do : ""), entity: "private_store", id: _clean(b.id, 80), why: "no permission" }); } catch (e) {} }
   if (r && r.ok && (op === "product" || op === "settings" || (op === "inquiry" && body.do === "reply")) && (body.set || body.do)) _psDrop();
   if (r && r.ok && op === "order") _psAfterOrder(body, r);
   if (op === "dash") { try { _psAlertsRun(); } catch (e) {} }
@@ -2759,6 +2761,23 @@ function _psMerge(cat) {
 function _psOrd(p) { const no = _clean(p.no, 40); const ph = _clean(p.phone, 30); if (!no || ph.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "order" });
   if (!_rate("g_psord", 3000, 3600) || !_rate("psord_" + no, 60, 3600)) return _json({ ok: false, error: "rate" });
   return _json(_sbCall("bridge_ps_order_public", { order_ref: no, phone: ph }) || { ok: false, error: "net" }); }
+/* ===== (v44) one recycle bin and one audit log for the whole platform =====
+   Deleting marks a record «deleted» (who, when, why) and puts it in the bin; restore puts it back; only the owner may delete
+   for good, and the database refuses anything that carries orders, payments or history. Every step lands in the audit log. */
+function _bin(b) {
+  if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const op = String(b.op || ""); const ctx = { actor: _clean(b.actor, 80) || "owner", reason: _clean(b.reason, 300), section: _clean(b.section, 60), owner: true };
+  if (op === "del") { const items = (Array.isArray(b.items) ? b.items : []).slice(0, 200).map(function (x) { return { entity: _clean(x.entity, 20), id: _clean(x.id, 80), label: _clean(x.label, 160), coll: _clean(x.coll, 40), test: !!x.test, app_rec: x.app_rec && typeof x.app_rec === "object" ? x.app_rec : null }; });
+    const r = _sbCall("bridge_bin_delete", Object.assign({ items: items }, ctx)); if (r && r.ok && items.some(function (x) { return x.entity === "product"; })) { try { _catDrop(""); } catch (e) {} } return _json(r || { ok: false, error: "net" }); }
+  if (op === "list") return _json(_sbCall("bridge_bin", Object.assign({ op: "list", q: _clean(b.q, 80), status: _clean(b.status, 20), entity: _clean(b.entity, 20), limit: +b.limit || 200 }, ctx)) || { ok: false, error: "net" });
+  if (op === "restore" || op === "purge") { const ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 100).map(function (x) { return _clean(x, 40); });
+    const r = _sbCall("bridge_bin", Object.assign({ op: op, ids: ids, force: !!b.force }, ctx)); if (!r || !r.ok) return _json(r || { ok: false, error: "net" });
+    if (op === "purge") (r.r || []).forEach(function (x) { if (x.file && x.file.bucket && x.file.path) { try { _sbStorage("delete", "object/" + x.file.bucket + "/" + x.file.path); } catch (e) {} } });
+    return _json(r); }
+  if (op === "hist") return _json(_sbCall("bridge_history", Object.assign({ op: "list", table: _clean(b.table, 40), record_id: _clean(b.record_id, 80), action: _clean(b.act, 20), actor: _clean(b.who, 80), q: _clean(b.q, 80), from: _clean(b.from, 40), to: _clean(b.to, 40), noise: !!b.noise, limit: +b.limit || 100 }, ctx)) || { ok: false, error: "net" });
+  if (op === "revert") return _json(_sbCall("bridge_history", Object.assign({ op: "revert", id: _clean(b.id, 40), fields: (Array.isArray(b.fields) ? b.fields : []).slice(0, 8) }, ctx)) || { ok: false, error: "net" });
+  return _json({ ok: false, error: "op" }); }
 function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _mmOf(s.id); if (x.mode) { s.mode = x.mode; s.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) s.ct = x.ct; }); } catch (e) {} }
 /* ---------- التوسّع: الأجزاء المتغيرة للكتالوج الثابت، وقياس السعة (الإصدار 17 من الخادم) ---------- */
 /* what changes between publishes (likes, reviews, questions, the members' selling choice and contact) — small, cached for a minute */
@@ -3736,6 +3755,7 @@ function doPost(e) {
     if (b.action === "mddel") return _mddel(b);
     if (b.action === "order") return _order(b.order || {});
     if (b.action === "ps") return _psApi(b);
+    if (b.action === "bin") return _bin(b);
     if (b.action === "psconf") return _psConf(b);
     return _json({ ok: false, error: "action" });
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
@@ -7153,7 +7173,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=43;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=44;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -12073,6 +12093,95 @@ try{const PSI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* the counts are checked every three minutes (and the bills for confirmed purchases are written into the accounts) */
 setTimeout(()=>{if(psOn()&&window.PSUI){PSUI.init({api:psApi,me:{owner:true,perms:PS_ALL,name:""},toast,staffLink:psStaffLink,paySync:psPaySync,payPaid:psPaySync});PSUI.dashLoad().then(()=>{try{sbBuild()}catch(e){}})}},8000);
 setInterval(()=>{if(!document.hidden&&psOn()&&window.PSUI&&S.view!=="s-ps")PSUI.dashLoad().then(()=>{try{sbBuild()}catch(e){}})},180000);
+
+/* ===== (3.67) one recycle bin and one audit log for the whole platform (server 44) =====
+   • every deletion in this app still goes to the local bin first (as before), and is now also recorded in the platform database:
+     products, partners and orders are marked «deleted / archived» there too, so they disappear from every screen of the platform —
+     not only from this one — and come back everywhere when restored;
+   • «المحذوفات والسجل»: the central bin (search, filter, restore one or many, delete for good — owner only, refused when the record
+     carries orders or money), and the audit log (who changed what, old → new, refused attempts), with «restore this value» for products. */
+const BIN_SV=44;
+const binOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=BIN_SV;
+const BIN_ENT={products:"product",orders:"order",merchants:"seller"};
+const BIN_LBL={product:"منتج",seller:"تاجر / شريك",order:"طلب",media:"صورة",record:"سجل",private_supplier:"مورد",private_product:"منتج متجري الخاص"};
+function binSlim(r){try{const t=JSON.stringify(r,(k,v)=>typeof v==="string"&&v.startsWith("data:")&&v.length>2000?undefined:v);return t.length>60000?null:JSON.parse(t)}catch(e){return null}}
+function binQ(){try{return JSON.parse(localStorage.getItem("ia_binq")||"[]")}catch(e){return[]}}
+function binQSet(q){try{localStorage.setItem("ia_binq",JSON.stringify(q.slice(-300)))}catch(e){}}
+let _binT=0,_binBusy=0;
+async function binFlush(){if(_binBusy||!binOn())return;const q=binQ();if(!q.length)return;_binBusy=1;
+ try{const j=await wPost({action:"bin",key:wcfg().key,op:"del",actor:"owner",section:"admin",items:q.slice(0,100)});if(j&&j.ok){binQSet(binQ().slice(Math.min(100,q.length)))}}catch(e){}finally{_binBusy=0;if(binQ().length)_binT=setTimeout(binFlush,15000)}}
+/* every deletion that reaches the local bin is also sent to the platform bin */
+{const _tp=trashPut;trashPut=function(coll,rec){const r=_tp.apply(this,arguments);try{if(rec&&rec.id&&coll!=="trash"&&coll!=="log"&&coll!=="settings"){const ent=BIN_ENT[coll]||"record";
+ let label="";try{label=String((typeof rcTitle==="function"&&rcTitle(coll,rec))||recName(coll,rec)||"").replace(/undefined\s*/g,"").trim().slice(0,150)}catch(e){}
+ const id=ent==="order"?String(rec.number||rec.ref||rec.id):ent==="seller"?String(rec.mid||rec.id):String(rec.id);
+ const q=binQ();q.push({entity:ent,id,label:label||((LBL&&LBL[coll])||coll),coll,app_rec:binSlim(rec)});binQSet(q);clearTimeout(_binT);_binT=setTimeout(binFlush,2500)}}catch(e){}return r}}
+/* products are archived here (never erased): the archive is recorded in the platform bin too, so it leaves every screen and can be brought back from one place */
+function binPush(it){const q=binQ();q.push(it);binQSet(q);clearTimeout(_binT);_binT=setTimeout(binFlush,2500)}
+{const _rmB=remove;remove=function(coll,id){let p=null;try{if(coll==="products"&&!String(id).startsWith("demo-"))p=(S.db.products||[]).find(x=>x.id===id&&x.active!==false)}catch(e){}
+ const res=_rmB.apply(this,arguments);try{if(p){const a=(S.db.products||[]).find(x=>x.id===id);if(!a||a.active===false)binPush({entity:"product",id:String(id),label:String(p.name||"").slice(0,150),coll:"products",app_rec:binSlim({...p,active:true,archived:""})})}}catch(e){}return res}}
+setTimeout(binFlush,6000);
+/* ---------- the page ---------- */
+const BN={tab:"bin",q:"",ent:"",st:"deleted",sel:new Set(),L:null,H:null,hq:{},busy:0};
+async function binLoad(){BN.busy=1;try{if(BN.tab==="bin"){const j=await wPost({action:"bin",key:wcfg().key,op:"list",q:BN.q,entity:BN.ent,status:BN.st});BN.L=j&&j.ok?j.l:[];BN.err=j&&j.ok?"":(j&&j.error)||"net";BN.counts=j&&j.counts||{}}
+ else{const h=BN.hq;const j=await wPost({action:"bin",key:wcfg().key,op:"hist",table:h.table||"",act:h.action||"",who:h.who||"",q:h.q||"",record_id:h.rec||"",limit:150});BN.H=j&&j.ok?j.l:[];BN.err=j&&j.ok?"":(j&&j.error)||"net"}}catch(e){BN.err="net"}finally{BN.busy=0;if(S.view==="s-bin")render()}}
+const binD=a=>{try{return new Date(a).toLocaleString("ar-OM-u-nu-latn",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return""}};
+const HACT={insert:"إضافة",update:"تعديل",delete:"حذف من قاعدة البيانات",soft_delete:"نقل إلى المحذوفات",restore:"استرجاع",purge:"حذف نهائي",revert:"استرجاع قيمة",denied:"محاولة مرفوضة"};
+const HFLD={name_ar:"الاسم",name_en:"الاسم بالإنجليزية",description:"الوصف",price_baisa:"السعر",compare_at_baisa:"السعر قبل الخصم",unit:"الوحدة",category_name:"التصنيف",status:"الحالة",deleted_at:"وقت الحذف",deleted_by:"حذفه",delete_reason:"سبب الحذف",delivery_fee_baisa:"رسوم التوصيل",commission_bps:"العمولة",display_name:"اسم العرض",is_published:"منشور"};
+const HTBL={products:"المنتجات",sellers:"التجار",orders:"الطلبات",seller_orders:"طلبات التجار",payments:"المدفوعات",commissions:"العمولات",platform_settings:"إعدادات المنصة",product:"منتج",order:"طلب",media:"صورة",record:"سجل",seller:"تاجر",private_store:"متجري الخاص",private_products:"منتجات متجري الخاص",private_suppliers:"الموردون",private_transactions:"حسابات متجري الخاص",bin:"المحذوفات",private_supplier:"مورد",private_product:"منتج متجري الخاص"};
+const hv=(k,v)=>v==null?"—":/_baisa$/.test(k)&&!isNaN(+v)?(+v/1000).toFixed(3):typeof v==="object"?JSON.stringify(v).slice(0,80):String(v).slice(0,120);
+VIEWS["s-bin"]=function(){if(!binOn())return`<section class="panel"><h2 style="margin-top:0">🗑️ المحذوفات والسجل</h2><p class="muted">تحتاج خادم الطلبات ${BIN_SV} أو أحدث مع ربط قاعدة البيانات. سلة هذا الجهاز ما زالت في «السجلات ← سلة المحذوفات».</p></section>`;
+ if((BN.tab==="bin"&&!BN.L||BN.tab==="log"&&!BN.H)&&!BN.busy)setTimeout(binLoad,0);
+ const tabs=`<div class="rc-tabs">${[["bin","🗑️ سلة المحذوفات"],["log","📜 سجل التدقيق"]].map(x=>`<button class="${BN.tab===x[0]?"on":""}" data-act="bnTab" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+ const err=BN.err?`<p class="err" style="color:var(--bad,#b3372e)">تعذّر التحميل (${esc(BN.err)}).</p>`:"";
+ if(BN.tab==="bin"){const L=BN.L;const c=BN.counts||{};
+  const rows=!L?`<p class="muted">جارٍ التحميل…</p>`:L.length?L.map(x=>`<label class="bn-r"><input type="checkbox" data-act="bnSel" data-v="${x.id}"${BN.sel.has(x.id)?" checked":""}${BN.st!=="deleted"?" disabled":""}><span class="bn-m"><b>${esc(x.label||x.record_id)}</b> <small class="muted">${esc(BIN_LBL[x.entity]||x.entity)}${x.app_coll&&x.entity==="record"?" · "+esc((LBL&&LBL[x.app_coll])||x.app_coll):""}</small>
+   <small class="muted">حذفه ${esc(x.deleted_by||"—")} · ${binD(x.deleted_at)}${x.reason?" · السبب: "+esc(x.reason):""}${x.section?" · من: "+esc(x.section):""}${x.restored_at?" · استُرجع "+binD(x.restored_at)+" ("+esc(x.restored_by||"")+")":""}${x.purged_at?" · حُذف نهائيًا "+binD(x.purged_at):""}</small></span></label>`).join(""):`<p class="muted">لا شيء هنا.</p>`;
+  return`<section class="panel"><h2 style="margin-top:0">🗑️ المحذوفات والسجل</h2>${tabs}<p class="muted">كل ما يُحذف في المنصة يأتي هنا أولًا: من هذا البرنامج، ومن «متجري الخاص»، والصور التي لم يعد يستخدمها أي منتج. الاسترجاع يعيده لمكانه في كل الواجهات. الحذف النهائي لك وحدك، ويُرفض لما عليه طلبات أو مدفوعات — يبقى مؤرشفًا.</p>
+  <div class="rc-tabs">${[["deleted","المحذوفة",c.deleted],["restored","المسترجعة",c.restored],["purged","المحذوفة نهائيًا",c.purged]].map(x=>`<button class="${BN.st===x[0]?"on":""}" data-act="bnSt" data-v="${x[0]}">${x[1]}${x[2]?` (${x[2]})`:""}</button>`).join("")}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0"><input id="bn_q" placeholder="بحث بالاسم أو الرقم أو من حذف" value="${esc(BN.q)}" style="flex:1;min-width:160px"><select id="bn_e"><option value="">كل الأنواع</option>${Object.entries(BIN_LBL).map(([k,v])=>`<option value="${k}"${BN.ent===k?" selected":""}>${v}</option>`).join("")}</select><button class="btn" data-act="bnFind">بحث</button></div>
+  ${BN.st==="deleted"?`<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-act="bnAll">تحديد الكل</button><button class="btn primary" data-act="bnRestore"${BN.sel.size?"":" disabled"}>↩️ استرجاع (${BN.sel.size})</button><button class="btn danger" data-act="bnPurge"${BN.sel.size?"":" disabled"}>حذف نهائي (${BN.sel.size})</button></div>`:""}
+  ${err}<div class="bn-l">${rows}</div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">🧪 إزالة طلب تجريبي من المنصة</summary><p class="muted">اكتب رقم الطلب كما يظهر للزبون (مثل FS-1234). يُؤرشف ويختفي من كل الشاشات ويأتي هنا، ويمكن حذفه نهائيًا بعدها إن لم يكن عليه دفع.</p><div class="row" style="gap:6px"><input id="bn_on" placeholder="رقم الطلب" style="flex:1"><button class="btn" data-act="bnTestOrd">أرشفة كطلب تجريبي</button></div></details></section>`}
+ const H=BN.H;const h=BN.hq;
+ const rows=!H?`<p class="muted">جارٍ التحميل…</p>`:H.length?H.map(x=>{const ch=x.changes&&Object.keys(x.changes).length?Object.entries(x.changes).filter(([k])=>!/^(id|created_at|updated_at)$/.test(k)).slice(0,8).map(([k,v])=>`<div class="bn-ch"><span>${esc(HFLD[k]||k)}</span> <s>${esc(hv(k,v.from))}</s> ← <b>${esc(hv(k,v.to))}</b>${x.table==="products"&&HFLD[k]&&k!=="deleted_at"&&k!=="deleted_by"&&k!=="delete_reason"?` <button class="btn sm" data-act="bnRevert" data-v="${x.id}" data-f="${k}" data-r="${esc(x.record_id)}">استرجاع القيمة السابقة</button>`:""}</div>`).join(""):"";
+   return`<div class="bn-h${x.action==="denied"?" bad":""}"><b>${esc(HACT[x.action]||x.action)}</b> · ${esc(HTBL[x.table]||x.table)} <small class="muted">${esc(String(x.record_id||"").slice(0,40))}</small><br><small class="muted">${binD(x.at)} · ${esc(x.actor||"النظام")}${x.reason?" · "+esc(x.reason):""}${x.section?" · "+esc(x.section):""}</small>${ch}</div>`}).join(""):`<p class="muted">لا سجلات.</p>`;
+ return`<section class="panel"><h2 style="margin-top:0">📜 سجل التدقيق</h2>${tabs}<p class="muted">سجل محمي في قاعدة البيانات لا يُعدّل ولا يُحذف: الإضافة والتعديل (القيمة القديمة ← الجديدة) والحذف والاسترجاع والمحاولات المرفوضة، ومن نفّذها ومتى.</p>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0"><select id="bh_t"><option value="">كل الجداول</option>${["products","sellers","orders","seller_orders","payments","commissions","platform_settings","product","order","media","private_products","private_suppliers","private_transactions"].map(t=>`<option value="${t}"${h.table===t?" selected":""}>${HTBL[t]||t}</option>`).join("")}</select>
+ <select id="bh_a"><option value="">كل العمليات</option>${Object.entries(HACT).map(([k,v])=>`<option value="${k}"${h.action===k?" selected":""}>${v}</option>`).join("")}</select><input id="bh_w" placeholder="المنفّذ" value="${esc(h.who||"")}" style="width:110px"><input id="bh_q" placeholder="رقم السجل أو نص" value="${esc(h.q||"")}" style="flex:1;min-width:140px"><button class="btn" data-act="bhFind">بحث</button></div>${err}<div class="bn-l">${rows}</div></section>`};
+Object.assign(ACT2,{
+ bnTab:ds=>{BN.tab=ds.v;BN.err="";render();binLoad()},bnSt:ds=>{BN.st=ds.v;BN.sel.clear();BN.L=null;render();binLoad()},
+ bnFind:()=>{BN.q=($("#bn_q")||{}).value||"";BN.ent=($("#bn_e")||{}).value||"";BN.sel.clear();BN.L=null;render();binLoad()},
+ bhFind:()=>{BN.hq={table:($("#bh_t")||{}).value||"",action:($("#bh_a")||{}).value||"",who:($("#bh_w")||{}).value||"",q:($("#bh_q")||{}).value||""};BN.H=null;render();binLoad()},
+ bnTestOrd:()=>{const n=String(($("#bn_on")||{}).value||"").trim();if(!n)return;ask(`أرشفة الطلب ${n} كطلب تجريبي؟ يختفي من الشاشات ويُحفظ في المحذوفات.`,async()=>{try{closeModal()}catch(e){}const j=await wPost({action:"bin",key:wcfg().key,op:"del",actor:"owner",reason:"طلب تجريبي",section:"admin",items:[{entity:"order",id:n,label:"طلب "+n,test:true}]});
+  if(!j||!j.ok)return toast("تعذّرت الأرشفة");if(!j.n)return toast("لم أجد طلبًا بهذا الرقم (أو أنه مؤرشف من قبل)",4000);toast("أُرشف الطلب ✓");BN.L=null;render();binLoad()},"أرشفة")},
+ bnSel:ds=>{BN.sel.has(ds.v)?BN.sel.delete(ds.v):BN.sel.add(ds.v);render()},bnAll:()=>{(BN.L||[]).forEach(x=>BN.sel.add(x.id));render()},
+ bnRestore:async()=>{const ids=[...BN.sel];if(!ids.length)return;const j=await wPost({action:"bin",key:wcfg().key,op:"restore",ids,actor:"owner"});if(!j||!j.ok)return toast("تعذّر الاسترجاع");
+  let ok=0,bad=[],pub=false;for(const x of j.r||[]){if(!x.ok){bad.push(x.error==="barcode"?`باركود مستخدم في منتج آخر (${x.with})`:x.error);continue}ok++;
+   if(x.coll&&x.app_rec&&x.app_rec.id){const cur=(S.db[x.coll]||[]).find(y=>y.id===x.app_rec.id);const r=x.coll==="products"&&cur?{...cur,active:true,archived:"",u:now()}:{...x.app_rec,u:now()};if(S.db.del)delete S.db.del[r.id];S.db[x.coll]=S.db[x.coll]||[];upsert(x.coll,r);S.db.trash=(S.db.trash||[]).filter(t=>!(t.rec&&t.rec.id===r.id));if(["products","merchants"].includes(x.coll))pub=true}}
+  await save();if(pub)try{publishCatalog(true)}catch(e){}BN.sel.clear();BN.L=null;render();binLoad();toast(`استُرجع ${ok}${bad.length?" · تعذّر "+bad.length+": "+bad[0]:""}`,5000)},
+ bnPurge:()=>{const ids=[...BN.sel];if(!ids.length)return;ask(`⚠️ حذف نهائي لـ${ids.length} عنصر — لا يمكن التراجع عنه. يُرفض تلقائيًا ما عليه طلبات أو مدفوعات أو ما زال مستخدمًا (يبقى مؤرشفًا). متابعة؟`,async()=>{try{closeModal()}catch(e){}
+  if(!confirm("تأكيد أخير: حذف نهائي؟"))return;const j=await wPost({action:"bin",key:wcfg().key,op:"purge",ids,actor:"owner"});if(!j||!j.ok)return toast(j&&j.error==="auth"?"الحذف النهائي للمالك فقط":"تعذّر الحذف");
+  let ok=0;const why=[];for(const x of j.r||[]){if(x.ok){ok++;if(x.record_id)S.db.trash=(S.db.trash||[]).filter(t=>!(t.rec&&(t.rec.id===x.record_id||t.rec.number===x.record_id)))}else if(x.why)why.push(x.why)}
+  await save();BN.sel.clear();BN.L=null;render();binLoad();toast(`حُذف نهائيًا ${ok}${why.length?" · بقي مؤرشفًا "+why.length+": "+why[0]:""}`,6000)},"حذف نهائي")},
+ bnRevert:async ds=>{const f=ds.f;const rec=String(ds.r||"");
+  // platform products live in this app: the old value is put back here and published (the database follows); «متجري الخاص» products are changed in the database
+  const H=(BN.H||[]).find(x=>String(x.id)===String(ds.v));const old=H&&H.changes&&H.changes[f]?H.changes[f].from:undefined;if(old===undefined)return;
+  const pdb=(S.db.products||[]).find(p=>p.id===rec||p.id===(H&&H.legacy_id));
+  if(!confirm(`استرجاع «${HFLD[f]||f}» إلى: ${hv(f,old)} ؟`))return;
+  const j=await wPost({action:"bin",key:wcfg().key,op:"revert",id:ds.v,fields:[f],actor:"owner",reason:"من سجل التدقيق"});
+  if(!j||!j.ok)return toast("تعذّر الاسترجاع");
+  const lp=(S.db.products||[]).find(p=>p.id===j.legacy_id);if(lp){const map={name_ar:"name",name_en:"nameEn",description:"desc",unit:"unit",category_name:"cat"};
+   if(f==="price_baisa")lp.price=r3(+old/1000);else if(map[f])lp[map[f]]=old;lp.u=now();upsert("products",lp);await save();try{publishCatalog(true)}catch(e){}}
+  toast("استُرجعت القيمة السابقة ✓ (وسُجّل ذلك في السجل)");BN.H=null;render();binLoad()}});
+document.head.insertAdjacentHTML("beforeend",`<style>.bn-l{display:grid;gap:6px;margin-top:8px}.bn-r{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.bn-r input{width:20px;height:20px;margin-top:2px}.bn-m{display:flex;flex-direction:column;gap:2px}
+.bn-h{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}.bn-h.bad{border-color:var(--bad,#b3372e);background:color-mix(in srgb,var(--bad,#b3372e) 6%,transparent)}.bn-ch{font-size:13px;margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.bn-ch s{opacity:.65}
+/* (3.67) product pictures here too: the whole product, never cut */
+.pthumb,.phcard .ph0 img,.gl-ph img,.mod-th img,.thumb img,.psx-th,.psx-it img,.psx-imgs img{object-fit:contain!important;background:color-mix(in srgb,var(--surface,#fff) 92%,var(--brand,#333) 3%)}</style>`);
+/* in the menu, next to «متجري الخاص» */
+try{const BNI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
+ if(!PRAIL.some(x=>x[0]==="s-bin")){const v=["s-bin","المحذوفات والسجل",BNI];const i=PRAIL.findIndex(x=>x[0]==="s-ps");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);if(typeof SRAIL!=="undefined"&&!SRAIL.some(x=>x[0]==="s-bin"))SRAIL.push(v);PSET.add("s-bin")}
+ const g=STN.find(x=>x[2].includes("s-ps"));if(g&&!g[2].includes("s-bin"))g[2].splice(g[2].indexOf("s-ps")+1,0,"s-bin");STN_SEC["s-bin"]=g?g[0]:"";
+ if(typeof stnGroups==="function"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}catch(e){}
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){

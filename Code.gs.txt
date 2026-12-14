@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 43 (Server v43)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 44 (Server v44)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 43; // server version — every reply reports this one number
+const SRV_V = 44; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -690,7 +690,7 @@ function _psWho(b) {
     const r = _sbCall("bridge_ps_staff", { op: "check", id: s.id });
     if (r && r.ok === false && r.error === "session") { c.remove("PSS_" + id); return { err: "session" }; }
     if (r && r.ok) { s.perms = r.perms || []; s.n = r.name || s.n; } s.c = Date.now(); c.put("PSS_" + id, JSON.stringify(s), 21600); }
-  try { const kk = +_props().getProperty("PSK_" + s.id) || 0; if (kk && kk > (s.t0 || 0)) { c.remove("PSS_" + id); return { err: "session" }; } } catch (e) {}
+  try { const kk = +_props().getProperty("PSK_" + s.id) || 0; if (kk && kk >= (s.t0 || 0)) { c.remove("PSS_" + id); return { err: "session" }; } } catch (e) {}
   return { p: { owner: false, perms: (s.perms || []).filter(function (x) { return PS_PERMS.indexOf(x) >= 0; }), actor: "staff:" + _clean(s.n, 60) }, s: s, sid: id }; }
 const PS_MIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
 const PS_OPS = { settings: "bridge_ps_settings", suppliers: "bridge_ps_suppliers", supplier: "bridge_ps_supplier", contact: "bridge_ps_contact",
@@ -737,6 +737,7 @@ function _psApi(b) {
   const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
   body.owner = P.owner; body.perms = P.perms; body.actor = P.actor; // set by the server only, never by the page
   const r = _sbCall(fn, body);
+  if (r && r.ok === false && r.error === "perm") { try { if (_rate("psdeny_" + (w.sid || "o"), 30, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:" + op + (body.do ? ":" + body.do : ""), entity: "private_store", id: _clean(b.id, 80), why: "no permission" }); } catch (e) {} }
   if (r && r.ok && (op === "product" || op === "settings" || (op === "inquiry" && body.do === "reply")) && (body.set || body.do)) _psDrop();
   if (r && r.ok && op === "order") _psAfterOrder(body, r);
   if (op === "dash") { try { _psAlertsRun(); } catch (e) {} }
@@ -812,6 +813,23 @@ function _psMerge(cat) {
 function _psOrd(p) { const no = _clean(p.no, 40); const ph = _clean(p.phone, 30); if (!no || ph.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "order" });
   if (!_rate("g_psord", 3000, 3600) || !_rate("psord_" + no, 60, 3600)) return _json({ ok: false, error: "rate" });
   return _json(_sbCall("bridge_ps_order_public", { order_ref: no, phone: ph }) || { ok: false, error: "net" }); }
+/* ===== (v44) one recycle bin and one audit log for the whole platform =====
+   Deleting marks a record «deleted» (who, when, why) and puts it in the bin; restore puts it back; only the owner may delete
+   for good, and the database refuses anything that carries orders, payments or history. Every step lands in the audit log. */
+function _bin(b) {
+  if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const op = String(b.op || ""); const ctx = { actor: _clean(b.actor, 80) || "owner", reason: _clean(b.reason, 300), section: _clean(b.section, 60), owner: true };
+  if (op === "del") { const items = (Array.isArray(b.items) ? b.items : []).slice(0, 200).map(function (x) { return { entity: _clean(x.entity, 20), id: _clean(x.id, 80), label: _clean(x.label, 160), coll: _clean(x.coll, 40), test: !!x.test, app_rec: x.app_rec && typeof x.app_rec === "object" ? x.app_rec : null }; });
+    const r = _sbCall("bridge_bin_delete", Object.assign({ items: items }, ctx)); if (r && r.ok && items.some(function (x) { return x.entity === "product"; })) { try { _catDrop(""); } catch (e) {} } return _json(r || { ok: false, error: "net" }); }
+  if (op === "list") return _json(_sbCall("bridge_bin", Object.assign({ op: "list", q: _clean(b.q, 80), status: _clean(b.status, 20), entity: _clean(b.entity, 20), limit: +b.limit || 200 }, ctx)) || { ok: false, error: "net" });
+  if (op === "restore" || op === "purge") { const ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 100).map(function (x) { return _clean(x, 40); });
+    const r = _sbCall("bridge_bin", Object.assign({ op: op, ids: ids, force: !!b.force }, ctx)); if (!r || !r.ok) return _json(r || { ok: false, error: "net" });
+    if (op === "purge") (r.r || []).forEach(function (x) { if (x.file && x.file.bucket && x.file.path) { try { _sbStorage("delete", "object/" + x.file.bucket + "/" + x.file.path); } catch (e) {} } });
+    return _json(r); }
+  if (op === "hist") return _json(_sbCall("bridge_history", Object.assign({ op: "list", table: _clean(b.table, 40), record_id: _clean(b.record_id, 80), action: _clean(b.act, 20), actor: _clean(b.who, 80), q: _clean(b.q, 80), from: _clean(b.from, 40), to: _clean(b.to, 40), noise: !!b.noise, limit: +b.limit || 100 }, ctx)) || { ok: false, error: "net" });
+  if (op === "revert") return _json(_sbCall("bridge_history", Object.assign({ op: "revert", id: _clean(b.id, 40), fields: (Array.isArray(b.fields) ? b.fields : []).slice(0, 8) }, ctx)) || { ok: false, error: "net" });
+  return _json({ ok: false, error: "op" }); }
 function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _mmOf(s.id); if (x.mode) { s.mode = x.mode; s.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) s.ct = x.ct; }); } catch (e) {} }
 /* ---------- التوسّع: الأجزاء المتغيرة للكتالوج الثابت، وقياس السعة (الإصدار 17 من الخادم) ---------- */
 /* what changes between publishes (likes, reviews, questions, the members' selling choice and contact) — small, cached for a minute */
@@ -1789,6 +1807,7 @@ function doPost(e) {
     if (b.action === "mddel") return _mddel(b);
     if (b.action === "order") return _order(b.order || {});
     if (b.action === "ps") return _psApi(b);
+    if (b.action === "bin") return _bin(b);
     if (b.action === "psconf") return _psConf(b);
     return _json({ ok: false, error: "action" });
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
