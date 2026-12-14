@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 41 (Server v41)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 43 (Server v43)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 41; // server version — every reply reports this one number
+const SRV_V = 43; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -249,7 +249,7 @@ function _paycfg(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: 
   try { const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session?limit=1&skip=0", { method: "get", headers: { "thawani-api-key": sec }, muteHttpExceptions: true }); if (r.getResponseCode() === 401 || r.getResponseCode() === 403) return _json({ ok: false, error: "badkey" }); } catch (e) { return _json({ ok: false, error: "net" }); }
   p.setProperty("PAY_MODE", c.mode); p.setProperty("PAY_SECRET", sec); p.setProperty("PAY_PUB", pub); return _json({ ok: true, on: true, mode: c.mode }); }
 function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: false, error: "nopay" }); const f = _findOrder(_clean(b.number, 40)); if (!f) return _json({ ok: false, error: "order" }); const o = f.o;
-  if (o.paid) return _json({ ok: false, error: "paid" }); const ret = String(b.ret || ""); if (!/^https:\/\//.test(ret) && !/^http:\/\/localhost[:/]/.test(ret)) return _json({ ok: false, error: "ret" });
+  if (o.paid) return _json({ ok: false, error: "paid" }); if (o.pvWait) return _json({ ok: false, error: "pvwait" }); const ret = String(b.ret || ""); if (!/^https:\/\//.test(ret) && !/^http:\/\/localhost[:/]/.test(ret)) return _json({ ok: false, error: "ret" });
   const sep = ret.indexOf("?") >= 0 ? "&" : "?";
   const products = (o.items || []).map(function (i) { return { name: String(i.name).slice(0, 40), quantity: Math.max(1, Math.round(i.qty)), unit_amount: Math.round(i.price * 1000) }; });
   if (+o.fee) products.push({ name: "التوصيل / Delivery", quantity: 1, unit_amount: Math.round(o.fee * 1000) });
@@ -328,6 +328,7 @@ function _gcApi(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "
   return _json({ ok: true, removed: _gc(!!b.force), migrated: migrated }); }
 /* ---------- البيع المباشر من الشريك (مُسجَّل في المنصة) + رمز التسليم ---------- */
 function _ordDirect(o, ord, cat, byId) {
+  if (ord.pv) return; // boutique orders are handled by the owner, never sent to a partner
   if (o.ful !== "direct" || cat.kind !== "platform") return;
   const ms = []; ord.items.forEach(function (i) { const p = byId[i.id]; const m = p && p.m; if (m && ms.indexOf(m) < 0) ms.push(m); });
   if (ms.length !== 1) return;
@@ -363,6 +364,7 @@ function _pubCat(c) {
   if (o.coupons0) delete o.coupons0;
   (o.products || []).forEach(function (p) { delete p.sku; delete p.bc; delete p.vars; });
   _mmApply(o);
+  try { const mg = _psMerge(o); if (mg !== o) { o.products = mg.products; o.stores = mg.stores; } } catch (e) {}
   if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
   try { const lk = _lkPub(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c) p.lk = c; else delete p.lk; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c) s.lk = c; else delete s.lk; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
@@ -669,6 +671,147 @@ function _appLink(biz, view, id) { try { let u = (_catalog(biz || "") || {}).app
 function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScriptCache(); const h = c.get("ABX"); if (h) { try { return JSON.parse(h); } catch (e) {} }
   let m = null; try { const r = _sbCall("bridge_also_bought", { top: 6, days: 365 }); if (r && r.ok) m = r.m || {}; } catch (e) {} if (!m) return null;
   try { const t = JSON.stringify(m); if (t.length < 90000) c.put("ABX", t, 1800); } catch (e) {} return m; }
+/* ===== (v42) «متجري الخاص» — the owner's boutique of outside suppliers' products =====
+   • everything lives in the database (private_* tables); this server only signs requests in and passes who is asking.
+   • the owner signs in with the owner key (all permissions); staff sign in with a code + 6-digit PIN given by the owner,
+     with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
+   • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
+   • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance"];
+const PS_ID = "__private__";
+function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
+function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
+function _psWho(b) {
+  if (b.key === OWNER_KEY) return { p: { owner: true, perms: PS_PERMS.slice(), actor: "owner" } };
+  const id = String(b.ps || ""); if (!_psSid(id)) return { err: "auth" };
+  const c = CacheService.getScriptCache(); let s = null; try { s = JSON.parse(c.get("PSS_" + id) || "null"); } catch (e) {}
+  if (!s) return { err: "session" };
+  if (Date.now() - (s.c || 0) > 120000) { // still active, same permissions?
+    const r = _sbCall("bridge_ps_staff", { op: "check", id: s.id });
+    if (r && r.ok === false && r.error === "session") { c.remove("PSS_" + id); return { err: "session" }; }
+    if (r && r.ok) { s.perms = r.perms || []; s.n = r.name || s.n; } s.c = Date.now(); c.put("PSS_" + id, JSON.stringify(s), 21600); }
+  try { const kk = +_props().getProperty("PSK_" + s.id) || 0; if (kk && kk > (s.t0 || 0)) { c.remove("PSS_" + id); return { err: "session" }; } } catch (e) {}
+  return { p: { owner: false, perms: (s.perms || []).filter(function (x) { return PS_PERMS.indexOf(x) >= 0; }), actor: "staff:" + _clean(s.n, 60) }, s: s, sid: id }; }
+const PS_MIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
+const PS_OPS = { settings: "bridge_ps_settings", suppliers: "bridge_ps_suppliers", supplier: "bridge_ps_supplier", contact: "bridge_ps_contact",
+  product: "bridge_ps_product", products: "bridge_ps_products", log: "bridge_ps_log",
+  dash: "bridge_ps_dash", orders: "bridge_ps_orders", order: "bridge_ps_order", inquiry: "bridge_ps_inquiry", purchase: "bridge_ps_purchase", expense: "bridge_ps_expense", profit: "bridge_ps_profit" };
+const PS_KEYS = ["id", "q", "status", "availability", "supplier_id", "set", "delete", "entity", "entity_id", "limit", "do", "stage", "from", "to", "delivery_id"];
+function _psApi(b) {
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const op = String(b.op || "");
+  if (op === "in") { // staff sign-in
+    const code = _clean(b.code, 12).toUpperCase(); const pin = String(b.pin || "").replace(/\D/g, "");
+    if (!/^ST-\d{3,6}$/.test(code) || pin.length !== 6) return _json({ ok: false, error: "login" });
+    if (!_rate("g_psin", 300, 3600) || !_rate("psin_" + code, 20, 3600)) return _json({ ok: false, error: "rate" });
+    const r = _sbCall("bridge_ps_staff", { op: "login", code: code, hash: _psHash(code, pin) });
+    if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) === "locked" ? "locked" : (r && r.error) === "login" ? "login" : "net" });
+    const sid = "ps" + Utilities.getUuid().replace(/-/g, "").slice(0, 30);
+    CacheService.getScriptCache().put("PSS_" + sid, JSON.stringify({ id: r.id, n: r.name, perms: r.perms || [], c: Date.now(), t0: Date.now() }), 21600);
+    return _json({ ok: true, ps: sid, name: r.name, code: r.code, perms: r.perms || [] }); }
+  if (op === "out") { if (_psSid(b.ps)) CacheService.getScriptCache().remove("PSS_" + b.ps); return _json({ ok: true }); }
+  const w = _psWho(b); if (w.err) return _json({ ok: false, error: w.err });
+  const P = w.p;
+  if (op === "me") return _json({ ok: true, owner: P.owner, perms: P.perms, name: P.owner ? "" : _clean(w.s.n, 60) });
+  if (op === "staff") { // the owner manages staff accounts
+    if (!P.owner) return _json({ ok: false, error: "perm" });
+    const sub = b.sub === "set" ? "set" : b.sub === "delete" ? "delete" : "list";
+    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 4) : undefined, active: b.set.active } : null;
+    const pin = String((b.set && b.set.pin) || "").replace(/\D/g, ""); if (pin && pin.length !== 6) return _json({ ok: false, error: "pin" });
+    let r = _sbCall("bridge_ps_staff", { op: sub, id: _clean(b.id, 40), set: v, owner: true, actor: "owner" });
+    if (sub === "set" && r && r.ok && pin) { const cd = _sbCall("bridge_ps_staff", { op: "code", id: r.id, owner: true });
+      if (cd && cd.ok) r = _sbCall("bridge_ps_staff", { op: "set", id: r.id, set: { pin_hash: _psHash(cd.code, pin) }, owner: true, actor: "owner" }); }
+    if (sub === "delete" || (sub === "set" && v && v.active === false)) _psKick(_clean(b.id, 40));
+    return _json(r || { ok: false, error: "net" }); }
+  if (op === "fup") return _psUp(b, P);
+  if (op === "pimg") return _psImg(b, P);
+  if (op === "furl" || op === "fdel") {
+    const g = _sbCall("bridge_ps_file", Object.assign({ id: _clean(b.id, 40) }, op === "fdel" ? { delete: true } : { get: true }, P));
+    if (!g || !g.ok) return _json({ ok: false, error: (g && g.error) || "net" });
+    if (op === "fdel") { try { _sbStorage("delete", "object/private-docs/" + g.path); } catch (e) {} return _json({ ok: true }); }
+    const r = _sbStorage("post", "object/sign/private-docs/" + g.path, { contentType: "application/json", payload: JSON.stringify({ expiresIn: 300 }) }); let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+    const su = j && (j.signedURL || j.signedUrl); if (!su) return _json({ ok: false, error: "sign" });
+    return _json({ ok: true, url: _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su), name: g.name, mime: g.mime, expires: 300 }); }
+  const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
+  if (!_rate("psop_" + (P.owner ? "o" : w.sid), 600, 3600)) return _json({ ok: false, error: "rate" });
+  const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
+  body.owner = P.owner; body.perms = P.perms; body.actor = P.actor; // set by the server only, never by the page
+  const r = _sbCall(fn, body);
+  if (r && r.ok && (op === "product" || op === "settings" || (op === "inquiry" && body.do === "reply")) && (body.set || body.do)) _psDrop();
+  if (r && r.ok && op === "order") _psAfterOrder(body, r);
+  if (op === "dash") { try { _psAlertsRun(); } catch (e) {} }
+  return _json(r || { ok: false, error: "net" }); }
+/* after the owner acts on an order: tell the customer, and open online payment once the customer has confirmed */
+function _psAfterOrder(body, r) { const o = r.order || {}; const pu = r.push;
+  if (pu && pu.phone) { const ph = _ph8(pu.phone);
+    try { if (pu.cancel) _push("c:" + ph, { t: "✖ أُلغي طلبك " + (pu.order_ref || ""), b: "تعذّر توفير المنتجات. نعتذر منك.", u: { pvo: pu.order_ref }, tag: "pv_" + pu.order_ref });
+      else _push("c:" + ph, { t: "✅ منتجاتك متوفرة — أكّد طلبك", b: "الإجمالي " + (+pu.total || 0).toFixed(3) + " ر.ع · اضغط للتأكيد", u: { pvo: pu.order_ref }, tag: "pv_" + pu.order_ref }); } catch (e) {}
+    if (pu.cancel) _psSheetFlag(pu.order_ref, { pvCancel: 1 }); }
+  if (body.do === "stage" && body.set && body.set.stage === "customer_confirmed" && o.order_ref) _psSheetFlag(o.order_ref, { pvWait: 0 });
+  if (body.do === "stage" && body.set && body.set.stage === "delivered" && o.order_ref && o.phone) { try { _push("c:" + _ph8(o.phone), { t: "🎉 تم تسليم طلبك " + o.order_ref, b: "شكرًا لك", u: { pvo: o.order_ref }, tag: "pv_" + o.order_ref }); } catch (e) {} } }
+/* the order row in the orders sheet keeps whether it still waits for confirmation (online payment is refused while it waits) */
+function _psSheetFlag(no, f) { if (!no) return; const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const x = _findOrder(_clean(no, 40)); if (!x) return; Object.keys(f).forEach(function (k) { x.o[k] = f[k]; }); _sheet().getRange(x.row, 15).setValue(JSON.stringify(x.o)); } catch (e) {} finally { lock.releaseLock(); } }
+/* the customer confirms or cancels (order number + their phone) */
+function _psConf(b) { const no = _clean(b.no, 40); const ph = _clean(b.phone, 30); if (!no || ph.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "order" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("g_psconf", 600, 3600) || !_rate("psconf_" + no, 12, 3600)) return _json({ ok: false, error: "rate" });
+  const r = _sbCall("bridge_ps_order_customer", { order_ref: no, phone: ph, yes: !!b.yes }); if (!r || !r.ok) return _json(r || { ok: false, error: "net" });
+  _psSheetFlag(no, b.yes ? { pvWait: 0 } : { pvCancel: 1 });
+  try { _push("o", { t: b.yes ? "✅ العميل أكّد الطلب " + r.ref : "✖ العميل ألغى الطلب " + r.ref, b: b.yes ? "ابدأ الشراء من المورد — " + (+r.total || 0).toFixed(3) + " ر.ع" : "لا حاجة للشراء", u: { go: "s-ps" }, tag: "pvc_" + no }); } catch (e) {}
+  return _json({ ok: true, yes: !!b.yes }); }
+/* alerts: a supplier who has not answered, a confirmation about to expire, an order left waiting — each once, to the owner's phone.
+   They run from the 5-minute sync (sbInstallTrigger) and when the dashboard is opened, at most every 10 minutes. */
+function _psAlertsRun() { if (!_sbCfg()) return 0; const c = CacheService.getScriptCache(); if (c.get("PSAL")) return 0; c.put("PSAL", "1", 600);
+  const r = _sbCall("bridge_ps_alerts", {}); if (!r || !r.ok) return 0; let n = 0;
+  (r.l || []).slice(0, 20).forEach(function (a, i) { try { n += _push("o", { t: a.t, b: a.b, u: { go: "s-ps" }, tag: "psa_" + a.k + "_" + Date.now() + "_" + i }); } catch (e) {} }); return n; }
+/* a staff member removed or switched off is signed out at their next request (the session list is kept per staff id) */
+function _psKick(id) { if (!id) return; try { const P = _props(); const k = "PSK_" + id; P.setProperty(k, String(Date.now())); } catch (e) {} }
+/* a supplier's business card, a quote, an invoice: into the private bucket; read back only through 5-minute signed links */
+function _psUp(b, P) {
+  const ent = String(b.entity || ""); const eid = _clean(b.entity_id, 40);
+  if (!/^(supplier|purchase|order|quote|delivery)$/.test(ent) || !/^[0-9a-f-]{36}$/.test(eid)) return _json({ ok: false, error: "entity" });
+  const ck = _sbCall("bridge_ps_file", Object.assign({ entity: ent, check: true }, P)); if (!ck || !ck.ok) return _json({ ok: false, error: (ck && ck.error) || "net" });
+  const d = String(b.data || ""); const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,/.exec(d); if (!m || !PS_MIME[m[1]]) return _json({ ok: false, error: "type" });
+  const bytes = Utilities.base64Decode(d.slice(d.indexOf(",") + 1)); if (bytes.length > 5242880) return _json({ ok: false, error: "size" });
+  const path = ent + "/" + eid + "/" + Utilities.getUuid().replace(/-/g, "").slice(0, 20) + "." + PS_MIME[m[1]];
+  const r = _sbStorage("post", "object/private-docs/" + path, { contentType: m[1], payload: bytes, headers: { "x-upsert": "false", "cache-control": "no-store" } });
+  if (!r || r.getResponseCode() >= 300) return _json({ ok: false, error: "upload", code: r ? r.getResponseCode() : 0 });
+  const kind = /^(business_card|quote|invoice|receipt|photo|other)$/.test(String(b.kind || "")) ? b.kind : "other";
+  const a = _sbCall("bridge_ps_file", Object.assign({ entity: ent, entity_id: eid, kind: kind, path: path, mime: m[1], size: bytes.length, name: _clean(b.name, 120) || "ملف" }, P));
+  if (!a || !a.ok) { try { _sbStorage("delete", "object/private-docs/" + path); } catch (e) {} return _json({ ok: false, error: (a && a.error) || "net" }); }
+  return _json({ ok: true, id: a.id }); }
+/* a product picture / the boutique logo or cover: public pictures (like every catalog picture), named by their fingerprint */
+function _psImg(b, P) { if (!P.owner && P.perms.indexOf("private.products") < 0) return _json({ ok: false, error: "perm" });
+  const d = String(b.data || ""); const m = /^data:image\/(jpeg|png|webp);base64,/.exec(d); if (!m) return _json({ ok: false, error: "type" });
+  const bytes = Utilities.base64Decode(d.slice(d.indexOf(",") + 1)); if (bytes.length > 3145728) return _json({ ok: false, error: "size" });
+  if (!_rate("psimg_" + (P.owner ? "o" : P.actor), 200, 3600)) return _json({ ok: false, error: "rate" });
+  const x = m[1] === "jpeg" ? "jpg" : m[1]; const path = "ps/" + _sbHex(d) + "." + x;
+  const r = _sbStorage("post", "object/product-public/" + path, { contentType: "image/" + m[1], payload: bytes, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } });
+  if (!r || r.getResponseCode() >= 300) return _json({ ok: false, error: "upload" });
+  return _json({ ok: true, url: _sbCfg().u + "/storage/v1/object/public/product-public/" + path }); }
+/* the boutique for customers: public fields only, remembered 5 minutes, dropped at once when the owner edits a product */
+function _psDrop() { try { CacheService.getScriptCache().remove("PSCAT"); } catch (e) {} }
+function _psCat() { if (!_sbCfg()) return null; const c = CacheService.getScriptCache(); const h = c.get("PSCAT"); if (h) { try { return JSON.parse(h); } catch (e) {} }
+  let out = { off: 1 }; try { const r = _sbCall("bridge_ps_catalog", {}); if (r && r.ok && r.store && r.store.published) out = { store: r.store, products: r.products || [] }; } catch (e) { return null; }
+  try { const t = JSON.stringify(out); if (t.length < 95000) c.put("PSCAT", t, 300); } catch (e) {} return out; }
+function _psMerge(cat) {
+  if (!cat || cat.kind !== "platform" || !cat.products) return cat; let x = null; try { x = _psCat(); } catch (e) {}
+  if (!x || x.off || !x.products || !x.products.length) return cat;
+  const o = {}; Object.keys(cat).forEach(function (k) { o[k] = cat[k]; });
+  const have = {}; cat.products.forEach(function (p) { have[p.id] = 1; });
+  const add = x.products.filter(function (p) { return !have[p.id]; }).map(function (p) {
+    const im = p.imgs || []; const q = { id: p.id, name: p.name, nameEn: p.name_en || "", cat: p.cat || "", unit: p.unit || "", price: +p.price || 0, img: im[0] || "", m: PS_ID, out: !!p.out, pop: 0,
+      av: { s: p.avail && p.avail.state, ar: p.avail && p.avail.ar, en: p.avail && p.avail.en, lead: p.avail && p.avail.lead || 0 } };
+    if (im.length > 1) q.gal = im.slice(0, 12); if (+p.was > +p.price) q.was = +p.was; if (p.desc) q.desc = p.desc; return q; });
+  o.products = cat.products.concat(add);
+  const st = x.store; o.stores = (cat.stores || []).filter(function (s) { return s.id !== PS_ID; }).concat([{ id: PS_ID, name: st.name, nameEn: st.name_en || "", about: st.about || "", logo: st.logo || "", cover: st.cover || "",
+    accent: st.accent || "", n: add.length, priv: 1, pol: st.return_policy || "", ret: st.return_policy || "" }]);
+  return o; }
+/* a customer may follow their boutique order: the stage only (order number + their phone) */
+function _psOrd(p) { const no = _clean(p.no, 40); const ph = _clean(p.phone, 30); if (!no || ph.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "order" });
+  if (!_rate("g_psord", 3000, 3600) || !_rate("psord_" + no, 60, 3600)) return _json({ ok: false, error: "rate" });
+  return _json(_sbCall("bridge_ps_order_public", { order_ref: no, phone: ph }) || { ok: false, error: "net" }); }
 function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _mmOf(s.id); if (x.mode) { s.mode = x.mode; s.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) s.ct = x.ct; }); } catch (e) {} }
 /* ---------- التوسّع: الأجزاء المتغيرة للكتالوج الثابت، وقياس السعة (الإصدار 17 من الخادم) ---------- */
 /* what changes between publishes (likes, reviews, questions, the members' selling choice and contact) — small, cached for a minute */
@@ -942,7 +1085,7 @@ function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const 
   return done; }
 function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); const p0 = Math.max(2, +_props().getProperty("SB_QP") || 2); if (n < p0) return 0; return sh.getRange(p0, 5, n - p0 + 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
 /* run from the Apps Script editor: sbInstallTrigger once → the queue is sent every 5 minutes even when the app is closed */
-function sbSyncNow() { _sbFlush(60); }
+function sbSyncNow() { _sbFlush(60); try { _psAlertsRun(); } catch (e) {} }
 function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
@@ -1416,6 +1559,7 @@ function doGet(e) {
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
+    if (p.action === "psord") return _psOrd(p);
     if (p.action === "catalog") return _json({ ok: true, catalog: _pubCat(_catalog(_clean(p.b, 40))) });
     if (p.key && p.key !== OWNER_KEY) _secBad("key", p.action || "");
     if (p.action === "seclog") return _seclog(p);
@@ -1644,6 +1788,8 @@ function doPost(e) {
     if (b.action === "prate") return _prate(b);
     if (b.action === "mddel") return _mddel(b);
     if (b.action === "order") return _order(b.order || {});
+    if (b.action === "ps") return _psApi(b);
+    if (b.action === "psconf") return _psConf(b);
     return _json({ ok: false, error: "action" });
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
 }
@@ -1653,7 +1799,7 @@ function _order(o) {
   try {
     const cid = _clean(o.cid, 60); const cache = CacheService.getScriptCache();
     if (cid) { const prev = cache.get("cid_" + cid); if (prev) return ContentService.createTextOutput(prev).setMimeType(ContentService.MimeType.JSON); }
-    const cat = _catalog(_clean(o.biz, 40));
+    const cat = _psMerge(_catalog(_clean(o.biz, 40)));
     if (!cat.products) return _json({ ok: false, error: "nocatalog" });
     const name = _clean(o.name, 80), phone = _clean(o.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
     if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
@@ -1669,6 +1815,8 @@ function _order(o) {
       items.push({ v: vv, id: p.id, name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
     });
     if (!items.length) return _json({ ok: false, error: "items", skipped: skipped });
+    const pvItems = items.filter(function (i) { const p = byId[i.id]; return p && p.m === PS_ID; }); // «متجري الخاص»: waits for the owner to confirm availability and price
+    if (pvItems.length && o.pay === "salary") o.pay = "";
     const sub = _r3(items.reduce(function (a, i) { return a + i.qty * i.price; }, 0));
     if (+cat.minOrder && sub < +cat.minOrder) return _json({ ok: false, error: "min", min: +cat.minOrder });
     let fee = 0; const area = _clean(o.area, 60);
@@ -1686,14 +1834,19 @@ function _order(o) {
     const ord = { id: Utilities.getUuid(), number: "ORD-" + day + "-" + ("00" + cnt).slice(-3), ts: now.getTime(), biz: cat.biz || "",
       shop: _clean(o.shop, 80), name: name, phone: phone, area: area, address: _clean(o.address, 200), notes: _clean(o.notes, 500), pay: pay,
       items: items, skipped: skipped, subtotal: sub, fee: _r3(fee), disc: _r3(_pr.disc + _pr.ptsDisc), coupon: _pr.code, ptsUsed: _pr.pts, acct: _pr.ph ? 1 : 0, total: _r3(Math.max(0, sub - _pr.disc - _pr.ptsDisc) + fee), lang: o.lang === "en" ? "en" : "ar", feePay: o.feePay === "cod" ? "cod" : o.feePay === "now" ? "now" : "" };
+    if (pvItems.length) { ord.pv = pvItems.length; ord.pvWait = 1; }
     _ordDirect(o, ord, cat, byId);
     if (!ord.dcode) { ord.dcode = String(Math.floor(1000 + Math.random() * 9000)); pr.setProperty("DC_" + ord.number, ord.dcode + "||" + ord.ts); }
     _post(ord, _pr, cat);
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
       items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
     try { _sbQ("bridge_order", ord, ord.number); } catch (x) {}
+    if (ord.pv) { const pvb = { order_ref: ord.number, name: ord.name, phone: ord.phone, notes: ord.notes, address: { area: ord.area, text: ord.address, shop: ord.shop },
+        items: pvItems.map(function (i) { return { id: i.id, qty: i.qty, name: i.name }; }) };
+      let pr0 = null; try { pr0 = _sbCall("bridge_ps_order_new", pvb); } catch (x) {} if (!pr0 || pr0.ok === false) { try { _sbEnq("bridge_ps_order_new", pvb, ord.number); } catch (x) {} }
+      try { _push("o", { t: "🛍️ طلب من متجري الخاص " + ord.number, b: "بانتظار تأكيد التوفر — " + pvItems.length + " صنف · " + (ord.name || "زبون"), u: { go: "s-ps" }, tag: "pv_" + ord.number }); } catch (x) {} }
     if (_sp) ord.sp = _spMake(ord, _sp);
-    const res = JSON.stringify({ ok: true, sp: ord.sp || null, disc: ord.disc || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
+    const res = JSON.stringify({ ok: true, pv: ord.pv || 0, sp: ord.sp || null, disc: ord.disc || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
     if (cid) cache.put("cid_" + cid, res, 21600);
     try { _statBump(ord.biz, "o", ord.total); } catch (x) {}
     if (cat.notify) _notify(cat, ord);
@@ -1708,6 +1861,7 @@ function _notify(cat, o) {
     if (o.area) L.push("المنطقة: " + o.area); if (o.address) L.push("العنوان: " + o.address);
     L.push("", o.items.map(function (i, n) { return (n + 1) + ") " + i.name + " × " + i.qty + " " + i.unit + " = " + _r3(i.qty * i.price).toFixed(3); }).join("\n"), "");
     if (o.fee) L.push("التوصيل: " + o.fee.toFixed(3) + (o.feePay === "cod" ? " — يدفعها الزبون عند الاستلام" : o.feePay === "now" ? " — مدفوعة مع الطلب" : "")); L.push("الإجمالي: " + o.total.toFixed(3) + " ر.ع", "الدفع: " + o.pay);
+    if (o.pv) L.push("⏳ يحتوي " + o.pv + " صنف من «متجري الخاص» — بانتظار تأكيد التوفر مع المورد قبل تأكيد الطلب للعميل.");
     if (o.notes) L.push("ملاحظات: " + o.notes); if (o.skipped.length) L.push("أصناف لم تُضف لنفاد المخزون: " + o.skipped.join("، "));
     L.push("", "افتح «إدارة أعمالي» ← المبيعات ← طلبات الكتالوج لتأكيده."); try { const lk = _appLink(o.biz, o.biz === "souq" ? "s-pord" : "s-web", o.number); if (lk) L.push("👉 افتح الطلب مباشرة: " + lk); } catch (e) {}
     MailApp.sendEmail(to, "🛒 طلب جديد " + o.number + " — " + (o.shop || o.name) + " — " + o.total.toFixed(3) + " ر.ع", L.join("\n"));

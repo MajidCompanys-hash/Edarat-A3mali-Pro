@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.65.0";
+const APP_VER="3.66.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.66.0","«🛍️ إدارة متجري الخاص» (خادم 43 لموقع المتجر 3.69): متجر جديد مستقل تبيع فيه منتجات محلات وموردين من خارج المنصة دون تسجيلهم شركاء، ولا يدخله الشركاء. فيه: لوحة تحكم بما يحتاج إجراءً، وسجل موردين سري (الأرقام والأسعار المتفق عليها وبطاقات العمل وعروض الأسعار في مخزن خاص)، ومنتجات بسعر بيع وسعر شراء وهامش ربح ومورّد، ونظام «تأكيد التوفر مع المورد» برسائل واتساب جاهزة قابلة للتعديل يُسجَّل وقتها وردّها وتنبيه إن تأخر الرد، وطلبات بـ12 مرحلة (لا تؤكَّد للعميل ولا يُفتح له الدفع قبل تأكيد التوفر والسعر، ثم يؤكد العميل من صفحة طلبه)، والشراء من المورد (يُسجَّل تلقائيًا كفاتورة مورد في «لك وعليك» ويتزامن السداد)، و3 طرق توصيل، وأرباح منفصلة عن عمولات الشركاء لا تصبح نهائية إلا بعد التسليم والتحصيل وسداد المورد. وللموظفين صفحة دخول مستقلة (ps.html) برمز ورقم سري وصلاحيات منفصلة: المنتجات، الموردون، الطلبات، المالية. أسعار الشراء والموردون في قاعدة البيانات فقط، ولا تظهر للعملاء أبدًا."],
  ["3.65.0","التقييمات والتوصيات — المرحلة 5 (خادم 41 لموقع المتجر 3.67): في نافذة المنتج صفوف «🛒 يشتريه الزبائن معه» (من الطلبات الحقيقية في قاعدة البيانات — رموز المنتجات وأعدادها فقط، بلا أي بيانات زبائن)، و«🧩 منتجات مشابهة»، و«👀 شاهدتها مؤخرًا» (محفوظة في هاتف الزبون فقط). وفي الرئيسية — حين تعرض المنتجات — «⭐ الأعلى تقييمًا» و«👍 الأكثر إعجابًا» و«شاهدتها مؤخرًا». الترتيب الافتراضي للمنتجات صار يجمع المبيعات والتقييم والإعجاب والمخزون والجديد والعروض، والنافد يبقى آخرًا، و«الأكثر مبيعًا» يبقى بالمبيعات فقط. المنتج النافد فيه زر «🔔 أبلغني عند توفره» يحفظه في مفضلة الزبون ويفعّل إشعاراته، فيصله التنبيه تلقائيًا عند إعادة التوفير. التقييمات تظهر بعلامة «✓ مشترٍ موثّق». وأُصلح خلل قديم: ضغطة ♡ لم تكن تُرسل المفضلة لحساب الزبون إلا في الزيارة التالية، فكان تنبيه التوفر يتأخر."],
  ["3.64.0","رسائل الزبائن — المرحلة 4 (خادم 40 لموقع المتجر 3.66): صفحة «💬 رسائل الزبائن» بجانب «الأسئلة والتعليقات». فيها محادثات الزبائن الخاصة مع متجرك (منتجات «متجري» في المنصة): ترد، ترسل صورة، تستخدم ردودًا سريعة، وتحظر من يزعج؛ وعلامة «✓✓ قرأها» عندما يقرأ الزبون. وفيها «🚩 البلاغات» عن أي محادثة في المنصة مع آخر رسائلها: إخفاء الرسالة، أو إيقاف الزبون عن المراسلة في كل المنصة (ويمكن رفعه)، أو تجاهل البلاغ. التجار يردون على زبائنهم من صفحاتهم (تبويب «💬 الرسائل»، والموظف يحتاج صلاحية «الرد على الأسئلة»)، ولا تظهر لك هنا محادثات المتاجر الأخرى. يصلك إشعار عند رسالة جديدة لمتجرك أو بلاغ. المحادثات في قاعدة بيانات المنصة: لا يُحفظ رقم هاتف الزبون فيها، والصور في مخزن خاص بروابط تنتهي بعد ساعة، ولا تُقبل أرقام الهواتف والروابط في الرسائل."],
  ["3.63.0","خادم 39 لموقع المتجر 3.65: الإعجاب وعدم الإعجاب بالمنتجات صار في قاعدة بيانات المنصة (جدول product_reactions): صوت واحد لكل حساب لكل منتج، يُغيَّر أو يُلغى، ويحتاج تسجيل الدخول. الحساب يُحفظ هناك كرمز مشفّر لا كرقم هاتف. الأصوات السابقة تُنقل مرة واحدة تلقائيًا فلا ينقص أي عدد. عدد «عدم الإعجاب» لا يصل للزبائن؛ تراه أنت (في تقييمات المنصة) ويراه الشريك لمنتجاته في «منتجاتي»."],
@@ -1945,13 +1946,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 41 (Server v41)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 43 (Server v43)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 41; // server version — every reply reports this one number
+const SRV_V = 43; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2195,7 +2196,7 @@ function _paycfg(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: 
   try { const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session?limit=1&skip=0", { method: "get", headers: { "thawani-api-key": sec }, muteHttpExceptions: true }); if (r.getResponseCode() === 401 || r.getResponseCode() === 403) return _json({ ok: false, error: "badkey" }); } catch (e) { return _json({ ok: false, error: "net" }); }
   p.setProperty("PAY_MODE", c.mode); p.setProperty("PAY_SECRET", sec); p.setProperty("PAY_PUB", pub); return _json({ ok: true, on: true, mode: c.mode }); }
 function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: false, error: "nopay" }); const f = _findOrder(_clean(b.number, 40)); if (!f) return _json({ ok: false, error: "order" }); const o = f.o;
-  if (o.paid) return _json({ ok: false, error: "paid" }); const ret = String(b.ret || ""); if (!/^https:\/\//.test(ret) && !/^http:\/\/localhost[:/]/.test(ret)) return _json({ ok: false, error: "ret" });
+  if (o.paid) return _json({ ok: false, error: "paid" }); if (o.pvWait) return _json({ ok: false, error: "pvwait" }); const ret = String(b.ret || ""); if (!/^https:\/\//.test(ret) && !/^http:\/\/localhost[:/]/.test(ret)) return _json({ ok: false, error: "ret" });
   const sep = ret.indexOf("?") >= 0 ? "&" : "?";
   const products = (o.items || []).map(function (i) { return { name: String(i.name).slice(0, 40), quantity: Math.max(1, Math.round(i.qty)), unit_amount: Math.round(i.price * 1000) }; });
   if (+o.fee) products.push({ name: "التوصيل / Delivery", quantity: 1, unit_amount: Math.round(o.fee * 1000) });
@@ -2274,6 +2275,7 @@ function _gcApi(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "
   return _json({ ok: true, removed: _gc(!!b.force), migrated: migrated }); }
 /* ---------- البيع المباشر من الشريك (مُسجَّل في المنصة) + رمز التسليم ---------- */
 function _ordDirect(o, ord, cat, byId) {
+  if (ord.pv) return; // boutique orders are handled by the owner, never sent to a partner
   if (o.ful !== "direct" || cat.kind !== "platform") return;
   const ms = []; ord.items.forEach(function (i) { const p = byId[i.id]; const m = p && p.m; if (m && ms.indexOf(m) < 0) ms.push(m); });
   if (ms.length !== 1) return;
@@ -2309,6 +2311,7 @@ function _pubCat(c) {
   if (o.coupons0) delete o.coupons0;
   (o.products || []).forEach(function (p) { delete p.sku; delete p.bc; delete p.vars; });
   _mmApply(o);
+  try { const mg = _psMerge(o); if (mg !== o) { o.products = mg.products; o.stores = mg.stores; } } catch (e) {}
   if (o.autoJoin) { o.autoJoin.needCode = !!o.autoJoin.code; delete o.autoJoin.code; }
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
   try { const lk = _lkPub(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c) p.lk = c; else delete p.lk; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c) s.lk = c; else delete s.lk; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
@@ -2615,6 +2618,147 @@ function _appLink(biz, view, id) { try { let u = (_catalog(biz || "") || {}).app
 function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScriptCache(); const h = c.get("ABX"); if (h) { try { return JSON.parse(h); } catch (e) {} }
   let m = null; try { const r = _sbCall("bridge_also_bought", { top: 6, days: 365 }); if (r && r.ok) m = r.m || {}; } catch (e) {} if (!m) return null;
   try { const t = JSON.stringify(m); if (t.length < 90000) c.put("ABX", t, 1800); } catch (e) {} return m; }
+/* ===== (v42) «متجري الخاص» — the owner's boutique of outside suppliers' products =====
+   • everything lives in the database (private_* tables); this server only signs requests in and passes who is asking.
+   • the owner signs in with the owner key (all permissions); staff sign in with a code + 6-digit PIN given by the owner,
+     with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
+   • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
+   • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance"];
+const PS_ID = "__private__";
+function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
+function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
+function _psWho(b) {
+  if (b.key === OWNER_KEY) return { p: { owner: true, perms: PS_PERMS.slice(), actor: "owner" } };
+  const id = String(b.ps || ""); if (!_psSid(id)) return { err: "auth" };
+  const c = CacheService.getScriptCache(); let s = null; try { s = JSON.parse(c.get("PSS_" + id) || "null"); } catch (e) {}
+  if (!s) return { err: "session" };
+  if (Date.now() - (s.c || 0) > 120000) { // still active, same permissions?
+    const r = _sbCall("bridge_ps_staff", { op: "check", id: s.id });
+    if (r && r.ok === false && r.error === "session") { c.remove("PSS_" + id); return { err: "session" }; }
+    if (r && r.ok) { s.perms = r.perms || []; s.n = r.name || s.n; } s.c = Date.now(); c.put("PSS_" + id, JSON.stringify(s), 21600); }
+  try { const kk = +_props().getProperty("PSK_" + s.id) || 0; if (kk && kk > (s.t0 || 0)) { c.remove("PSS_" + id); return { err: "session" }; } } catch (e) {}
+  return { p: { owner: false, perms: (s.perms || []).filter(function (x) { return PS_PERMS.indexOf(x) >= 0; }), actor: "staff:" + _clean(s.n, 60) }, s: s, sid: id }; }
+const PS_MIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
+const PS_OPS = { settings: "bridge_ps_settings", suppliers: "bridge_ps_suppliers", supplier: "bridge_ps_supplier", contact: "bridge_ps_contact",
+  product: "bridge_ps_product", products: "bridge_ps_products", log: "bridge_ps_log",
+  dash: "bridge_ps_dash", orders: "bridge_ps_orders", order: "bridge_ps_order", inquiry: "bridge_ps_inquiry", purchase: "bridge_ps_purchase", expense: "bridge_ps_expense", profit: "bridge_ps_profit" };
+const PS_KEYS = ["id", "q", "status", "availability", "supplier_id", "set", "delete", "entity", "entity_id", "limit", "do", "stage", "from", "to", "delivery_id"];
+function _psApi(b) {
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const op = String(b.op || "");
+  if (op === "in") { // staff sign-in
+    const code = _clean(b.code, 12).toUpperCase(); const pin = String(b.pin || "").replace(/\D/g, "");
+    if (!/^ST-\d{3,6}$/.test(code) || pin.length !== 6) return _json({ ok: false, error: "login" });
+    if (!_rate("g_psin", 300, 3600) || !_rate("psin_" + code, 20, 3600)) return _json({ ok: false, error: "rate" });
+    const r = _sbCall("bridge_ps_staff", { op: "login", code: code, hash: _psHash(code, pin) });
+    if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) === "locked" ? "locked" : (r && r.error) === "login" ? "login" : "net" });
+    const sid = "ps" + Utilities.getUuid().replace(/-/g, "").slice(0, 30);
+    CacheService.getScriptCache().put("PSS_" + sid, JSON.stringify({ id: r.id, n: r.name, perms: r.perms || [], c: Date.now(), t0: Date.now() }), 21600);
+    return _json({ ok: true, ps: sid, name: r.name, code: r.code, perms: r.perms || [] }); }
+  if (op === "out") { if (_psSid(b.ps)) CacheService.getScriptCache().remove("PSS_" + b.ps); return _json({ ok: true }); }
+  const w = _psWho(b); if (w.err) return _json({ ok: false, error: w.err });
+  const P = w.p;
+  if (op === "me") return _json({ ok: true, owner: P.owner, perms: P.perms, name: P.owner ? "" : _clean(w.s.n, 60) });
+  if (op === "staff") { // the owner manages staff accounts
+    if (!P.owner) return _json({ ok: false, error: "perm" });
+    const sub = b.sub === "set" ? "set" : b.sub === "delete" ? "delete" : "list";
+    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 4) : undefined, active: b.set.active } : null;
+    const pin = String((b.set && b.set.pin) || "").replace(/\D/g, ""); if (pin && pin.length !== 6) return _json({ ok: false, error: "pin" });
+    let r = _sbCall("bridge_ps_staff", { op: sub, id: _clean(b.id, 40), set: v, owner: true, actor: "owner" });
+    if (sub === "set" && r && r.ok && pin) { const cd = _sbCall("bridge_ps_staff", { op: "code", id: r.id, owner: true });
+      if (cd && cd.ok) r = _sbCall("bridge_ps_staff", { op: "set", id: r.id, set: { pin_hash: _psHash(cd.code, pin) }, owner: true, actor: "owner" }); }
+    if (sub === "delete" || (sub === "set" && v && v.active === false)) _psKick(_clean(b.id, 40));
+    return _json(r || { ok: false, error: "net" }); }
+  if (op === "fup") return _psUp(b, P);
+  if (op === "pimg") return _psImg(b, P);
+  if (op === "furl" || op === "fdel") {
+    const g = _sbCall("bridge_ps_file", Object.assign({ id: _clean(b.id, 40) }, op === "fdel" ? { delete: true } : { get: true }, P));
+    if (!g || !g.ok) return _json({ ok: false, error: (g && g.error) || "net" });
+    if (op === "fdel") { try { _sbStorage("delete", "object/private-docs/" + g.path); } catch (e) {} return _json({ ok: true }); }
+    const r = _sbStorage("post", "object/sign/private-docs/" + g.path, { contentType: "application/json", payload: JSON.stringify({ expiresIn: 300 }) }); let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+    const su = j && (j.signedURL || j.signedUrl); if (!su) return _json({ ok: false, error: "sign" });
+    return _json({ ok: true, url: _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su), name: g.name, mime: g.mime, expires: 300 }); }
+  const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
+  if (!_rate("psop_" + (P.owner ? "o" : w.sid), 600, 3600)) return _json({ ok: false, error: "rate" });
+  const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
+  body.owner = P.owner; body.perms = P.perms; body.actor = P.actor; // set by the server only, never by the page
+  const r = _sbCall(fn, body);
+  if (r && r.ok && (op === "product" || op === "settings" || (op === "inquiry" && body.do === "reply")) && (body.set || body.do)) _psDrop();
+  if (r && r.ok && op === "order") _psAfterOrder(body, r);
+  if (op === "dash") { try { _psAlertsRun(); } catch (e) {} }
+  return _json(r || { ok: false, error: "net" }); }
+/* after the owner acts on an order: tell the customer, and open online payment once the customer has confirmed */
+function _psAfterOrder(body, r) { const o = r.order || {}; const pu = r.push;
+  if (pu && pu.phone) { const ph = _ph8(pu.phone);
+    try { if (pu.cancel) _push("c:" + ph, { t: "✖ أُلغي طلبك " + (pu.order_ref || ""), b: "تعذّر توفير المنتجات. نعتذر منك.", u: { pvo: pu.order_ref }, tag: "pv_" + pu.order_ref });
+      else _push("c:" + ph, { t: "✅ منتجاتك متوفرة — أكّد طلبك", b: "الإجمالي " + (+pu.total || 0).toFixed(3) + " ر.ع · اضغط للتأكيد", u: { pvo: pu.order_ref }, tag: "pv_" + pu.order_ref }); } catch (e) {}
+    if (pu.cancel) _psSheetFlag(pu.order_ref, { pvCancel: 1 }); }
+  if (body.do === "stage" && body.set && body.set.stage === "customer_confirmed" && o.order_ref) _psSheetFlag(o.order_ref, { pvWait: 0 });
+  if (body.do === "stage" && body.set && body.set.stage === "delivered" && o.order_ref && o.phone) { try { _push("c:" + _ph8(o.phone), { t: "🎉 تم تسليم طلبك " + o.order_ref, b: "شكرًا لك", u: { pvo: o.order_ref }, tag: "pv_" + o.order_ref }); } catch (e) {} } }
+/* the order row in the orders sheet keeps whether it still waits for confirmation (online payment is refused while it waits) */
+function _psSheetFlag(no, f) { if (!no) return; const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { const x = _findOrder(_clean(no, 40)); if (!x) return; Object.keys(f).forEach(function (k) { x.o[k] = f[k]; }); _sheet().getRange(x.row, 15).setValue(JSON.stringify(x.o)); } catch (e) {} finally { lock.releaseLock(); } }
+/* the customer confirms or cancels (order number + their phone) */
+function _psConf(b) { const no = _clean(b.no, 40); const ph = _clean(b.phone, 30); if (!no || ph.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "order" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("g_psconf", 600, 3600) || !_rate("psconf_" + no, 12, 3600)) return _json({ ok: false, error: "rate" });
+  const r = _sbCall("bridge_ps_order_customer", { order_ref: no, phone: ph, yes: !!b.yes }); if (!r || !r.ok) return _json(r || { ok: false, error: "net" });
+  _psSheetFlag(no, b.yes ? { pvWait: 0 } : { pvCancel: 1 });
+  try { _push("o", { t: b.yes ? "✅ العميل أكّد الطلب " + r.ref : "✖ العميل ألغى الطلب " + r.ref, b: b.yes ? "ابدأ الشراء من المورد — " + (+r.total || 0).toFixed(3) + " ر.ع" : "لا حاجة للشراء", u: { go: "s-ps" }, tag: "pvc_" + no }); } catch (e) {}
+  return _json({ ok: true, yes: !!b.yes }); }
+/* alerts: a supplier who has not answered, a confirmation about to expire, an order left waiting — each once, to the owner's phone.
+   They run from the 5-minute sync (sbInstallTrigger) and when the dashboard is opened, at most every 10 minutes. */
+function _psAlertsRun() { if (!_sbCfg()) return 0; const c = CacheService.getScriptCache(); if (c.get("PSAL")) return 0; c.put("PSAL", "1", 600);
+  const r = _sbCall("bridge_ps_alerts", {}); if (!r || !r.ok) return 0; let n = 0;
+  (r.l || []).slice(0, 20).forEach(function (a, i) { try { n += _push("o", { t: a.t, b: a.b, u: { go: "s-ps" }, tag: "psa_" + a.k + "_" + Date.now() + "_" + i }); } catch (e) {} }); return n; }
+/* a staff member removed or switched off is signed out at their next request (the session list is kept per staff id) */
+function _psKick(id) { if (!id) return; try { const P = _props(); const k = "PSK_" + id; P.setProperty(k, String(Date.now())); } catch (e) {} }
+/* a supplier's business card, a quote, an invoice: into the private bucket; read back only through 5-minute signed links */
+function _psUp(b, P) {
+  const ent = String(b.entity || ""); const eid = _clean(b.entity_id, 40);
+  if (!/^(supplier|purchase|order|quote|delivery)$/.test(ent) || !/^[0-9a-f-]{36}$/.test(eid)) return _json({ ok: false, error: "entity" });
+  const ck = _sbCall("bridge_ps_file", Object.assign({ entity: ent, check: true }, P)); if (!ck || !ck.ok) return _json({ ok: false, error: (ck && ck.error) || "net" });
+  const d = String(b.data || ""); const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,/.exec(d); if (!m || !PS_MIME[m[1]]) return _json({ ok: false, error: "type" });
+  const bytes = Utilities.base64Decode(d.slice(d.indexOf(",") + 1)); if (bytes.length > 5242880) return _json({ ok: false, error: "size" });
+  const path = ent + "/" + eid + "/" + Utilities.getUuid().replace(/-/g, "").slice(0, 20) + "." + PS_MIME[m[1]];
+  const r = _sbStorage("post", "object/private-docs/" + path, { contentType: m[1], payload: bytes, headers: { "x-upsert": "false", "cache-control": "no-store" } });
+  if (!r || r.getResponseCode() >= 300) return _json({ ok: false, error: "upload", code: r ? r.getResponseCode() : 0 });
+  const kind = /^(business_card|quote|invoice|receipt|photo|other)$/.test(String(b.kind || "")) ? b.kind : "other";
+  const a = _sbCall("bridge_ps_file", Object.assign({ entity: ent, entity_id: eid, kind: kind, path: path, mime: m[1], size: bytes.length, name: _clean(b.name, 120) || "ملف" }, P));
+  if (!a || !a.ok) { try { _sbStorage("delete", "object/private-docs/" + path); } catch (e) {} return _json({ ok: false, error: (a && a.error) || "net" }); }
+  return _json({ ok: true, id: a.id }); }
+/* a product picture / the boutique logo or cover: public pictures (like every catalog picture), named by their fingerprint */
+function _psImg(b, P) { if (!P.owner && P.perms.indexOf("private.products") < 0) return _json({ ok: false, error: "perm" });
+  const d = String(b.data || ""); const m = /^data:image\/(jpeg|png|webp);base64,/.exec(d); if (!m) return _json({ ok: false, error: "type" });
+  const bytes = Utilities.base64Decode(d.slice(d.indexOf(",") + 1)); if (bytes.length > 3145728) return _json({ ok: false, error: "size" });
+  if (!_rate("psimg_" + (P.owner ? "o" : P.actor), 200, 3600)) return _json({ ok: false, error: "rate" });
+  const x = m[1] === "jpeg" ? "jpg" : m[1]; const path = "ps/" + _sbHex(d) + "." + x;
+  const r = _sbStorage("post", "object/product-public/" + path, { contentType: "image/" + m[1], payload: bytes, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } });
+  if (!r || r.getResponseCode() >= 300) return _json({ ok: false, error: "upload" });
+  return _json({ ok: true, url: _sbCfg().u + "/storage/v1/object/public/product-public/" + path }); }
+/* the boutique for customers: public fields only, remembered 5 minutes, dropped at once when the owner edits a product */
+function _psDrop() { try { CacheService.getScriptCache().remove("PSCAT"); } catch (e) {} }
+function _psCat() { if (!_sbCfg()) return null; const c = CacheService.getScriptCache(); const h = c.get("PSCAT"); if (h) { try { return JSON.parse(h); } catch (e) {} }
+  let out = { off: 1 }; try { const r = _sbCall("bridge_ps_catalog", {}); if (r && r.ok && r.store && r.store.published) out = { store: r.store, products: r.products || [] }; } catch (e) { return null; }
+  try { const t = JSON.stringify(out); if (t.length < 95000) c.put("PSCAT", t, 300); } catch (e) {} return out; }
+function _psMerge(cat) {
+  if (!cat || cat.kind !== "platform" || !cat.products) return cat; let x = null; try { x = _psCat(); } catch (e) {}
+  if (!x || x.off || !x.products || !x.products.length) return cat;
+  const o = {}; Object.keys(cat).forEach(function (k) { o[k] = cat[k]; });
+  const have = {}; cat.products.forEach(function (p) { have[p.id] = 1; });
+  const add = x.products.filter(function (p) { return !have[p.id]; }).map(function (p) {
+    const im = p.imgs || []; const q = { id: p.id, name: p.name, nameEn: p.name_en || "", cat: p.cat || "", unit: p.unit || "", price: +p.price || 0, img: im[0] || "", m: PS_ID, out: !!p.out, pop: 0,
+      av: { s: p.avail && p.avail.state, ar: p.avail && p.avail.ar, en: p.avail && p.avail.en, lead: p.avail && p.avail.lead || 0 } };
+    if (im.length > 1) q.gal = im.slice(0, 12); if (+p.was > +p.price) q.was = +p.was; if (p.desc) q.desc = p.desc; return q; });
+  o.products = cat.products.concat(add);
+  const st = x.store; o.stores = (cat.stores || []).filter(function (s) { return s.id !== PS_ID; }).concat([{ id: PS_ID, name: st.name, nameEn: st.name_en || "", about: st.about || "", logo: st.logo || "", cover: st.cover || "",
+    accent: st.accent || "", n: add.length, priv: 1, pol: st.return_policy || "", ret: st.return_policy || "" }]);
+  return o; }
+/* a customer may follow their boutique order: the stage only (order number + their phone) */
+function _psOrd(p) { const no = _clean(p.no, 40); const ph = _clean(p.phone, 30); if (!no || ph.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "order" });
+  if (!_rate("g_psord", 3000, 3600) || !_rate("psord_" + no, 60, 3600)) return _json({ ok: false, error: "rate" });
+  return _json(_sbCall("bridge_ps_order_public", { order_ref: no, phone: ph }) || { ok: false, error: "net" }); }
 function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _mmOf(s.id); if (x.mode) { s.mode = x.mode; s.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) s.ct = x.ct; }); } catch (e) {} }
 /* ---------- التوسّع: الأجزاء المتغيرة للكتالوج الثابت، وقياس السعة (الإصدار 17 من الخادم) ---------- */
 /* what changes between publishes (likes, reviews, questions, the members' selling choice and contact) — small, cached for a minute */
@@ -2888,7 +3032,7 @@ function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const 
   return done; }
 function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); const p0 = Math.max(2, +_props().getProperty("SB_QP") || 2); if (n < p0) return 0; return sh.getRange(p0, 5, n - p0 + 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
 /* run from the Apps Script editor: sbInstallTrigger once → the queue is sent every 5 minutes even when the app is closed */
-function sbSyncNow() { _sbFlush(60); }
+function sbSyncNow() { _sbFlush(60); try { _psAlertsRun(); } catch (e) {} }
 function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
@@ -3362,6 +3506,7 @@ function doGet(e) {
     if (p.action === "mvstat") return _mvStat(p);
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
+    if (p.action === "psord") return _psOrd(p);
     if (p.action === "catalog") return _json({ ok: true, catalog: _pubCat(_catalog(_clean(p.b, 40))) });
     if (p.key && p.key !== OWNER_KEY) _secBad("key", p.action || "");
     if (p.action === "seclog") return _seclog(p);
@@ -3590,6 +3735,8 @@ function doPost(e) {
     if (b.action === "prate") return _prate(b);
     if (b.action === "mddel") return _mddel(b);
     if (b.action === "order") return _order(b.order || {});
+    if (b.action === "ps") return _psApi(b);
+    if (b.action === "psconf") return _psConf(b);
     return _json({ ok: false, error: "action" });
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
 }
@@ -3599,7 +3746,7 @@ function _order(o) {
   try {
     const cid = _clean(o.cid, 60); const cache = CacheService.getScriptCache();
     if (cid) { const prev = cache.get("cid_" + cid); if (prev) return ContentService.createTextOutput(prev).setMimeType(ContentService.MimeType.JSON); }
-    const cat = _catalog(_clean(o.biz, 40));
+    const cat = _psMerge(_catalog(_clean(o.biz, 40)));
     if (!cat.products) return _json({ ok: false, error: "nocatalog" });
     const name = _clean(o.name, 80), phone = _clean(o.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
     if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
@@ -3615,6 +3762,8 @@ function _order(o) {
       items.push({ v: vv, id: p.id, name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
     });
     if (!items.length) return _json({ ok: false, error: "items", skipped: skipped });
+    const pvItems = items.filter(function (i) { const p = byId[i.id]; return p && p.m === PS_ID; }); // «متجري الخاص»: waits for the owner to confirm availability and price
+    if (pvItems.length && o.pay === "salary") o.pay = "";
     const sub = _r3(items.reduce(function (a, i) { return a + i.qty * i.price; }, 0));
     if (+cat.minOrder && sub < +cat.minOrder) return _json({ ok: false, error: "min", min: +cat.minOrder });
     let fee = 0; const area = _clean(o.area, 60);
@@ -3632,14 +3781,19 @@ function _order(o) {
     const ord = { id: Utilities.getUuid(), number: "ORD-" + day + "-" + ("00" + cnt).slice(-3), ts: now.getTime(), biz: cat.biz || "",
       shop: _clean(o.shop, 80), name: name, phone: phone, area: area, address: _clean(o.address, 200), notes: _clean(o.notes, 500), pay: pay,
       items: items, skipped: skipped, subtotal: sub, fee: _r3(fee), disc: _r3(_pr.disc + _pr.ptsDisc), coupon: _pr.code, ptsUsed: _pr.pts, acct: _pr.ph ? 1 : 0, total: _r3(Math.max(0, sub - _pr.disc - _pr.ptsDisc) + fee), lang: o.lang === "en" ? "en" : "ar", feePay: o.feePay === "cod" ? "cod" : o.feePay === "now" ? "now" : "" };
+    if (pvItems.length) { ord.pv = pvItems.length; ord.pvWait = 1; }
     _ordDirect(o, ord, cat, byId);
     if (!ord.dcode) { ord.dcode = String(Math.floor(1000 + Math.random() * 9000)); pr.setProperty("DC_" + ord.number, ord.dcode + "||" + ord.ts); }
     _post(ord, _pr, cat);
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
       items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
     try { _sbQ("bridge_order", ord, ord.number); } catch (x) {}
+    if (ord.pv) { const pvb = { order_ref: ord.number, name: ord.name, phone: ord.phone, notes: ord.notes, address: { area: ord.area, text: ord.address, shop: ord.shop },
+        items: pvItems.map(function (i) { return { id: i.id, qty: i.qty, name: i.name }; }) };
+      let pr0 = null; try { pr0 = _sbCall("bridge_ps_order_new", pvb); } catch (x) {} if (!pr0 || pr0.ok === false) { try { _sbEnq("bridge_ps_order_new", pvb, ord.number); } catch (x) {} }
+      try { _push("o", { t: "🛍️ طلب من متجري الخاص " + ord.number, b: "بانتظار تأكيد التوفر — " + pvItems.length + " صنف · " + (ord.name || "زبون"), u: { go: "s-ps" }, tag: "pv_" + ord.number }); } catch (x) {} }
     if (_sp) ord.sp = _spMake(ord, _sp);
-    const res = JSON.stringify({ ok: true, sp: ord.sp || null, disc: ord.disc || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
+    const res = JSON.stringify({ ok: true, pv: ord.pv || 0, sp: ord.sp || null, disc: ord.disc || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
     if (cid) cache.put("cid_" + cid, res, 21600);
     try { _statBump(ord.biz, "o", ord.total); } catch (x) {}
     if (cat.notify) _notify(cat, ord);
@@ -3654,6 +3808,7 @@ function _notify(cat, o) {
     if (o.area) L.push("المنطقة: " + o.area); if (o.address) L.push("العنوان: " + o.address);
     L.push("", o.items.map(function (i, n) { return (n + 1) + ") " + i.name + " × " + i.qty + " " + i.unit + " = " + _r3(i.qty * i.price).toFixed(3); }).join("\n"), "");
     if (o.fee) L.push("التوصيل: " + o.fee.toFixed(3) + (o.feePay === "cod" ? " — يدفعها الزبون عند الاستلام" : o.feePay === "now" ? " — مدفوعة مع الطلب" : "")); L.push("الإجمالي: " + o.total.toFixed(3) + " ر.ع", "الدفع: " + o.pay);
+    if (o.pv) L.push("⏳ يحتوي " + o.pv + " صنف من «متجري الخاص» — بانتظار تأكيد التوفر مع المورد قبل تأكيد الطلب للعميل.");
     if (o.notes) L.push("ملاحظات: " + o.notes); if (o.skipped.length) L.push("أصناف لم تُضف لنفاد المخزون: " + o.skipped.join("، "));
     L.push("", "افتح «إدارة أعمالي» ← المبيعات ← طلبات الكتالوج لتأكيده."); try { const lk = _appLink(o.biz, o.biz === "souq" ? "s-pord" : "s-web", o.number); if (lk) L.push("👉 افتح الطلب مباشرة: " + lk); } catch (e) {}
     MailApp.sendEmail(to, "🛒 طلب جديد " + o.number + " — " + (o.shop || o.name) + " — " + o.total.toFixed(3) + " ر.ع", L.join("\n"));
@@ -6998,7 +7153,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=22;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=43;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -11537,6 +11692,387 @@ document.head.insertAdjacentHTML("beforeend",`<style>.cha-it{width:100%;text-ali
 .cha-qr{display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px}.cha-qr .chip{flex:0 0 auto;white-space:nowrap}
 .cha-f textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:16px;margin-bottom:6px;background:var(--bg);color:inherit}
 .cha-ms{display:flex;flex-direction:column;gap:5px;margin:8px 0;max-height:280px;overflow:auto}.cha-rp{border-inline-start:4px solid var(--bad,#b5452f)}</style>`);
+
+/* ===== «إدارة متجري الخاص» — the owner's boutique of outside suppliers' products (admin app 3.66 + staff page) =====
+   One module for both: inside «إدارة أعمالي» (owner key, every permission) and on the staff page (code + PIN, their own permissions).
+   Everything comes from the database through the server; purchase prices, margins and suppliers only reach those allowed to see them
+   (the database removes them otherwise). Nothing secret is kept in this file or in the browser's storage. */
+(function(){
+"use strict";
+const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const N=n=>(Number(n)||0).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3});
+const MO=n=>`<b class="psx-n">${N(n)}</b> ر.ع`;
+const D=a=>{if(!a)return"—";try{return new Date(a).toLocaleString("ar-OM-u-nu-latn",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return""}};
+const ago=a=>{if(!a)return"";const m=Math.round((Date.now()-new Date(a).getTime())/60000);if(m<1)return"الآن";if(m<60)return`قبل ${m} د`;const h=Math.round(m/60);if(h<48)return`قبل ${h} س`;return`قبل ${Math.round(h/24)} يوم`};
+const left=a=>{if(!a)return"";const m=Math.round((new Date(a).getTime()-Date.now())/60000);if(m<=0)return"انتهى";if(m<60)return`${m} د`;return`${Math.round(m/60)} س`};
+const digits=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"");
+const waNo=p=>{let d=digits(p).replace(/^00/,"");if(d.length===8)d="968"+d;return d};
+const STAGES=[["received","استلام الطلب"],["review","مراجعة الطلب"],["checking","التحقق من التوفر"],["price_confirmed","تأكيد التوفر والسعر"],["profit_calc","تأكيد العميل"],["customer_confirmed","العميل أكّد"],["purchasing","الشراء من المورد"],["goods_received","استلام البضاعة"],["preparing","التجهيز"],["delivering","التوصيل"],["delivered","التسليم"],["closed","الإغلاق والتسوية"]];
+const SN=Object.fromEntries(STAGES);SN.cancelled="ملغي";
+const stageLbl=o=>o.stage==="profit_calc"?(o.quote_at?"بانتظار تأكيد العميل":"حساب الربح"):SN[o.stage]||o.stage;
+const AV={supplier_has:["المورد يملكه عادة","oo"],needs_confirm:["يحتاج تأكيد","wa"],inquiry_sent:["أُرسل استفسار","oo"],confirmed:["مؤكد","ok"],reserved:["محجوز","ok"],out_temp:["غير متوفر مؤقتًا","bad"],discontinued:["انتهى من السوق","bad"]};
+const IT={needs_confirm:["يحتاج تأكيد","wa"],inquiry_sent:["بانتظار المورد","oo"],confirmed:["متوفر","ok"],unavailable:["غير متوفر","bad"],reserved:["محجوز","ok"],purchased:["تم الشراء","ok"],received:["مُستلم","ok"],delivered:["مُسلّم","ok"],cancelled:["ملغي","bad"],substituted:["مستبدل","oo"]};
+const PU={reserved:"محجوز",ordered:"شراء مؤكد",paid:"مسدد",received:"مُستلم",returned:"مُرتجع",cancelled:"ملغي"};
+const DM={supplier:"المورد يوصّل للعميل",staff:"موظف أو مندوب يستلم ويوصّل",courier:"شركة توصيل"};
+const DS={planned:"مجدول",picked_up:"تم الاستلام من المورد",on_way:"في الطريق",delivered:"تم التسليم",failed:"تعذّر"};
+const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"]];
+const ERR={perm:"ليست لديك صلاحية لهذا.",auth:"انتهت الجلسة أو المفتاح غير صحيح.",session:"انتهت الجلسة — ادخل مرة أخرى.",off:"قاعدة البيانات غير متصلة بالخادم.",net:"تعذّر الاتصال. حاول مرة أخرى.",rate:"طلبات كثيرة — انتظر قليلًا.",
+ name:"أدخل اسمًا صحيحًا (حرفان على الأقل).",price:"أدخل سعر البيع.",unconfirmed:"أكّد توفر كل الأصناف أولًا (أو علّم غير المتوفر).",empty:"لا أصناف متوفرة في الطلب.",customer_first:"يجب أن يؤكد العميل الطلب أولًا.",
+ no_quote:"أرسل التأكيد للعميل أولًا، أو علّم أنه أكّد هاتفيًا.",not_delivered:"لا يُغلق الطلب قبل التسليم.",not_settled:"لا يُغلق الطلب قبل تحصيل كامل المبلغ من العميل.",no_cost:"سجّل تكلفة الشراء لكل صنف قبل الإغلاق.",
+ supplier_unpaid:"لا يُغلق الطلب قبل سداد المورد بالكامل.",closed:"الطلب مغلق.",stage:"مرحلة غير صحيحة.",supplier:"اختر المورد.",message:"اكتب الرسالة.",type:"نوع الملف غير مقبول.",size:"الملف كبير جدًا.",upload:"تعذّر رفع الملف.",pin:"الرقم السري 6 أرقام.",id:"غير موجود."};
+const er=j=>ERR[(j&&j.error)||"net"]||("تعذّر: "+((j&&j.error)||""));
+let C=null,R=null;const U={tab:"dash",f:{ord:"action",prod:"",pur:"",sup:""},q:{}};
+const can=k=>!!(C&&C.me&&(C.me.owner||(C.me.perms||[]).includes(k)));
+const own=()=>!!(C&&C.me&&C.me.owner);
+async function api(op,body){try{const j=await C.api(op,body||{});if(j&&j.error==="session"&&C.onSession)C.onSession();return j||{ok:false,error:"net"}}catch(e){return{ok:false,error:"net"}}}
+function toast(m,ms){if(C&&C.toast)return C.toast(m,ms);document.querySelectorAll(".psx-toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="psx-toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms||2800)}
+const pill=(t,c)=>`<span class="psx-pill ${c||""}">${E(t)}</span>`;
+/* ---------- the window ---------- */
+function modal(h,wide){close();const s=document.createElement("div");s.className="psx-scrim psx";s.id="psx_scrim";s.innerHTML=`<div class="psx-sheet${wide?" wide":""}" role="dialog" aria-modal="true">${h}</div>`;s.addEventListener("click",e=>{if(e.target===s)close()});document.body.appendChild(s);return s}
+function close(){const s=document.getElementById("psx_scrim");if(s)s.remove()}
+const val=id=>{const e=document.getElementById(id);if(!e)return undefined;if(e.type==="checkbox")return e.checked;return e.value.trim()};
+/* ---------- tabs ---------- */
+function tabs(){const T=[["dash","لوحة التحكم",1],["orders","الطلبات",can("private.orders")||can("private.finance")],["prods","المنتجات",can("private.products")||can("private.orders")||can("private.suppliers")],["sups","الموردون",can("private.suppliers")],
+ ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()]];
+ return T.filter(x=>x[2])}
+function shell(){const d=U.dash||{};const b={orders:d.action,inq:d.late_replies,prods:d.need_confirm};
+ return`<div class="psx"><div class="psx-hd"><div><h2>🛍️ إدارة متجري الخاص</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>(PERMS.find(x=>x[0]===p)||[0,p])[1].split(" ")[0]).join("، ")||"—"}`}</p></div>
+ <div class="psx-hb">${C.onOut?`<button class="psx-b ghost sm" data-p="out">خروج</button>`:""}<button class="psx-b ghost sm" data-p="reload">↻</button></div></div>
+ <nav class="psx-tabs">${tabs().map(x=>`<button class="${U.tab===x[0]?"on":""}" data-p="tab" data-v="${x[0]}">${x[1]}${+b[x[0]]?` <em>${+b[x[0]]}</em>`:""}</button>`).join("")}</nav><div id="psx_body">${body()}</div></div>`}
+function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
+function paint(){if(!R||!document.body.contains(R))return;R.innerHTML=shell()}
+const wait=`<div class="psx-empty">جارٍ التحميل…</div>`;
+async function load(t,force){const k=t||U.tab;if(U["_b"+k])return;if(!force&&U["at_"+k]&&Date.now()-U["at_"+k]<20000)return;U["_b"+k]=1;
+ try{let j;
+  if(k==="dash"){j=await api("dash");if(j.ok){U.dash=j;if(own()&&C.paySync)setTimeout(()=>paySync(),400)}}
+  else if(k==="orders"){j=await api("orders",{stage:U.f.ord==="all"?"":U.f.ord,q:U.q.ord||""});if(j.ok)U.orders=j.l}
+  else if(k==="prods"){j=await api("products",{q:U.q.prod||"",availability:U.f.prod||""});if(j.ok)U.prods=j.l}
+  else if(k==="sups"){j=await api("suppliers",{q:U.q.sup||"",status:U.f.sup||""});if(j.ok)U.sups=j.l}
+  else if(k==="inq"){j=await api("inquiry",{do:"list",status:U.f.inq||"waiting"});if(j.ok)U.inq=j.l}
+  else if(k==="buys"){j=await api("purchase",{do:"list",status:U.f.pur||""});if(j.ok){U.buys=j.l;if(own()&&C.paySync)paySync(j.l)}}
+  else if(k==="profit"){const r=prRange();j=await api("profit",{from:r[0],to:r[1]});if(j.ok)U.profit=j;const x=await api("expense",{});if(x.ok)U.exps=x.l}
+  else if(k==="set"){j=await api("settings");if(j.ok)U.set=j.settings}
+  else if(k==="staff"){j=await api("staff",{sub:"list"});if(j.ok)U.staff=j.l}
+  if(j&&!j.ok)U["err_"+k]=er(j);else U["err_"+k]="";U["at_"+k]=Date.now()}finally{U["_b"+k]=0;if(U.tab===k)paint();else if(k==="dash")paint()}}
+const errBox=k=>U["err_"+k]?`<div class="psx-err">${E(U["err_"+k])}</div>`:"";
+/* ---------- 1) dashboard ---------- */
+function vDash(){load("dash");const d=U.dash;if(!d)return wait;
+ const card=(n,t,go,cls)=>`<button class="psx-card ${cls||""}" ${go?`data-p="go" data-v="${go}"`:""}><b>${n==null?"—":n}</b><span>${t}</span></button>`;
+ const g=[];
+ if(can("private.orders"))g.push(card(d.new_orders,"طلبات جديدة","orders:action",+d.new_orders?"wa":""),card(d.action,"تحتاج إجراءً منك","orders:action",+d.action?"wa":""),card(d.awaiting_customer,"بانتظار تأكيد العميل","orders:profit_calc"),card(d.to_prepare,"للشراء والتجهيز","orders:open"),card(d.delivering,"في الطريق","orders:delivering"),card(d.to_close,"سُلّمت — للتسوية والإغلاق","orders:delivered",+d.to_close?"wa":""));
+ if(can("private.suppliers"))g.push(card(d.waiting_replies,"بانتظار رد المورد","inq"),card(d.late_replies,"تأخر رد المورد",  "inq",+d.late_replies?"bad":""),card(d.suppliers,"مورد نشط","sups"));
+ if(d.products!=null)g.push(card(d.products,"منتج معروض","prods"),card(d.need_confirm,"منتج يحتاج تأكيد توفر","prods:needs_confirm",+d.need_confirm?"wa":""),card(d.expiring,"تأكيد ينتهي خلال 6 ساعات","prods:confirmed",+d.expiring?"wa":""),card(d.out,"غير متوفر مؤقتًا","prods:out_temp"));
+ const fin=can("private.finance")&&d.month?`<section class="psx-sec"><h3>💰 المالية</h3><div class="psx-grid">${card(N(d.month.profit),"صافي ربح الشهر (طلبات مغلقة)","profit","ok")}${card(N(d.expected_profit),"ربح متوقع (طلبات مفتوحة — غير نهائي)","orders:open")}${card(N(d.owed_suppliers),"مستحق للموردين","buys:unpaid",+d.owed_suppliers?"wa":"")}${card(N(d.to_collect),"للتحصيل من العملاء","orders:delivered")}${own()&&+d.no_payable?card(d.no_payable,"شراء لم يُسجل في الحسابات","buys:nopayable","wa"):""}</div></section>`:"";
+ const rec=(d.recent||[]).length?`<section class="psx-sec"><h3>⚡ تحتاج إجراءً الآن</h3>${d.recent.map(ordRow).join("")}</section>`:can("private.orders")?`<section class="psx-sec"><div class="psx-empty">لا شيء ينتظرك الآن 👌</div></section>`:"";
+ const first=own()&&!+d.products&&!+d.suppliers?`<section class="psx-sec psx-hint"><h3>👋 البداية</h3><ol><li>من «الإعدادات»: اكتب اسم متجرك وشعاره وغلافه، وسياسة الاستبدال.</li><li>من «الموردون»: أضف المحلات التي تشتري منها (الأرقام تبقى سرية).</li><li>من «المنتجات»: أضف المنتجات بسعر البيع وسعر الشراء ومورّدها، واجعلها «معروضة».</li><li>انشر المتجر من «الإعدادات» ← «ظاهر للعملاء».</li></ol></section>`:"";
+ return`${errBox("dash")}${first}<section class="psx-sec"><div class="psx-grid">${g.join("")}</div></section>${fin}${rec}`}
+/* ---------- 2) orders ---------- */
+function ordRow(o){const late=o.needs_action;return`<button class="psx-row${late?" act":""}" data-p="ord" data-id="${o.id}"><span class="psx-rm"><b>${E(o.ref)}</b> · ${E(o.name||"عميل")} <small>${E(o.order_ref||"")}</small><span class="psx-sub">${pill(stageLbl(o),o.stage==="cancelled"?"bad":o.stage==="closed"?"ok":late?"wa":"")} · ${+o.n} صنف · ${ago(o.updated_at)}</span></span><span class="psx-rs">${MO(o.due)}${o.money?`<small>ربح ${o.money.final?"":"متوقع "}${N(o.money.profit)}</small>`:""}</span></button>`}
+function vOrders(){load("orders");const f=U.f.ord;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fOrd" data-v="${v}">${t}</button>`;
+ const L=U.orders;return`<section class="psx-sec"><div class="psx-chips">${ch("action","تحتاج إجراء")}${ch("open","المفتوحة")}${ch("profit_calc","بانتظار العميل")}${ch("delivering","في الطريق")}${ch("delivered","للإغلاق")}${ch("closed","المغلقة")}${ch("cancelled","الملغاة")}${ch("all","الكل")}</div>
+ <input class="psx-in" id="psx_qord" placeholder="بحث برقم الطلب أو اسم العميل أو هاتفه" value="${E(U.q.ord||"")}" data-enter="qOrd">${errBox("orders")}</section><section class="psx-sec">${!L?wait:L.length?L.map(ordRow).join(""):`<div class="psx-empty">لا طلبات هنا.</div>`}</section>`}
+async function openOrd(id,keep){if(!keep)modal(wait,true);const j=await api("order",{id});if(!j.ok){close();return toast(er(j))}U.ord=j.order;drawOrd()}
+function stepper(o){const i=STAGES.findIndex(x=>x[0]===o.stage);if(o.stage==="cancelled")return`<div class="psx-err">✖ ملغي${o.cancel_reason?" — "+E(o.cancel_reason):""}</div>`;
+ return`<ol class="psx-steps">${STAGES.map((s,k)=>`<li class="${k<i?"done":k===i?"now":""}"><i>${k<i?"✓":k+1}</i><span>${k===i?stageLbl(o):s[1]}</span></li>`).join("")}</ol>`}
+function nextHint(o){const its=o.items||[];const waitI=its.filter(x=>["needs_confirm","inquiry_sent"].includes(x.status));
+ switch(o.stage){case"received":case"review":case"checking":return waitI.length?`تأكد من توفر ${waitI.length} صنف مع المورد (زر «📨 تأكيد التوفر» بجانب الصنف)، ثم سجّل رده.`:"كل الأصناف مؤكدة.";
+  case"price_confirmed":return"راجع الربح ثم اضغط «إرسال للعميل للتأكيد». يصله إشعار، ويؤكد من صفحة طلبه.";
+  case"profit_calc":return o.quote_at?"بانتظار تأكيد العميل. إن أكّد هاتفيًا اضغط «العميل أكّد هاتفيًا».":"اضغط «إرسال للعميل للتأكيد».";
+  case"customer_confirmed":return can("private.suppliers")?"اشترِ من المورد: «🛒 شراء من المورد» — يُسجّل في الحسابات كمستحق للمورد.":"العميل أكّد — الشراء من المورد يقوم به من لديه صلاحية «الموردون». يمكنك تجهيز التوصيل.";
+  case"purchasing":return can("private.suppliers")||can("private.finance")?"عند استلام البضاعة اضغط «📦 استلمت البضاعة».":"بانتظار استلام البضاعة من المورد (يسجلها من لديه صلاحية «الموردون»). يمكنك تجهيز التوصيل.";case"goods_received":case"preparing":return"اختر طريقة التوصيل وجدولها.";
+  case"delivering":return"عند التسليم اضغط «تم التسليم».";case"delivered":return"حصّل المبلغ من العميل وسدّد المورد، ثم «إغلاق الطلب» ليُسجل الربح النهائي.";
+  case"closed":return"الطلب مغلق والربح نهائي.";default:return""}}
+function drawOrd(){const o=U.ord;if(!o)return;const its=o.items||[];const m=o.money;const st=o.stage;const open=!["closed","cancelled"].includes(st);
+ const early=["received","review","checking","price_confirmed","profit_calc"].includes(st);
+ const item=x=>{const s=IT[x.status]||[x.status,""];return`<div class="psx-it">${x.img?`<img src="${E(x.img)}" alt="" loading="lazy">`:`<span class="psx-ph">🛍️</span>`}<div class="psx-itm"><b>${E(x.name)}</b> × ${+x.qty}<div class="psx-sub">${pill(s[0],s[1])} · بيع ${MO(x.price)}${x.cost!=null?` · شراء ${x.cost==null?"—":MO(x.cost)}`:""}${x.supplier?` · 🏪 ${E(x.supplier.shop_name)}`:""}${x.confirm_expires_at&&x.effective==="confirmed"?` · ينتهي التأكيد بعد ${left(x.confirm_expires_at)}`:""}</div>
+  ${open&&can("private.suppliers")&&["needs_confirm","inquiry_sent","unavailable","confirmed"].includes(x.status)&&early?`<div class="psx-btns"><button class="psx-b sm" data-p="inqNew" data-pid="${x.product_id||""}" data-oid="${o.id}" data-sid="${x.supplier_id||""}" data-q="${+x.qty}" data-n="${E(x.name)}">📨 ${x.status==="confirmed"?"إعادة التأكيد":"تأكيد التوفر مع المورد"}</button>${(x.alts||[]).length?`<span class="psx-mut">بدائل: ${x.alts.map(a=>E(a.shop_name)+(a.cost!=null?" ("+N(a.cost)+")":"")).join("، ")}</span>`:""}</div>`:""}
+  ${open&&early&&can("private.orders")?`<div class="psx-btns">${x.status!=="unavailable"?`<button class="psx-b ghost sm" data-p="itSt" data-id="${x.id}" data-v="unavailable">علّمه غير متوفر</button>`:`<button class="psx-b ghost sm" data-p="itSt" data-id="${x.id}" data-v="needs_confirm">أعده للتحقق</button>`}${x.status!=="cancelled"?`<button class="psx-b ghost sm" data-p="itSt" data-id="${x.id}" data-v="cancelled">حذف من الطلب</button>`:""}${can("private.finance")?`<button class="psx-b ghost sm" data-p="itPrice" data-id="${x.id}" data-v="${x.price}">سعر البيع</button>`:""}</div>`:""}</div></div>`};
+ const inq=(o.inquiries||[]).map(q=>`<div class="psx-q${q.late?" late":""}"><b>${E(q.shop_name||"")}</b> · ${({availability:"توفر",price:"سعر",qty:"كمية",reserve:"حجز",deliver:"توصيل",other:"أخرى"})[q.kind]||q.kind} · ${D(q.sent_at)} · ${q.reply_status==="waiting"?(q.late?"⏰ تأخر الرد":"⏳ بانتظار الرد حتى "+D(q.due_at)):q.reply_status==="answered"?"✓ رد: "+E(q.reply_text||""):"لم يرد"}${q.reply_status==="waiting"?` <button class="psx-b sm" data-p="inqRep" data-id="${q.id}" data-n="${E(q.shop_name||"")}">سجّل رد المورد</button>`:""}</div>`).join("");
+ const pur=(o.purchases||[]).map(p=>`<div class="psx-q"><b>🛒 ${E(p.shop_name)}</b> · ${PU[p.status]||p.status} · ${MO(p.amount)}${+p.paid?` · مسدد ${N(p.paid)}`:""}${p.payable_ref?" · 📒 في الحسابات":""}<div class="psx-btns">${p.status==="reserved"?`<button class="psx-b sm" data-p="buySt" data-id="${p.id}" data-v="ordered">تأكيد الشراء</button>`:""}${["ordered","paid"].includes(p.status)?`<button class="psx-b sm" data-p="buySt" data-id="${p.id}" data-v="received">📦 استلمت البضاعة</button>`:""}${can("private.finance")&&+p.paid<+p.amount&&p.status!=="cancelled"?`<button class="psx-b ghost sm" data-p="buyPay" data-id="${p.id}" data-a="${p.amount}">تسجيل السداد</button>`:""}${["reserved","ordered"].includes(p.status)?`<button class="psx-b ghost sm" data-p="buySt" data-id="${p.id}" data-v="cancelled">إلغاء</button>`:""}</div></div>`).join("");
+ const dl=(o.deliveries||[]).map(d=>`<div class="psx-q"><b>🚚 ${E(DM[d.method]||d.method)}</b>${d.staff_name?" · "+E(d.staff_name):""}${d.courier_name?" · "+E(d.courier_name):""}${d.tracking?" · "+E(d.tracking):""} · ${DS[d.status]||d.status}${d.cost!=null?" · تكلفة "+N(d.cost):""}${d.scheduled_at?" · "+D(d.scheduled_at):""}
+  ${open&&can("private.orders")&&d.status!=="delivered"?`<div class="psx-btns">${d.status==="planned"?`<button class="psx-b sm" data-p="dlSt" data-id="${d.id}" data-v="picked_up">استُلم من المورد</button>`:""}${["planned","picked_up"].includes(d.status)?`<button class="psx-b sm" data-p="dlSt" data-id="${d.id}" data-v="on_way">في الطريق</button>`:""}<button class="psx-b sm" data-p="dlSt" data-id="${d.id}" data-v="delivered">✓ تم التسليم</button><button class="psx-b ghost sm" data-p="dlSt" data-id="${d.id}" data-v="failed">تعذّر</button></div>`:""}</div>`).join("");
+ const money=m?`<div class="psx-money"><div><span>المبيعات</span>${MO(m.sale)}</div><div><span>رسوم التوصيل على العميل</span>${MO(m.fee)}</div><div><span>الخصم</span>${MO(m.discount)}</div><div><span>تكلفة الشراء</span>${MO(m.cost)}</div><div><span>تكلفة التوصيل</span>${MO(m.delivery_cost)}</div><div><span>مصاريف أخرى</span>${MO(m.expenses)}</div>${+m.refund?`<div><span>مرتجعات</span>${MO(m.refund)}</div>`:""}<div class="t"><span>${m.final?"الربح النهائي":"الربح المتوقع (غير نهائي)"}</span>${MO(m.profit)}</div>${+m.nocost?`<div class="psx-mut">⚠️ ${m.nocost} صنف بلا تكلفة شراء — الربح غير مكتمل.</div>`:""}
+  ${open?`<div class="psx-btns"><button class="psx-b ghost sm" data-p="mny" data-v="fee">رسوم التوصيل</button><button class="psx-b ghost sm" data-p="mny" data-v="discount">خصم</button><button class="psx-b ghost sm" data-p="mny" data-v="expense">مصروف</button><button class="psx-b ghost sm" data-p="mny" data-v="refund">استرجاع للعميل</button></div>`:""}</div>`:"";
+ const acts=[];if(open&&can("private.orders")){
+  if(["received","review"].includes(st))acts.push(`<button class="psx-b" data-p="stg" data-v="review">بدأت المراجعة</button>`);
+  if(st==="price_confirmed"||(st==="profit_calc"&&!o.quote_at))acts.push(`<button class="psx-b pri" data-p="quote">✅ إرسال للعميل للتأكيد</button>`);
+  if(st==="profit_calc")acts.push(`<button class="psx-b" data-p="stgPhone">☎️ العميل أكّد هاتفيًا</button>`);
+  if(["customer_confirmed","purchasing"].includes(st)&&can("private.suppliers"))acts.push(`<button class="psx-b pri" data-p="buyNew">🛒 شراء من المورد</button>`);
+  if(["customer_confirmed","purchasing","goods_received","preparing"].includes(st))acts.push(`<button class="psx-b${["goods_received","preparing"].includes(st)?" pri":""}" data-p="dlNew">🚚 التوصيل</button>`);
+  if(["goods_received"].includes(st))acts.push(`<button class="psx-b" data-p="stg" data-v="preparing">بدأ التجهيز</button>`);
+  if(["delivering","delivered"].includes(st))acts.push(`<button class="psx-b${st==="delivered"?" pri":""}" data-p="collect">💵 تحصيل من العميل</button>`);
+  if(st==="delivered")acts.push(`<button class="psx-b pri" data-p="stg" data-v="closed">🔒 إغلاق الطلب وتسجيل الربح</button>`);
+  acts.push(`<button class="psx-b ghost" data-p="note">📝 ملاحظة</button>`,`<button class="psx-b ghost" data-p="cancel">إلغاء الطلب</button>`)}
+ const msgs=(o.messages||[]).slice(-8).map(x=>`<div class="psx-msg ${x.direction}"><small>${x.party==="supplier"?"المورد":"العميل"} · ${x.direction==="out"?"أُرسل":x.direction==="in"?"وصل":"ملاحظة"} · ${D(x.at)}${x.by?" · "+E(x.by):""}</small><p>${E(x.body||"")}</p></div>`).join("");
+ const wa=o.phone?`<a class="psx-b ghost sm" href="https://wa.me/${waNo(o.phone)}" target="_blank" rel="noopener">واتساب</a> <a class="psx-b ghost sm" href="tel:${E(digits(o.phone))}">اتصال</a>`:"";
+ const addr=o.address||{};
+ modal(`<div class="psx-mh"><h2>${E(o.ref)} <small>${E(o.order_ref||"")}</small></h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>
+ <div class="psx-cust">👤 <b>${E(o.name||"عميل")}</b> ${o.phone?`<span dir="ltr">${E(o.phone)}</span> ${wa}`:""}${addr.area||addr.text?`<div class="psx-mut">📍 ${E([addr.area,addr.text].filter(Boolean).join(" — "))}</div>`:""}${o.notes?`<div class="psx-mut">📝 ${E(o.notes)}</div>`:""}</div>
+ ${stepper(o)}<div class="psx-hint2">👉 ${nextHint(o)}</div>
+ <h3>الأصناف</h3>${its.map(item).join("")}<div class="psx-tot">المطلوب من العميل: ${MO(o.due)} · المُحصّل: ${MO(o.collected)}${o.quote_at?` · أُرسل للعميل ${D(o.quote_at)} بإجمالي ${N(o.quote)}`:""}</div>
+ ${inq?`<h3>الاستفسارات لدى الموردين</h3>${inq}`:""}${pur?`<h3>الشراء</h3>${pur}`:""}${dl?`<h3>التوصيل</h3>${dl}`:""}${money?`<h3>الحساب</h3>${money}`:""}
+ ${acts.length?`<div class="psx-acts">${acts.join("")}</div>`:""}${msgs?`<h3>المحادثات والملاحظات</h3>${msgs}`:""}
+ ${(o.log||[]).length?`<details class="psx-log"><summary>سجل العمليات (${o.log.length})</summary>${o.log.map(l=>`<div>${D(l.at)} — <b>${E(l.actor||"")}</b> — ${E(l.action)}</div>`).join("")}</details>`:""}`,true)}
+async function ordDo(d,set,extra){const o=U.ord;const j=await api("order",{id:o.id,do:d,set:set||{},...(extra||{})});if(!j.ok){toast(er(j)+(j.due?` (المتبقي ${N(j.due)})`:""),4500);return false}U.ord=j.order;drawOrd();U.at_orders=0;U.at_dash=0;return true}
+/* ---------- availability check with a supplier: the message is ready, editable, sent on WhatsApp and recorded ---------- */
+async function inqNew(ds){if(!U.set)await load("set",true).catch(()=>{});const S0=U.set||{};const T=S0.templates||{};
+ if(!U.sups||!U.sups.length){const j=await api("suppliers",{});if(j.ok)U.sups=j.l}
+ const sups=(U.sups||[]).filter(s=>s.status!=="blocked");if(!sups.length)return toast("أضف موردًا أولًا من «الموردون».");
+ const fill=(k)=>String(T[k]||"").replace(/\[اسم المنتج\]/g,ds.n||"").replace(/\[الكمية\]/g,ds.q||"1").replace(/\[اسم المتجر\]/g,S0.name||"").replace(/\[المواصفات\]/g,"").replace(/\[السعر\]/g,"").replace(/\[الموعد\]/g,"").replace(/\[العنوان\]/g,"");
+ U._inq={pid:ds.pid||"",oid:ds.oid||"",fill};
+ modal(`<div class="psx-mh"><h2>📨 تأكيد مع المورد</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div><p class="psx-mut">${E(ds.n||"")}${ds.q?" × "+E(ds.q):""}</p>
+ <label class="psx-f"><span>المورد</span><select id="psx_isup">${sups.map(s=>`<option value="${s.id}"${s.id===ds.sid?" selected":""}>${E(s.shop_name)}${s.code?" — "+E(s.code):""}</option>`).join("")}</select></label>
+ <label class="psx-f"><span>نوع الرسالة</span><select id="psx_ikind" data-change="inqKind"><option value="availability">التوفر والسعر</option><option value="price">السعر فقط</option><option value="qty">الكمية المتوفرة</option><option value="reserve">طلب حجز</option><option value="deliver">طلب توصيل</option></select></label>
+ <label class="psx-f"><span>الرسالة (عدّلها قبل الإرسال)</span><textarea id="psx_imsg" rows="7">${E(fill("availability"))}</textarea></label>
+ <div class="psx-btns"><button class="psx-b pri" data-p="inqSend" data-ch="whatsapp">إرسال عبر واتساب</button><button class="psx-b" data-p="inqSend" data-ch="call">اتصلت به (سجّل فقط)</button></div>
+ <p class="psx-mut">يُسجّل الاستفسار ووقته، وإن لم يرد المورد خلال المدة المحددة في الإعدادات يصلك تنبيه لتجرب موردًا آخر.</p>`)}
+async function inqSend(ch){const x=U._inq||{};const sid=val("psx_isup"),msg=val("psx_imsg"),kind=val("psx_ikind");if(!msg)return toast(ERR.message);
+ const w=ch==="whatsapp"?window.open("about:blank","_blank"):null;
+ const j=await api("inquiry",{do:"send",set:{supplier_id:sid,product_id:x.pid,order_id:x.oid,kind,qty:"",message:msg,channel:ch}});
+ if(!j.ok){if(w)w.close();return toast(er(j))}
+ if(w){if(j.to)w.location.href=`https://wa.me/${waNo(j.to)}?text=${encodeURIComponent(msg)}`;else{w.close();toast("لا يوجد رقم واتساب لهذا المورد — اتصل به.")}}
+ toast("سُجّل الاستفسار ✓");close();U.at_inq=0;U.at_dash=0;if(x.oid)openOrd(x.oid);else{load(U.tab,true)}}
+function inqRep(ds){U._rep=ds.id;U._repOrd=document.querySelector("#psx_scrim .psx-steps")&&U.ord?U.ord.id:"";modal(`<div class="psx-mh"><h2>رد ${E(ds.n||"المورد")}</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>
+ <label class="psx-f"><span>هل المنتج متوفر؟</span><select id="psx_ravail"><option value="1">نعم، متوفر</option><option value="0">لا، غير متوفر</option><option value="nr">لم يرد</option></select></label>
+ <div class="psx-2"><label class="psx-f"><span>سعر الشراء للقطعة (ر.ع)</span><input id="psx_rprice" inputmode="decimal" class="psx-in"></label><label class="psx-f"><span>الكمية المتوفرة</span><input id="psx_rqty" inputmode="numeric" class="psx-in"></label></div>
+ <div class="psx-2"><label class="psx-f"><span>صلاحية التأكيد (ساعات)</span><input id="psx_rhrs" inputmode="numeric" class="psx-in" placeholder="${(U.set&&U.set.confirm_valid_hours)||24}"></label><label class="psx-f"><span>يوصّل؟</span><select id="psx_rdel"><option value="">—</option><option value="1">نعم</option><option value="0">لا</option></select></label></div>
+ <label class="psx-f"><span>تفاصيل الرد</span><textarea id="psx_rtxt" rows="3"></textarea></label><button class="psx-b pri" data-p="inqRepGo">حفظ الرد</button>
+ <p class="psx-mut">«متوفر» يؤكد المنتج للعملاء ويحدّث سعر الشراء، ويؤكد الصنف في الطلب.</p>`)}
+async function inqRepGo(){const a=val("psx_ravail");const set=a==="nr"?{status:"no_reply",reply_text:val("psx_rtxt")}:{available:a==="1",price:val("psx_rprice"),qty_available:val("psx_rqty"),valid_hours:val("psx_rhrs"),delivery_possible:val("psx_rdel")===""?null:val("psx_rdel")==="1",reply_text:val("psx_rtxt")};
+ const j=await api("inquiry",{do:"reply",id:U._rep,set});if(!j.ok)return toast(er(j));toast("حُفظ الرد ✓");U.at_inq=0;U.at_dash=0;U.at_prods=0;if(U._repOrd)openOrd(U._repOrd);else if(U.sup&&document.querySelector("#psx_scrim")&&U.tab==="sups"){openSup(U.sup.supplier.id);load(U.tab,true)}else{close();load(U.tab,true)}}
+/* ---------- order actions ---------- */
+function ask(title,fields,go){U._ask=go;modal(`<div class="psx-mh"><h2>${title}</h2><button class="psx-b ghost sm" data-p="backOrd">رجوع</button></div>${fields}<button class="psx-b pri" data-p="askGo">حفظ</button>`)}
+const fld=(id,lb,v,ph,t)=>`<label class="psx-f"><span>${lb}</span><input id="${id}" class="psx-in" ${t==="n"?'inputmode="decimal"':""} value="${E(v??"")}" placeholder="${E(ph||"")}"></label>`;
+async function buyNew(){const o=U.ord;const by={};(o.items||[]).filter(x=>["confirmed","reserved"].includes(x.status)&&x.supplier_id).forEach(x=>{by[x.supplier_id]=by[x.supplier_id]||{n:x.supplier.shop_name,a:0};by[x.supplier_id].a+=(+x.cost||0)*(+x.qty||0)});
+ const ids=Object.keys(by);if(!ids.length)return toast("لا أصناف مؤكدة لها مورد — أكّد التوفر أولًا.");
+ ask("🛒 شراء من المورد",`<p class="psx-mut">يُسجّل الشراء على المورد، ويظهر في «إدارة أعمالي» ← «لك وعليك» كمستحق للمورد.</p>${ids.map(i=>`<label class="psx-chk"><input type="checkbox" class="psx-bsel" value="${i}" checked> ${E(by[i].n)} — ${MO(by[i].a)}</label>`).join("")}
+  <label class="psx-f"><span>الحالة</span><select id="psx_bst"><option value="ordered">شراء مؤكد</option><option value="reserved">حجز فقط</option></select></label>${fld("psx_bpick","موعد الاستلام (اختياري)","","مثلًا: اليوم 6 مساءً")}`,async()=>{
+  const sel=[...document.querySelectorAll(".psx-bsel:checked")].map(x=>x.value);for(const sid of sel){const j=await api("purchase",{set:{supplier_id:sid,order_id:o.id,status:val("psx_bst"),notes:val("psx_bpick")}});if(!j.ok){toast(er(j));break}if(own()&&C.paySync)paySync()}
+  openOrd(o.id)})}
+function dlNew(){const S0=U.set||{};ask("🚚 التوصيل",`<label class="psx-f"><span>الطريقة</span><select id="psx_dm">${Object.entries(DM).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+ ${fld("psx_dn","اسم الموظف أو المندوب أو الشركة","")}${fld("psx_dt","رقم التتبع (لشركة التوصيل)","")}${fld("psx_dc","تكلفة التوصيل علينا (ر.ع)","","0","n")}${fld("psx_ds","الموعد","","مثلًا: غدًا 10 صباحًا")}`,async()=>{
+ const m=val("psx_dm");const nm=val("psx_dn");const ok=await ordDo("delivery",{method:m,staff_name:m!=="courier"?nm:"",courier_name:m==="courier"?nm:"",tracking:val("psx_dt"),cost:val("psx_dc")||"0",notes:val("psx_ds")});if(!ok)return})}
+/* ---------- 3) products ---------- */
+function vProds(){load("prods");const L=U.prods;const f=U.f.prod;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fProd" data-v="${v}">${t}</button>`;
+ const row=p=>{const a=AV[p.effective]||[p.effective,""];return`<button class="psx-row" data-p="prod" data-id="${p.id}">${(p.images||[])[0]?`<img class="psx-th" src="${E(p.images[0])}" alt="" loading="lazy">`:`<span class="psx-th">🛍️</span>`}<span class="psx-rm"><b>${E(p.name)}</b> ${p.status!=="active"?pill(p.status==="draft"?"مسودة — غير معروض":p.status,"wa"):""}<span class="psx-sub">${pill(a[0],a[1])}${p.confirm_expires_at&&p.effective==="confirmed"?` · ينتهي بعد ${left(p.confirm_expires_at)}`:""}${p.supplier?` · 🏪 ${E(p.supplier.shop_name)}`:""}${p.lead_days?` · ${p.lead_days} يوم`:""}</span></span><span class="psx-rs">${MO(p.price)}${p.cost!=null?`<small>شراء ${N(p.cost)} · ربح ${p.margin!=null?N(p.margin):"—"}${p.margin_pct!=null?" ("+p.margin_pct+"%)":""}</small>`:""}</span></button>`};
+ return`<section class="psx-sec"><div class="psx-chips">${ch("","الكل")}${ch("needs_confirm","يحتاج تأكيد")}${ch("confirmed","مؤكد")}${ch("inquiry_sent","بانتظار المورد")}${ch("out_temp","غير متوفر")}</div>
+ <div class="psx-btns"><input class="psx-in" style="flex:1" id="psx_qprod" placeholder="بحث بالاسم أو الرمز" value="${E(U.q.prod||"")}" data-enter="qProd">${can("private.products")?`<button class="psx-b pri" data-p="prodNew">+ منتج</button>`:""}</div>${errBox("prods")}</section>
+ <section class="psx-sec">${!L?wait:L.length?L.map(row).join(""):`<div class="psx-empty">لا منتجات بعد.${can("private.products")?" أضف أول منتج.":""}</div>`}</section>`}
+async function prodForm(id){let p={};if(id){const j=await api("product",{id});if(!j.ok)return toast(er(j));p=j.product}
+ if(!U.sups&&can("private.suppliers")){const j=await api("suppliers",{});if(j.ok)U.sups=j.l}const sc=can("private.suppliers");const ed=can("private.products");
+ U._p={id:p.id||"",imgs:(p.images||[]).slice()};
+ modal(`<div class="psx-mh"><h2>${p.id?"تعديل المنتج":"منتج جديد"}</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>${p.code?`<p class="psx-mut">الرمز ${E(p.code)}${p.internal_code?" · الباركود الداخلي "+E(p.internal_code):""}</p>`:""}
+ <fieldset ${ed?"":"disabled"} class="psx-fs">${fld("psx_pn","اسم المنتج",p.name)}<div class="psx-2">${fld("psx_pp","سعر البيع (ر.ع)",p.price,"","n")}${fld("psx_pw","السعر قبل الخصم (اختياري)",p.compare_at,"","n")}</div>
+ <div class="psx-2">${fld("psx_pu","الوحدة",p.unit||"حبة")}${fld("psx_pc","التصنيف",p.category)}</div>
+ <label class="psx-f"><span>الوصف (يراه العميل)</span><textarea id="psx_pd" rows="3">${E(p.description||"")}</textarea></label>
+ <div class="psx-imgs" id="psx_pimgs"></div><div class="psx-btns"><button class="psx-b sm" data-p="pImg">📷 إضافة صورة</button><input type="file" id="psx_pfile" accept="image/*" hidden></div>
+ <div class="psx-2"><label class="psx-f"><span>التوفر</span><select id="psx_pa">${Object.entries(AV).map(([k,v])=>`<option value="${k}"${(p.availability||"needs_confirm")===k?" selected":""}>${v[0]}</option>`).join("")}</select></label>${fld("psx_pl","مدة التوفير للعميل (أيام)",p.lead_days??(U.set&&U.set.default_lead_days)??2,"","n")}</div>
+ <div class="psx-2">${fld("psx_pq","الكمية المعروفة لدى المورد (اختياري)",p.qty_known)}${fld("psx_pb","باركود المصنع (اختياري)",p.barcode)}</div>
+ <label class="psx-f"><span>الحالة</span><select id="psx_ps"><option value="draft"${p.status!=="active"?" selected":""}>مسودة — لا يظهر للعملاء</option><option value="active"${p.status==="active"?" selected":""}>معروض للعملاء</option><option value="archived">مؤرشف</option></select></label></fieldset>
+ ${sc?`<div class="psx-secret"><b>🔒 بيانات سرية — لا يراها العميل</b><div class="psx-2"><label class="psx-f"><span>المورد الرئيسي</span><select id="psx_psup"><option value="">—</option>${(U.sups||[]).map(s=>`<option value="${s.id}"${p.supplier_id===s.id?" selected":""}>${E(s.shop_name)}</option>`).join("")}</select></label>${fld("psx_pcost","سعر الشراء للقطعة",p.cost,"","n")}</div>
+  <div class="psx-2">${fld("psx_pdc","تكلفة التوصيل علينا للقطعة",p.delivery_cost,"0","n")}<div class="psx-f"><span>الربح</span><b id="psx_pm">—</b></div></div><label class="psx-f"><span>ملاحظة داخلية</span><textarea id="psx_pin" rows="2">${E(p.internal_note||"")}</textarea></label>
+  ${(p.suppliers||[]).length?`<div class="psx-mut">الموردون لهذا المنتج: ${p.suppliers.map(s=>`${E(s.shop_name)} (${s.cost!=null?N(s.cost):"—"}${s.last_confirmed_at?" · آخر تأكيد "+D(s.last_confirmed_at):""})`).join("، ")}</div>`:""}</div>`:p.cost!=null?`<div class="psx-secret">التكلفة ${MO(p.cost)} · الربح ${N(p.margin)}${p.margin_pct!=null?" ("+p.margin_pct+"%)":""}</div>`:""}
+ <div class="psx-acts">${ed?`<button class="psx-b pri" data-p="prodSave">حفظ</button>`:""}${p.id&&sc?`<button class="psx-b" data-p="inqNew" data-pid="${p.id}" data-sid="${p.supplier_id||""}" data-q="1" data-n="${E(p.name)}">📨 تأكيد التوفر مع المورد</button>`:""}</div>`,true);
+ pImgs();const mg=()=>{const e=document.getElementById("psx_pm");if(!e)return;const pr=+val("psx_pp")||0,c=+val("psx_pcost"),d=+val("psx_pdc")||0;if(!val("psx_pcost")){e.textContent="—";return}const m=pr-c-d;e.textContent=N(m)+" ر.ع"+(pr>0?" ("+(100*m/pr).toFixed(1)+"%)":"");e.className=m<0?"psx-bad":""};
+ ["psx_pp","psx_pcost","psx_pdc"].forEach(i=>{const e=document.getElementById(i);if(e)e.addEventListener("input",mg)});mg();
+ const f=document.getElementById("psx_pfile");if(f)f.addEventListener("change",()=>{const x=f.files&&f.files[0];f.value="";if(x)upImg(x,u=>{U._p.imgs.push(u);pImgs()})})}
+function pImgs(){const w=document.getElementById("psx_pimgs");if(!w)return;w.innerHTML=U._p.imgs.map((u,i)=>`<span><img src="${E(u)}" alt=""><button data-p="pImgDel" data-i="${i}" aria-label="حذف">×</button></span>`).join("")||`<span class="psx-mut">لا صور بعد</span>`}
+function shrink(file,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(cv.toDataURL("image/jpeg",q||.84))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+async function upImg(file,done,max){toast("جارٍ رفع الصورة…",8000);let d;try{d=await shrink(file,max||1400)}catch(e){return toast("اختر صورة")}const j=await api("pimg",{data:d});if(!j.ok)return toast(er(j));toast("تمت إضافة الصورة ✓");done(j.url)}
+async function prodSave(){const x=U._p;const set={name:val("psx_pn"),price:val("psx_pp"),compare_at:val("psx_pw")||null,unit:val("psx_pu"),category:val("psx_pc"),description:val("psx_pd"),images:x.imgs,availability:val("psx_pa"),lead_days:val("psx_pl"),qty_known:val("psx_pq"),barcode:val("psx_pb")||"",status:val("psx_ps")};
+ if(document.getElementById("psx_pcost")){set.cost=val("psx_pcost")||null;set.supplier_id=val("psx_psup");set.delivery_cost=val("psx_pdc")||"0";set.internal_note=val("psx_pin")}
+ if(!set.name||set.name.length<2)return toast(ERR.name);if(!(+set.price>0))return toast(ERR.price);
+ const j=await api("product",{id:x.id,set});if(!j.ok)return toast(er(j));toast(j.new?"أُضيف المنتج ✓":"حُفظ ✓");close();U.at_prods=0;U.at_dash=0;load("prods",true)}
+/* ---------- 4) suppliers ---------- */
+function vSups(){load("sups");const L=U.sups;const f=U.f.sup;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fSup" data-v="${v}">${t}</button>`;
+ return`<section class="psx-sec"><p class="psx-mut">🔒 سجل سري: لا يظهر للعملاء ولا للشركاء، ولا لموظف بلا صلاحية «الموردون».</p><div class="psx-chips">${ch("","الكل")}${ch("active","نشط")}${ch("paused","موقوف مؤقتًا")}${ch("blocked","محظور")}</div>
+ <div class="psx-btns"><input class="psx-in" style="flex:1" id="psx_qsup" placeholder="بحث بالاسم أو الهاتف أو ما يوفّره" value="${E(U.q.sup||"")}" data-enter="qSup"><button class="psx-b pri" data-p="supForm">+ مورد</button></div>${errBox("sups")}</section>
+ <section class="psx-sec">${!L?wait:L.length?L.map(s=>`<button class="psx-row" data-p="sup" data-id="${s.id}"><span class="psx-th">🏪</span><span class="psx-rm"><b>${E(s.shop_name)}</b> <small>${E(s.code||"")}</small><span class="psx-sub">${s.status!=="active"?pill(s.status==="paused"?"موقوف":"محظور","bad")+" · ":""}${E(s.city||"")}${s.supplies?" · "+E(String(s.supplies).slice(0,40)):""}${+s.waiting?` · ⏳ ${s.waiting} بانتظار الرد`:""}</span></span><span class="psx-rs">${s.products!=null?`<small>${s.products} منتج</small>`:""}${+s.owed?`<small class="psx-bad">مستحق ${N(s.owed)}</small>`:""}</span></button>`).join(""):`<div class="psx-empty">أضف أول مورد.</div>`}</section>`}
+function supForm(s){s=s||{};U._s=s.id||"";const o=(k,v,t)=>`<option value="${v}"${(s[k]||"")===v?" selected":""}>${t}</option>`;
+ modal(`<div class="psx-mh"><h2>${s.id?"تعديل المورد":"مورد جديد"}</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>
+ ${fld("psx_sn","اسم المحل",s.shop_name)}<div class="psx-2">${fld("psx_sc","اسم المسؤول",s.contact_name)}${fld("psx_sbt","نوع النشاط",s.business_type)}</div>
+ <div class="psx-2">${fld("psx_sp","الهاتف",s.phone)}${fld("psx_sw","واتساب",s.whatsapp)}</div><div class="psx-2">${fld("psx_sci","المدينة",s.city)}${fld("psx_sh","ساعات العمل",s.work_hours)}</div>
+ ${fld("psx_sa","العنوان",s.address)}${fld("psx_sm","رابط الموقع على الخريطة (https)",s.maps_url)}
+ <label class="psx-f"><span>المنتجات التي يوفرها</span><textarea id="psx_ss" rows="2">${E(s.supplies||"")}</textarea></label><label class="psx-f"><span>الأسعار المتفق عليها</span><textarea id="psx_sap" rows="2">${E(s.agreed_prices||"")}</textarea></label>
+ <div class="psx-2"><label class="psx-f"><span>الاستلام</span><select id="psx_spm">${o("pickup_mode","we_pickup","نستلم منه")}${o("pickup_mode","supplier_delivers","هو يوصّل")}${o("pickup_mode","courier","شركة توصيل")}${o("pickup_mode","mixed","حسب الطلب")}</select></label><label class="psx-f"><span>الحالة</span><select id="psx_sst">${o("status","active","نشط")}${o("status","paused","موقوف مؤقتًا")}${o("status","blocked","محظور")}</select></label></div>
+ <div class="psx-2"><label class="psx-f"><span>تقييم سرعة الرد</span><select id="psx_srs"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option${+s.rating_speed===n?" selected":""}>${n}</option>`).join("")}</select></label><label class="psx-f"><span>تقييم الجودة</span><select id="psx_srq"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option${+s.rating_quality===n?" selected":""}>${n}</option>`).join("")}</select></label></div>
+ <label class="psx-f"><span>ملاحظات</span><textarea id="psx_sno" rows="2">${E(s.notes||"")}</textarea></label><button class="psx-b pri" data-p="supSave">حفظ</button>`,true)}
+async function supSave(){const set={shop_name:val("psx_sn"),contact_name:val("psx_sc"),business_type:val("psx_sbt"),phone:val("psx_sp"),whatsapp:val("psx_sw"),city:val("psx_sci"),work_hours:val("psx_sh"),address:val("psx_sa"),maps_url:val("psx_sm"),supplies:val("psx_ss"),agreed_prices:val("psx_sap"),pickup_mode:val("psx_spm"),status:val("psx_sst"),rating_speed:val("psx_srs"),rating_quality:val("psx_srq"),notes:val("psx_sno")};
+ if(!set.shop_name)return toast("اكتب اسم المحل");const j=await api("supplier",{id:U._s,set});if(!j.ok)return toast(er(j));toast("حُفظ ✓");U.at_sups=0;U.sups=null;openSup(j.supplier.id)}
+async function openSup(id){modal(wait,true);const j=await api("supplier",{id});if(!j.ok){close();return toast(er(j))}const s=j.supplier;U.sup=j;const wa=s.whatsapp||s.phone;
+ modal(`<div class="psx-mh"><h2>🏪 ${E(s.shop_name)} <small>${E(s.code)}</small></h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>
+ <div class="psx-btns">${wa?`<a class="psx-b sm" href="https://wa.me/${waNo(wa)}" target="_blank" rel="noopener">واتساب</a>`:""}${s.phone?`<a class="psx-b sm" href="tel:${E(digits(s.phone))}">اتصال</a>`:""}${s.maps_url?`<a class="psx-b sm" href="${E(s.maps_url)}" target="_blank" rel="noopener">📍 الموقع</a>`:""}<button class="psx-b ghost sm" data-p="supEdit">تعديل</button><button class="psx-b ghost sm" data-p="inqNew" data-sid="${s.id}" data-n="" data-q="">📨 رسالة</button></div>
+ <dl class="psx-kv">${[["المسؤول",s.contact_name],["الهاتف",s.phone],["المدينة",s.city],["العنوان",s.address],["النشاط",s.business_type],["يوفّر",s.supplies],["الأسعار المتفق عليها",s.agreed_prices],["ساعات العمل",s.work_hours],["التقييم",(s.rating_speed?"سرعة "+s.rating_speed+"/5":"")+(s.rating_quality?" · جودة "+s.rating_quality+"/5":"")],["ملاحظات",s.notes]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${E(x[1])}</dd>`).join("")}</dl>
+ <h3>المسؤولون</h3>${(j.contacts||[]).map(c=>`<div class="psx-q">${E(c.name)}${c.role?" — "+E(c.role):""} ${c.phone?`<a href="tel:${E(digits(c.phone))}">${E(c.phone)}</a>`:""} <button class="psx-b ghost sm" data-p="conDel" data-id="${c.id}">حذف</button></div>`).join("")||`<p class="psx-mut">—</p>`}<div class="psx-btns"><input class="psx-in" id="psx_cn" placeholder="اسم"><input class="psx-in" id="psx_cr" placeholder="الصفة"><input class="psx-in" id="psx_cp" placeholder="الهاتف"><button class="psx-b sm" data-p="conAdd">+ إضافة</button></div>
+ <h3>الملفات (بطاقة العمل، عروض الأسعار، الفواتير)</h3>${(j.files||[]).map(f=>`<div class="psx-q">📎 ${E(f.name)} · ${E(f.kind)} · ${D(f.at)} <button class="psx-b sm" data-p="fOpen" data-id="${f.id}">فتح</button> <button class="psx-b ghost sm" data-p="fDel" data-id="${f.id}">حذف</button></div>`).join("")||`<p class="psx-mut">—</p>`}
+ <div class="psx-btns"><select id="psx_fk"><option value="business_card">بطاقة عمل</option><option value="quote">عرض سعر</option><option value="invoice">فاتورة</option><option value="receipt">إيصال</option><option value="photo">صورة</option><option value="other">أخرى</option></select><button class="psx-b sm" data-p="fUp">📎 رفع ملف</button><input type="file" id="psx_ff" accept="image/*,application/pdf" hidden></div>
+ <h3>المنتجات</h3>${(j.products||[]).map(p=>`<div class="psx-q">${E(p.name)} · بيع ${N(p.price)} · شراء ${p.cost!=null?N(p.cost):"—"}${p.last_confirmed_at?" · آخر تأكيد "+D(p.last_confirmed_at):""}</div>`).join("")||`<p class="psx-mut">—</p>`}
+ <h3>آخر الاستفسارات</h3>${(j.inquiries||[]).slice(0,10).map(q=>`<div class="psx-q">${D(q.sent_at)} · ${q.reply_status==="waiting"?"⏳ بانتظار الرد":q.reply_status==="answered"?"✓ "+E(q.reply_text||"رد"):"لم يرد"}${q.reply_status==="waiting"?` <button class="psx-b sm" data-p="inqRep" data-id="${q.id}" data-n="${E(s.shop_name)}">سجّل الرد</button>`:""}</div>`).join("")||`<p class="psx-mut">—</p>`}
+ <h3>المحادثات</h3>${(j.messages||[]).slice(0,12).map(m=>`<div class="psx-msg ${m.direction}"><small>${m.direction==="out"?"أُرسل":m.direction==="in"?"وصل":"ملاحظة"} · ${D(m.created_at)}</small><p>${E(m.body||"")}</p></div>`).join("")||`<p class="psx-mut">—</p>`}`,true);
+ const ff=document.getElementById("psx_ff");if(ff)ff.addEventListener("change",async()=>{const x=ff.files&&ff.files[0];ff.value="";if(!x)return;let d;
+  if(x.type==="application/pdf"){if(x.size>5242880)return toast(ERR.size);d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(x)})}else{try{d=await shrink(x,1800,.86)}catch(e){return toast("اختر صورة أو PDF")}}
+  toast("جارٍ الرفع…",8000);const r=await api("fup",{entity:"supplier",entity_id:s.id,kind:val("psx_fk"),name:x.name.slice(0,100),data:d});if(!r.ok)return toast(er(r));toast("رُفع الملف ✓");openSup(s.id)})}
+/* ---------- 5) inquiries ---------- */
+function vInq(){load("inq");const L=U.inq;const f=U.f.inq||"waiting";const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fInq" data-v="${v}">${t}</button>`;
+ return`<section class="psx-sec"><div class="psx-chips">${ch("waiting","بانتظار الرد")}${ch("answered","تم الرد")}${ch("no_reply","لم يرد")}${ch("","الكل")}</div>${errBox("inq")}</section><section class="psx-sec">${!L?wait:L.length?L.map(q=>`<div class="psx-q${q.late?" late":""}"><b>${E(q.shop_name)}</b> · ${E(q.product||"")}${q.order_ref?` · طلب ${E(q.order_ref)}`:""}<div class="psx-sub">${D(q.sent_at)} · ${q.reply_status==="waiting"?(q.late?"⏰ تأخر — جرّب موردًا آخر أو اتصل":"⏳ حتى "+D(q.due_at)):q.reply_status==="answered"?"✓ تم الرد":"لم يرد"}</div>
+ <div class="psx-btns">${q.reply_status==="waiting"?`<button class="psx-b sm" data-p="inqRep" data-id="${q.id}" data-n="${E(q.shop_name)}">سجّل الرد</button>`:""}${q.to?`<a class="psx-b ghost sm" href="https://wa.me/${waNo(q.to)}" target="_blank" rel="noopener">واتساب</a>`:""}${q.order_id?`<button class="psx-b ghost sm" data-p="ord" data-id="${q.order_id}">فتح الطلب</button>`:""}</div></div>`).join(""):`<div class="psx-empty">لا شيء هنا.</div>`}</section>`}
+/* ---------- 6) purchases ---------- */
+function vBuys(){load("buys");const L=U.buys;const f=U.f.pur;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fPur" data-v="${v}">${t}</button>`;
+ return`<section class="psx-sec"><div class="psx-chips">${ch("","الكل")}${ch("reserved","محجوز")}${ch("ordered","مؤكد")}${ch("unpaid","غير مسدد")}${own()?ch("nopayable","غير مسجل في الحسابات"):""}${ch("received","مُستلم")}</div>
+ <p class="psx-mut">كل شراء مؤكد يُسجل تلقائيًا في «إدارة أعمالي» ← «لك وعليك» كفاتورة مورد، وسداده هناك يظهر هنا.</p>${errBox("buys")}</section>
+ <section class="psx-sec">${!L?wait:L.length?L.map(p=>`<div class="psx-q"><b>🛒 ${E(p.shop_name)}</b>${p.order_ref?` · ${E(p.order_ref)}`:""} · ${PU[p.status]||p.status} · ${MO(p.amount)}${+p.paid?` · مسدد ${N(p.paid)}`:""}${p.payable_ref?" · 📒":""}<div class="psx-sub">${D(p.created_at)}${p.notes?" · "+E(p.notes):""}</div>
+ <div class="psx-btns">${p.order_id?`<button class="psx-b ghost sm" data-p="ord" data-id="${p.order_id}">الطلب</button>`:""}${can("private.finance")&&+p.paid<+p.amount&&!["cancelled","returned"].includes(p.status)?`<button class="psx-b sm" data-p="buyPay" data-id="${p.id}" data-a="${p.amount}">تسجيل السداد</button>`:""}</div></div>`).join(""):`<div class="psx-empty">لا عمليات شراء.</div>`}</section>`}
+/* ---------- 7) profits ---------- */
+function prRange(){const d=new Date();const f=U.f.pr||"m";const s=x=>x.toISOString();if(f==="pm"){const a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),1);return[s(a),s(b)]}
+ if(f==="y")return[s(new Date(d.getFullYear(),0,1)),s(new Date(d.getTime()+864e5))];return[s(new Date(d.getFullYear(),d.getMonth(),1)),s(new Date(d.getTime()+864e5))]}
+function vProfit(){load("profit");const P=U.profit;const f=U.f.pr||"m";const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fPr" data-v="${v}">${t}</button>`;if(!P)return`${errBox("profit")}${wait}`;const r=P.realised||{};
+ const kv=(t,v,c)=>`<div class="${c||""}"><span>${t}</span>${MO(v)}</div>`;
+ return`<section class="psx-sec"><div class="psx-chips">${ch("m","هذا الشهر")}${ch("pm","الشهر الماضي")}${ch("y","هذه السنة")}</div><p class="psx-mut">أرباح «متجري الخاص» منفصلة عن عمولات الشركاء. الربح النهائي يُحسب فقط من الطلبات المغلقة (بعد التسليم وتحصيل المبلغ وسداد المورد).</p></section>
+ <section class="psx-sec"><h3>الربح النهائي — ${+r.orders||0} طلب مغلق</h3><div class="psx-money">${kv("المبيعات",r.sales)}${kv("رسوم التوصيل المحصلة",r.delivery_fees)}${kv("الخصومات",r.discounts)}${kv("تكلفة الشراء",r.cost)}${kv("تكلفة التوصيل",r.delivery_cost)}${kv("مصاريف الطلبات",r.order_expenses)}${kv("المرتجعات",r.refunds)}${kv("إجمالي الربح",r.gross_profit,"t")}${kv("مصاريف عامة",r.general_expenses)}${kv("صافي الربح",r.net_profit,"t")}${r.margin_pct!=null?`<div><span>نسبة صافي الربح</span><b>${r.margin_pct}%</b></div>`:""}</div></section>
+ <section class="psx-sec"><h3>متوقع (غير نهائي)</h3><div class="psx-money">${kv(`ربح ${+(P.expected||{}).orders||0} طلب مفتوح`,(P.expected||{}).profit)}${kv("مطلوب من العملاء",(P.expected||{}).due)}${kv("مستحق للموردين",(P.payables||{}).owed)}</div></section>
+ <section class="psx-sec"><h3>حسب المورد</h3>${(P.by_supplier||[]).map(x=>`<div class="psx-q"><b>${E(x.shop_name)}</b> · مبيعات ${N(x.sales)} · شراء ${N(x.cost)} · ربح <b>${N(x.profit)}</b></div>`).join("")||`<p class="psx-mut">—</p>`}</section>
+ <section class="psx-sec"><h3>حسب المنتج</h3>${(P.by_product||[]).map(x=>`<div class="psx-q"><b>${E(x.name)}</b> × ${+x.qty} · مبيعات ${N(x.sales)} · ربح <b>${N(x.profit)}</b></div>`).join("")||`<p class="psx-mut">—</p>`}</section>
+ <section class="psx-sec"><h3>مصاريف عامة</h3><div class="psx-btns"><select id="psx_ek"><option value="packaging">تغليف</option><option value="transport">مواصلات</option><option value="delivery">توصيل</option><option value="fees">رسوم</option><option value="other">أخرى</option></select><input class="psx-in" id="psx_ea" inputmode="decimal" placeholder="المبلغ"><input class="psx-in" id="psx_en" placeholder="ملاحظة"><button class="psx-b sm" data-p="expAdd">+ إضافة</button></div>
+ ${(U.exps||[]).filter(e=>!e.order_ref).slice(0,20).map(e=>`<div class="psx-q">${D(e.at)} · ${E(e.kind)} · ${MO(e.amount)} ${E(e.note||"")} <button class="psx-b ghost sm" data-p="expDel" data-id="${e.id}">حذف</button></div>`).join("")}</section>`}
+/* ---------- 8) settings ---------- */
+function vSet(){load("set");const s=U.set;if(!s)return`${errBox("set")}${wait}`;const T=s.templates||{};
+ const tl={availability:"رسالة التحقق من التوفر",price:"رسالة السعر",qty:"رسالة الكمية",reserve:"رسالة الحجز",deliver:"رسالة التوصيل"};
+ return`<section class="psx-sec"><h3>واجهة المتجر للعملاء</h3><label class="psx-chk big"><input type="checkbox" id="psx_tpub"${s.published?" checked":""}> ظاهر للعملاء في المنصة</label>
+ <div class="psx-2">${fld("psx_tn","اسم المتجر",s.name)}${fld("psx_tne","الاسم بالإنجليزية",s.name_en)}</div><label class="psx-f"><span>نبذة قصيرة</span><textarea id="psx_ta" rows="2">${E(s.about||"")}</textarea></label>
+ <div class="psx-2"><div class="psx-f"><span>الشعار</span><div class="psx-imgs">${s.logo_url?`<span><img src="${E(s.logo_url)}" alt=""></span>`:""}</div><button class="psx-b sm" data-p="setImg" data-v="logo_url">📷 اختيار</button></div><div class="psx-f"><span>الغلاف</span><div class="psx-imgs">${s.cover_url?`<span class="w"><img src="${E(s.cover_url)}" alt=""></span>`:""}</div><button class="psx-b sm" data-p="setImg" data-v="cover_url">📷 اختيار</button></div></div><input type="file" id="psx_tf" accept="image/*" hidden>
+ <label class="psx-f"><span>سياسة الاستبدال والاسترجاع (تظهر للعميل)</span><textarea id="psx_tr" rows="3">${E(s.return_policy||"")}</textarea></label></section>
+ <section class="psx-sec"><h3>التوفر والتنبيهات</h3><div class="psx-2">${fld("psx_tv","صلاحية تأكيد التوفر (ساعات)",s.confirm_valid_hours,"","n")}${fld("psx_tnr","تنبيه إن لم يرد المورد بعد (ساعات)",s.no_reply_hours,"","n")}</div>${fld("psx_tl","مدة التوفير الافتراضية للعميل (أيام)",s.default_lead_days,"","n")}</section>
+ <section class="psx-sec"><h3>رسائل الموردين الجاهزة</h3><p class="psx-mut">الكلمات بين [ ] تُستبدل تلقائيًا: [اسم المنتج] [الكمية] [المواصفات] [اسم المتجر] [السعر] [الموعد] [العنوان]</p>${Object.keys(tl).map(k=>`<label class="psx-f"><span>${tl[k]}</span><textarea id="psx_tt_${k}" rows="5">${E(T[k]||"")}</textarea></label>`).join("")}</section>
+ <div class="psx-acts"><button class="psx-b pri" data-p="setSave">حفظ الإعدادات</button></div>`}
+async function setSave(){const s=U.set||{};const templates={};["availability","price","qty","reserve","deliver"].forEach(k=>templates[k]=val("psx_tt_"+k));
+ const set={published:val("psx_tpub"),name:val("psx_tn"),name_en:val("psx_tne"),about:val("psx_ta"),logo_url:s.logo_url||"",cover_url:s.cover_url||"",return_policy:val("psx_tr"),confirm_valid_hours:val("psx_tv"),no_reply_hours:val("psx_tnr"),default_lead_days:val("psx_tl"),templates};
+ if(!set.name)return toast("اكتب اسم المتجر");const j=await api("settings",{set});if(!j.ok)return toast(er(j));U.set=j.settings;toast("حُفظت الإعدادات ✓");paint()}
+/* ---------- 9) staff ---------- */
+function vStaff(){load("staff");const L=U.staff;const link=C.staffLink?C.staffLink():"";
+ return`<section class="psx-sec"><p class="psx-mut">لكل موظف رمز دخول (مثل ST-001) ورقم سري من 6 أرقام، وصلاحيات منفصلة. الموظف يدخل من رابط صفحة الموظفين، ولا يرى إلا ما تسمح به صلاحياته — ولا يدخل «إدارة أعمالي».</p>
+ ${link?`<div class="psx-q">🔗 رابط صفحة الموظفين: <code dir="ltr">${E(link)}</code> <button class="psx-b sm" data-p="copy" data-v="${E(link)}">نسخ</button></div>`:""}<div class="psx-btns"><button class="psx-b pri" data-p="stfForm">+ موظف</button></div>${errBox("staff")}</section>
+ <section class="psx-sec">${!L?wait:L.length?L.map(x=>`<button class="psx-row" data-p="stf" data-id="${x.id}"><span class="psx-th">👤</span><span class="psx-rm"><b>${E(x.name)}</b> <small dir="ltr">${E(x.code)}</small><span class="psx-sub">${x.active?"":pill("موقوف","bad")+" · "}${x.locked?pill("مقفل 15 دقيقة","wa")+" · ":""}${(x.perms||[]).map(p=>(PERMS.find(y=>y[0]===p)||[0,p])[1].split(" ")[0]).join("، ")||"بلا صلاحيات"}${x.has_pin?"":" · بلا رقم سري"}${x.last_login_at?" · آخر دخول "+D(x.last_login_at):""}</span></span></button>`).join(""):`<div class="psx-empty">لا موظفين بعد.</div>`}</section>`}
+function stfForm(id){const x=(U.staff||[]).find(y=>y.id===id)||{perms:[],active:true};U._st=x.id||"";
+ modal(`<div class="psx-mh"><h2>${x.id?"تعديل "+E(x.name):"موظف جديد"}</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>${x.code?`<p>رمز الدخول: <b dir="ltr">${E(x.code)}</b></p>`:""}
+ ${fld("psx_wn","الاسم",x.name)}${fld("psx_wp","الهاتف (اختياري)",x.phone)}<h3>الصلاحيات</h3>${PERMS.map(p=>`<label class="psx-chk"><input type="checkbox" class="psx-wperm" value="${p[0]}"${(x.perms||[]).includes(p[0])?" checked":""}> ${p[1]}</label>`).join("")}
+ ${fld("psx_wpin",x.id?"رقم سري جديد (اتركه فارغًا للإبقاء)":"الرقم السري (6 أرقام)","","","n")}<label class="psx-chk"><input type="checkbox" id="psx_wa"${x.active!==false?" checked":""}> الحساب فعّال</label>
+ <div class="psx-acts"><button class="psx-b pri" data-p="stfSave">حفظ</button>${x.id?`<button class="psx-b ghost" data-p="stfDel">حذف الموظف</button>`:""}</div>`)}
+async function stfSave(){const set={name:val("psx_wn"),phone:val("psx_wp"),perms:[...document.querySelectorAll(".psx-wperm:checked")].map(x=>x.value),active:val("psx_wa"),pin:val("psx_wpin")};
+ if(!set.name)return toast("اكتب الاسم");if(set.pin&&!/^\d{6}$/.test(set.pin))return toast(ERR.pin);if(!U._st&&!set.pin)return toast("حدد الرقم السري (6 أرقام)");
+ const j=await api("staff",{sub:"set",id:U._st,set});if(!j.ok)return toast(er(j));U.staff=j.l;close();paint();const n=(j.l||[]).find(y=>y.id===j.id);
+ if(n&&set.pin)modal(`<h2>✓ تم</h2><p>أرسل للموظف:</p><div class="psx-q">الرابط: <code dir="ltr">${E(C.staffLink?C.staffLink():"")}</code><br>رمز الدخول: <b dir="ltr">${E(n.code)}</b><br>الرقم السري: <b dir="ltr">${E(set.pin)}</b></div><p class="psx-mut">لا يُحفظ الرقم السري في أي مكان مقروء — إن نسيه الموظف عيّن رقمًا جديدًا.</p><button class="psx-b pri" data-p="x">تم</button>`)}
+/* ---------- the owner's accounting: every confirmed purchase becomes a supplier bill in «إدارة أعمالي» (and payments flow both ways) ---------- */
+let _ps=0;async function paySync(list){if(!C.paySync||_ps)return;_ps=1;try{let L=list;if(!L){const j=await api("purchase",{do:"list"});if(!j.ok)return;L=j.l}
+ for(const p of L){if(["reserved","cancelled"].includes(p.status))continue;const r=await C.paySync(p);if(r&&r.ref&&r.ref!==p.payable_ref)await api("purchase",{id:p.id,set:{payable_ref:r.ref}});if(r&&r.paid!=null&&r.paid>+p.paid+0.0005)await api("purchase",{id:p.id,set:{paid:String(r.paid)}})}}finally{_ps=0}}
+/* ---------- clicks ---------- */
+const A={tab:d=>{U.tab=d.v;paint();load(d.v)},reload:()=>{Object.keys(U).filter(k=>k.startsWith("at_")).forEach(k=>U[k]=0);load(U.tab,true);load("dash",true)},out:()=>C.onOut&&C.onOut(),x:()=>close(),
+ go:d=>{const[t,f]=d.v.split(":");U.tab=t;if(f){if(t==="orders")U.f.ord=f;if(t==="prods")U.f.prod=f;if(t==="buys")U.f.pur=f}U["at_"+t]=0;paint();load(t,true)},
+ fOrd:d=>{U.f.ord=d.v;U.orders=null;paint();load("orders",true)},fProd:d=>{U.f.prod=d.v;U.prods=null;paint();load("prods",true)},fSup:d=>{U.f.sup=d.v;U.sups=null;paint();load("sups",true)},fInq:d=>{U.f.inq=d.v;U.inq=null;paint();load("inq",true)},fPur:d=>{U.f.pur=d.v;U.buys=null;paint();load("buys",true)},fPr:d=>{U.f.pr=d.v;U.profit=null;paint();load("profit",true)},
+ ord:d=>openOrd(d.id),backOrd:()=>U.ord?drawOrd():close(),askGo:async()=>{const f=U._ask;if(f)await f()},
+ stg:async d=>{if(d.v==="closed"&&!confirm("إغلاق الطلب وتسجيل الربح النهائي؟ لا يمكن تعديله بعد الإغلاق."))return;await ordDo("stage",{stage:d.v})},
+ stgPhone:async()=>{if(confirm("هل أكّد العميل الطلب بالهاتف؟"))await ordDo("stage",{stage:"customer_confirmed",by_phone:true})},
+ quote:()=>ask("✅ إرسال للعميل للتأكيد",`<p>الإجمالي: ${MO(U.ord.due)}</p>${fld("psx_qn","ملاحظة للعميل (اختياري)","","مثلًا: يصلك خلال يومين")}<p class="psx-mut">يصله إشعار، ويؤكد أو يلغي من صفحة طلبه. يُفتح له الدفع الإلكتروني بعد تأكيده.</p>`,()=>ordDo("quote",{note:val("psx_qn")})),
+ itSt:d=>ordDo("item",{item_id:d.id,status:d.v}),itPrice:d=>ask("سعر البيع للصنف",fld("psx_ip","السعر (ر.ع)",d.v,"","n"),()=>ordDo("price",{item_id:d.id,price:val("psx_ip")})),
+ mny:d=>ask({fee:"رسوم التوصيل على العميل",discount:"خصم للعميل",expense:"مصروف على الطلب",refund:"استرجاع للعميل"}[d.v],fld("psx_ma","المبلغ (ر.ع)","","","n")+(d.v==="expense"?`<label class="psx-f"><span>النوع</span><select id="psx_mk"><option value="packaging">تغليف</option><option value="transport">مواصلات</option><option value="delivery">توصيل</option><option value="other">أخرى</option></select></label>`+fld("psx_mn","ملاحظة",""):""),()=>ordDo(d.v,{amount:val("psx_ma"),kind:val("psx_mk"),note:val("psx_mn")})),
+ collect:()=>{const o=U.ord;ask("💵 تحصيل من العميل",fld("psx_ca","المبلغ المحصل (ر.ع)",Math.max(0,(+o.due||0)-(+o.collected||0)).toFixed(3),"","n")+fld("psx_cn","طريقة الدفع / ملاحظة","","نقدًا، تحويل…"),()=>ordDo("collect",{amount:val("psx_ca"),note:val("psx_cn")}))},
+ note:()=>ask("📝 ملاحظة",`<label class="psx-f"><span>الملاحظة</span><textarea id="psx_nb" rows="3"></textarea></label><label class="psx-f"><span>عن</span><select id="psx_np"><option value="customer">العميل</option>${can("private.suppliers")?`<option value="supplier">المورد</option>`:""}</select></label>${fld("psx_na","المسؤول عن الطلب",U.ord.assigned_to)}`,()=>ordDo("note",{body:val("psx_nb"),party:val("psx_np"),assigned_to:val("psx_na")})),
+ cancel:()=>ask("إلغاء الطلب",fld("psx_cr","السبب (يراه العميل)","","مثلًا: المنتج غير متوفر لدى الموردين"),()=>ordDo("cancel",{reason:val("psx_cr")})),
+ buyNew:()=>buyNew(),dlNew:()=>{if(!U.set)load("set",true);dlNew()},dlSt:d=>ordDo("delivery",{status:d.v},{delivery_id:d.id}),
+ buySt:async d=>{const j=await api("purchase",{id:d.id,set:{status:d.v}});if(!j.ok)return toast(er(j));if(own()&&C.paySync)paySync();if(U.ord&&document.getElementById("psx_scrim"))openOrd(U.ord.id);else load(U.tab,true)},
+ buyPay:d=>{U._bp=d.id;modal(`<div class="psx-mh"><h2>تسجيل السداد للمورد</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>${fld("psx_bpa","المبلغ المسدد (ر.ع)",d.a,"","n")}<p class="psx-mut">${own()&&C.paySync?"يُسجَّل هنا وفي فاتورة المورد في «لك وعليك».":"يُسجَّل السداد، ويظهر لصاحب المتجر في الحسابات."}</p><button class="psx-b pri" data-p="buyPayGo">حفظ</button>`)},
+ buyPayGo:async()=>{const j=await api("purchase",{id:U._bp,set:{paid:val("psx_bpa")}});if(!j.ok)return toast(er(j));if(own()&&C.payPaid)await C.payPaid(j.purchase);toast("سُجّل السداد ✓");close();U.at_buys=0;U.at_dash=0;load(U.tab,true)},
+ inqNew:d=>inqNew(d),inqSend:d=>inqSend(d.ch),inqRep:d=>inqRep(d),inqRepGo:()=>inqRepGo(),
+ prod:d=>prodForm(d.id),prodNew:()=>prodForm(""),prodSave:()=>prodSave(),pImg:()=>{const f=document.getElementById("psx_pfile");if(f)f.click()},pImgDel:d=>{U._p.imgs.splice(+d.i,1);pImgs()},
+ sup:d=>openSup(d.id),supForm:()=>supForm(),supEdit:()=>supForm(U.sup.supplier),supSave:()=>supSave(),
+ conAdd:async()=>{const n=val("psx_cn");if(!n)return toast("اكتب الاسم");const j=await api("contact",{supplier_id:U.sup.supplier.id,set:{name:n,role:val("psx_cr"),phone:val("psx_cp")},id:""});if(!j.ok)return toast(er(j));openSup(U.sup.supplier.id)},
+ conDel:async d=>{if(!confirm("حذف؟"))return;await api("contact",{id:d.id,delete:true});openSup(U.sup.supplier.id)},
+ fUp:()=>{const f=document.getElementById("psx_ff");if(f)f.click()},fOpen:async d=>{const w=window.open("about:blank","_blank");const j=await api("furl",{id:d.id});if(!j.ok){if(w)w.close();return toast(er(j))}if(w)w.location.href=j.url;else location.href=j.url},
+ fDel:async d=>{if(!confirm("حذف الملف نهائيًا؟"))return;const j=await api("fdel",{id:d.id});if(!j.ok)return toast(er(j));openSup(U.sup.supplier.id)},
+ expAdd:async()=>{const a=val("psx_ea");if(!(+a>0))return toast("أدخل المبلغ");const j=await api("expense",{set:{kind:val("psx_ek"),amount:a,note:val("psx_en")}});if(!j.ok)return toast(er(j));U.exps=j.l;U.at_profit=0;load("profit",true)},
+ expDel:async d=>{if(!confirm("حذف المصروف؟"))return;const j=await api("expense",{id:d.id,delete:true});if(j.ok){U.exps=j.l;U.at_profit=0;load("profit",true)}},
+ setSave:()=>setSave(),setImg:d=>{const f=document.getElementById("psx_tf");if(!f)return;f.onchange=()=>{const x=f.files&&f.files[0];f.value="";if(x)upImg(x,u=>{U.set[d.v]=u;paint()},d.v==="cover_url"?1800:800)};f.click()},
+ stf:d=>stfForm(d.id),stfForm:()=>stfForm(""),stfSave:()=>stfSave(),stfDel:async()=>{if(!confirm("حذف الموظف؟ يخرج فورًا من كل الأجهزة."))return;const j=await api("staff",{sub:"delete",id:U._st});if(!j.ok)return toast(er(j));U.staff=j.l;close();paint()},
+ copy:async d=>{try{await navigator.clipboard.writeText(d.v);toast("تم النسخ")}catch(e){prompt("انسخ:",d.v)}}};
+function onClick(e){const b=e.target.closest("[data-p]");if(!b||!(R&&R.contains(b))&&!b.closest(".psx-scrim"))return;const f=A[b.dataset.p];if(!f)return;e.preventDefault();e.stopPropagation();try{const r=f(b.dataset,b);if(r&&r.catch)r.catch(err=>{console.error(err);toast(ERR.net)})}catch(err){console.error(err)}}
+function onKey(e){if(e.key!=="Enter")return;const t=e.target;if(!t||!t.dataset||!t.dataset.enter)return;e.preventDefault();const k=t.dataset.enter;const v=t.value.trim();
+ if(k==="qOrd"){U.q.ord=v;U.orders=null;paint();load("orders",true)}if(k==="qProd"){U.q.prod=v;U.prods=null;paint();load("prods",true)}if(k==="qSup"){U.q.sup=v;U.sups=null;paint();load("sups",true)}}
+function onChange(e){const t=e.target;if(t&&t.id==="psx_ikind"&&U._inq){const m=document.getElementById("psx_imsg");if(m)m.value=U._inq.fill(t.value)}}
+let _wired=0;function wire(){if(_wired)return;_wired=1;document.addEventListener("click",onClick,true);document.addEventListener("keydown",onKey,true);document.addEventListener("change",onChange,true)}
+const CSS=`.psx{--pb:var(--brand,#1e4b41);--pl:var(--line,#dfe3e1);--pc:var(--surface,#fff);--pm:var(--muted,#6b7470);--pk:var(--ink,#16231f);color:var(--pk);font-size:15px}
+.psx h2{margin:0;font-size:20px}.psx h3{margin:14px 0 6px;font-size:15.5px}.psx-hd{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.psx-hd p{margin:4px 0 0;color:var(--pm);font-size:13px}.psx-hb{display:flex;gap:6px}
+.psx-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 6px;padding-bottom:4px;scrollbar-width:none}.psx-tabs button{flex:0 0 auto;border:1px solid var(--pl);background:var(--pc);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.psx-tabs button.on{background:var(--pb);color:#fff;border-color:var(--pb)}.psx-tabs em{font-style:normal;background:#b3372e;color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-inline-start:4px}
+.psx-sec{background:var(--pc);border:1px solid var(--pl);border-radius:16px;padding:12px;margin:10px 0}.psx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.psx-card{display:flex;flex-direction:column;gap:2px;text-align:start;border:1px solid var(--pl);border-radius:14px;padding:10px;background:var(--pc);color:inherit;font:inherit;cursor:pointer}.psx-card b{font-size:22px}.psx-card span{font-size:12.5px;color:var(--pm)}.psx-card.wa{border-color:#c9973f;background:color-mix(in srgb,#c9973f 10%,var(--pc))}.psx-card.bad{border-color:#b3372e;background:color-mix(in srgb,#b3372e 8%,var(--pc))}.psx-card.ok{border-color:#2e7a4d}
+.psx-row{display:flex;gap:10px;align-items:center;width:100%;text-align:start;border:0;border-bottom:1px solid var(--pl);background:none;color:inherit;font:inherit;padding:10px 2px;cursor:pointer}.psx-row:last-child{border-bottom:0}.psx-row.act{background:color-mix(in srgb,#c9973f 7%,transparent)}
+.psx-rm{flex:1;min-width:0}.psx-rm small{color:var(--pm)}.psx-rs{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:14px;white-space:nowrap}.psx-rs small{color:var(--pm);font-size:12px}.psx-sub{display:block;font-size:12.5px;color:var(--pm);margin-top:2px}
+.psx-th{width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;display:grid;place-items:center;background:color-mix(in srgb,var(--pb) 10%,transparent)}
+.psx-pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--pm) 14%,transparent)}.psx-pill.ok{background:color-mix(in srgb,#2e7a4d 15%,transparent);color:#1f6a3f}.psx-pill.wa{background:color-mix(in srgb,#c9973f 18%,transparent);color:#7d520d}.psx-pill.oo{background:color-mix(in srgb,#2b678c 14%,transparent);color:#22577a}.psx-pill.bad{background:color-mix(in srgb,#b3372e 14%,transparent);color:#9a2a22}
+.psx-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.psx-chip{border:1px solid var(--pl);background:none;color:inherit;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.psx-chip.on{background:var(--pb);color:#fff;border-color:var(--pb)}
+.psx-in,.psx select,.psx textarea{border:1px solid var(--pl);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;background:var(--bg,#fff);color:inherit;width:100%;box-sizing:border-box}.psx-btns .psx-in{width:auto;min-width:0}
+.psx-b{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--pb);background:color-mix(in srgb,var(--pb) 8%,var(--pc));color:var(--pb);border-radius:11px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}.psx-b.pri{background:var(--pb);color:#fff}.psx-b.ghost{border-color:var(--pl);background:none;color:inherit;font-weight:500}.psx-b.sm{padding:5px 10px;font-size:13px;border-radius:9px}.psx-b:disabled{opacity:.5}
+.psx-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.psx-acts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px;position:sticky;bottom:-16px;background:var(--pc);padding:8px 0}
+.psx-empty{color:var(--pm);text-align:center;padding:18px}.psx-err{background:color-mix(in srgb,#b3372e 10%,transparent);color:#9a2a22;border-radius:10px;padding:8px 10px;margin:6px 0}.psx-mut{color:var(--pm);font-size:13px}.psx-bad{color:#b3372e}
+.psx-scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9000;display:flex;align-items:flex-end;justify-content:center}.psx-sheet{background:var(--pc);color:var(--pk);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-sizing:border-box}.psx-sheet.wide{width:min(760px,100%)}
+@media(min-width:760px){.psx-scrim{align-items:center}.psx-sheet{border-radius:20px}}
+.psx-mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.psx-mh small{color:var(--pm);font-size:13px}
+.psx-f{display:flex;flex-direction:column;gap:4px;margin:8px 0}.psx-f>span{font-size:13px;color:var(--pm)}.psx-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:420px){.psx-2{grid-template-columns:1fr}}
+.psx-chk{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}.psx-chk input{width:20px;height:20px}.psx-chk.big{font-weight:700;font-size:15px}
+.psx-fs{border:0;padding:0;margin:0}.psx-secret{border:1px dashed #c9973f;border-radius:12px;padding:10px;margin:10px 0;background:color-mix(in srgb,#c9973f 6%,transparent)}
+.psx-imgs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.psx-imgs span{position:relative;width:72px;height:72px}.psx-imgs span.w{width:180px;height:60px}.psx-imgs img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--pl)}.psx-imgs button{position:absolute;top:-6px;inset-inline-end:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#b3372e;color:#fff;cursor:pointer}
+.psx-steps{list-style:none;padding:0;margin:10px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.psx-steps li{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;width:68px;text-align:center;font-size:11px;color:var(--pm)}.psx-steps i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pl);font-size:12px}.psx-steps li.done i{background:#2e7a4d;color:#fff}.psx-steps li.now{color:var(--pk);font-weight:700}.psx-steps li.now i{background:var(--pb);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--pb) 25%,transparent)}
+.psx-hint2{background:color-mix(in srgb,var(--pb) 8%,transparent);border-radius:12px;padding:9px 11px;font-size:14px}.psx-cust{font-size:14.5px;margin-bottom:6px}
+.psx-it{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--pl)}.psx-it img,.psx-ph{width:52px;height:52px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:color-mix(in srgb,var(--pb) 8%,transparent);flex-shrink:0}.psx-itm{flex:1;min-width:0}
+.psx-tot{margin:8px 0;font-size:14px}.psx-q{border:1px solid var(--pl);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}.psx-q.late{border-color:#b3372e;background:color-mix(in srgb,#b3372e 6%,transparent)}
+.psx-money{display:grid;gap:4px}.psx-money>div{display:flex;justify-content:space-between;gap:8px;font-size:14px}.psx-money>div.t{border-top:1px solid var(--pl);padding-top:6px;font-weight:700;font-size:15.5px}
+.psx-msg{border-radius:12px;padding:6px 10px;margin:5px 0;background:color-mix(in srgb,var(--pm) 8%,transparent)}.psx-msg.out{background:color-mix(in srgb,var(--pb) 10%,transparent)}.psx-msg small{color:var(--pm);font-size:11.5px}.psx-msg p{margin:2px 0 0;white-space:pre-wrap}
+.psx-log{margin-top:10px;font-size:12.5px;color:var(--pm)}.psx-log div{padding:2px 0}.psx-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.psx-kv dt{color:var(--pm)}.psx-kv dd{margin:0;white-space:pre-wrap}
+.psx-hint ol{margin:0;padding-inline-start:20px;line-height:1.9}.psx-n{font-variant-numeric:tabular-nums}.psx code{font-size:12px;word-break:break-all}
+.psx-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16231f;color:#fff;padding:10px 16px;border-radius:12px;z-index:9999;font-size:14px;max-width:90vw}`;
+function css(){if(document.getElementById("psx_css"))return;const s=document.createElement("style");s.id="psx_css";s.textContent=CSS;document.head.appendChild(s)}
+window.PSUI={
+ mount(el,cfg){C=cfg;R=el;css();wire();R.innerHTML=shell();load(U.tab);if(U.tab!=="dash")load("dash")},
+ init(cfg){if(!C)C=cfg;css();wire()},
+ refresh(){if(R&&document.body.contains(R))paint()},
+ open(tab){if(tab)U.tab=tab},
+ badge(){const d=U.dash||{};return(+d.action||0)+(+d.late_replies||0)},
+ dashLoad(){return load("dash",true)},
+ reset(){Object.keys(U).forEach(k=>{if(!["tab","f","q"].includes(k))delete U[k]});U.tab="dash"},
+ get state(){return U}};
+})();
+
+/* ===== (3.66) «إدارة متجري الخاص» — the owner's boutique of outside suppliers' products (server 43 + platform database).
+   The page itself is ps_ui.js (shared with the staff page ps.html). Here it is mounted with the owner key (every permission),
+   and connected to this app's accounting: each confirmed purchase from a supplier becomes a supplier bill in «لك وعليك»,
+   and a payment recorded on either side appears on the other. Purchase prices and suppliers stay in the database only. ===== */
+const PS_SV=43;
+const psOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=PS_SV;
+const PS_ALL=["private.products","private.suppliers","private.orders","private.finance"];
+async function psApi(op,body){try{return await wPost({action:"ps",key:wcfg().key,op,...(body||{})})}catch(e){return{ok:false,error:"net"}}}
+function psStaffLink(){try{const base=location.href.split(/[?#]/)[0].replace(/[^/]*$/,"");return base+"ps.html?api="+encodeURIComponent(wcfg().url||"")}catch(e){return""}}
+/* a confirmed purchase → a supplier bill in «لك وعليك» (created once, kept in step; payments both ways) */
+async function psPaySync(p){if(!p||!p.id||!S.db||!Array.isArray(S.db.payables))return null;let changed=false;
+ let pay=S.db.payables.find(x=>x.psPurchase===p.id)||(p.payable_ref&&S.db.payables.find(x=>x.id===p.payable_ref));
+ if(!pay){if(["cancelled","returned","reserved"].includes(p.status))return null;
+  try{ensureParty(p.shop_name,"supplier")}catch(e){}
+  pay=upsert("payables",{id:uid(),psPurchase:p.id,party:p.shop_name||"مورد",ref:("متجري الخاص "+(p.order_ref||"")).trim(),category:"مشتريات وبضاعة",amount:r3(+p.amount||0),vat:0,date:String(p.created_at||"").slice(0,10)||today(),due:addDays(7),companyId:defCo()||"",projectId:"",note:"شراء من المورد لـ«متجري الخاص» — يُحدَّث تلقائيًا",payments:[],files:[]});changed=true}
+ else{if(!pay.psPurchase){pay.psPurchase=p.id;changed=true}
+  if(!(pay.payments||[]).length&&Math.abs(+pay.amount-(+p.amount||0))>0.0005&&+p.amount>0){pay.amount=r3(+p.amount);changed=true}
+  if(["cancelled","returned"].includes(p.status)&&!(pay.payments||[]).length&&!pay.psCancelled){pay.psCancelled=1;pay.note=(pay.note||"")+" — أُلغي الشراء";pay.amount=0;changed=true}}
+ const paid=payTot(pay).paid;if(+p.paid>paid+0.0005){pay.payments=[...(pay.payments||[]),{id:uid(),date:today(),amount:r3(+p.paid-paid),note:"سُجّل السداد من «متجري الخاص»"}];changed=true}
+ if(changed){upsert("payables",pay);try{await save()}catch(e){}}
+ return{ref:pay.id,paid:payTot(pay).paid}}
+VIEWS["s-ps"]=function(){if(!psOn())return`<section class="panel"><h2 style="margin-top:0">🛍️ إدارة متجري الخاص</h2><p class="muted">تحتاج خادم الطلبات ${PS_SV} أو أحدث مع ربط قاعدة البيانات (Supabase). حدّث الخادم من «الخادم والربط» (الملف مرفق مع هذا الإصدار)، ثم ارجع هنا.</p></section>`;
+ setTimeout(()=>{const el=document.getElementById("psx_root");if(el&&!el.dataset.on){el.dataset.on=1;PSUI.mount(el,{api:psApi,me:{owner:true,perms:PS_ALL,name:""},toast,staffLink:psStaffLink,paySync:psPaySync,payPaid:psPaySync})}},0);
+ return`<div id="psx_root"></div>`};
+/* in the menu next to «رسائل الزبائن», with the count of things waiting */
+try{const PSI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M10 13l1.5 1.5L14.5 11"/></svg>';
+ if(!PRAIL.some(x=>x[0]==="s-ps")){const v=["s-ps","متجري الخاص",PSI];const i=PRAIL.findIndex(x=>x[0]==="s-chat");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);if(typeof SRAIL!=="undefined"&&!SRAIL.some(x=>x[0]==="s-ps"))SRAIL.push(v);PSET.add("s-ps")}
+ const g=STN.find(x=>x[2].includes("s-chat"));if(g&&!g[2].includes("s-ps"))g[2].splice(g[2].indexOf("s-chat")+1,0,"s-ps");STN_SEC["s-ps"]=g?g[0]:(STN_SEC["s-chat"]||"");
+ if(typeof stnGroups==="function"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}catch(e){}
+{const _nb=navBadge;navBadge=function(k){if(k==="s-ps"){const n=window.PSUI?PSUI.badge():0;return n?`<em class="sb-b warn">${n}</em>`:""}return _nb.apply(this,arguments)}}
+/* the counts are checked every three minutes (and the bills for confirmed purchases are written into the accounts) */
+setTimeout(()=>{if(psOn()&&window.PSUI){PSUI.init({api:psApi,me:{owner:true,perms:PS_ALL,name:""},toast,staffLink:psStaffLink,paySync:psPaySync,payPaid:psPaySync});PSUI.dashLoad().then(()=>{try{sbBuild()}catch(e){}})}},8000);
+setInterval(()=>{if(!document.hidden&&psOn()&&window.PSUI&&S.view!=="s-ps")PSUI.dashLoad().then(()=>{try{sbBuild()}catch(e){}})},180000);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
