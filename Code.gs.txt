@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 46; // server version — every reply reports this one number
+const SRV_V = 47; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -679,7 +679,7 @@ function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScript
      with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
    • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
    • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
-const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish", "sugg.manage", "center.search", "center.customers"];
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish", "sugg.manage", "center.search", "center.customers", "center.discount", "center.approve"];
 const PS_ID = "__private__";
 function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
 function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
@@ -738,6 +738,7 @@ function _psApi(b) {
   if (op === "onb") return _onbStaff(b, P, w);
   if (op === "sugg") return _sgStaff(b, P);
   if (op === "srch") return _srStaff(b, P);
+  if (op === "disc") return _dcStaff(b, P);
   const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
   if (!_rate("psop_" + (P.owner ? "o" : w.sid), 600, 3600)) return _json({ ok: false, error: "rate" });
   const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
@@ -985,11 +986,42 @@ function _srOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g
   return _pbRes(_sbCall("bridge_search", _srBody(b, ["products", "sellers", "orders", "customers"], true))); }
 /* staff: «البحث الشامل» = products + sellers/stores; «الطلبات والزبائن» adds orders + customers; costs only with «المالية» */
 function _srStaff(b, P) { const has = function (k) { return P.owner || P.perms.indexOf(k) >= 0; };
-  if (!has("center.search") && !has("center.customers")) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:search", entity: "search", why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
+  if (!has("center.search") && !has("center.customers") && !has("center.discount") && !has("center.approve")) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:search", entity: "search", why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
   if (!_rate("srch_" + P.actor, 240, 3600)) return _json({ ok: false, error: "rate" });
-  const allow = []; if (has("center.search")) allow.push("products", "sellers"); if (has("center.customers")) allow.push("orders", "customers");
+  const allow = []; if (has("center.search")) allow.push("products", "sellers"); else if (has("center.discount") || has("center.approve")) allow.push("products"); if (has("center.customers")) allow.push("orders", "customers");
   return _pbRes(_sbCall("bridge_search", _srBody(b, allow, has("private.finance")))); }
+/* ===== «💹 الأرباح والخصومات» (v47): discount limits, margin check, approvals, partner consent, price & cost log ===== */
+function _dcBody(b) { const o = {}; ["product", "scope", "name", "reason", "note", "decision", "status", "id", "op_key", "corrects", "starts_at", "ends_at"].forEach(function (k) { if (b[k] != null && b[k] !== "") o[k] = _clean(b[k], k === "reason" || k === "note" ? 300 : 120); });
+  ["price", "new_price", "cost", "max_pct", "min_margin_pct", "hard_max_pct", "limit"].forEach(function (k) { if (b[k] != null && b[k] !== "" && isFinite(+b[k])) o[k] = +b[k]; });
+  if (b.confirm === true || b.confirm === "1") o.confirm = true; if (b.partner === false || b.partner === "0") o.partner = false; return o; }
+const DC_OWNER = ["policy", "policy_set", "analyze", "request", "decide", "cancel", "applied", "ended", "list", "log", "history"];
+function _dcOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_dcdeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "discount:" + _clean(b.sub, 20), entity: "discounts", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" }); const sub = String(b.sub || "list"); if (DC_OWNER.indexOf(sub) < 0) return _json({ ok: false, error: "op" });
+  const body = Object.assign(_dcBody(b), { op: sub, role: "owner", actor: "owner" });
+  if (sub === "log") body.rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 200).map(function (x) { return { scope: _clean(x.scope, 12), product: _clean(x.product, 80), name: _clean(x.name, 200), field: _clean(x.field, 20), old: x.old == null || x.old === "" || !isFinite(+x.old) ? "" : String(+x.old), "new": x["new"] == null || x["new"] === "" || !isFinite(+x["new"]) ? "" : String(+x["new"]), source: _clean(x.source, 20), ref: _clean(x.ref, 40), reason: _clean(x.reason, 300), at: +x.at || "" }; });
+  return _pbRes(_sbCall("bridge_discount", body)); }
+const DC_STAFF = ["policy", "analyze", "request", "decide", "cancel", "ended", "list", "history"];
+function _dcStaff(b, P) { const has = function (k) { return P.owner || P.perms.indexOf(k) >= 0; }; const sub = String(b.sub || "list");
+  if (!has("center.discount") && !has("center.approve")) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:disc:" + _clean(sub, 20), entity: "discounts", why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" }); if (DC_STAFF.indexOf(sub) < 0) return _json({ ok: false, error: "op" });
+  if (["request", "decide", "cancel", "ended"].indexOf(sub) >= 0 && !_rate("dc_" + P.actor, 120, 3600)) return _json({ ok: false, error: "rate" });
+  const body = Object.assign(_dcBody(b), { op: sub, role: P.owner ? "owner" : "staff", actor: P.actor, can_apply: has("center.discount"), can_approve: has("center.approve") });
+  if (body.scope === "local") return _json({ ok: false, error: "perm" });
+  const r = _sbCall("bridge_discount", body);
+  if (r && !has("private.finance") && !has("center.approve")) _dcHide(r); /* costs and margins only for «المالية» or «اعتماد الخصومات» */
+  if (r && r.ok === false && r.error === "perm") { try { _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:disc:" + sub, entity: "discounts", why: "not allowed" }); } catch (e) {} }
+  return _pbRes(r); }
+const DC_SECRET = ["cost", "margin_before", "margin_after", "profit_after"];
+function _dcHide(r) { const strip = function (o) { if (o && typeof o === "object") DC_SECRET.forEach(function (k) { delete o[k]; }); return o; };
+  strip(r); if (r.request) strip(r.request); if (Array.isArray(r.l)) r.l.forEach(function (x) { strip(x); if (x && (x.field === "cost" || x.field === "delivery_cost")) x.hidden = true; }); if (Array.isArray(r.l)) r.l = r.l.filter(function (x) { return !x.hidden; }); return r; }
+/* the partner sees discount proposals on his own products and accepts or declines them — from his page link only */
+function _dcMerchant(b) { const tk = _clean(b.m, 40); const m = _mget(tk); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" }); const sub = String(b.sub || "list");
+  if (sub === "list") return _pbRes(_sbCall("bridge_discount", { op: "partner_list", seller: m.mid }));
+  if (sub === "decide") { if (!_rate("mdc_" + tk, 60, 3600)) return _json({ ok: false, error: "rate" });
+    return _pbRes(_sbCall("bridge_discount", { op: "partner_decide", seller: m.mid, id: _clean(b.id, 40), decision: b.decision === "accept" ? "accept" : "decline", note: _clean(b.note, 300), actor: "partner:" + _clean(m.name || m.mid, 60) })); }
+  return _json({ ok: false, error: "op" }); }
 function _bin(b) {
   if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
@@ -1277,7 +1309,7 @@ function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const 
   return done; }
 function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); const p0 = Math.max(2, +_props().getProperty("SB_QP") || 2); if (n < p0) return 0; return sh.getRange(p0, 5, n - p0 + 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
 /* run from the Apps Script editor: sbInstallTrigger once → the queue is sent every 5 minutes even when the app is closed */
-function sbSyncNow() { _sbFlush(60); try { _psAlertsRun(); } catch (e) {} }
+function sbSyncNow() { _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} }
 function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
@@ -1991,6 +2023,8 @@ function doPost(e) {
     if (b.action === "onb") return _onbOwner(b);
     if (b.action === "sugg") return _sgOwner(b);
     if (b.action === "srch") return _srOwner(b);
+    if (b.action === "disc") return _dcOwner(b);
+    if (b.action === "mdisc") return _dcMerchant(b);
     if (b.action === "sugguse") return _sgUse(b);
     if (b.action === "suggprop") return _sgMerchant(b);
     if (b.action === "psconf") return _psConf(b);

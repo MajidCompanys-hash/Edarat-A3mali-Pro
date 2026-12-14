@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.69.0";
+const APP_VER="3.70.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.70.0","«مركز القيادة الذكي» — المرحلة 2: «💹 الأرباح والخصومات» (خادم 47، مع المتجر 3.72). من بطاقة أي منتج زر «💹 الربح والخصم»: السعر والتكلفة وهامش الربح وربح الوحدة وبيع وربح آخر 30 يومًا (وللشركاء عمولة المنصة)، ثم خصم بالنسبة أو بالسعر مع الهامش بعده فورًا، وتحذير إن تجاوز حدودك أو نزل الهامش أو السعر تحت التكلفة، والاعتماد في خطوة واحدة مع سبب مكتوب. حدود الخصم في قاعدة البيانات وتسري على الجميع: الموظف يطبّق حتى الحد دون اعتماد، وما فوقه ينتظر قرارك، ولا يعتمد أحد طلبه بنفسه، ولا يتجاوز أحد الحد الأقصى (وأنت فقط بتأكيد يُسجَّل باسمك). خصم منتج الشريك لا يُطبَّق إلا بعد موافقة التاجر من صفحته. الطلبات والقرارات لا تُعدَّل ولا تُحذف، والخطأ يُصحَّح بـ«تصحيح» موثّق يشير للطلب القديم. وسجل دائم لكل تغيير في السعر وسعر العرض والتكلفة: من غيّره ومتى ولماذا. وصفحة «الأرباح والخصومات» فيها: القرارات والخصومات الجارية، ومحلل الأرباح (المنتجات قليلة الهامش أو بلا تكلفة أو تحت التكلفة، والأكثر ربحًا)، وسجل الأسعار والتكلفة، وحدود الخصم. وللموظفين صلاحيتان جديدتان: «الخصومات» و«اعتماد الخصومات»."],
  ["3.69.0","«مركز القيادة الذكي» — المرحلة 1: «مركز البحث الشامل». بحث واحد من أي صفحة (Ctrl+K أو «/» أو زر 🔍 العائم في الهاتف والآيباد): بالباركود، والرمز الداخلي، واسم المنتج أو علامته، والتاجر والرف (يظهر التاجر ومنتجاته)، ورقم الطلب، والزبون واسمه أو هاتفه. فلاتر سريعة (المنتجات، الطلبات، الزبائن، التجار والرفوف)، و«عرض الكل» للنتائج الكثيرة، وزر 📷 للمسح بالكاميرا داخل البحث. قارئ الباركود الخارجي يعمل من أي صفحة: امسح فيفتح المنتج مباشرة. المنتج يفتح في بطاقته السريعة، ومنها «☆ أضف للمفضلة». المفضلة وآخر عمليات البحث تظهر عند فتح البحث، وتتزامن مع أجهزتك. وفي قاعدة البيانات بحث موحّد مرقّم الصفحات لصفحة الموظفين (خادم 46) بصلاحيتين جديدتين: «البحث الشامل» و«الطلبات والزبائن»، والتكاليف والهوامش لا تظهر إلا لمن لديه صلاحية «المالية»."],
  ["3.68.0","«🚚 رسوم التوصيل» (خادم 45، مع المتجر 3.71): لكل طلب سجل مستقل لرسوم توصيله في قاعدة البيانات بتسع حالات (غير مدفوعة، بانتظار تأكيد الدفع الإلكتروني، مدفوعة إلكترونيًا، مستحقة عند الاستلام، حصّلها المندوب، تعذّر التحصيل، قيد الاسترداد، مستردة، ملغاة). الدفع الإلكتروني لا يُعتمد إلا بعد تأكيد ثواني، والمندوب أو التاجر الذي يسلّم يرى هل يحصّل الرسوم أم لا ويؤكد استلام المبلغ المسجّل مرة واحدة مع رمز التسليم — لا يغيّر المبلغ ولا يُحصَّل مرتين. لوحة فيها المدفوع إلكترونيًا والمحصّل والمتبقي والمتأخر والمسترد، وتقارير حسب المندوب والتاجر والفترة، وتفاصيل وسجل كل طلب، وتصدير Excel وPDF، وإعدادات (طرق الدفع، من يحصّل، من يتحمّل، سياسة تغيير طريقة الدفع والاسترداد). الاسترداد وتعديل الرسوم أو طريقة الدفع لك وحدك مع سبب. والرسوم منفصلة عن قيمة المنتجات وعن عمولة 7%. و«🧠 المقترحات الذكية» (Smart Input & Suggestions): قائمة مركزية واحدة في قاعدة البيانات تظهر داخل الخانات في الموقع وصفحات الشركاء والبرنامج وصفحة الموظفين (المحافظات والولايات، التصنيفات، الوحدات، العلامات، أسباب الحذف، قوالب الأوصاف والملاحظات والرسائل…)، مع الكتابة الحرة دائمًا، و«هل تقصد…؟» لمنع التكرار، والقيم المقيدة للحالات الرسمية، والولايات حسب المحافظة. ما يكتبه كل شخص لنفسه يبقى على جهازه فقط، والقيم الجديدة المشتركة لا تظهر للجميع قبل اعتمادها، وترتيبها حسب الأكثر استخدامًا. و«🏪 الانضمام وتجهيز المتاجر» (Join FamilySouq – We Manage Your Store): في الموقع قسم «هل ترغب في البيع معنا؟ دعنا نجهز متجرك!» باستمارة بسيطة أو واتساب برقم طلب، ومتابعة آمنة برقم الطلب والهاتف. في البرنامج تُسند كل خطوة لموظف (استقبال، مراجعة وقبول، إدخال منتجات، مراجعة الصور والأسعار، النشر) والموظف يرى المسند إليه فقط. الفريق يدخل المنتجات والصور نيابة عن التاجر دون كلمة مروره، مع كشف المكرر والناقص، ثم يرسلها للتاجر برابط مراجعة خاص فيوافق أو يطلب تعديلًا أو يرفض، ولا يُنشر شيء قبل موافقته إلا بتفويض منه (صلاحيات منفصلة يلغيها متى شاء). الرسوم تُعرض عليه ولا تُطبَّق قبل موافقته، وهي منفصلة عن عمولة 7%. وكل خطوة مسجّلة باسم من نفّذها ووقتها. وأيضًا — الموظفون والصلاحيات: لنفس حسابات الموظفين (رمز ورقم سري لكل موظف، بلا كلمات مرور مشتركة) صلاحيتان جديدتان: «المحذوفات» يرى سلة المنصة ويسترجع الطلبات والصور وسجلات متجري الخاص المسموحة له، و«سجل التدقيق» يرى من فعل ماذا ومتى دون التكاليف أو الأموال أو بيانات الزبائن. الحذف النهائي واسترجاع القيم السابقة لك وحدك. وحذف جهة اتصال مورد أو مصروف أو مستند في «متجري الخاص» صار يذهب للمحذوفات ويمكن استرجاعه، وحذف موظف صار إيقافًا يحفظ اسمه على كل ما فعله."],
  ["3.67.0","«🗑️ المحذوفات والسجل» (خادم 44): كل حذف في المنصة يذهب لسلة محذوفات واحدة في قاعدة البيانات — المنتجات والشركاء والطلبات تُعلَّم «محذوفة / مؤرشفة» هناك أيضًا فتختفي من كل الواجهات لا من هذه الشاشة فقط، وتعود لمكانها عند الاسترجاع (مع فحص تعارض الباركود). الحذف النهائي لك وحدك وبتأكيدين، ويُرفض لما عليه طلبات أو مدفوعات (يبقى مؤرشفًا). والصور التي لم يعد يستخدمها أي منتج تذهب للسلة تلقائيًا عند النشر. وسجل تدقيق محمي: من غيّر ماذا ومتى (القيمة القديمة ← الجديدة) والمحاولات المرفوضة، مع «استرجاع القيمة السابقة» للمنتجات. وصور المنتجات تظهر كاملة بلا قص في كل الشاشات. وفي قاعدة البيانات: أُوقف الحذف المتسلسل للطلبات والمدفوعات والتجار، وأُصلح خطأ كان يُخفي منتجات «متجري الخاص» عند نشر الكتالوج."],
@@ -1955,7 +1956,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 46; // server version — every reply reports this one number
+const SRV_V = 47; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2629,7 +2630,7 @@ function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScript
      with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
    • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
    • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
-const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish", "sugg.manage", "center.search", "center.customers"];
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish", "sugg.manage", "center.search", "center.customers", "center.discount", "center.approve"];
 const PS_ID = "__private__";
 function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
 function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
@@ -2688,6 +2689,7 @@ function _psApi(b) {
   if (op === "onb") return _onbStaff(b, P, w);
   if (op === "sugg") return _sgStaff(b, P);
   if (op === "srch") return _srStaff(b, P);
+  if (op === "disc") return _dcStaff(b, P);
   const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
   if (!_rate("psop_" + (P.owner ? "o" : w.sid), 600, 3600)) return _json({ ok: false, error: "rate" });
   const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
@@ -2935,11 +2937,42 @@ function _srOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g
   return _pbRes(_sbCall("bridge_search", _srBody(b, ["products", "sellers", "orders", "customers"], true))); }
 /* staff: «البحث الشامل» = products + sellers/stores; «الطلبات والزبائن» adds orders + customers; costs only with «المالية» */
 function _srStaff(b, P) { const has = function (k) { return P.owner || P.perms.indexOf(k) >= 0; };
-  if (!has("center.search") && !has("center.customers")) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:search", entity: "search", why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
+  if (!has("center.search") && !has("center.customers") && !has("center.discount") && !has("center.approve")) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:search", entity: "search", why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
   if (!_rate("srch_" + P.actor, 240, 3600)) return _json({ ok: false, error: "rate" });
-  const allow = []; if (has("center.search")) allow.push("products", "sellers"); if (has("center.customers")) allow.push("orders", "customers");
+  const allow = []; if (has("center.search")) allow.push("products", "sellers"); else if (has("center.discount") || has("center.approve")) allow.push("products"); if (has("center.customers")) allow.push("orders", "customers");
   return _pbRes(_sbCall("bridge_search", _srBody(b, allow, has("private.finance")))); }
+/* ===== «💹 الأرباح والخصومات» (v47): discount limits, margin check, approvals, partner consent, price & cost log ===== */
+function _dcBody(b) { const o = {}; ["product", "scope", "name", "reason", "note", "decision", "status", "id", "op_key", "corrects", "starts_at", "ends_at"].forEach(function (k) { if (b[k] != null && b[k] !== "") o[k] = _clean(b[k], k === "reason" || k === "note" ? 300 : 120); });
+  ["price", "new_price", "cost", "max_pct", "min_margin_pct", "hard_max_pct", "limit"].forEach(function (k) { if (b[k] != null && b[k] !== "" && isFinite(+b[k])) o[k] = +b[k]; });
+  if (b.confirm === true || b.confirm === "1") o.confirm = true; if (b.partner === false || b.partner === "0") o.partner = false; return o; }
+const DC_OWNER = ["policy", "policy_set", "analyze", "request", "decide", "cancel", "applied", "ended", "list", "log", "history"];
+function _dcOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_dcdeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "discount:" + _clean(b.sub, 20), entity: "discounts", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" }); const sub = String(b.sub || "list"); if (DC_OWNER.indexOf(sub) < 0) return _json({ ok: false, error: "op" });
+  const body = Object.assign(_dcBody(b), { op: sub, role: "owner", actor: "owner" });
+  if (sub === "log") body.rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 200).map(function (x) { return { scope: _clean(x.scope, 12), product: _clean(x.product, 80), name: _clean(x.name, 200), field: _clean(x.field, 20), old: x.old == null || x.old === "" || !isFinite(+x.old) ? "" : String(+x.old), "new": x["new"] == null || x["new"] === "" || !isFinite(+x["new"]) ? "" : String(+x["new"]), source: _clean(x.source, 20), ref: _clean(x.ref, 40), reason: _clean(x.reason, 300), at: +x.at || "" }; });
+  return _pbRes(_sbCall("bridge_discount", body)); }
+const DC_STAFF = ["policy", "analyze", "request", "decide", "cancel", "ended", "list", "history"];
+function _dcStaff(b, P) { const has = function (k) { return P.owner || P.perms.indexOf(k) >= 0; }; const sub = String(b.sub || "list");
+  if (!has("center.discount") && !has("center.approve")) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:disc:" + _clean(sub, 20), entity: "discounts", why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" }); if (DC_STAFF.indexOf(sub) < 0) return _json({ ok: false, error: "op" });
+  if (["request", "decide", "cancel", "ended"].indexOf(sub) >= 0 && !_rate("dc_" + P.actor, 120, 3600)) return _json({ ok: false, error: "rate" });
+  const body = Object.assign(_dcBody(b), { op: sub, role: P.owner ? "owner" : "staff", actor: P.actor, can_apply: has("center.discount"), can_approve: has("center.approve") });
+  if (body.scope === "local") return _json({ ok: false, error: "perm" });
+  const r = _sbCall("bridge_discount", body);
+  if (r && !has("private.finance") && !has("center.approve")) _dcHide(r); /* costs and margins only for «المالية» or «اعتماد الخصومات» */
+  if (r && r.ok === false && r.error === "perm") { try { _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:disc:" + sub, entity: "discounts", why: "not allowed" }); } catch (e) {} }
+  return _pbRes(r); }
+const DC_SECRET = ["cost", "margin_before", "margin_after", "profit_after"];
+function _dcHide(r) { const strip = function (o) { if (o && typeof o === "object") DC_SECRET.forEach(function (k) { delete o[k]; }); return o; };
+  strip(r); if (r.request) strip(r.request); if (Array.isArray(r.l)) r.l.forEach(function (x) { strip(x); if (x && (x.field === "cost" || x.field === "delivery_cost")) x.hidden = true; }); if (Array.isArray(r.l)) r.l = r.l.filter(function (x) { return !x.hidden; }); return r; }
+/* the partner sees discount proposals on his own products and accepts or declines them — from his page link only */
+function _dcMerchant(b) { const tk = _clean(b.m, 40); const m = _mget(tk); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" }); const sub = String(b.sub || "list");
+  if (sub === "list") return _pbRes(_sbCall("bridge_discount", { op: "partner_list", seller: m.mid }));
+  if (sub === "decide") { if (!_rate("mdc_" + tk, 60, 3600)) return _json({ ok: false, error: "rate" });
+    return _pbRes(_sbCall("bridge_discount", { op: "partner_decide", seller: m.mid, id: _clean(b.id, 40), decision: b.decision === "accept" ? "accept" : "decline", note: _clean(b.note, 300), actor: "partner:" + _clean(m.name || m.mid, 60) })); }
+  return _json({ ok: false, error: "op" }); }
 function _bin(b) {
   if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
@@ -3227,7 +3260,7 @@ function _sbFlush(max) { if (!_sbCfg()) return 0; const sh = _sbQSheet(); const 
   return done; }
 function _sbPending() { try { const sh = _sbQSheet(); const n = sh.getLastRow(); const p0 = Math.max(2, +_props().getProperty("SB_QP") || 2); if (n < p0) return 0; return sh.getRange(p0, 5, n - p0 + 1, 1).getValues().filter(function (x) { return x[0] !== "ok"; }).length; } catch (e) { return 0; } }
 /* run from the Apps Script editor: sbInstallTrigger once → the queue is sent every 5 minutes even when the app is closed */
-function sbSyncNow() { _sbFlush(60); try { _psAlertsRun(); } catch (e) {} }
+function sbSyncNow() { _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} }
 function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
@@ -3941,6 +3974,8 @@ function doPost(e) {
     if (b.action === "onb") return _onbOwner(b);
     if (b.action === "sugg") return _sgOwner(b);
     if (b.action === "srch") return _srOwner(b);
+    if (b.action === "disc") return _dcOwner(b);
+    if (b.action === "mdisc") return _dcMerchant(b);
     if (b.action === "sugguse") return _sgUse(b);
     if (b.action === "suggprop") return _sgMerchant(b);
     if (b.action === "psconf") return _psConf(b);
@@ -7361,7 +7396,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=46;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=47;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -11923,7 +11958,7 @@ const IT={needs_confirm:["يحتاج تأكيد","wa"],inquiry_sent:["بانتظ
 const PU={reserved:"محجوز",ordered:"شراء مؤكد",paid:"مسدد",received:"مُستلم",returned:"مُرتجع",cancelled:"ملغي"};
 const DM={supplier:"المورد يوصّل للعميل",staff:"موظف أو مندوب يستلم ويوصّل",courier:"شركة توصيل"};
 const DS={planned:"مجدول",picked_up:"تم الاستلام من المورد",on_way:"في الطريق",delivered:"تم التسليم",failed:"تعذّر"};
-const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"],["platform.bin","المحذوفات: رؤية سلة المنصة واسترجاع الطلبات والصور وسجلات متجري الخاص (الحذف النهائي للمالك فقط)"],["platform.audit","سجل التدقيق: من فعل ماذا ومتى (بلا تكاليف أو أموال أو بيانات زبائن)"],["onb.intake","الانضمام — الاستقبال: استقبال طلبات تجهيز المتاجر والتواصل وطلب المعلومات"],["onb.review","الانضمام — المراجعة: قبول المتقدمين، ومراجعة الصور والأسعار وإرسالها للتاجر"],["onb.products","الانضمام — المنتجات: تجهيز المتجر وإدخال المنتجات والصور نيابة عن التاجر"],["onb.publish","الانضمام — النشر: اعتماد نشر ما وافق عليه التاجر"],["sugg.manage","المقترحات: إدارة المقترحات الذكية واعتماد القيم الجديدة"],["center.search","البحث الشامل: البحث عن المنتجات والتجار والرفوف بالاسم والباركود والكاميرا"],["center.customers","الطلبات والزبائن: البحث عن الطلبات والزبائن بالرقم والاسم والهاتف"]];
+const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"],["platform.bin","المحذوفات: رؤية سلة المنصة واسترجاع الطلبات والصور وسجلات متجري الخاص (الحذف النهائي للمالك فقط)"],["platform.audit","سجل التدقيق: من فعل ماذا ومتى (بلا تكاليف أو أموال أو بيانات زبائن)"],["onb.intake","الانضمام — الاستقبال: استقبال طلبات تجهيز المتاجر والتواصل وطلب المعلومات"],["onb.review","الانضمام — المراجعة: قبول المتقدمين، ومراجعة الصور والأسعار وإرسالها للتاجر"],["onb.products","الانضمام — المنتجات: تجهيز المتجر وإدخال المنتجات والصور نيابة عن التاجر"],["onb.publish","الانضمام — النشر: اعتماد نشر ما وافق عليه التاجر"],["sugg.manage","المقترحات: إدارة المقترحات الذكية واعتماد القيم الجديدة"],["center.search","البحث الشامل: البحث عن المنتجات والتجار والرفوف بالاسم والباركود والكاميرا"],["center.customers","الطلبات والزبائن: البحث عن الطلبات والزبائن بالرقم والاسم والهاتف"],["center.discount","الخصومات: طلب خصم على منتج وتطبيقه ضمن الحدود (ما فوقها ينتظر الاعتماد)"],["center.approve","اعتماد الخصومات: اعتماد أو رفض طلبات خصم الآخرين، ويرى الهوامش"]];
 const pn=k=>{const l=(PERMS.find(x=>x[0]===k)||[0,k])[1];return l.includes(":")?l.split(":")[0]:l.split(" ")[0]};
 const ERR={perm:"ليست لديك صلاحية لهذا.",auth:"انتهت الجلسة أو المفتاح غير صحيح.",session:"انتهت الجلسة — ادخل مرة أخرى.",off:"قاعدة البيانات غير متصلة بالخادم.",net:"تعذّر الاتصال. حاول مرة أخرى.",rate:"طلبات كثيرة — انتظر قليلًا.",
  name:"أدخل اسمًا صحيحًا (حرفان على الأقل).",price:"أدخل سعر البيع.",unconfirmed:"أكّد توفر كل الأصناف أولًا (أو علّم غير المتوفر).",empty:"لا أصناف متوفرة في الطلب.",customer_first:"يجب أن يؤكد العميل الطلب أولًا.",
@@ -11942,13 +11977,13 @@ function close(){const s=document.getElementById("psx_scrim");if(s)s.remove()}
 const val=id=>{const e=document.getElementById(id);if(!e)return undefined;if(e.type==="checkbox")return e.checked;return e.value.trim()};
 /* ---------- tabs ---------- */
 function tabs(){const anyP=own()||["private.products","private.suppliers","private.orders","private.finance"].some(can);const T=[["dash","لوحة التحكم",anyP],["orders","الطلبات",can("private.orders")||can("private.finance")],["prods","المنتجات",can("private.products")||can("private.orders")||can("private.suppliers")],["sups","الموردون",can("private.suppliers")],
- ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()],["bin","🗑️ المحذوفات",!own()&&can("platform.bin")],["log","📜 سجل التدقيق",!own()&&can("platform.audit")],["onb","🏪 الانضمام",!own()&&["onb.intake","onb.review","onb.products","onb.publish"].some(can)],["sugg","🧠 المقترحات",!own()&&can("sugg.manage")],["srch","🔎 البحث",!own()&&(can("center.search")||can("center.customers"))]];
+ ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()],["bin","🗑️ المحذوفات",!own()&&can("platform.bin")],["log","📜 سجل التدقيق",!own()&&can("platform.audit")],["onb","🏪 الانضمام",!own()&&["onb.intake","onb.review","onb.products","onb.publish"].some(can)],["sugg","🧠 المقترحات",!own()&&can("sugg.manage")],["srch","🔎 البحث",!own()&&(can("center.search")||can("center.customers"))],["disc","💹 الخصومات",!own()&&(can("center.discount")||can("center.approve"))]];
  const L=T.filter(x=>x[2]);if(L.length&&!L.some(x=>x[0]===U.tab))U.tab=L[0][0];return L}
 function shell(){const d=U.dash||{};const b={orders:d.action,inq:d.late_replies,prods:d.need_confirm};
  return`<div class="psx"><div class="psx-hd"><div><h2>${own()||["private.products","private.suppliers","private.orders","private.finance"].some(can)?"🛍️ إدارة متجري الخاص":"👥 صفحة الموظفين"}</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>pn(p)).join("، ")||"—"}`}</p></div>
  <div class="psx-hb">${C.onOut?`<button class="psx-b ghost sm" data-p="out">خروج</button>`:""}<button class="psx-b ghost sm" data-p="reload">↻</button></div></div>
  <nav class="psx-tabs">${tabs().map(x=>`<button class="${U.tab===x[0]?"on":""}" data-p="tab" data-v="${x[0]}">${x[1]}${+b[x[0]]?` <em>${+b[x[0]]}</em>`:""}</button>`).join("")}</nav><div id="psx_body">${body()}</div></div>`}
-function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff,bin:vBin,log:vLog,onb:vOnb,sugg:vSugg,srch:vSrch}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
+function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff,bin:vBin,log:vLog,onb:vOnb,sugg:vSugg,srch:vSrch,disc:vDisc}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
 function paint(){if(!R||!document.body.contains(R))return;R.innerHTML=shell()}
 const wait=`<div class="psx-empty">جارٍ التحميل…</div>`;
 async function load(t,force){const k=t||U.tab;if(U["_b"+k])return;if(!force&&U["at_"+k]&&Date.now()-U["at_"+k]<20000)return;U["_b"+k]=1;
@@ -12206,6 +12241,42 @@ function vSrch(){setTimeout(()=>{const i=document.getElementById("psx_srq");if(!
  return`<section class="psx-sec" id="psx_sr"><div class="psx-srb"><input id="psx_srq" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث: اسم منتج، باركود، رمز، تاجر أو رف${can("center.customers")?"، رقم طلب، زبون أو هاتف":""}" aria-label="البحث"><button class="psx-b" data-sr="cam" aria-label="مسح بالكاميرا">📷</button></div>
  <div class="psx-chips">${srK.filter(k=>k[0]==="all"||(k[0]==="products"||k[0]==="sellers"?can("center.search"):can("center.customers"))).map(k=>`<button class="psx-b ghost sm${SR.kind===k[0]?" on":""}" data-sr="kind" data-v="${k[0]}">${k[1]}</button>`).join("")}</div>
  <div id="psx_srr"></div></section>`}
+/* ---------- «💹 الخصومات» (3.70 · server 47): request within the limits, approvals for others, partner products wait for the partner ---------- */
+const DQ={q:"",res:[],cur:null,an:null,list:null,busy:0};
+const DQN={over_limit:"أكبر من حد الخصم المسموح لك",over_hard_max:"أكبر من الحد الأقصى",no_cost:"التكلفة غير مسجلة",low_margin:"الهامش بعد الخصم أقل من الحد الأدنى",below_cost:"تحت التكلفة",partner:"منتج شريك — يحتاج موافقة التاجر"};
+const DQS={pending:"بانتظار الاعتماد",awaiting_partner:"بانتظار موافقة التاجر",approved:"معتمد",applied:"مطبَّق",ended:"انتهى",rejected:"مرفوض",cancelled:"أُلغي",declined_by_partner:"رفضه التاجر"};
+const dqP=n=>n==null?"—":(Math.round(+n*10)/10)+"%";
+async function dqList(){const j=await api("disc",{sub:"list"});DQ.list=j&&j.ok?j:{l:[],err:1};const el=document.getElementById("psx_dql");if(el)el.innerHTML=dqListH()}
+function dqListH(){const L=(DQ.list&&DQ.list.l)||[];const me=(C.me&&C.me.name)||"";const isMine=r=>!!me&&String(r.requested_by||"").indexOf(me)>=0;const pend=L.filter(r=>r.status==="pending"&&can("center.approve")&&!isMine(r));const mine=L.filter(isMine);
+ const row=(r,act)=>`<div class="psx-row"><span class="psx-rm"><b>${E(r.product_name)}</b> ${pill(DQS[r.status]||r.status,r.status==="pending"?"wa":["rejected","declined_by_partner"].includes(r.status)?"bad":r.status==="applied"?"ok":"")}<span class="psx-sub">${E(r.ref)} · ${N(r.price)} ← ${N(r.new_price)} ر.ع (${dqP(r.pct)})${r.margin_after!=null?" · الهامش "+dqP(r.margin_before)+" ← "+dqP(r.margin_after):""} · ${E(r.requested_by)}</span><span class="psx-sub">«${E(r.reason||"")}»${(r.needs||[]).filter(k=>k!=="partner").map(k=>" · ⚠️ "+DQN[k]).join("")}${r.decision_note?" · "+E(r.decision_note):""}</span></span>
+  ${act&&r.status==="pending"?`<span class="psx-act" style="margin:0"><button class="psx-b sm" data-dq="ok" data-id="${E(r.id)}">اعتماد</button><button class="psx-b ghost sm" data-dq="no" data-id="${E(r.id)}">رفض</button></span>`:""}</div>`;
+ return `${can("center.approve")?`<h3 class="psx-h">بانتظار اعتمادك <small>${pend.length}</small></h3>${pend.length?pend.map(r=>row(r,1)).join(""):`<div class="psx-empty">لا طلبات بانتظار اعتمادك.</div>`}`:""}
+ <h3 class="psx-h">طلباتي <small>${mine.length}</small></h3>${mine.length?mine.map(r=>row(r,0)).join(""):`<div class="psx-empty">لم تطلب خصمًا بعد.</div>`}`}
+async function dqFind(){const q=DQ.q.trim();const box=document.getElementById("psx_dqr");if(!box)return;if(q.length<2){box.innerHTML="";return}
+ const j=await api("srch",{q,kind:"products",size:8});DQ.res=j&&j.ok&&j.products?j.products.l:[];
+ box.innerHTML=DQ.res.length?DQ.res.map((p,i)=>`<button class="psx-row" data-dq="pick" data-i="${i}"><span class="psx-rm"><b>${E(p.name)}</b><span class="psx-sub">${E(p.seller_name||"")}${p.private?" · متجري الخاص":""}</span></span><span class="psx-rs">${MO(p.price)}</span></button>`).join(""):`<div class="psx-empty">لا نتائج.</div>`}
+async function dqAnalyze(){const p=DQ.cur;const np=+(document.getElementById("psx_dqn")||{}).value;const out=document.getElementById("psx_dqa");if(!p||!out)return;
+ if(!(np>0&&np<+p.price)){out.innerHTML=`<div class="psx-sub">اكتب سعرًا أقل من ${N(p.price)} ر.ع</div>`;return}
+ const j=await api("disc",{sub:"analyze",product:p.uid||p.id,new_price:np});DQ.an=j;if(!j||!j.ok){out.innerHTML=`<div class="psx-empty">${j&&j.error==="perm"?"لا تملك صلاحية الخصومات.":"تعذّر التحليل."}</div>`;return}
+ const nd=(j.needs||[]).filter(k=>k!=="partner");
+ out.innerHTML=`<dl class="psx-kv"><dt>الخصم</dt><dd>${dqP(j.pct)} · ${N(j.price-j.new_price)} ر.ع</dd>${j.margin_after!=null&&!j.partner?`<dt>الهامش</dt><dd>${dqP(j.margin_before)} ← <b>${dqP(j.margin_after)}</b></dd>`:""}${j.partner?`<dt>المنتج</dt><dd>لشريك — يُرسل له للموافقة</dd>`:""}<dt>بيع 30 يومًا</dt><dd>${E((j.last30||{}).qty||0)}</dd></dl>
+ ${nd.length?`<div class="psx-wa">${nd.map(k=>"⚠️ "+DQN[k]).join("<br>")}<br><b>${nd.includes("over_hard_max")?"لا يمكن طلب خصم بهذا الحجم.":"يُرسل للاعتماد ولا يُطبَّق قبل قرار المسؤول."}</b></div>`:j.partner?"":`<div class="psx-ok">✓ ضمن الحدود — يُطبَّق فور الحفظ</div>`}`}
+function vDisc(){setTimeout(()=>{const root=document.getElementById("psx_dq");if(!root||root.dataset.on)return;root.dataset.on=1;
+  const q=document.getElementById("psx_dqq");if(q)q.addEventListener("input",()=>{DQ.q=q.value;clearTimeout(DQ.d);DQ.d=setTimeout(dqFind,300)});
+  root.addEventListener("input",e=>{if(e.target.id==="psx_dqn"){clearTimeout(DQ.d2);DQ.d2=setTimeout(dqAnalyze,350)}});
+  root.addEventListener("click",async e=>{const b=e.target.closest("[data-dq]");if(!b)return;const k=b.dataset.dq;
+   if(k==="pick"){DQ.cur=DQ.res[+b.dataset.i];DQ.an=null;const f=document.getElementById("psx_dqf");f.hidden=false;document.getElementById("psx_dqt").textContent=DQ.cur.name+" — "+N(DQ.cur.price)+" ر.ع";document.getElementById("psx_dqn").value="";document.getElementById("psx_dqa").innerHTML="";document.getElementById("psx_dqn").focus()}
+   else if(k==="send"){const p=DQ.cur;const np=+document.getElementById("psx_dqn").value;const rs=document.getElementById("psx_dqrs").value.trim();if(!p)return;if(!rs)return toast("اكتب سبب الخصم");
+    b.disabled=true;const j=await api("disc",{sub:"request",product:p.uid||p.id,new_price:np,reason:rs,ends_at:document.getElementById("psx_dqe").value?document.getElementById("psx_dqe").value+"T23:59:59+04:00":"",op_key:"ps-"+(p.uid||p.id)+"-"+np+"-"+Date.now()});b.disabled=false;
+    if(!j||!j.ok)return toast(j&&j.error==="too_much"?"الخصم أكبر من الحد الأقصى المسموح":j&&j.error==="open"?"على هذا المنتج خصم قائم أو طلب بانتظار القرار":j&&j.error==="perm"?"لا تملك صلاحية طلب الخصومات":"لم يُحفظ — تحقق من الاتصال");
+    const s=j.request.status;toast(s==="applied"?"✓ طُبِّق الخصم "+j.request.ref:s==="approved"?"✓ اعتُمد "+j.request.ref+" — يُطبَّق عند تحديث الكتالوج":s==="awaiting_partner"?"✓ أُرسل للتاجر للموافقة":"✓ أُرسل للاعتماد "+j.request.ref,4000);
+    document.getElementById("psx_dqf").hidden=true;DQ.cur=null;dqList()}
+   else if(k==="ok"||k==="no"){let note="";if(k==="no"){note=(prompt("سبب الرفض:")||"").trim();if(!note)return}b.disabled=true;const j=await api("disc",{sub:"decide",id:b.dataset.id,decision:k==="ok"?"approve":"reject",note});b.disabled=false;
+    if(!j||!j.ok)return toast(j&&j.error==="self"?"لا يمكنك اعتماد طلبك بنفسك":j&&j.error==="too_much"?"يتجاوز الحد الأقصى — للمالك فقط":"لم يُحفظ القرار");toast(k==="ok"?"✓ اعتُمد":"✓ رُفض");dqList()}});
+  dqList()},0);
+ return`<section class="psx-sec" id="psx_dq">${can("center.discount")?`<h3 class="psx-h" style="margin-top:0">طلب خصم</h3><div class="psx-srb"><input id="psx_dqq" type="search" placeholder="ابحث عن المنتج بالاسم أو الباركود" aria-label="المنتج" value="${E(DQ.q)}"></div><div id="psx_dqr"></div>
+ <div id="psx_dqf" class="psx-card2" hidden><b id="psx_dqt"></b>${fld("psx_dqn","السعر بعد الخصم (ر.ع)","","","n")}<div id="psx_dqa"></div>${fld("psx_dqrs","السبب (يُحفظ في السجل)","")}<label class="psx-f"><span>ينتهي في (اختياري)</span><input id="psx_dqe" type="date"></label>
+ <div class="psx-act"><button class="psx-b" data-dq="send">حفظ الطلب</button></div></div>`:""}<div id="psx_dql"><div class="psx-empty">جارٍ التحميل…</div></div></section>`}
 function vSugg(){setTimeout(()=>{const el=document.getElementById("psx_sgm");if(el&&window.SGM&&!el.dataset.on){el.dataset.on=1;SGM.mount(el,(sub,b)=>C.api("sugg",{sub,...(b||{})}),"staff")}},0);return`<section class="psx-sec"><div id="psx_sgm"></div></section>`}
 function vOnb(){setTimeout(()=>{const el=document.getElementById("psx_onb");if(el&&window.ONBUI&&!el.dataset.on){el.dataset.on=1;ONBUI.mount(el,{api:(sub,b)=>C.api("onb",{sub,...(b||{})}),owner:false,perms:(C.me&&C.me.perms)||[],toast:(m,ms)=>toast(m,ms),onSession:C.onSession})}},0);return`<div id="psx_onb"></div>`}
 function vBin(){load("bin");const L=U.bin;const st=U.f.bin||"deleted";
@@ -12276,7 +12347,7 @@ function onChange(e){const t=e.target;if(t&&t.id==="psx_ikind"&&U._inq){const m=
 let _wired=0;function wire(){if(_wired)return;_wired=1;document.addEventListener("click",onClick,true);document.addEventListener("keydown",onKey,true);document.addEventListener("change",onChange,true)}
 const CSS=`.psx{--pb:var(--brand,#1e4b41);--pl:var(--line,#dfe3e1);--pc:var(--surface,#fff);--pm:var(--muted,#6b7470);--pk:var(--ink,#16231f);color:var(--pk);font-size:15px}
 .psx h2{margin:0;font-size:20px}.psx h3{margin:14px 0 6px;font-size:15.5px}.psx-hd{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.psx-hd p{margin:4px 0 0;color:var(--pm);font-size:13px}.psx-hb{display:flex;gap:6px}
-.psx-srb{display:flex;gap:6px}.psx-srb input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--pl);border-radius:12px;background:var(--pc);color:inherit}.psx-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.psx-chips .on{background:var(--pb);color:#fff;border-color:var(--pb)}.psx-h{margin:14px 2px 6px;font-size:15px}.psx-h small{color:var(--pm,#6b7a74);font-weight:400}.psx-sri{width:40px;height:40px;object-fit:contain;border-radius:8px;float:inline-start;margin-inline-end:8px;background:#fff}.psx-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 6px;padding-bottom:4px;scrollbar-width:none}.psx-tabs button{flex:0 0 auto;border:1px solid var(--pl);background:var(--pc);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.psx-tabs button.on{background:var(--pb);color:#fff;border-color:var(--pb)}.psx-tabs em{font-style:normal;background:#b3372e;color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-inline-start:4px}
+.psx-srb{display:flex;gap:6px}.psx-srb input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--pl);border-radius:12px;background:var(--pc);color:inherit}.psx-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.psx-chips .on{background:var(--pb);color:#fff;border-color:var(--pb)}.psx-h{margin:14px 2px 6px;font-size:15px}.psx-h small{color:var(--pm,#6b7a74);font-weight:400}.psx-sri{width:40px;height:40px;object-fit:contain;border-radius:8px;float:inline-start;margin-inline-end:8px;background:#fff}.psx-card2{border:1px solid var(--pl);border-radius:14px;padding:12px;margin:10px 0;background:var(--pc)}.psx-wa{background:#fff4e0;color:#5c3b00;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px}.psx-ok{background:#e6f4ea;color:#1b5e20;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px}.psx-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 6px;padding-bottom:4px;scrollbar-width:none}.psx-tabs button{flex:0 0 auto;border:1px solid var(--pl);background:var(--pc);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.psx-tabs button.on{background:var(--pb);color:#fff;border-color:var(--pb)}.psx-tabs em{font-style:normal;background:#b3372e;color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-inline-start:4px}
 .psx-sec{background:var(--pc);border:1px solid var(--pl);border-radius:16px;padding:12px;margin:10px 0}.psx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .psx-card{display:flex;flex-direction:column;gap:2px;text-align:start;border:1px solid var(--pl);border-radius:14px;padding:10px;background:var(--pc);color:inherit;font:inherit;cursor:pointer}.psx-card b{font-size:22px}.psx-card span{font-size:12.5px;color:var(--pm)}.psx-card.wa{border-color:#c9973f;background:color-mix(in srgb,#c9973f 10%,var(--pc))}.psx-card.bad{border-color:#b3372e;background:color-mix(in srgb,#b3372e 8%,var(--pc))}.psx-card.ok{border-color:#2e7a4d}
 .psx-row{display:flex;gap:10px;align-items:center;width:100%;text-align:start;border:0;border-bottom:1px solid var(--pl);background:none;color:inherit;font:inherit;padding:10px 2px;cursor:pointer}.psx-row:last-child{border-bottom:0}.psx-row.act{background:color-mix(in srgb,#c9973f 7%,transparent)}
@@ -12951,6 +13022,169 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @media (max-width:1024px){.cc-fab{display:grid}}
 body:has(#scrim) .cc-fab,body:has(#cmdk) .cc-fab,body:has(#frm) .cc-fab{display:none}
 @media print{.cc-fab{display:none!important}}
+</style>`);
+
+/* ===== (3.69) «💹 الأرباح والخصومات» — Smart Admin Control Center, phase 2 =====
+   From any product card: its profit, a discount with the margin checked against your limits, and the decision in one
+   step. Staff requests over the limits wait for approval; a partner's product waits for the partner's consent.
+   Every price / offer / cost change is written to a permanent log in the database (server 47). */
+const DC_SV=47;
+const dcOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=DC_SV;
+const dcApi=(sub,b)=>wPost({action:"disc",key:wcfg().key,sub,...(b||{})});
+const DC_POL0={max_pct:10,min_margin_pct:10,hard_max_pct:60};
+const dcPol=()=>({...DC_POL0,...((S.db.settings.dc||{}).pol||{})});
+const DCN={over_limit:"أكبر من حد الخصم المسموح",over_hard_max:"أكبر من الحد الأقصى المطلق",no_cost:"التكلفة غير معروفة — لا يمكن فحص الهامش",low_margin:"الهامش بعد الخصم أقل من الحد الأدنى",below_cost:"السعر بعد الخصم أقل من التكلفة",partner:"منتج شريك — يحتاج موافقة التاجر"};
+const DCS={pending:["بانتظار الاعتماد","warn"],awaiting_partner:["بانتظار موافقة التاجر","info"],approved:["معتمد — جارٍ التطبيق","info"],applied:["مطبَّق","ok"],ended:["انتهى","muted"],rejected:["مرفوض","bad"],cancelled:["أُلغي","muted"],declined_by_partner:["رفضه التاجر","bad"]};
+const DCF2={no_cost:"التكلفة غير مسجلة",below_cost:"السعر أقل من التكلفة",low_margin:"الهامش أقل من الحد الأدنى"};
+const dcM=n=>n==null||n===""?"—":money(+n)+" ر.ع";
+const dcP=n=>n==null||n===""||!isFinite(+n)?"—":(Math.round(+n*10)/10)+"%";
+/* --- profit of one product, from the app's own data --- */
+function dcProfit(p){const m=p.merchantId&&mById(p.merchantId);const partner=!!m;const vatInc=sset().vatInc!==false;
+ const price=+p.price||0;const net=vatInc&&!partner?price*100/(100+vatR()):price;const cost=p.track==="bundle"?bundleCost(p):(+p.cost>0?+p.cost:null);
+ const comm=partner&&m.model!=="price"?(+m.rate||0):null;
+ const since=ymd(new Date(Date.now()-30*864e5));let q=0,rev=0;
+ liveSales(since).forEach(s=>(s.items||[]).forEach(i=>{if(i.productId===p.id){q+=+i.qty||0;rev+=(+i.qty||0)*(+i.price||0)}}));
+ (S.db.orders||[]).filter(o=>o.status!=="cancelled"&&(o.ts||0)>=Date.now()-30*864e5).forEach(o=>(o.items||[]).forEach(i=>{if(i.id===p.id){q+=+i.qty||0;rev+=(+i.qty||0)*(+i.price||0)}}));
+ const unit=partner?(comm!=null?net*comm/100:null):(cost!=null?net-cost:null);
+ const margin=partner?comm:(cost!=null&&net>0?(net-cost)*100/net:null);
+ return{partner,m,price,net,cost,comm,margin,unit,q30:q,rev30:r3(rev),profit30:unit!=null?r3(unit*q):null,offer:+p.offer>0&&+p.offer<price?+p.offer:0,vatInc}}
+/* what a discounted price does to the margin (same rules as the database) */
+function dcWhat(p,np){const x=dcProfit(p);const pol=dcPol();const pct=x.price>0?(x.price-np)*100/x.price:0;const net=x.vatInc&&!x.partner?np*100/(100+vatR()):np;
+ const ma=x.partner?x.comm:(x.cost!=null&&net>0?(net-x.cost)*100/net:null);const pa=x.partner?(x.comm!=null?net*x.comm/100:null):(x.cost!=null?net-x.cost:null);
+ const needs=[];if(pct>pol.max_pct)needs.push("over_limit");if(pct>pol.hard_max_pct)needs.push("over_hard_max");if(!x.partner&&x.cost==null)needs.push("no_cost");
+ if(!x.partner&&ma!=null&&ma<pol.min_margin_pct)needs.push("low_margin");if(!x.partner&&pa!=null&&pa<0)needs.push("below_cost");if(x.partner)needs.push("partner");
+ return{...x,np,pct,ma,pa,needs}}
+/* --- the analyzer window (from the product card, the profit list, or the search) --- */
+function dcOpen(id){const p=prodById(id);if(!p)return;const x=dcProfit(p);const pol=dcPol();const run=(S.db.settings.dc||{}).run||{};const cur=run[p.id];
+ modal(`<h2 style="margin-top:0">💹 ${esc(p.name)}</h2>
+ <div class="dc-k">${[["سعر البيع",dcM(x.price)],x.partner?["عمولة المنصة",x.comm!=null?dcP(x.comm):"حسب السعر"]:["التكلفة",x.cost!=null?dcM(x.cost):"<b style='color:var(--warn)'>غير مسجلة</b>"],
+  x.partner?["التاجر",esc(mkName(x.m))]:["هامش الربح",dcP(x.margin)],["ربح الوحدة",x.unit!=null?dcM(r3(x.unit)):"—"],["بيع 30 يومًا",x.q30+" · "+dcM(x.rev30)],["ربح 30 يومًا",x.profit30!=null?dcM(x.profit30):"—"]]
+  .map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>
+ ${x.vatInc&&!x.partner?`<p class="muted" style="font-size:12px;margin:4px 0 0">الهامش محسوب على السعر قبل الضريبة (${vatR()}%).</p>`:""}
+ ${x.offer?`<div class="tip">🏷️<span>عليه الآن عرض بسعر ${dcM(x.offer)}${cur?" ("+esc(cur.ref)+")":""}.</span>${cur?`<button class="btn sm" data-act="dcEnd" data-id="${esc(cur.id)}">إنهاء العرض</button>`:""}</div>`:""}
+ <h3 style="margin:14px 0 6px">خصم جديد</h3>
+ <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><div class="fld" style="flex:1;min-width:120px;margin:0"><label for="dc_pct">نسبة الخصم %</label><input id="dc_pct" type="number" inputmode="decimal" min="1" max="95" step="0.5" value="${Math.min(pol.max_pct,10)}"></div>
+  <div class="fld" style="flex:1;min-width:120px;margin:0"><label for="dc_np">السعر بعد الخصم (ر.ع)</label><input id="dc_np" type="number" inputmode="decimal" step="0.001" dir="ltr"></div></div>
+ <div id="dc_out" class="dc-out" aria-live="polite"></div>
+ <div class="fld"><label for="dc_rs">السبب (يُحفظ في السجل) *</label><input id="dc_rs" placeholder="مثال: عرض نهاية الأسبوع، تصفية مخزون، منافسة"></div>
+ <div class="fld"><label for="dc_end">ينتهي في (اختياري)</label><input id="dc_end" type="date" min="${today()}"></div>
+ <p class="muted" style="font-size:12px;margin:0">حدودك: حتى ${pol.max_pct}% دون اعتماد للموظفين، هامش لا يقل عن ${pol.min_margin_pct}%، ولا يتجاوز أحد ${pol.hard_max_pct}%.${dcOn()?"":" <b>يحتاج خادم "+DC_SV+" لحفظ الخصم في قاعدة البيانات.</b>"}</p>
+ <div class="row-end"><button class="btn ghost" data-act="close">إغلاق</button><button class="btn" data-act="dcHist" data-id="${esc(p.id)}">📜 سجل السعر والتكلفة</button><span class="sp"></span><button class="btn primary" id="dc_go" data-act="dcGo" data-id="${esc(p.id)}">${x.partner?"إرسال للتاجر للموافقة":"اعتماد الخصم"}</button></div>`);
+ const P=$("#dc_pct"),N=$("#dc_np");const draw=()=>{const np=+N.value;const o=$("#dc_out");if(!o)return;if(!(np>0&&np<x.price)){o.innerHTML=`<div class="muted">اكتب نسبة أو سعرًا أقل من ${dcM(x.price)}.</div>`;return}
+  const w=dcWhat(p,np);o.innerHTML=`<div class="dc-k">${[["الخصم",dcP(w.pct)+" · "+dcM(r3(x.price-np))],x.partner?["عمولة المنصة بعده",w.pa!=null?dcM(r3(w.pa))+" للوحدة":"—"]:["الهامش بعده",dcP(w.ma)],x.partner?["إيراد التاجر ينقص",dcM(r3((x.price-np)*(1-(x.comm||0)/100)))]:["ربح الوحدة بعده",w.pa!=null?dcM(r3(w.pa)):"—"],["لنفس الربح تحتاج مبيعات",w.pa>0&&x.unit>0?"× "+(Math.round(x.unit/w.pa*10)/10)+" من الكمية":"—"]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>
+   ${w.needs.filter(k=>k!=="partner").length?`<div class="dc-warn">${w.needs.filter(k=>k!=="partner").map(k=>"⚠️ "+DCN[k]).join("<br>")}</div>`:x.partner?`<div class="tip">🤝<span>منتج شريك: يُرسل العرض للتاجر، ولا يُطبَّق إلا بعد موافقته.</span></div>`:`<div class="dc-ok">✓ ضمن حدودك والهامش سليم</div>`}`};
+ P.addEventListener("input",()=>{const v=+P.value;if(v>0)N.value=r3(x.price*(1-v/100));draw()});N.addEventListener("input",()=>{const v=+N.value;if(v>0&&x.price)P.value=Math.round((x.price-v)*1000/x.price)/10;draw()});
+ N.value=r3(x.price*(1-(+P.value)/100));draw()}
+async function dcGo(id,confirm){const p=prodById(id);if(!p)return;const x=dcProfit(p);const np=r3(+($("#dc_np")||{}).value);const rs=(($("#dc_rs")||{}).value||"").trim();const end=($("#dc_end")||{}).value||"";
+ if(!(np>0&&np<x.price))return toast("اكتب سعرًا بعد الخصم أقل من السعر الحالي");if(!rs)return toast("اكتب سبب الخصم — يُحفظ في السجل");
+ if(!dcOn())return toast("حدّث خادم الطلبات إلى "+DC_SV+" لحفظ الخصومات واعتمادها");
+ const b=$("#dc_go");if(b)b.disabled=true;
+ const body={scope:x.partner?"platform":"local",product:p.id,name:p.name,price:x.price,cost:x.cost!=null?r3(x.cost):"",new_price:np,reason:rs,ends_at:end?end+"T23:59:59+04:00":"",op_key:"dc-"+p.id+"-"+np+"-"+(S._dcK=S._dcK||uid())};
+ if(confirm)body.confirm=true;
+ if(S._dcFix&&S._dcFix.product_key===p.id)body.corrects=S._dcFix.id; // a documented correction: the database ends the old one
+ let j;try{j=await dcApi("request",body)}catch(e){j={ok:false,error:"net"}}if(b)b.disabled=false;
+ if(j&&j.ok===false&&j.error==="confirm"){const o=$("#dc_out");if(o)o.insertAdjacentHTML("beforeend",`<div class="dc-warn"><b>هذا الخصم خارج حدودك:</b><br>${(j.needs||[]).filter(k=>k!=="partner").map(k=>"⚠️ "+DCN[k]).join("<br>")}<div class="row" style="margin-top:8px"><button class="btn sm danger" data-act="dcGo" data-id="${esc(p.id)}" data-v="1">أعتمده رغم ذلك (يُسجَّل باسمي)</button></div></div>`);return}
+ if(!j||!j.ok){S._dcK=null;return toast(j&&j.error==="open"?"على هذا المنتج خصم قائم أو طلب بانتظار القرار — أنهِه أو صحّحه أولًا":j&&j.error==="product"?"المنتج غير موجود في قاعدة البيانات بعد — انشر الكتالوج ثم حاول":j&&j.error==="reason"?"اكتب سبب الخصم":"لم يُحفظ الخصم — "+((j&&j.error)||"تحقق من الاتصال"),5000)}
+ S._dcK=null;S._dcFix=null;const r=j.request;
+ if(r.status==="approved"){const ok=await dcApply(r);closeModal();toast(ok?`✓ طُبِّق الخصم ${r.ref} — السعر الآن ${dcM(r.new_price)}`:`سُجّل الخصم ${r.ref} — سيُطبَّق عند عودة الاتصال`,4500)}
+ else{closeModal();toast(r.status==="awaiting_partner"?`✓ أُرسل العرض ${r.ref} للتاجر — يُطبَّق بعد موافقته`:`✓ سُجّل الطلب ${r.ref} — بانتظار الاعتماد`,4500)}
+ dcRefresh()}
+/* apply an approved request to the catalog (offer price), publish, then confirm to the database */
+async function dcApply(r){const p=prodById(r.product_key);if(!p)return false;const dc=S.db.settings.dc=S.db.settings.dc||{};dc.run=dc.run||{};
+ if(p.offerRef!==r.ref){p.offer=+r.new_price;p.offerRef=r.ref;p.offerEnd=r.ends_at||"";p.u=now();dc.run[p.id]={id:r.id,ref:r.ref,np:+r.new_price,end:r.ends_at||""};S.db.settings.u=now();save();if(webOn())pubCatalogSoon()}
+ try{const j=await dcApi("applied",{id:r.id});return!!(j&&j.ok)}catch(e){return false}}
+async function dcEndLocal(r,note){const p=prodById(r.product_key);const dc=S.db.settings.dc||{};if(p&&p.offerRef===r.ref){p.offer=0;p.offerRef="";p.offerEnd="";p.u=now();save();if(webOn())pubCatalogSoon()}
+ if(dc.run&&dc.run[r.product_key]&&dc.run[r.product_key].ref===r.ref){delete dc.run[r.product_key];S.db.settings.u=now();save()}
+ try{const j=await dcApi("ended",{id:r.id,note:note||""});return!!(j&&j.ok)}catch(e){return false}}
+/* keep the catalog in step with the database: apply approved, end expired, drop corrected */
+function dcSync(){if(!dcOn())return Promise.resolve();if(S._dcP)return S._dcP;S._dcP=dcSync0().finally(()=>{S._dcP=null});return S._dcP}
+async function dcSync0(){S._dcSyncing=1;try{const j=await dcApi("list");if(!j||!j.ok)return;S._dcL=j;
+ const dc=S.db.settings.dc=S.db.settings.dc||{};if(j.policy){dc.pol={max_pct:+j.policy.max_pct,min_margin_pct:+j.policy.min_margin_pct,hard_max_pct:+j.policy.hard_max_pct}}
+ for(const r of j.l||[]){if(r.scope==="private")continue;
+  if(r.status==="approved")await dcApply(r);
+  else if(r.status==="applied"&&r.ends_at&&new Date(r.ends_at)<new Date())await dcEndLocal(r,"انتهت المدة");
+  else if(["ended","cancelled","rejected"].includes(r.status)){const p=prodById(r.product_key);if(p&&p.offerRef===r.ref){p.offer=0;p.offerRef="";p.offerEnd="";p.u=now();save();if(webOn())pubCatalogSoon()}}}
+ }finally{S._dcSyncing=0}}
+function dcRefresh(){dcSync().then(()=>{if(S.view==="s-ccdisc")render()})}
+setTimeout(dcRefresh,4500);setInterval(()=>{if(document.visibilityState==="visible")dcSync()},5*60e3);
+/* --- every price / offer / cost change goes to the permanent log (once, from whichever device made it) --- */
+function dcLogScan(){const rows=[];for(const p of S.db.products||[]){const cur={price:+p.price||0,cost:+p.cost||0,offer:+p.offer||0};const b=p.pcl;
+  if(!b){p.pcl=cur;continue}
+  ["price","cost","offer"].forEach(f=>{if(+b[f]!==cur[f])rows.push({scope:p.merchantId?"platform":"local",product:p.id,name:p.name,field:f,old:+b[f]||"",new:cur[f]||"",source:f==="offer"&&p.offerRef?"discount":"manual",ref:f==="offer"?p.offerRef||"":"",at:p.u||now()})});
+  if(rows.length&&rows[rows.length-1].product===p.id)p.pcl=cur}
+ if(!rows.length)return;S.db.settings.pcq=(S.db.settings.pcq||[]).concat(rows).slice(-500);S.db.settings.u=now();_dcSave();dcFlush()}
+async function dcFlush(){const q=S.db.settings.pcq||[];if(!q.length||!dcOn()||S._dcF)return;S._dcF=1;try{const part=q.slice(0,150);const j=await dcApi("log",{rows:part});if(j&&j.ok){S.db.settings.pcq=(S.db.settings.pcq||[]).slice(part.length);S.db.settings.u=now();_dcSave()}}catch(e){}finally{S._dcF=0}}
+let _dcSave=()=>{};
+{const _sv=save;save=function(){const r=_sv.apply(this,arguments);clearTimeout(S._dcLT);S._dcLT=setTimeout(()=>{try{dcLogScan()}catch(e){}},1500);return r};_dcSave=_sv}
+setTimeout(()=>{try{dcLogScan();dcFlush()}catch(e){}},3000);
+async function dcHist(id){const p=prodById(id);modal(`<h2 style="margin-top:0">📜 سجل السعر والتكلفة${p?" — "+esc(p.name):""}</h2><div id="dc_h" class="muted">جارٍ التحميل…</div><div class="row-end"><span class="sp"></span><button class="btn" data-act="close">إغلاق</button></div>`,true);
+ if(!dcOn()){$("#dc_h").textContent="يحتاج خادم "+DC_SV+".";return}const j=await dcApi("history",{product:id||"",limit:200});const el=$("#dc_h");if(!el)return;
+ el.innerHTML=j&&j.ok&&j.l.length?dcHistT(j.l,!id):`<div class="empty">لا تغييرات مسجلة بعد.</div>`}
+const DCF={price:"السعر",offer:"سعر العرض",cost:"التكلفة",delivery_cost:"تكلفة التوصيل",compare_at:"السعر قبل الخصم"};
+const DCSRC={manual:"يدوي",discount:"خصم",discount_end:"نهاية خصم",import:"استيراد",correction:"تصحيح",partner:"التاجر",system:"تلقائي"};
+const dcHistT=(l,showName)=>`<div class="dc-tbl"><table><thead><tr><th>الوقت</th>${showName?"<th>المنتج</th>":""}<th>البند</th><th>من</th><th>إلى</th><th>بواسطة</th><th>المصدر</th></tr></thead><tbody>${l.map(h=>`<tr><td>${new Date(h.at).toLocaleString("ar-OM",{dateStyle:"short",timeStyle:"short"})}</td>${showName?`<td>${esc(h.product_name||h.product_key)}</td>`:""}<td>${DCF[h.field]||h.field}</td><td class="num">${h.old_value!=null?money(+h.old_value):"—"}</td><td class="num">${h.new_value!=null?money(+h.new_value):"—"}</td><td>${esc(h.actor)}</td><td>${DCSRC[h.source]||h.source}${h.ref?" · "+esc(h.ref):""}${h.reason?`<div class="muted" style="font-size:11.5px">${esc(h.reason)}</div>`:""}</td></tr>`).join("")}</tbody></table></div>`;
+/* --- the page: decisions, running discounts, profit analyzer, log, limits --- */
+VIEWS["s-ccdisc"]=function(){const L=(S._dcL&&S._dcL.l)||[];const pol=dcPol();const tab=S.f.dc||"todo";
+ if(!S._dcL&&dcOn()&&!S._dcLoading){S._dcLoading=1;dcSync().finally(()=>{S._dcLoading=0;if(S.view==="s-ccdisc")render()})}
+ const pend=L.filter(r=>r.status==="pending"),run=L.filter(r=>["approved","applied","awaiting_partner"].includes(r.status)),done=L.filter(r=>!["pending","approved","applied","awaiting_partner"].includes(r.status));
+ const ch=(v,l,n)=>`<button class="chip${tab===v?" on":""}" data-act="dcTab" data-v="${v}">${l}${n?` <b>${n}</b>`:""}</button>`;
+ const row=r=>{const s=DCS[r.status]||[r.status,""];return`<div class="item dc-r"><span class="main"><span class="t">${esc(r.product_name)} <span class="pill ${s[1]}">${s[0]}</span></span>
+  <div class="s">${esc(r.ref)} · ${dcM(r.price)} ← <b>${dcM(r.new_price)}</b> (${dcP(r.pct)})${r.is_partner?" · 🤝 "+esc(r.seller_name||""):r.margin_after!=null?" · الهامش "+dcP(r.margin_before)+" ← "+dcP(r.margin_after):""} · طلبه ${esc(r.requested_by)}${r.ends_at?" · حتى "+new Date(r.ends_at).toLocaleDateString("ar-OM"):""}</div>
+  <div class="s">«${esc(r.reason||"")}»${(r.needs||[]).filter(k=>k!=="partner").length?` <span style="color:var(--warn)">— ${(r.needs||[]).filter(k=>k!=="partner").map(k=>DCN[k]).join("، ")}</span>`:""}${r.decision_note?` · ملاحظة: ${esc(r.decision_note)}`:""}${r.partner_note?` · التاجر: ${esc(r.partner_note)}`:""}</div></span>
+  <span class="row" style="gap:6px;flex-wrap:wrap">${r.status==="pending"?`<button class="btn sm primary" data-act="dcDec" data-id="${r.id}" data-v="approve">اعتماد</button><button class="btn sm" data-act="dcDec" data-id="${r.id}" data-v="reject">رفض</button>`:""}
+  ${["applied","approved"].includes(r.status)?`<button class="btn sm" data-act="dcEnd" data-id="${r.id}">إنهاء</button>`:""}${["pending","awaiting_partner"].includes(r.status)?`<button class="btn sm ghost" data-act="dcCancel" data-id="${r.id}">إلغاء</button>`:""}
+  ${["applied","approved"].includes(r.status)&&prodById(r.product_key)?`<button class="btn sm ghost" data-act="dcFix" data-id="${r.id}">تصحيح</button>`:""}</span></div>`};
+ let body="";
+ if(tab==="todo")body=`${pend.length?`<h3>بانتظار قرارك (${pend.length})</h3><div class="list">${pend.map(row).join("")}</div>`:`<div class="empty">لا طلبات بانتظار قرارك.</div>`}
+  <h3>الخصومات الجارية والمرسلة للتجار (${run.length})</h3>${run.length?`<div class="list">${run.map(row).join("")}</div>`:`<div class="empty">لا خصومات جارية.</div>`}
+  ${done.length?`<details><summary>آخر القرارات (${done.length})</summary><div class="list">${done.slice(0,40).map(row).join("")}</div></details>`:""}
+  <h3>موافقات أخرى</h3><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="dcGoV" data-v="s-preq">طلبات الانضمام</button><button class="btn sm" data-act="dcGoV" data-v="s-psub">موافقات المنتجات والتعديلات</button><button class="btn sm" data-act="dcGoV" data-v="s-onb">الانضمام وتجهيز المتاجر</button><button class="btn sm" data-act="dcGoV" data-v="s-sugg">المقترحات الذكية</button></div>`;
+ else if(tab==="profit"){const f=S.f.dcF||"low";const all=(S.db.products||[]).filter(p=>p.active!==false&&!p.deleted&&+p.price>0).map(p=>({p,x:dcProfit(p)}));
+  const flag=({x})=>!x.partner&&(x.cost==null?"no_cost":x.unit<0?"below_cost":x.margin<pol.min_margin_pct?"low_margin":"");
+  let l=all;if(f==="low")l=all.filter(a=>flag(a));else if(f==="own")l=all.filter(a=>!a.x.partner);else if(f==="partner")l=all.filter(a=>a.x.partner);
+  l.sort((a,b)=>f==="top"?(b.x.profit30||0)-(a.x.profit30||0):(a.x.margin??-1e9)-(b.x.margin??-1e9));
+  const sumP=r3(all.reduce((a,{x})=>a+(x.profit30||0),0));const cnt=all.filter(a=>flag(a)).length;
+  body=`<div class="dc-k" style="margin-bottom:10px"><div><span>ربح آخر 30 يومًا (المنتجات المعروفة تكلفتها + عمولات المنصة)</span><b>${dcM(sumP)}</b></div><div><span>منتجات تحتاج انتباهك</span><b style="color:${cnt?"var(--warn)":"inherit"}">${cnt}</b></div><div><span>الحد الأدنى للهامش</span><b>${pol.min_margin_pct}%</b></div></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${[["low","تحتاج انتباهًا"],["top","الأكثر ربحًا"],["own","منتجاتي"],["partner","منتجات الشركاء"],["all","الكل"]].map(([v,t])=>`<button class="chip${f===v?" on":""}" data-act="dcF" data-v="${v}">${t}</button>`).join("")}</div>
+  <div class="dc-tbl"><table><thead><tr><th>المنتج</th><th>السعر</th><th>التكلفة / العمولة</th><th>الهامش</th><th>بيع 30 يومًا</th><th>ربح 30 يومًا</th><th></th></tr></thead><tbody>${l.slice(0,S.f.dcN||80).map(({p,x})=>{const fl=flag({x});return`<tr${fl?' class="dc-bad"':""}><td>${esc(p.name)}${x.partner?`<div class="muted" style="font-size:11.5px">🤝 ${esc(mkName(x.m))}</div>`:""}${fl?`<div style="font-size:11.5px;color:var(--warn)">${DCF2[fl]}</div>`:""}</td><td class="num">${money(x.price)}${x.offer?`<div style="font-size:11.5px;color:var(--ok)">عرض ${money(x.offer)}</div>`:""}</td><td class="num">${x.partner?dcP(x.comm):x.cost!=null?money(x.cost):"—"}</td><td class="num">${dcP(x.margin)}</td><td class="num">${x.q30}</td><td class="num">${x.profit30!=null?money(x.profit30):"—"}</td><td><button class="btn sm" data-act="dcOpen" data-id="${esc(p.id)}">تحليل وخصم</button></td></tr>`}).join("")}</tbody></table></div>
+  ${l.length>(S.f.dcN||80)?`<button class="btn sm" data-act="dcMore">عرض المزيد (${l.length-(S.f.dcN||80)})</button>`:""}${l.length?"":`<div class="empty">لا منتجات في هذا الفلتر.</div>`}`}
+ else if(tab==="log"){setTimeout(async()=>{const el=$("#dc_lg");if(!el||el.dataset.on)return;el.dataset.on=1;if(!dcOn()){el.textContent="يحتاج خادم "+DC_SV+".";return}const j=await dcApi("history",{limit:300});if($("#dc_lg"))$("#dc_lg").innerHTML=j&&j.ok&&j.l.length?dcHistT(j.l,true):`<div class="empty">لا تغييرات مسجلة بعد.</div>`},0);
+  body=`<p class="muted">كل تغيير في السعر أو سعر العرض أو التكلفة، ومن غيّره ومتى ولماذا. السجل دائم: لا يُعدَّل ولا يُحذف، والخطأ يُصحَّح بتصحيح موثّق.${(S.db.settings.pcq||[]).length?` <b>${(S.db.settings.pcq||[]).length} تغييرًا بانتظار الإرسال.</b>`:""}</p><div id="dc_lg" class="muted">جارٍ التحميل…</div>`}
+ else if(tab==="pol")body=`<p class="muted">تُطبَّق هذه الحدود في قاعدة البيانات على الجميع: البرنامج وصفحة الموظفين.</p>
+  <div class="row" style="gap:10px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:160px"><label for="dcp_max">الموظف يطبّق دون اعتماد حتى (%)</label><input id="dcp_max" type="number" min="0" max="90" step="0.5" value="${pol.max_pct}"></div>
+  <div class="fld" style="flex:1;min-width:160px"><label for="dcp_min">أقل هامش ربح بعد الخصم (%)</label><input id="dcp_min" type="number" min="-100" max="90" step="0.5" value="${pol.min_margin_pct}"></div>
+  <div class="fld" style="flex:1;min-width:160px"><label for="dcp_hard">الحد الأقصى المطلق (%)</label><input id="dcp_hard" type="number" min="1" max="95" step="0.5" value="${pol.hard_max_pct}"></div></div>
+  <div class="row-end"><span class="sp"></span><button class="btn primary" data-act="dcPol">حفظ الحدود</button></div>`;
+ return`<section class="panel"><h2 style="margin-top:0">💹 الأرباح والخصومات <span class="muted" style="font-size:13px;font-weight:400">Profit & Discounts</span></h2>
+ <p class="muted" style="margin-top:0">ابحث عن منتج (Ctrl+K) ثم «💹 الربح والخصم» في بطاقته: ترى ربحه، وتجرّب الخصم، وتعتمده في خطوة واحدة. خصومات الموظفين فوق الحدود تنتظر قرارك، ومنتجات الشركاء تنتظر موافقة التاجر.</p>
+ ${dcOn()?"":`<div class="tip">⚠️<span>حدّث خادم الطلبات إلى ${DC_SV} لحفظ الخصومات والاعتماد والسجل في قاعدة البيانات. محلل الأرباح يعمل من دونه.</span></div>`}
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0 12px">${ch("todo","القرارات والخصومات",pend.length)}${ch("profit","محلل الأرباح")}${ch("log","سجل الأسعار والتكلفة")}${ch("pol","حدود الخصم")}</div>${body}</section>`};
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act^=dc]");if(!b)return;const a=b.dataset.act;if(!/^dc(Open|Go|Hist|Tab|F|More|Dec|End|Cancel|Fix|Pol|GoV)$/.test(a))return;e.preventDefault();e.stopPropagation();
+ const L=(S._dcL&&S._dcL.l)||[];const R=id=>L.find(r=>r.id===id);
+ if(a==="dcOpen")return dcOpen(b.dataset.id);if(a==="dcGo")return dcGo(b.dataset.id,b.dataset.v==="1");if(a==="dcHist")return dcHist(b.dataset.id);
+ if(a==="dcTab"){S.f.dc=b.dataset.v;return render()}if(a==="dcF"){S.f.dcF=b.dataset.v;S.f.dcN=80;return render()}if(a==="dcMore"){S.f.dcN=(S.f.dcN||80)+120;return render()}if(a==="dcGoV")return go(b.dataset.v);
+ if(a==="dcDec"){const r=R(b.dataset.id);if(!r)return;const v=b.dataset.v;let note="";if(v==="reject"){note=(prompt("سبب الرفض (يُحفظ ويراه مقدّم الطلب):")||"").trim();if(!note)return}
+  b.disabled=true;const j=await dcApi("decide",{id:r.id,decision:v,note});b.disabled=false;if(!j||!j.ok)return toast("لم يُحفظ القرار — "+((j&&j.error)||"تحقق من الاتصال"));
+  if(j.request.status==="approved"&&j.request.scope!=="private")await dcApply(j.request);toast(v==="approve"?(j.request.status==="awaiting_partner"?"✓ اعتُمد وأُرسل للتاجر":"✓ اعتُمد وطُبِّق"):"✓ رُفض الطلب");return dcRefresh()}
+ if(a==="dcEnd"){const run=(S.db.settings.dc||{}).run||{};const k=Object.keys(run).find(k=>run[k].id===b.dataset.id);const r=R(b.dataset.id)||(k?{id:run[k].id,ref:run[k].ref,product_key:k,scope:"local"}:null);if(!r)return;
+  if(!confirm("إنهاء هذا الخصم وإرجاع السعر الأصلي؟"))return;b.disabled=true;const ok=r.scope==="private"?!!((await dcApi("ended",{id:r.id}))||{}).ok:await dcEndLocal(r,"أنهاه المالك");b.disabled=false;
+  toast(ok?"✓ انتهى الخصم وعاد السعر الأصلي":"لم يُحفظ — حاول مرة أخرى");closeModal();return dcRefresh()}
+ if(a==="dcCancel"){const r=R(b.dataset.id);if(!r||!confirm("إلغاء هذا الطلب؟"))return;const j=await dcApi("cancel",{id:r.id});toast(j&&j.ok?"✓ أُلغي":"لم يُحفظ — حاول مرة أخرى");return dcRefresh()}
+ if(a==="dcFix"){const r=R(b.dataset.id);if(!r)return;S._dcFix=r;dcOpen(r.product_key);const t=$("#dc_rs");if(t){t.value="تصحيح "+r.ref+": ";t.focus()}const g=$("#dc_go");if(g)g.textContent="حفظ التصحيح";return}
+ if(a==="dcPol"){const j=await dcApi("policy_set",{max_pct:$("#dcp_max").value,min_margin_pct:$("#dcp_min").value,hard_max_pct:$("#dcp_hard").value});if(!j||!j.ok)return toast("لم تُحفظ الحدود — "+((j&&j.error)||"تحقق من الاتصال"));
+  S.db.settings.dc=S.db.settings.dc||{};S.db.settings.dc.pol={max_pct:+j.policy.max_pct,min_margin_pct:+j.policy.min_margin_pct,hard_max_pct:+j.policy.hard_max_pct};S.db.settings.u=now();save();toast("✓ حُفظت الحدود");return render()}},true);
+/* the product card gets «💹 الربح والخصم» next to the favourite button */
+{const _sh2=scShow;scShow=function(h){const r=_sh2.apply(this,arguments);try{const p=prodById(h.p.id)||h.p;const end=[...document.querySelectorAll("#scrim .row-end")].pop();
+  if(end&&!end.querySelector("[data-act=dcOpen]"))end.insertAdjacentHTML("afterbegin",`<button class="btn sm" data-act="dcOpen" data-id="${esc(p.id)}">💹 الربح والخصم</button>`)}catch(e){}return r}}
+/* menu: next to «المقترحات الذكية» on the platform side, and in the sales side's analysis */
+try{const DCI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>';
+ const v=["s-ccdisc","الأرباح والخصومات",DCI];if(!PRAIL.some(x=>x[0]==="s-ccdisc")){const i=PRAIL.findIndex(x=>x[0]==="s-sugg");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);PSET.add("s-ccdisc")}
+ if(!SRAIL.some(x=>x[0]==="s-ccdisc"))SRAIL.push(v)}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.dc-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:6px}.dc-k>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}.dc-k span{display:block;font-size:12px;color:var(--muted)}.dc-k b{font-size:15.5px}
+.dc-out{margin:10px 0}.dc-warn{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--ink);font-size:13px}.dc-ok{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ok) 12%,transparent);font-size:13px}
+.dc-tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.dc-tbl table{width:100%;border-collapse:collapse;font-size:13px}.dc-tbl th,.dc-tbl td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.dc-tbl th{background:var(--surface-2);font-weight:600;white-space:nowrap}.dc-tbl tr.dc-bad td{background:color-mix(in srgb,var(--warn) 6%,transparent)}
+.dc-r{align-items:flex-start}
 </style>`);
 
 /* ========== events ========== */
