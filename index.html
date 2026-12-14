@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.67.0";
+const APP_VER="3.68.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.68.0","«🚚 رسوم التوصيل» (خادم 45، مع المتجر 3.71): لكل طلب سجل مستقل لرسوم توصيله في قاعدة البيانات بتسع حالات (غير مدفوعة، بانتظار تأكيد الدفع الإلكتروني، مدفوعة إلكترونيًا، مستحقة عند الاستلام، حصّلها المندوب، تعذّر التحصيل، قيد الاسترداد، مستردة، ملغاة). الدفع الإلكتروني لا يُعتمد إلا بعد تأكيد ثواني، والمندوب أو التاجر الذي يسلّم يرى هل يحصّل الرسوم أم لا ويؤكد استلام المبلغ المسجّل مرة واحدة مع رمز التسليم — لا يغيّر المبلغ ولا يُحصَّل مرتين. لوحة فيها المدفوع إلكترونيًا والمحصّل والمتبقي والمتأخر والمسترد، وتقارير حسب المندوب والتاجر والفترة، وتفاصيل وسجل كل طلب، وتصدير Excel وPDF، وإعدادات (طرق الدفع، من يحصّل، من يتحمّل، سياسة تغيير طريقة الدفع والاسترداد). الاسترداد وتعديل الرسوم أو طريقة الدفع لك وحدك مع سبب. والرسوم منفصلة عن قيمة المنتجات وعن عمولة 7%. وأيضًا — الموظفون والصلاحيات: لنفس حسابات الموظفين (رمز ورقم سري لكل موظف، بلا كلمات مرور مشتركة) صلاحيتان جديدتان: «المحذوفات» يرى سلة المنصة ويسترجع الطلبات والصور وسجلات متجري الخاص المسموحة له، و«سجل التدقيق» يرى من فعل ماذا ومتى دون التكاليف أو الأموال أو بيانات الزبائن. الحذف النهائي واسترجاع القيم السابقة لك وحدك. وحذف جهة اتصال مورد أو مصروف أو مستند في «متجري الخاص» صار يذهب للمحذوفات ويمكن استرجاعه، وحذف موظف صار إيقافًا يحفظ اسمه على كل ما فعله."],
  ["3.67.0","«🗑️ المحذوفات والسجل» (خادم 44): كل حذف في المنصة يذهب لسلة محذوفات واحدة في قاعدة البيانات — المنتجات والشركاء والطلبات تُعلَّم «محذوفة / مؤرشفة» هناك أيضًا فتختفي من كل الواجهات لا من هذه الشاشة فقط، وتعود لمكانها عند الاسترجاع (مع فحص تعارض الباركود). الحذف النهائي لك وحدك وبتأكيدين، ويُرفض لما عليه طلبات أو مدفوعات (يبقى مؤرشفًا). والصور التي لم يعد يستخدمها أي منتج تذهب للسلة تلقائيًا عند النشر. وسجل تدقيق محمي: من غيّر ماذا ومتى (القيمة القديمة ← الجديدة) والمحاولات المرفوضة، مع «استرجاع القيمة السابقة» للمنتجات. وصور المنتجات تظهر كاملة بلا قص في كل الشاشات. وفي قاعدة البيانات: أُوقف الحذف المتسلسل للطلبات والمدفوعات والتجار، وأُصلح خطأ كان يُخفي منتجات «متجري الخاص» عند نشر الكتالوج."],
  ["3.66.0","«🛍️ إدارة متجري الخاص» (خادم 43 لموقع المتجر 3.69): متجر جديد مستقل تبيع فيه منتجات محلات وموردين من خارج المنصة دون تسجيلهم شركاء، ولا يدخله الشركاء. فيه: لوحة تحكم بما يحتاج إجراءً، وسجل موردين سري (الأرقام والأسعار المتفق عليها وبطاقات العمل وعروض الأسعار في مخزن خاص)، ومنتجات بسعر بيع وسعر شراء وهامش ربح ومورّد، ونظام «تأكيد التوفر مع المورد» برسائل واتساب جاهزة قابلة للتعديل يُسجَّل وقتها وردّها وتنبيه إن تأخر الرد، وطلبات بـ12 مرحلة (لا تؤكَّد للعميل ولا يُفتح له الدفع قبل تأكيد التوفر والسعر، ثم يؤكد العميل من صفحة طلبه)، والشراء من المورد (يُسجَّل تلقائيًا كفاتورة مورد في «لك وعليك» ويتزامن السداد)، و3 طرق توصيل، وأرباح منفصلة عن عمولات الشركاء لا تصبح نهائية إلا بعد التسليم والتحصيل وسداد المورد. وللموظفين صفحة دخول مستقلة (ps.html) برمز ورقم سري وصلاحيات منفصلة: المنتجات، الموردون، الطلبات، المالية. أسعار الشراء والموردون في قاعدة البيانات فقط، ولا تظهر للعملاء أبدًا."],
  ["3.65.0","التقييمات والتوصيات — المرحلة 5 (خادم 41 لموقع المتجر 3.67): في نافذة المنتج صفوف «🛒 يشتريه الزبائن معه» (من الطلبات الحقيقية في قاعدة البيانات — رموز المنتجات وأعدادها فقط، بلا أي بيانات زبائن)، و«🧩 منتجات مشابهة»، و«👀 شاهدتها مؤخرًا» (محفوظة في هاتف الزبون فقط). وفي الرئيسية — حين تعرض المنتجات — «⭐ الأعلى تقييمًا» و«👍 الأكثر إعجابًا» و«شاهدتها مؤخرًا». الترتيب الافتراضي للمنتجات صار يجمع المبيعات والتقييم والإعجاب والمخزون والجديد والعروض، والنافد يبقى آخرًا، و«الأكثر مبيعًا» يبقى بالمبيعات فقط. المنتج النافد فيه زر «🔔 أبلغني عند توفره» يحفظه في مفضلة الزبون ويفعّل إشعاراته، فيصله التنبيه تلقائيًا عند إعادة التوفير. التقييمات تظهر بعلامة «✓ مشترٍ موثّق». وأُصلح خلل قديم: ضغطة ♡ لم تكن تُرسل المفضلة لحساب الزبون إلا في الزيارة التالية، فكان تنبيه التوفر يتأخر."],
@@ -1953,7 +1954,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 44; // server version — every reply reports this one number
+const SRV_V = 45; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2200,18 +2201,18 @@ function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: fals
   if (o.paid) return _json({ ok: false, error: "paid" }); if (o.pvWait) return _json({ ok: false, error: "pvwait" }); const ret = String(b.ret || ""); if (!/^https:\/\//.test(ret) && !/^http:\/\/localhost[:/]/.test(ret)) return _json({ ok: false, error: "ret" });
   const sep = ret.indexOf("?") >= 0 ? "&" : "?";
   const products = (o.items || []).map(function (i) { return { name: String(i.name).slice(0, 40), quantity: Math.max(1, Math.round(i.qty)), unit_amount: Math.round(i.price * 1000) }; });
-  if (+o.fee) products.push({ name: "التوصيل / Delivery", quantity: 1, unit_amount: Math.round(o.fee * 1000) });
+  if (+o.fee && o.feePay !== "cod") products.push({ name: "التوصيل / Delivery", quantity: 1, unit_amount: Math.round(o.fee * 1000) });
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session", { method: "post", contentType: "application/json", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true,
     payload: JSON.stringify({ client_reference_id: o.number, mode: "payment", products: products, success_url: ret + sep + "pay=ok&ord=" + encodeURIComponent(o.number), cancel_url: ret + sep + "pay=cancel&ord=" + encodeURIComponent(o.number), metadata: { order: o.number, biz: o.biz || "" } }) });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {}
   if (!j.success || !j.data || !j.data.session_id) return _json({ ok: false, error: "gw", msg: _clean(j.description, 200) });
   _props().setProperty("PS_" + o.number, j.data.session_id + "|" + Date.now()); _maybeGc();
-  return _json({ ok: true, url: _thBase(c) + "/pay/" + j.data.session_id + "?key=" + c.pub }); }
+  try { if (+o.fee && o.feePay !== "cod") _dfee("online_start", { ref: o.number, actor: "customer" }); } catch (x) {} return _json({ ok: true, url: _thBase(c) + "/pay/" + j.data.session_id + "?key=" + c.pub }); }
 function _paychk(no) { const cc = CacheService.getScriptCache(); const hit = cc.get("pc_" + no); if (hit) { try { return JSON.parse(hit); } catch (e) {} } if (!_rate("pck_" + no, 60, 3600) || !_rate("g_pck", 600, 3600)) return { s: "unknown" }; const out = _paychk0(no); try { cc.put("pc_" + no, JSON.stringify(out), out.s === "paid" ? 21600 : 20); } catch (e) {} return out; }
 function _paychk0(no) { const c = _payCfg(); const sid = String(_props().getProperty("PS_" + no) || "").split("|")[0]; if (!c.sec || !sid) return { s: "none" };
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session/" + sid, { method: "get", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {} const st = j.data && j.data.payment_status || "unknown";
-  if (st === "paid") { const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const f = _findOrder(no); if (f && !f.o.paid) { f.o.paid = true; f.o.paidAt = Date.now(); f.o.payRef = sid; _sheet().getRange(f.row, 15).setValue(JSON.stringify(f.o)); _mailOwner(f.o.biz, "💳 تم الدفع إلكترونيًا — طلب " + no + " — " + (+f.o.total || 0).toFixed(3), ["الطلب: " + no, "الزبون: " + (f.o.shop || f.o.name || "") + " (" + (f.o.phone || "") + ")", "المبلغ: " + (+f.o.total || 0).toFixed(3), "مرجع الدفع: " + sid, "", "المبلغ يصل لحسابك في ثواني. جهّز الطلب للشحن."]); } } finally { lock.releaseLock(); } }
+  if (st === "paid") { try { const fo0 = _findOrder(no); if (fo0 && +fo0.o.fee > 0 && fo0.o.feePay !== "cod") { let pr0 = _dfee("online_paid", { ref: no, pay_ref: sid, key: "paid:" + no, actor: "thawani" }); if (pr0 && pr0.error === "none" && _dfEnsure(no)) _dfee("online_paid", { ref: no, pay_ref: sid, key: "paid:" + no, actor: "thawani" }); } } catch (x) {} const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const f = _findOrder(no); if (f && !f.o.paid) { f.o.paid = true; f.o.paidAt = Date.now(); f.o.payRef = sid; _sheet().getRange(f.row, 15).setValue(JSON.stringify(f.o)); _mailOwner(f.o.biz, "💳 تم الدفع إلكترونيًا — طلب " + no + " — " + (+f.o.total || 0).toFixed(3), ["الطلب: " + no, "الزبون: " + (f.o.shop || f.o.name || "") + " (" + (f.o.phone || "") + ")", "المبلغ: " + (+f.o.total || 0).toFixed(3), "مرجع الدفع: " + sid, "", "المبلغ يصل لحسابك في ثواني. جهّز الطلب للشحن."]); } } finally { lock.releaseLock(); } }
   return { s: st, total: j.data ? (+j.data.total_amount || 0) / 1000 : 0 }; }
 function _paystat(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const out = {}; String(p.nos || "").split(",").slice(0, 15).forEach(function (n) { n = _clean(n, 40); if (n) out[n] = _paychk(n); }); return _json({ ok: true, st: out }); }
 /* ---------- توقيع اتفاق المستثمر من بوابته ---------- */
@@ -2297,6 +2298,7 @@ function _mdeliv(b) {
   if (d.s === "done") return _json({ ok: true, already: true });
   const v = String(_props().getProperty("DC_" + no) || "").split("|");
   if (!v[0] || v[0] !== String(b.code || "").replace(/\D/g, "")) { d.tries = (d.tries || 0) + 1; _jput("M_", t, cur); return _json({ ok: false, error: "code" }); }
+  const fx = _dfOnDeliver(no, b.fee, "merchant:" + _clean(cur.name || cur.mid, 60), "merchant"); if (fx) return _json(fx);
   d.s = "done"; d.at = Date.now(); delete d.tries; _jput("M_", t, cur); _props().setProperty("DD_" + no, String(Date.now()));
   return _json({ ok: true });
 }
@@ -2434,11 +2436,12 @@ function _dreg(b) {
       return { no: _clean(o.no, 30), name: _clean(o.name, 80), phone: _clean(o.phone, 20), area: _clean(o.area, 60), address: _clean(o.address, 200), total: +o.total || 0, pay: _clean(o.pay, 20), items: _clean(o.items, 400), notes: _clean(o.notes, 300), s: p ? "done" : "new", at: p ? p.at : 0 }; }) }); n++; });
   return _json({ ok: true, n: n });
 }
-function _dme(p) { const d = _jget("D_", _clean(p.d, 40)); if (!d || d.active === false) return _json({ ok: false, error: "token" }); return _json({ ok: true, name: d.name, orders: d.orders || [] }); }
+function _dme(p) { const d = _jget("D_", _clean(p.d, 40)); if (!d || d.active === false) return _json({ ok: false, error: "token" }); const L = d.orders || []; _dfAttach(L); return _json({ ok: true, name: d.name, orders: L }); }
 function _ddeliv(b) {
   const t = _clean(b.token, 40); const d = _jget("D_", t); if (!d || d.active === false) return _json({ ok: false, error: "token" }); if (!_rate("dd_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
   const no = _clean(b.no, 30); const o = (d.orders || []).filter(function (x) { return x.no === no; })[0]; if (!o) return _json({ ok: false, error: "order" }); if (o.s === "done") return _json({ ok: true, already: true });
   const v = String(_props().getProperty("DC_" + no) || "").split("|"); if (!v[0] || v[0] !== String(b.code || "").replace(/\D/g, "")) return _json({ ok: false, error: "code" });
+  const fx = _dfOnDeliver(no, b.fee, "courier:" + _clean(d.name, 60), "platform"); if (fx) return _json(fx);
   o.s = "done"; o.at = _now(); _jput("D_", t, d); _props().setProperty("DD_" + no, String(_now())); return _json({ ok: true });
 }
 /* ---------- تتبّع طلب الانضمام + رمز الدعوة (الإصدار 13 من الخادم) ---------- */
@@ -2625,7 +2628,7 @@ function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScript
      with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
    • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
    • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
-const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance"];
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit"];
 const PS_ID = "__private__";
 function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
 function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
@@ -2664,7 +2667,7 @@ function _psApi(b) {
   if (op === "staff") { // the owner manages staff accounts
     if (!P.owner) return _json({ ok: false, error: "perm" });
     const sub = b.sub === "set" ? "set" : b.sub === "delete" ? "delete" : "list";
-    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 4) : undefined, active: b.set.active } : null;
+    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 8) : undefined, active: b.set.active } : null;
     const pin = String((b.set && b.set.pin) || "").replace(/\D/g, ""); if (pin && pin.length !== 6) return _json({ ok: false, error: "pin" });
     let r = _sbCall("bridge_ps_staff", { op: sub, id: _clean(b.id, 40), set: v, owner: true, actor: "owner" });
     if (sub === "set" && r && r.ok && pin) { const cd = _sbCall("bridge_ps_staff", { op: "code", id: r.id, owner: true });
@@ -2676,10 +2679,11 @@ function _psApi(b) {
   if (op === "furl" || op === "fdel") {
     const g = _sbCall("bridge_ps_file", Object.assign({ id: _clean(b.id, 40) }, op === "fdel" ? { delete: true } : { get: true }, P));
     if (!g || !g.ok) return _json({ ok: false, error: (g && g.error) || "net" });
-    if (op === "fdel") { try { _sbStorage("delete", "object/private-docs/" + g.path); } catch (e) {} return _json({ ok: true }); }
+    if (op === "fdel") return _json({ ok: true }); // the document went to the recycle bin; its stored file is removed only by «حذف نهائي»
     const r = _sbStorage("post", "object/sign/private-docs/" + g.path, { contentType: "application/json", payload: JSON.stringify({ expiresIn: 300 }) }); let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {}
     const su = j && (j.signedURL || j.signedUrl); if (!su) return _json({ ok: false, error: "sign" });
     return _json({ ok: true, url: _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su), name: g.name, mime: g.mime, expires: 300 }); }
+  if (op === "bin" || op === "hist") return _psBin(op, b, P);
   const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
   if (!_rate("psop_" + (P.owner ? "o" : w.sid), 600, 3600)) return _json({ ok: false, error: "rate" });
   const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
@@ -2764,6 +2768,60 @@ function _psOrd(p) { const no = _clean(p.no, 40); const ph = _clean(p.phone, 30)
 /* ===== (v44) one recycle bin and one audit log for the whole platform =====
    Deleting marks a record «deleted» (who, when, why) and puts it in the bin; restore puts it back; only the owner may delete
    for good, and the database refuses anything that carries orders, payments or history. Every step lands in the audit log. */
+/* (45) staff with «المحذوفات» see the platform bin and bring back what lives only in the database (orders, pictures, «متجري الخاص» rows);
+   staff with «سجل التدقيق» read the audit log. Delete for good and «restore an old value» stay the owner's. */
+const PS_ROW_AREA = { private_expenses: "private.finance", private_supplier_contacts: "private.suppliers", private_files: "private.orders" };
+const PS_HIST_OPEN = ["products", "stores", "product_images", "categories", "product", "media"];
+function _psBin(op, b, P) {
+  const need = op === "bin" ? "platform.bin" : "platform.audit";
+  if (!P.owner && P.perms.indexOf(need) < 0) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:" + op, entity: need, why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
+  const ctx = { actor: P.actor, owner: !!P.owner, section: "staff" };
+  if (op === "hist") { const r = _sbCall("bridge_history", Object.assign({ op: "list", table: _clean(b.table, 40), record_id: _clean(b.record_id, 80), action: _clean(b.act, 20), actor: _clean(b.who, 80), q: _clean(b.q, 80), limit: Math.min(+b.limit || 100, 200) }, ctx));
+    if (!r || !r.ok) return _json(r || { ok: false, error: "net" });
+    // staff see who did what and when everywhere; the old → new values only for the catalogue (never costs, suppliers, money or customers' details)
+    if (!P.owner) (r.l || []).forEach(function (x) { if (PS_HIST_OPEN.indexOf(x.table) < 0) x.changes = null; });
+    return _json(r); }
+  const sub = String(b.sub || "list");
+  // a «متجري الخاص» row is shown and brought back only by someone who may work in that area (an expense needs «المالية», a contact «الموردون»)
+  const rowOk = function (x) { if (P.owner || x.entity !== "row") return true; const need = x.app_coll === "private_files" ? ({ supplier: "private.suppliers", quote: "private.suppliers", purchase: "private.finance" }[(x.snapshot || {}).entity] || "private.orders") : PS_ROW_AREA[x.app_coll]; return !need || P.perms.indexOf(need) >= 0; };
+  const list = function (st) { return _sbCall("bridge_bin", Object.assign({ op: "list", q: _clean(b.q, 80), status: _clean(st, 20), entity: _clean(b.entity, 20), limit: 200 }, ctx)); };
+  if (sub === "list") { const r = list(b.status); if (!r || !r.ok) return _json(r || { ok: false, error: "net" });
+    r.l = (r.l || []).map(function (x) { if (!rowOk(x)) { x.label = "سجل من «متجري الخاص» (خارج صلاحياتك)"; x.locked = true; x.snapshot = null; } else if (!P.owner) x.snapshot = null; return x; });
+    return _json(r); }
+  if (sub === "restore") { let ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 50).map(function (x) { return _clean(x, 40); });
+    if (!P.owner) { const cur = list("deleted"); const ok = {}; ((cur && cur.l) || []).forEach(function (x) { if (rowOk(x)) ok[x.id] = 1; }); ids = ids.filter(function (x) { return ok[x]; }); }
+    if (!ids.length) return _json({ ok: false, error: "perm" });
+    return _json(_sbCall("bridge_bin", Object.assign({ op: "restore", ids: ids }, ctx)) || { ok: false, error: "net" }); }
+  return _json({ ok: false, error: "op" }); }
+/* ---------- (45) delivery fees: one ledger row per order in the database; every step once ---------- */
+function _dfMode(o) { return o.pay === "online" && o.feePay !== "cod" ? "platform" : "courier"; }
+function _dfee(op, body) { if (!_sbCfg()) return null; return _sbCall("bridge_dfee", Object.assign({ op: op }, body || {})); }
+/* the ledger row is written when the order's queue is sent; if a step comes first, the row is made from the order itself */
+function _dfEnsure(no) { const fo = _findOrder(no); if (!fo || !(+fo.o.fee > 0)) return null; const o = fo.o;
+  return _dfee("ensure", { ref: no, fee: o.fee, mode: _dfMode(o), customer: o.shop || o.name, area: o.area, merchant: o.mid || "", actor: "system" }); }
+function _dfGet(no) { let r = _dfee("get", { ref: no }); if (r && r.ok === false && r.error === "none") { _dfEnsure(no); r = _dfee("get", { ref: no }); } return r; }
+const DF_ST = { unpaid: "غير مدفوعة", awaiting_online: "بانتظار تأكيد الدفع الإلكتروني", paid_online: "مدفوعة إلكترونيًا", due_on_delivery: "مستحقة عند الاستلام", collected: "تم تحصيلها بواسطة المندوب", failed: "تعذّر التحصيل", refund_pending: "قيد الاسترداد", refunded: "مستردة", cancelled: "ملغاة" };
+function _dfAttach(list) { if (!list || !list.length || !_sbCfg()) return; const refs = list.map(function (o) { return o.no; }).filter(Boolean).slice(0, 80); if (!refs.length) return;
+  const r = _dfee("get_many", { refs: refs }); const m = (r && r.l) || {}; let k = 0;
+  list.forEach(function (o) { let f = m[o.no]; if (!f && o.no && k < 10) { k++; const e = _dfEnsure(o.no); if (e && e.f) f = { fee: e.f.fee, mode: e.f.mode, status: e.f.status }; } if (f) o.df = { fee: f.fee, mode: f.mode, st: f.status, t: DF_ST[f.status] || f.status }; }); }
+/* at handover: a fee due on delivery must be confirmed as received (the amount on record, never typed), once; a fee paid through the platform is never asked for */
+function _dfOnDeliver(no, fee, actor, kind) { if (!_sbCfg()) return null; const r = _dfGet(no); if (!r || !r.ok || !r.f) return null; const f = r.f;
+  if (f.status !== "due_on_delivery" && f.status !== "failed") return null;
+  if (!fee || !fee.got) return { ok: false, error: "fee", fee: f.fee };
+  const c = _dfee("collect", { ref: no, amount: f.fee, actor: actor, kind: kind, courier: actor.split(":")[1] || "", method: fee.m === "card" ? "card" : fee.m === "transfer" ? "transfer" : "cash", proof: "رمز التسليم من الزبون", key: "collect:" + no });
+  if (!c || !c.ok) return { ok: false, error: c && c.error === "amount" ? "fee" : "net" }; return null; }
+/* the customer: the state of the delivery fee of his own order (order number + his phone) */
+function _dfst(p) { const no = _clean(p.no, 30); const ph = _ph8(p.ph); if (!_rate("dfst_" + ph, 60, 3600) || !_rate("g_dfst", 800, 3600)) return _json({ ok: false, error: "rate" });
+  const f = _findOrder(no); if (!f || _ph8(f.o.phone) !== ph) return _json({ ok: false, error: "order" }); const r = _dfGet(no);
+  if (!r || !r.ok) return _json({ ok: true, none: true }); return _json({ ok: true, fee: r.f.fee, mode: r.f.mode, st: r.f.status }); }
+/* the owner: the ledger, its settings, and the steps only the owner takes (refund, change of fee or payment way — always with a reason) */
+const DF_OPS = ["list", "get", "settings", "assign", "collect", "fail", "cancel", "refund_start", "refund_done", "set_mode", "set_fee", "reopen", "ensure"];
+function _dfeeOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_dfdeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "dfee:" + _clean(b.op, 20), entity: "delivery_fees", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" }); const op = String(b.op || ""); if (DF_OPS.indexOf(op) < 0) return _json({ ok: false, error: "op" });
+  const body = { owner: true, actor: "owner", section: "dfee" }; ["ref", "status", "courier", "merchant", "q", "from", "to", "kind", "courier_ref", "method", "proof", "collect_ref", "refund_ref", "reason", "note", "mode", "customer", "area"].forEach(function (k) { if (b[k] != null) body[k] = _clean(b[k], 300); }); if (b.opkey) body.key = _clean(b.opkey, 120);
+  ["fee", "amount"].forEach(function (k) { if (b[k] != null && isFinite(+b[k])) body[k] = +b[k]; }); if (b.set && typeof b.set === "object") body.set = b.set; if (b.delivered) body.delivered = true;
+  if (op === "collect") body.actor = "owner (" + (_clean(b.by, 60) || "تسجيل يدوي") + ")";
+  return _json(_dfee(op, body) || { ok: false, error: "net" }); }
 function _bin(b) {
   if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
@@ -3037,7 +3095,7 @@ function _sbMark(ok, d) { try { const P = _props(); if (ok) P.setProperty("SB_OK
 function _sbQSheet() { return _shN("مزامنة Supabase", ["الوقت", "الدالة", "المرجع", "json", "الحالة", "المحاولات"]); }
 /* orders, complaints and their status are written to the queue only (the customer never waits for Supabase);
    the queue is sent when the app checks for orders, from «الحالة», or every 5 minutes with sbInstallTrigger */
-const SB_LATER = { bridge_order: 1, bridge_ticket: 1, bridge_ticket_status: 1 };
+const SB_LATER = { bridge_order: 1, bridge_ticket: 1, bridge_ticket_status: 1, bridge_dfee: 1 };
 function _sbEnq(fn, body, ref) { try { const s = JSON.stringify(body); if (s.length < 45000) _sbQSheet().appendRow([new Date(), fn, String(ref || "").slice(0, 60), s, "", 0]); } catch (e) {} }
 /* owner actions (catalog, merchants) are sent at once; if that fails they join the queue */
 function _sbQ(fn, body, ref) { if (!_sbCfg()) return; if (SB_LATER[fn]) { _sbEnq(fn, body, ref); return; } let r = null; try { r = _sbCall(fn, body); } catch (e) { r = { ok: false }; }
@@ -3534,6 +3592,7 @@ function doGet(e) {
     if (p.action === "live") return _live(p);
     if (p.action === "usage") return _usage(p);
     if (p.action === "dstat") return _dstat(p);
+    if (p.action === "dfst") return _dfst(p);
     if (p.action === "coupon") return _coupon(p);
     if (p.action === "acme") return _acme(p);
     if (p.action === "acreqs") return _acreqs(p);
@@ -3541,7 +3600,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmps") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, list: _rows(_shN("الشكاوى", ["رقم الشكوى"]), 10, +p.since || 0, 800) }); }
@@ -3756,6 +3815,7 @@ function doPost(e) {
     if (b.action === "order") return _order(b.order || {});
     if (b.action === "ps") return _psApi(b);
     if (b.action === "bin") return _bin(b);
+    if (b.action === "dfee") return _dfeeOwner(b);
     if (b.action === "psconf") return _psConf(b);
     return _json({ ok: false, error: "action" });
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
@@ -3805,6 +3865,7 @@ function _order(o) {
     _ordDirect(o, ord, cat, byId);
     if (!ord.dcode) { ord.dcode = String(Math.floor(1000 + Math.random() * 9000)); pr.setProperty("DC_" + ord.number, ord.dcode + "||" + ord.ts); }
     _post(ord, _pr, cat);
+    try { if (+ord.fee > 0) _sbQ("bridge_dfee", { op: "ensure", ref: ord.number, fee: ord.fee, mode: _dfMode(ord), customer: ord.shop || ord.name, area: ord.area, merchant: ord.mid || "", actor: "customer" }, ord.number); } catch (x) {}
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
       items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
     try { _sbQ("bridge_order", ord, ord.number); } catch (x) {}
@@ -7173,7 +7234,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=44;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=45;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -11735,7 +11796,8 @@ const IT={needs_confirm:["يحتاج تأكيد","wa"],inquiry_sent:["بانتظ
 const PU={reserved:"محجوز",ordered:"شراء مؤكد",paid:"مسدد",received:"مُستلم",returned:"مُرتجع",cancelled:"ملغي"};
 const DM={supplier:"المورد يوصّل للعميل",staff:"موظف أو مندوب يستلم ويوصّل",courier:"شركة توصيل"};
 const DS={planned:"مجدول",picked_up:"تم الاستلام من المورد",on_way:"في الطريق",delivered:"تم التسليم",failed:"تعذّر"};
-const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"]];
+const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"],["platform.bin","المحذوفات: رؤية سلة المنصة واسترجاع الطلبات والصور وسجلات متجري الخاص (الحذف النهائي للمالك فقط)"],["platform.audit","سجل التدقيق: من فعل ماذا ومتى (بلا تكاليف أو أموال أو بيانات زبائن)"]];
+const pn=k=>{const l=(PERMS.find(x=>x[0]===k)||[0,k])[1];return l.includes(":")?l.split(":")[0]:l.split(" ")[0]};
 const ERR={perm:"ليست لديك صلاحية لهذا.",auth:"انتهت الجلسة أو المفتاح غير صحيح.",session:"انتهت الجلسة — ادخل مرة أخرى.",off:"قاعدة البيانات غير متصلة بالخادم.",net:"تعذّر الاتصال. حاول مرة أخرى.",rate:"طلبات كثيرة — انتظر قليلًا.",
  name:"أدخل اسمًا صحيحًا (حرفان على الأقل).",price:"أدخل سعر البيع.",unconfirmed:"أكّد توفر كل الأصناف أولًا (أو علّم غير المتوفر).",empty:"لا أصناف متوفرة في الطلب.",customer_first:"يجب أن يؤكد العميل الطلب أولًا.",
  no_quote:"أرسل التأكيد للعميل أولًا، أو علّم أنه أكّد هاتفيًا.",not_delivered:"لا يُغلق الطلب قبل التسليم.",not_settled:"لا يُغلق الطلب قبل تحصيل كامل المبلغ من العميل.",no_cost:"سجّل تكلفة الشراء لكل صنف قبل الإغلاق.",
@@ -11752,14 +11814,14 @@ function modal(h,wide){close();const s=document.createElement("div");s.className
 function close(){const s=document.getElementById("psx_scrim");if(s)s.remove()}
 const val=id=>{const e=document.getElementById(id);if(!e)return undefined;if(e.type==="checkbox")return e.checked;return e.value.trim()};
 /* ---------- tabs ---------- */
-function tabs(){const T=[["dash","لوحة التحكم",1],["orders","الطلبات",can("private.orders")||can("private.finance")],["prods","المنتجات",can("private.products")||can("private.orders")||can("private.suppliers")],["sups","الموردون",can("private.suppliers")],
- ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()]];
- return T.filter(x=>x[2])}
+function tabs(){const anyP=own()||["private.products","private.suppliers","private.orders","private.finance"].some(can);const T=[["dash","لوحة التحكم",anyP],["orders","الطلبات",can("private.orders")||can("private.finance")],["prods","المنتجات",can("private.products")||can("private.orders")||can("private.suppliers")],["sups","الموردون",can("private.suppliers")],
+ ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()],["bin","🗑️ المحذوفات",!own()&&can("platform.bin")],["log","📜 سجل التدقيق",!own()&&can("platform.audit")]];
+ const L=T.filter(x=>x[2]);if(L.length&&!L.some(x=>x[0]===U.tab))U.tab=L[0][0];return L}
 function shell(){const d=U.dash||{};const b={orders:d.action,inq:d.late_replies,prods:d.need_confirm};
- return`<div class="psx"><div class="psx-hd"><div><h2>🛍️ إدارة متجري الخاص</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>(PERMS.find(x=>x[0]===p)||[0,p])[1].split(" ")[0]).join("، ")||"—"}`}</p></div>
+ return`<div class="psx"><div class="psx-hd"><div><h2>🛍️ إدارة متجري الخاص</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>pn(p)).join("، ")||"—"}`}</p></div>
  <div class="psx-hb">${C.onOut?`<button class="psx-b ghost sm" data-p="out">خروج</button>`:""}<button class="psx-b ghost sm" data-p="reload">↻</button></div></div>
  <nav class="psx-tabs">${tabs().map(x=>`<button class="${U.tab===x[0]?"on":""}" data-p="tab" data-v="${x[0]}">${x[1]}${+b[x[0]]?` <em>${+b[x[0]]}</em>`:""}</button>`).join("")}</nav><div id="psx_body">${body()}</div></div>`}
-function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
+function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff,bin:vBin,log:vLog}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
 function paint(){if(!R||!document.body.contains(R))return;R.innerHTML=shell()}
 const wait=`<div class="psx-empty">جارٍ التحميل…</div>`;
 async function load(t,force){const k=t||U.tab;if(U["_b"+k])return;if(!force&&U["at_"+k]&&Date.now()-U["at_"+k]<20000)return;U["_b"+k]=1;
@@ -11773,6 +11835,8 @@ async function load(t,force){const k=t||U.tab;if(U["_b"+k])return;if(!force&&U["
   else if(k==="profit"){const r=prRange();j=await api("profit",{from:r[0],to:r[1]});if(j.ok)U.profit=j;const x=await api("expense",{});if(x.ok)U.exps=x.l}
   else if(k==="set"){j=await api("settings");if(j.ok)U.set=j.settings}
   else if(k==="staff"){j=await api("staff",{sub:"list"});if(j.ok)U.staff=j.l}
+  else if(k==="bin"){j=await api("bin",{sub:"list",q:U.q.bin||"",status:U.f.bin||"deleted"});if(j.ok)U.bin=j.l}
+  else if(k==="log"){j=await api("hist",{q:U.q.log||"",act:U.f.log||""});if(j.ok)U.log=j.l}
   if(j&&!j.ok)U["err_"+k]=er(j);else U["err_"+k]="";U["at_"+k]=Date.now()}finally{U["_b"+k]=0;if(U.tab===k)paint();else if(k==="dash")paint()}}
 const errBox=k=>U["err_"+k]?`<div class="psx-err">${E(U["err_"+k])}</div>`:"";
 /* ---------- 1) dashboard ---------- */
@@ -11968,10 +12032,29 @@ async function setSave(){const s=U.set||{};const templates={};["availability","p
  const set={published:val("psx_tpub"),name:val("psx_tn"),name_en:val("psx_tne"),about:val("psx_ta"),logo_url:s.logo_url||"",cover_url:s.cover_url||"",return_policy:val("psx_tr"),confirm_valid_hours:val("psx_tv"),no_reply_hours:val("psx_tnr"),default_lead_days:val("psx_tl"),templates};
  if(!set.name)return toast("اكتب اسم المتجر");const j=await api("settings",{set});if(!j.ok)return toast(er(j));U.set=j.settings;toast("حُفظت الإعدادات ✓");paint()}
 /* ---------- 9) staff ---------- */
+/* (3.68) staff given «المحذوفات» / «سجل التدقيق» */
+const BENT={product:"منتج",seller:"تاجر",order:"طلب",media:"صورة",record:"سجل",row:"متجري الخاص",private_supplier:"مورد",private_product:"منتج متجري الخاص"};
+const HACT={insert:"إضافة",update:"تعديل",delete:"حذف",soft_delete:"نقل إلى المحذوفات",restore:"استرجاع",purge:"حذف نهائي",revert:"استرجاع قيمة",denied:"محاولة مرفوضة"};
+const HT={products:"المنتجات",stores:"المتاجر",sellers:"التجار",orders:"الطلبات",seller_orders:"طلبات التجار",payments:"المدفوعات",commissions:"العمولات",product:"منتج",order:"طلب",media:"صورة",record:"سجل",seller:"تاجر",private_store:"متجري الخاص",private_products:"منتجات متجري الخاص",private_suppliers:"الموردون",private_orders:"طلبات متجري الخاص",private_expenses:"مصروفات متجري الخاص",private_files:"مستندات",private_supplier_contacts:"جهات اتصال الموردين",private_staff:"الموظفون",bin:"المحذوفات"};
+const HF={name_ar:"الاسم",name_en:"الاسم بالإنجليزية",description:"الوصف",price_baisa:"السعر",compare_at_baisa:"السعر قبل الخصم",unit:"الوحدة",category_name:"التصنيف",status:"الحالة",is_published:"منشور",display_name:"اسم العرض"};
+const hv=(k,v)=>v==null?"—":/_baisa$/.test(k)&&!isNaN(+v)?(+v/1000).toFixed(3):typeof v==="object"?JSON.stringify(v).slice(0,60):String(v).slice(0,100);
+function vBin(){load("bin");const L=U.bin;const st=U.f.bin||"deleted";
+ const rows=!L?wait:L.length?L.map(x=>{const mine=["order","media","row"].includes(x.entity)&&!x.locked;
+  return`<div class="psx-row"><span class="psx-rm"><b>${E(x.label||x.record_id)}</b><span class="psx-sub">${E(BENT[x.entity]||x.entity)} · حذفه ${E(x.deleted_by||"—")} · ${D(x.deleted_at)}${x.reason?" · "+E(x.reason):""}${x.restored_at?" · استُرجع "+D(x.restored_at)+" ("+E(x.restored_by||"")+")":""}</span></span>
+  ${st==="deleted"?(mine?`<button class="psx-b sm" data-p="binRes" data-v="${E(x.id)}">↩️ استرجاع</button>`:`<span class="psx-sub">${x.locked?"خارج صلاحياتك":"يسترجعه المالك"}</span>`):""}</div>`}).join(""):`<div class="psx-empty">لا شيء هنا.</div>`;
+ return`<section class="psx-sec"><p class="psx-mut">ما يُحذف في المنصة يأتي هنا أولًا. تستطيع استرجاع الطلبات والصور وسجلات «متجري الخاص» التي تسمح بها صلاحياتك. المنتجات والشركاء يسترجعها المالك من برنامجه، والحذف النهائي له وحده.</p>
+ <div class="psx-chips">${[["deleted","المحذوفة"],["restored","المسترجعة"]].map(x=>`<button class="psx-chip${st===x[0]?" on":""}" data-p="binSt" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
+ <input class="psx-in" placeholder="بحث بالاسم أو الرقم أو من حذف" data-enter="qBin" value="${E(U.q.bin||"")}">${errBox("bin")}</section><section class="psx-sec">${rows}</section>`}
+function vLog(){load("log");const L=U.log;
+ const rows=!L?wait:L.length?L.map(x=>`<div class="psx-row${x.action==="denied"?" bad":""}"><span class="psx-rm"><b>${E(HACT[x.action]||x.action)}</b> · ${E(HT[x.table]||x.table)}<span class="psx-sub">${D(x.at)} · ${E(x.actor||"النظام")}${x.reason?" · "+E(x.reason==='no permission'?'بلا صلاحية':x.reason):""}</span>
+  ${x.changes?Object.entries(x.changes).filter(([k])=>!/^(id|created_at|updated_at)$/.test(k)).slice(0,6).map(([k,v])=>`<span class="psx-sub">${E(HF[k]||k)}: <s>${E(hv(k,v.from))}</s> ← <b>${E(hv(k,v.to))}</b></span>`).join(""):""}</span></div>`).join(""):`<div class="psx-empty">لا سجلات.</div>`;
+ return`<section class="psx-sec"><p class="psx-mut">سجل محمي لا يُعدّل ولا يُحذف. القيم القديمة والجديدة تظهر للمنتجات والمتاجر فقط؛ التكاليف والأموال وبيانات الزبائن لا تظهر هنا.</p>
+ <div class="psx-chips">${[["","الكل"],["update","تعديل"],["soft_delete","حذف"],["restore","استرجاع"],["denied","مرفوضة"]].map(x=>`<button class="psx-chip${(U.f.log||"")===x[0]?" on":""}" data-p="logAct" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
+ <input class="psx-in" placeholder="رقم السجل أو نص" data-enter="qLog" value="${E(U.q.log||"")}">${errBox("log")}</section><section class="psx-sec">${rows}</section>`}
 function vStaff(){load("staff");const L=U.staff;const link=C.staffLink?C.staffLink():"";
  return`<section class="psx-sec"><p class="psx-mut">لكل موظف رمز دخول (مثل ST-001) ورقم سري من 6 أرقام، وصلاحيات منفصلة. الموظف يدخل من رابط صفحة الموظفين، ولا يرى إلا ما تسمح به صلاحياته — ولا يدخل «إدارة أعمالي».</p>
  ${link?`<div class="psx-q">🔗 رابط صفحة الموظفين: <code dir="ltr">${E(link)}</code> <button class="psx-b sm" data-p="copy" data-v="${E(link)}">نسخ</button></div>`:""}<div class="psx-btns"><button class="psx-b pri" data-p="stfForm">+ موظف</button></div>${errBox("staff")}</section>
- <section class="psx-sec">${!L?wait:L.length?L.map(x=>`<button class="psx-row" data-p="stf" data-id="${x.id}"><span class="psx-th">👤</span><span class="psx-rm"><b>${E(x.name)}</b> <small dir="ltr">${E(x.code)}</small><span class="psx-sub">${x.active?"":pill("موقوف","bad")+" · "}${x.locked?pill("مقفل 15 دقيقة","wa")+" · ":""}${(x.perms||[]).map(p=>(PERMS.find(y=>y[0]===p)||[0,p])[1].split(" ")[0]).join("، ")||"بلا صلاحيات"}${x.has_pin?"":" · بلا رقم سري"}${x.last_login_at?" · آخر دخول "+D(x.last_login_at):""}</span></span></button>`).join(""):`<div class="psx-empty">لا موظفين بعد.</div>`}</section>`}
+ <section class="psx-sec">${!L?wait:L.length?L.map(x=>`<button class="psx-row" data-p="stf" data-id="${x.id}"><span class="psx-th">👤</span><span class="psx-rm"><b>${E(x.name)}</b> <small dir="ltr">${E(x.code)}</small><span class="psx-sub">${x.active?"":pill("موقوف","bad")+" · "}${x.locked?pill("مقفل 15 دقيقة","wa")+" · ":""}${(x.perms||[]).map(p=>pn(p)).join("، ")||"بلا صلاحيات"}${x.has_pin?"":" · بلا رقم سري"}${x.last_login_at?" · آخر دخول "+D(x.last_login_at):""}</span></span></button>`).join(""):`<div class="psx-empty">لا موظفين بعد.</div>`}</section>`}
 function stfForm(id){const x=(U.staff||[]).find(y=>y.id===id)||{perms:[],active:true};U._st=x.id||"";
  modal(`<div class="psx-mh"><h2>${x.id?"تعديل "+E(x.name):"موظف جديد"}</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>${x.code?`<p>رمز الدخول: <b dir="ltr">${E(x.code)}</b></p>`:""}
  ${fld("psx_wn","الاسم",x.name)}${fld("psx_wp","الهاتف (اختياري)",x.phone)}<h3>الصلاحيات</h3>${PERMS.map(p=>`<label class="psx-chk"><input type="checkbox" class="psx-wperm" value="${p[0]}"${(x.perms||[]).includes(p[0])?" checked":""}> ${p[1]}</label>`).join("")}
@@ -11985,7 +12068,10 @@ async function stfSave(){const set={name:val("psx_wn"),phone:val("psx_wp"),perms
 let _ps=0;async function paySync(list){if(!C.paySync||_ps)return;_ps=1;try{let L=list;if(!L){const j=await api("purchase",{do:"list"});if(!j.ok)return;L=j.l}
  for(const p of L){if(["reserved","cancelled"].includes(p.status))continue;const r=await C.paySync(p);if(r&&r.ref&&r.ref!==p.payable_ref)await api("purchase",{id:p.id,set:{payable_ref:r.ref}});if(r&&r.paid!=null&&r.paid>+p.paid+0.0005)await api("purchase",{id:p.id,set:{paid:String(r.paid)}})}}finally{_ps=0}}
 /* ---------- clicks ---------- */
-const A={tab:d=>{U.tab=d.v;paint();load(d.v)},reload:()=>{Object.keys(U).filter(k=>k.startsWith("at_")).forEach(k=>U[k]=0);load(U.tab,true);load("dash",true)},out:()=>C.onOut&&C.onOut(),x:()=>close(),
+const A={tab:d=>{U.tab=d.v;paint();load(d.v)},
+ binSt:d=>{U.f.bin=d.v;U.bin=null;paint();load("bin",true)},logAct:d=>{U.f.log=d.v;U.log=null;paint();load("log",true)},
+ binRes:async d=>{if(!window.confirm("استرجاع هذا العنصر إلى مكانه؟"))return;const j=await api("bin",{sub:"restore",ids:[d.v]});if(!j.ok)return toast(er(j));const x=(j.r||[]).find(y=>y.id===d.v)||{};
+  if(!x.ok)return toast(x.why||er({error:x.error}),4000);toast("استُرجع ✓");U.bin=null;paint();load("bin",true)},reload:()=>{Object.keys(U).filter(k=>k.startsWith("at_")).forEach(k=>U[k]=0);load(U.tab,true);load("dash",true)},out:()=>C.onOut&&C.onOut(),x:()=>close(),
  go:d=>{const[t,f]=d.v.split(":");U.tab=t;if(f){if(t==="orders")U.f.ord=f;if(t==="prods")U.f.prod=f;if(t==="buys")U.f.pur=f}U["at_"+t]=0;paint();load(t,true)},
  fOrd:d=>{U.f.ord=d.v;U.orders=null;paint();load("orders",true)},fProd:d=>{U.f.prod=d.v;U.prods=null;paint();load("prods",true)},fSup:d=>{U.f.sup=d.v;U.sups=null;paint();load("sups",true)},fInq:d=>{U.f.inq=d.v;U.inq=null;paint();load("inq",true)},fPur:d=>{U.f.pur=d.v;U.buys=null;paint();load("buys",true)},fPr:d=>{U.f.pr=d.v;U.profit=null;paint();load("profit",true)},
  ord:d=>openOrd(d.id),backOrd:()=>U.ord?drawOrd():close(),askGo:async()=>{const f=U._ask;if(f)await f()},
@@ -12015,7 +12101,7 @@ const A={tab:d=>{U.tab=d.v;paint();load(d.v)},reload:()=>{Object.keys(U).filter(
  copy:async d=>{try{await navigator.clipboard.writeText(d.v);toast("تم النسخ")}catch(e){prompt("انسخ:",d.v)}}};
 function onClick(e){const b=e.target.closest("[data-p]");if(!b||!(R&&R.contains(b))&&!b.closest(".psx-scrim"))return;const f=A[b.dataset.p];if(!f)return;e.preventDefault();e.stopPropagation();try{const r=f(b.dataset,b);if(r&&r.catch)r.catch(err=>{console.error(err);toast(ERR.net)})}catch(err){console.error(err)}}
 function onKey(e){if(e.key!=="Enter")return;const t=e.target;if(!t||!t.dataset||!t.dataset.enter)return;e.preventDefault();const k=t.dataset.enter;const v=t.value.trim();
- if(k==="qOrd"){U.q.ord=v;U.orders=null;paint();load("orders",true)}if(k==="qProd"){U.q.prod=v;U.prods=null;paint();load("prods",true)}if(k==="qSup"){U.q.sup=v;U.sups=null;paint();load("sups",true)}}
+ if(k==="qOrd"){U.q.ord=v;U.orders=null;paint();load("orders",true)}if(k==="qProd"){U.q.prod=v;U.prods=null;paint();load("prods",true)}if(k==="qSup"){U.q.sup=v;U.sups=null;paint();load("sups",true)}if(k==="qBin"){U.q.bin=v;U.bin=null;paint();load("bin",true)}if(k==="qLog"){U.q.log=v;U.log=null;paint();load("log",true)}}
 function onChange(e){const t=e.target;if(t&&t.id==="psx_ikind"&&U._inq){const m=document.getElementById("psx_imsg");if(m)m.value=U._inq.fill(t.value)}}
 let _wired=0;function wire(){if(_wired)return;_wired=1;document.addEventListener("click",onClick,true);document.addEventListener("keydown",onKey,true);document.addEventListener("change",onChange,true)}
 const CSS=`.psx{--pb:var(--brand,#1e4b41);--pl:var(--line,#dfe3e1);--pc:var(--surface,#fff);--pm:var(--muted,#6b7470);--pk:var(--ink,#16231f);color:var(--pk);font-size:15px}
@@ -12103,7 +12189,7 @@ setInterval(()=>{if(!document.hidden&&psOn()&&window.PSUI&&S.view!=="s-ps")PSUI.
 const BIN_SV=44;
 const binOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=BIN_SV;
 const BIN_ENT={products:"product",orders:"order",merchants:"seller"};
-const BIN_LBL={product:"منتج",seller:"تاجر / شريك",order:"طلب",media:"صورة",record:"سجل",private_supplier:"مورد",private_product:"منتج متجري الخاص"};
+const BIN_LBL={product:"منتج",seller:"تاجر / شريك",order:"طلب",media:"صورة",record:"سجل",private_supplier:"مورد",private_product:"منتج متجري الخاص",row:"سجل متجري الخاص"};
 function binSlim(r){try{const t=JSON.stringify(r,(k,v)=>typeof v==="string"&&v.startsWith("data:")&&v.length>2000?undefined:v);return t.length>60000?null:JSON.parse(t)}catch(e){return null}}
 function binQ(){try{return JSON.parse(localStorage.getItem("ia_binq")||"[]")}catch(e){return[]}}
 function binQSet(q){try{localStorage.setItem("ia_binq",JSON.stringify(q.slice(-300)))}catch(e){}}
@@ -12181,6 +12267,105 @@ document.head.insertAdjacentHTML("beforeend",`<style>.bn-l{display:grid;gap:6px;
 try{const BNI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
  if(!PRAIL.some(x=>x[0]==="s-bin")){const v=["s-bin","المحذوفات والسجل",BNI];const i=PRAIL.findIndex(x=>x[0]==="s-ps");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);if(typeof SRAIL!=="undefined"&&!SRAIL.some(x=>x[0]==="s-bin"))SRAIL.push(v);PSET.add("s-bin")}
  const g=STN.find(x=>x[2].includes("s-ps"));if(g&&!g[2].includes("s-bin"))g[2].splice(g[2].indexOf("s-ps")+1,0,"s-bin");STN_SEC["s-bin"]=g?g[0]:"";
+ if(typeof stnGroups==="function"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}catch(e){}
+
+/* ===== (3.68) «🚚 رسوم التوصيل» — Delivery Fee Management (server 45)
+   One ledger row per order in the database: paid online only when the payment provider confirms it; due on delivery → the courier or the
+   partner confirms receiving the amount on record, once; cancellation follows the refund policy; refunds and any change of the fee or the
+   way it is paid are the owner's, with a reason. Products, delivery fees and the 7% commission are kept apart. ===== */
+const DF_SV=45;const dfOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=DF_SV;
+const DFS={unpaid:["غير مدفوعة","warn"],awaiting_online:["بانتظار تأكيد الدفع الإلكتروني","warn"],paid_online:["مدفوعة إلكترونيًا","ok"],due_on_delivery:["مستحقة عند الاستلام","warn"],
+ collected:["حصّلها المندوب","ok"],failed:["تعذّر التحصيل","bad"],refund_pending:["قيد الاسترداد","warn"],refunded:["مستردة",""],cancelled:["ملغاة",""]};
+const DFM={platform:"عبر المنصة",courier:"للمندوب عند الاستلام"},DFK={platform:"مندوب المنصة",merchant:"التاجر نفسه",company:"شركة توصيل"},DFMT={cash:"نقدًا",card:"بطاقة",transfer:"تحويل",online:"إلكتروني"};
+const DFA={create:"إنشاء",online_start:"بدء الدفع الإلكتروني",online_paid:"تأكيد الدفع من مزوّد الدفع",assign:"إسناد",collect:"تحصيل",fail:"تعذّر التحصيل",cancel:"إلغاء",refund_start:"بدء الاسترداد",refund_done:"تم الاسترداد",set_mode:"تغيير طريقة الدفع",set_fee:"تعديل الرسوم",reopen:"إعادة فتح",double_payment:"دفع مكرر"};
+const DFE={perm:"هذا الإجراء للمالك فقط.",state:"لا يمكن ذلك في حالة الرسوم الحالية.",amount:"المبلغ يختلف عن الرسوم المسجّلة.",assigned:"الطلب مُسند لمندوب — سياسة «تغيير طريقة الدفع» لا تسمح بذلك.",reason:"اكتب سببًا واضحًا.",policy:"سياسة الإدارة تمنع تغيير طريقة الدفع.",mode:"اختر طريقة مختلفة.",paid_online:"الرسوم مدفوعة إلكترونيًا — لا تُحصّل مرة أخرى.",none:"لا توجد رسوم توصيل لهذا الطلب.",net:"تعذّر الاتصال.",auth:"المفتاح غير صحيح.",off:"قاعدة البيانات غير متصلة."};
+const DF={f:{from:"",to:"",status:"",courier:"",merchant:"",q:""},L:null,busy:0,err:""};
+const dfPost=b=>wPost({action:"dfee",key:wcfg().key,...b});
+async function dfLoad(){DF.busy=1;try{const j=await dfPost({op:"list",...DF.f,to:DF.f.to?addDays(1,DF.f.to):""});if(j&&j.ok){DF.L=j;DF.err=""}else DF.err=(j&&j.error)||"net"}catch(e){DF.err="net"}finally{DF.busy=0;if(S.view==="s-dfee")render()}}
+const dfB=v=>(+v||0).toFixed(3);const dfPill=s=>{const x=DFS[s]||[s,""];return`<span class="pill ${x[1]}">${esc(x[0])}</span>`};
+const dfD=a=>{if(!a)return"";try{return new Date(a).toLocaleString("ar-OM-u-nu-latn",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return""}};
+VIEWS["s-dfee"]=function(){if(!dfOn())return`<section class="panel"><h2 style="margin-top:0">🚚 إدارة رسوم التوصيل</h2><p class="muted">تحتاج خادم الطلبات ${DF_SV} أو أحدث مع ربط قاعدة البيانات.</p></section>`;
+ if(!DF.L&&!DF.busy&&!DF.err)setTimeout(dfLoad,0);const J=DF.L||{};const T=J.totals||{};const cfg=J.cfg||{};const f=DF.f;
+ const card=(n,t,st,cls)=>`<button class="df-k ${cls||""}" data-act="dfSt" data-v="${st}"><b class="num">${dfB(n)}</b><span>${t}</span></button>`;
+ const L=J.l||[];const ks=[...new Set(L.map(x=>x.courier).filter(Boolean))],ms=[...new Set(L.map(x=>x.merchant).filter(Boolean))];
+ const rows=!DF.L?`<p class="muted">جارٍ التحميل…</p>`:L.length?`<div class="tblw"><table class="fin df-t"><tr class="h"><td>الطلب</td><td>الزبون</td><td class="n">الرسوم</td><td>طريقة الدفع</td><td>الحالة</td><td>المندوب</td><td>التاريخ</td></tr>
+  ${L.map(x=>`<tr data-act="dfOpen" data-v="${esc(x.ref)}" style="cursor:pointer"><td class="num" dir="ltr">${esc(x.ref)}</td><td>${esc(x.customer||"")}</td><td class="n num">${dfB(x.fee)}</td><td>${esc(DFM[x.mode]||x.mode)}</td><td>${dfPill(x.status)}${x.late?` <span class="pill bad">متأخرة</span>`:""}</td><td>${esc(x.courier||"—")}${x.courier_kind?`<div class="muted" style="font-size:12px">${esc(DFK[x.courier_kind]||"")}</div>`:""}</td><td style="font-size:12.5px">${dfD(x.created_at)}</td></tr>`).join("")}</table></div>`:`<p class="muted">لا رسوم توصيل في هذه الفترة.</p>`;
+ const grp=(t,a,c1,c2)=>a&&a.length?`<div class="tblw"><table class="fin" style="font-size:13.5px"><tr class="h"><td>${t}</td><td class="n">الطلبات</td><td class="n">${c1[1]}</td><td class="n">${c2[1]}</td></tr>${a.map(r=>`<tr><td>${esc(r.k)}</td><td class="n num">${r.n}</td><td class="n num">${dfB(r[c1[0]])}</td><td class="n num">${dfB(r[c2[0]])}</td></tr>`).join("")}</table></div>`:"";
+ return`<section class="panel"><h2 style="margin-top:0">🚚 إدارة رسوم التوصيل <span class="muted" style="font-size:13px;font-weight:400">Delivery Fee Management</span></h2>
+ <p class="muted">لكل طلب سجل مستقل لرسوم توصيله. الرسوم منفصلة عن قيمة المنتجات وعن عمولة المنصة (7%)، ولا تدخل في العمولة.</p>
+ <div class="df-ks">${card(T.paid_online,"مدفوعة إلكترونيًا","paid_online","ok")}${card(T.collected,"حصّلها المندوبون","collected","ok")}${card(T.uncollected,"غير محصّلة","","warn")}${card(T.late,`متأخرة${T.late_n?` (${T.late_n})`:""}`,"late","bad")}${card(T.refund_pending,"قيد الاسترداد","refund_pending","")}${card(T.refunded,"مستردة","refunded","")}</div>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0"><label class="df-f">من<input type="date" id="df_from" value="${esc(f.from)}"></label><label class="df-f">إلى<input type="date" id="df_to" value="${esc(f.to)}"></label>
+  <select id="df_st"><option value="">كل الحالات</option>${Object.entries(DFS).map(([k,v])=>`<option value="${k}"${f.status===k?" selected":""}>${v[0]}</option>`).join("")}<option value="late"${f.status==="late"?" selected":""}>متأخرة</option></select>
+  <select id="df_k"><option value="">كل المندوبين</option>${[...new Set([...ks,f.courier].filter(Boolean))].map(k=>`<option${f.courier===k?" selected":""}>${esc(k)}</option>`).join("")}</select>
+  <select id="df_m"><option value="">كل التجار</option>${[...new Set([...ms,f.merchant].filter(Boolean))].map(k=>`<option value="${esc(k)}"${f.merchant===k?" selected":""}>${esc((typeof mById==="function"&&mById(k)&&mById(k).name)||k)}</option>`).join("")}</select>
+  <input id="df_q" placeholder="رقم الطلب أو الزبون" value="${esc(f.q)}" style="flex:1;min-width:140px"><button class="btn" data-act="dfFind">عرض</button></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="dfCsv">⬇️ تصدير Excel</button><button class="btn sm" data-act="dfPdf">🖨️ تصدير PDF</button><button class="btn sm" data-act="dfCfg">⚙️ الإعدادات</button><button class="btn sm" data-act="dfRe">↻ تحديث</button></div>
+ ${DF.err?`<p style="color:var(--bad,#b3372e)">تعذّر التحميل: ${esc(DFE[DF.err]||DF.err)}</p>`:""}</section>
+ <section class="panel"><h3 style="margin-top:0">تفاصيل الطلبات (${T.n||0})</h3>${rows}</section>
+ ${(J.by_courier||[]).length||(J.by_merchant||[]).length?`<section class="panel"><h3 style="margin-top:0">حسب المندوب</h3>${grp("المندوب",J.by_courier,["collected","حُصّلت"],["due","مستحقة"])}<h3>حسب التاجر</h3>${grp("التاجر",(J.by_merchant||[]).map(r=>({...r,k:(typeof mById==="function"&&mById(r.k)&&mById(r.k).name)||r.k})),["paid","مدفوعة"],["due","غير محصّلة"])}</section>`:""}`};
+function dfCsvText(){const L=(DF.L&&DF.L.l)||[];const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+ const h=["الطلب","الزبون","التاجر","المنطقة","الرسوم (ر.ع)","طريقة الدفع","الحالة","متأخرة","نوع المندوب","المندوب","وقت التحصيل/الدفع","حصّلها","وسيلة التحصيل","مرجع","سبب الإلغاء","مرجع الاسترداد","تاريخ الطلب"];
+ return"﻿"+[h.map(q).join(","),...L.map(x=>[x.ref,x.customer,(typeof mById==="function"&&mById(x.merchant)&&mById(x.merchant).name)||x.merchant,x.area,dfB(x.fee),DFM[x.mode]||x.mode,(DFS[x.status]||[x.status])[0],x.late?"نعم":"",DFK[x.courier_kind]||"",x.courier,dfD(x.collected_at),x.collected_by,DFMT[x.method]||x.method||"",x.collect_ref,x.cancel_reason,x.refund_ref,dfD(x.created_at)].map(q).join(","))].join("\r\n")}
+Object.assign(ACT2,{
+ dfRe:()=>{DF.L=null;render();dfLoad()},dfSt:ds=>{DF.f.status=ds.v;DF.L=null;render();dfLoad()},
+ dfFind:()=>{DF.f={from:($("#df_from")||{}).value||"",to:($("#df_to")||{}).value||"",status:($("#df_st")||{}).value||"",courier:($("#df_k")||{}).value||"",merchant:($("#df_m")||{}).value||"",q:(($("#df_q")||{}).value||"").trim()};DF.L=null;render();dfLoad()},
+ dfCsv:()=>{const b=new Blob([dfCsvText()],{type:"text/csv;charset=utf-8"});dl(b,`رسوم التوصيل ${today()}.csv`)},
+ dfPdf:()=>{const J=DF.L||{};const T=J.totals||{};const L=J.l||[];const w=window.open("","_blank");if(!w)return toast("اسمح بالنوافذ المنبثقة للطباعة");
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير رسوم التوصيل ${today()}</title><style>body{font-family:Tahoma,Arial,sans-serif;font-size:12px;color:#16231f;margin:24px}h1{font-size:18px;color:#1e4b41;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{border:1px solid #cfd6d3;padding:4px 6px;text-align:right}th{background:#eef2f0}.k{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.k div{border:1px solid #cfd6d3;border-radius:8px;padding:6px 10px}.n{direction:ltr;text-align:left}</style></head><body>
+   <h1>تقرير رسوم التوصيل</h1><div>${esc(DF.f.from||"البداية")} — ${esc(DF.f.to||today())}${DF.f.courier?" · المندوب: "+esc(DF.f.courier):""}${DF.f.status?" · "+esc((DFS[DF.f.status]||["متأخرة"])[0]):""}</div>
+   <div class="k"><div>مدفوعة إلكترونيًا: <b>${dfB(T.paid_online)}</b></div><div>حصّلها المندوبون: <b>${dfB(T.collected)}</b></div><div>غير محصّلة: <b>${dfB(T.uncollected)}</b></div><div>متأخرة: <b>${dfB(T.late)}</b></div><div>قيد الاسترداد: <b>${dfB(T.refund_pending)}</b></div><div>مستردة: <b>${dfB(T.refunded)}</b></div></div>
+   <table><tr><th>الطلب</th><th>الزبون</th><th>الرسوم</th><th>طريقة الدفع</th><th>الحالة</th><th>المندوب</th><th>التحصيل</th><th>التاريخ</th></tr>${L.map(x=>`<tr><td class="n">${esc(x.ref)}</td><td>${esc(x.customer||"")}</td><td class="n">${dfB(x.fee)}</td><td>${esc(DFM[x.mode]||"")}</td><td>${esc((DFS[x.status]||[x.status])[0])}${x.late?" (متأخرة)":""}</td><td>${esc(x.courier||"")}</td><td>${dfD(x.collected_at)} ${esc(DFMT[x.method]||"")}</td><td>${dfD(x.created_at)}</td></tr>`).join("")}</table>
+   <p style="color:#6b7470;margin-top:14px">الرسوم منفصلة عن قيمة المنتجات وعن عمولة المنصة (7%). © ${new Date().getFullYear()} MAJID ALRAMIMI</p><script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()},
+ dfOpen:async ds=>{const j=await dfPost({op:"get",ref:ds.v});if(!j||!j.ok)return toast(DFE[j&&j.error]||"تعذّر الفتح");const x=j.f;const act=(a,t,c)=>`<button class="btn sm ${c||""}" data-act="dfDo" data-op="${a}" data-v="${esc(x.ref)}">${t}</button>`;
+  const A=[];if(["due_on_delivery","failed"].includes(x.status))A.push(act("collect","✅ تسجيل التحصيل (شركة توصيل / يدوي)","primary"));if(["due_on_delivery","unpaid","awaiting_online"].includes(x.status))A.push(act("fail","تعذّر التحصيل"));
+  if(x.status==="failed")A.push(act("reopen","إعادة فتح"));if(!["cancelled","refunded","refund_pending"].includes(x.status))A.push(act("cancel","إلغاء الرسوم (أُلغي الطلب)"));
+  if(["paid_online","collected"].includes(x.status))A.push(act("refund_start","بدء الاسترداد"));if(x.status==="refund_pending")A.push(act("refund_done","تم الاسترداد","primary"));
+  if(["unpaid","awaiting_online","due_on_delivery","failed"].includes(x.status))A.push(act("set_mode","تغيير طريقة الدفع"));if(["unpaid","due_on_delivery","failed"].includes(x.status))A.push(act("set_fee","تعديل الرسوم"));
+  if(!["refunded","cancelled"].includes(x.status))A.push(act("assign","إسناد لمندوب / شركة"));
+  modal(`<h2>رسوم توصيل الطلب <span dir="ltr">${esc(x.ref)}</span></h2><div class="df-kv"><span>الرسوم</span><b class="num">${dfB(x.fee)} ر.ع</b><span>طريقة الدفع</span><b>${esc(DFM[x.mode]||x.mode)}</b><span>الحالة</span><b>${dfPill(x.status)}</b>
+   <span>الزبون</span><b>${esc(x.customer||"—")}</b><span>المندوب</span><b>${esc(x.courier||"—")} ${x.courier_kind?"("+esc(DFK[x.courier_kind])+")":""}</b>${x.collected_at?`<span>التحصيل / الدفع</span><b>${dfD(x.collected_at)} · ${esc(DFMT[x.method]||x.method||"")} · ${esc(x.collected_by||"")}${x.proof?" · "+esc(x.proof):""}${x.collect_ref?" · "+esc(x.collect_ref):""}</b>`:""}
+   ${x.cancel_reason?`<span>سبب الإلغاء</span><b>${esc(x.cancel_reason)}</b>`:""}${x.refund_ref?`<span>مرجع الاسترداد</span><b>${esc(x.refund_ref)}</b>`:""}</div>
+   <h3>كل خطوة (سجل لا يُعدّل)</h3><div class="df-ev">${(j.events||[]).map(e=>`<div><b>${esc(DFA[e.action]||e.action)}</b> ${e.to&&e.to!==e.from?"← "+dfPill(e.to):""} <span class="muted">${dfD(e.at)} · ${esc(e.actor||"")}${e.method?" · "+esc(DFMT[e.method]||e.method):""}${e.proof?" · "+esc(e.proof):""}</span>${e.note?`<div class="muted">${esc(e.note)}</div>`:""}</div>`).join("")}</div>
+   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">${A.join("")}</div><div class="row-end"><span class="sp"></span><button class="btn ghost" data-act="close">إغلاق</button></div>`)},
+ dfDo:async ds=>{const op=ds.op,ref=ds.v;const b={op,ref};
+  if(op==="collect"){const by=prompt("من حصّل الرسوم؟ (مثال: شركة التوصيل أو اسم المندوب)");if(by==null)return;const m=prompt("وسيلة التحصيل: نقد / بطاقة / تحويل","نقد");if(m==null)return;const rf=prompt("رقم إيصال أو مرجع (اختياري)","")||"";
+   const g=await dfPost({op:"get",ref});if(!g||!g.ok)return toast("تعذّر");Object.assign(b,{amount:g.f.fee,by,method:/بطاق/.test(m)?"card":/تحويل/.test(m)?"transfer":"cash",collect_ref:rf,proof:rf?"إيصال "+rf:"تسجيل يدوي من الإدارة",opkey:"collect:"+ref})}
+  else if(op==="set_fee"){const v=prompt("الرسوم الجديدة (ر.ع):");if(v==null)return;const r=prompt("سبب التعديل (إلزامي):");if(!r)return;Object.assign(b,{fee:+v,reason:r,opkey:"set_fee:"+ref+":"+Date.now()})}
+  else if(op==="set_mode"){const g=await dfPost({op:"get",ref});const to=g&&g.f&&g.f.mode==="platform"?"courier":"platform";const r=prompt(`تغيير طريقة الدفع إلى «${DFM[to]}». السبب:`);if(!r)return;Object.assign(b,{mode:to,reason:r,opkey:"set_mode:"+ref+":"+Date.now()})}
+  else if(op==="assign"){const k=prompt("نوع التوصيل: منصة / تاجر / شركة","شركة");if(k==null)return;const n=prompt("اسم المندوب أو الشركة:");if(!n)return;Object.assign(b,{kind:/تاجر/.test(k)?"merchant":/منص/.test(k)?"platform":"company",courier:n,opkey:"assign:"+ref+":"+Date.now()})}
+  else if(op==="refund_done"){const r=prompt("مرجع الاسترداد (رقم العملية):");if(!r)return;Object.assign(b,{refund_ref:r})}
+  else if(["cancel","fail","refund_start","reopen"].includes(op)){const r=prompt("السبب أو ملاحظة:","");if(r==null)return;Object.assign(b,{reason:r,note:r});if(op==="cancel"){const o=(S.db.orders||[]).find(x=>x.number===ref);if(o&&o.status==="delivered")b.delivered=1}}
+  const j=await dfPost(b);if(!j||!j.ok)return toast(DFE[j&&j.error]||"تعذّر",4500);toast(j.already?"سُجّلت هذه الخطوة من قبل — لم يتكرر شيء.":"تم ✓ (وسُجّل في السجل)",3500);try{closeModal()}catch(e){}DF.L=null;render();dfLoad()},
+ dfCfg:async()=>{const j=await dfPost({op:"settings"});if(!j||!j.ok)return toast(DFE[j&&j.error]||"تعذّر");const c=j.cfg||{};const ck=(id,v,t)=>`<label class="chk"><input type="checkbox" id="${id}"${v?" checked":""}> ${t}</label>`;
+  const sel=(id,v,o)=>`<select id="${id}">${o.map(x=>`<option value="${x[0]}"${v===x[0]?" selected":""}>${x[1]}</option>`).join("")}</select>`;
+  modal(`<h2>⚙️ إعدادات رسوم التوصيل</h2><div class="df-cfg">${ck("dfc_on",c.online_on!==false,"الدفع الإلكتروني لرسوم التوصيل (عبر المنصة)")}${ck("dfc_cod",c.cod_on!==false,"الدفع للمندوب عند الاستلام")}
+   <div><b>وسائل التحصيل المقبولة عند الاستلام</b><div class="row" style="gap:10px">${[["cash","نقد"],["card","بطاقة"],["transfer","تحويل"]].map(m=>ck("dfc_m_"+m[0],(c.methods||[]).includes(m[0]),m[1])).join("")}</div></div>
+   <label>من يحصّل الرسوم ${sel("dfc_col",c.collector,[["courier","المندوب"],["merchant","التاجر"],["company","شركة التوصيل"],["platform","المنصة"]])}</label>
+   <label>من يتحمّل رسوم التوصيل ${sel("dfc_pay",c.payer,[["customer","الزبون"],["merchant","التاجر"],["platform","المنصة"]])}</label>
+   <label>تغيير طريقة الدفع ${sel("dfc_mc",c.mode_change,[["before_assign","مسموح قبل إسناد الطلب فقط"],["owner_with_reason","بعد الإسناد: للمالك فقط مع سبب"],["never","ممنوع"]])}</label>
+   <label>عند إلغاء الطلب ${sel("dfc_rf",c.refund,[["refund_if_not_delivered","تُسترد الرسوم المدفوعة إن لم يُسلَّم الطلب"],["refund_always","تُسترد دائمًا"],["no_refund","لا تُسترد"]])}</label>
+   <label>تُعدّ الرسوم متأخرة بعد (ساعة) <input type="number" id="dfc_late" min="1" max="2000" value="${+c.late_hours||48}"></label>
+   <p class="muted" style="margin:0">رسوم التوصيل لا تدخل في عمولة المنصة (7%). تغيير ذلك يحتاج قرارًا صريحًا منك — اطلبه إن أردته.</p></div>
+   <div class="row-end"><span class="sp"></span><button class="btn ghost" data-act="close">إلغاء</button><button class="btn primary" data-act="dfCfgSave">حفظ</button></div>`)},
+ dfCfgSave:async()=>{const on=$("#dfc_on").checked,cod=$("#dfc_cod").checked;if(!on&&!cod)return toast("فعّل طريقة واحدة على الأقل");
+  const set={online_on:on,cod_on:cod,methods:["cash","card","transfer"].filter(m=>$("#dfc_m_"+m).checked),collector:$("#dfc_col").value,payer:$("#dfc_pay").value,mode_change:$("#dfc_mc").value,refund:$("#dfc_rf").value,late_hours:String(+$("#dfc_late").value||48)};
+  const j=await dfPost({op:"settings",set});if(!j||!j.ok)return toast(DFE[j&&j.error]||"تعذّر الحفظ");
+  // what the store offers the customer follows these switches
+  try{S.db.settings.pf={...(S.db.settings.pf||{}),feeOpt:on&&cod?"choose":on?"now":"cod"};await save();publishCatalog(true)}catch(e){}
+  toast("حُفظت الإعدادات ✓ — وستظهر الخيارات للزبون بعد النشر");try{closeModal()}catch(e){}DF.L=null;render();dfLoad()}});
+/* a courier assigned here → the ledger knows who carries the order (each new assignment is its own step) */
+if(typeof drvSync==="function"){const _ds=drvSync;drvSync=async function(){const r=await _ds.apply(this,arguments);try{if(!dfOn())return r;const D=L_("drivers");let ch=0;
+ for(const o of S.db.orders.filter(o=>o.driverId&&o.number&&+o.fee>0&&o._dfa!==o.driverId&&!["delivered","cancelled"].includes(o.status)).slice(0,20)){const d=D.find(x=>x.id===o.driverId);if(!d)continue;
+  const j=await dfPost({op:"assign",ref:o.number,kind:"platform",courier:d.name,courier_ref:d.id,opkey:"assign:"+o.number+":"+d.id});if(j&&(j.ok||j.error==="none")){o._dfa=o.driverId;ch=1}}if(ch)await save()}catch(e){}return r}}
+/* an order cancelled here → the fee follows the refund policy */
+{const _up4=upsert;upsert=function(coll,rec){let prev=null;try{if(coll==="orders"&&rec&&rec.number)prev=(S.db.orders||[]).find(x=>x.id===rec.id)}catch(e){}const r=_up4.apply(this,arguments);
+ try{if(prev&&prev.status!=="cancelled"&&rec.status==="cancelled"&&+rec.fee>0&&dfOn())dfPost({op:"cancel",ref:rec.number,reason:rec.cancelReason||"أُلغي الطلب",delivered:prev.status==="delivered"?1:0,opkey:"cancel:"+rec.number}).catch(()=>{})}catch(e){}return r}}
+document.head.insertAdjacentHTML("beforeend",`<style>.df-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}.df-k{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px;text-align:start;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:2px}.df-k b{font-size:20px}.df-k span{font-size:13px;opacity:.8}
+.df-k.ok b{color:var(--ok,#2f7a4b)}.df-k.warn b{color:#a86b00}.df-k.bad b{color:var(--bad,#b3372e)}.df-f{display:flex;gap:4px;align-items:center;font-size:13px}.df-t td{vertical-align:top}
+.df-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0}.df-kv span{opacity:.7}.df-ev{display:grid;gap:6px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px}.df-cfg{display:grid;gap:10px}.df-cfg label{display:grid;gap:4px}.df-cfg .chk{display:flex}</style>`);
+try{const DFI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17" cy="17.5" r="1.7"/><path d="M7 11h4"/></svg>';
+ if(!PRAIL.some(x=>x[0]==="s-dfee")){const v=["s-dfee","رسوم التوصيل",DFI];const i=PRAIL.findIndex(x=>x[0]==="s-drivers");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);if(typeof SRAIL!=="undefined"&&!SRAIL.some(x=>x[0]==="s-dfee"))SRAIL.push(v);PSET.add("s-dfee")}
+ const g=STN.find(x=>x[2].includes("s-drivers"));if(g&&!g[2].includes("s-dfee"))g[2].splice(g[2].indexOf("s-drivers")+1,0,"s-dfee");STN_SEC["s-dfee"]=g?g[0]:"";
  if(typeof stnGroups==="function"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}catch(e){}
 
 /* ========== events ========== */

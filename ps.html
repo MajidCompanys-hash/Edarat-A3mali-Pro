@@ -44,7 +44,8 @@ const IT={needs_confirm:["يحتاج تأكيد","wa"],inquiry_sent:["بانتظ
 const PU={reserved:"محجوز",ordered:"شراء مؤكد",paid:"مسدد",received:"مُستلم",returned:"مُرتجع",cancelled:"ملغي"};
 const DM={supplier:"المورد يوصّل للعميل",staff:"موظف أو مندوب يستلم ويوصّل",courier:"شركة توصيل"};
 const DS={planned:"مجدول",picked_up:"تم الاستلام من المورد",on_way:"في الطريق",delivered:"تم التسليم",failed:"تعذّر"};
-const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"]];
+const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"],["platform.bin","المحذوفات: رؤية سلة المنصة واسترجاع الطلبات والصور وسجلات متجري الخاص (الحذف النهائي للمالك فقط)"],["platform.audit","سجل التدقيق: من فعل ماذا ومتى (بلا تكاليف أو أموال أو بيانات زبائن)"]];
+const pn=k=>{const l=(PERMS.find(x=>x[0]===k)||[0,k])[1];return l.includes(":")?l.split(":")[0]:l.split(" ")[0]};
 const ERR={perm:"ليست لديك صلاحية لهذا.",auth:"انتهت الجلسة أو المفتاح غير صحيح.",session:"انتهت الجلسة — ادخل مرة أخرى.",off:"قاعدة البيانات غير متصلة بالخادم.",net:"تعذّر الاتصال. حاول مرة أخرى.",rate:"طلبات كثيرة — انتظر قليلًا.",
  name:"أدخل اسمًا صحيحًا (حرفان على الأقل).",price:"أدخل سعر البيع.",unconfirmed:"أكّد توفر كل الأصناف أولًا (أو علّم غير المتوفر).",empty:"لا أصناف متوفرة في الطلب.",customer_first:"يجب أن يؤكد العميل الطلب أولًا.",
  no_quote:"أرسل التأكيد للعميل أولًا، أو علّم أنه أكّد هاتفيًا.",not_delivered:"لا يُغلق الطلب قبل التسليم.",not_settled:"لا يُغلق الطلب قبل تحصيل كامل المبلغ من العميل.",no_cost:"سجّل تكلفة الشراء لكل صنف قبل الإغلاق.",
@@ -61,14 +62,14 @@ function modal(h,wide){close();const s=document.createElement("div");s.className
 function close(){const s=document.getElementById("psx_scrim");if(s)s.remove()}
 const val=id=>{const e=document.getElementById(id);if(!e)return undefined;if(e.type==="checkbox")return e.checked;return e.value.trim()};
 /* ---------- tabs ---------- */
-function tabs(){const T=[["dash","لوحة التحكم",1],["orders","الطلبات",can("private.orders")||can("private.finance")],["prods","المنتجات",can("private.products")||can("private.orders")||can("private.suppliers")],["sups","الموردون",can("private.suppliers")],
- ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()]];
- return T.filter(x=>x[2])}
+function tabs(){const anyP=own()||["private.products","private.suppliers","private.orders","private.finance"].some(can);const T=[["dash","لوحة التحكم",anyP],["orders","الطلبات",can("private.orders")||can("private.finance")],["prods","المنتجات",can("private.products")||can("private.orders")||can("private.suppliers")],["sups","الموردون",can("private.suppliers")],
+ ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()],["bin","🗑️ المحذوفات",!own()&&can("platform.bin")],["log","📜 سجل التدقيق",!own()&&can("platform.audit")]];
+ const L=T.filter(x=>x[2]);if(L.length&&!L.some(x=>x[0]===U.tab))U.tab=L[0][0];return L}
 function shell(){const d=U.dash||{};const b={orders:d.action,inq:d.late_replies,prods:d.need_confirm};
- return`<div class="psx"><div class="psx-hd"><div><h2>🛍️ إدارة متجري الخاص</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>(PERMS.find(x=>x[0]===p)||[0,p])[1].split(" ")[0]).join("، ")||"—"}`}</p></div>
+ return`<div class="psx"><div class="psx-hd"><div><h2>🛍️ إدارة متجري الخاص</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>pn(p)).join("، ")||"—"}`}</p></div>
  <div class="psx-hb">${C.onOut?`<button class="psx-b ghost sm" data-p="out">خروج</button>`:""}<button class="psx-b ghost sm" data-p="reload">↻</button></div></div>
  <nav class="psx-tabs">${tabs().map(x=>`<button class="${U.tab===x[0]?"on":""}" data-p="tab" data-v="${x[0]}">${x[1]}${+b[x[0]]?` <em>${+b[x[0]]}</em>`:""}</button>`).join("")}</nav><div id="psx_body">${body()}</div></div>`}
-function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
+function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff,bin:vBin,log:vLog}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
 function paint(){if(!R||!document.body.contains(R))return;R.innerHTML=shell()}
 const wait=`<div class="psx-empty">جارٍ التحميل…</div>`;
 async function load(t,force){const k=t||U.tab;if(U["_b"+k])return;if(!force&&U["at_"+k]&&Date.now()-U["at_"+k]<20000)return;U["_b"+k]=1;
@@ -82,6 +83,8 @@ async function load(t,force){const k=t||U.tab;if(U["_b"+k])return;if(!force&&U["
   else if(k==="profit"){const r=prRange();j=await api("profit",{from:r[0],to:r[1]});if(j.ok)U.profit=j;const x=await api("expense",{});if(x.ok)U.exps=x.l}
   else if(k==="set"){j=await api("settings");if(j.ok)U.set=j.settings}
   else if(k==="staff"){j=await api("staff",{sub:"list"});if(j.ok)U.staff=j.l}
+  else if(k==="bin"){j=await api("bin",{sub:"list",q:U.q.bin||"",status:U.f.bin||"deleted"});if(j.ok)U.bin=j.l}
+  else if(k==="log"){j=await api("hist",{q:U.q.log||"",act:U.f.log||""});if(j.ok)U.log=j.l}
   if(j&&!j.ok)U["err_"+k]=er(j);else U["err_"+k]="";U["at_"+k]=Date.now()}finally{U["_b"+k]=0;if(U.tab===k)paint();else if(k==="dash")paint()}}
 const errBox=k=>U["err_"+k]?`<div class="psx-err">${E(U["err_"+k])}</div>`:"";
 /* ---------- 1) dashboard ---------- */
@@ -277,10 +280,29 @@ async function setSave(){const s=U.set||{};const templates={};["availability","p
  const set={published:val("psx_tpub"),name:val("psx_tn"),name_en:val("psx_tne"),about:val("psx_ta"),logo_url:s.logo_url||"",cover_url:s.cover_url||"",return_policy:val("psx_tr"),confirm_valid_hours:val("psx_tv"),no_reply_hours:val("psx_tnr"),default_lead_days:val("psx_tl"),templates};
  if(!set.name)return toast("اكتب اسم المتجر");const j=await api("settings",{set});if(!j.ok)return toast(er(j));U.set=j.settings;toast("حُفظت الإعدادات ✓");paint()}
 /* ---------- 9) staff ---------- */
+/* (3.68) staff given «المحذوفات» / «سجل التدقيق» */
+const BENT={product:"منتج",seller:"تاجر",order:"طلب",media:"صورة",record:"سجل",row:"متجري الخاص",private_supplier:"مورد",private_product:"منتج متجري الخاص"};
+const HACT={insert:"إضافة",update:"تعديل",delete:"حذف",soft_delete:"نقل إلى المحذوفات",restore:"استرجاع",purge:"حذف نهائي",revert:"استرجاع قيمة",denied:"محاولة مرفوضة"};
+const HT={products:"المنتجات",stores:"المتاجر",sellers:"التجار",orders:"الطلبات",seller_orders:"طلبات التجار",payments:"المدفوعات",commissions:"العمولات",product:"منتج",order:"طلب",media:"صورة",record:"سجل",seller:"تاجر",private_store:"متجري الخاص",private_products:"منتجات متجري الخاص",private_suppliers:"الموردون",private_orders:"طلبات متجري الخاص",private_expenses:"مصروفات متجري الخاص",private_files:"مستندات",private_supplier_contacts:"جهات اتصال الموردين",private_staff:"الموظفون",bin:"المحذوفات"};
+const HF={name_ar:"الاسم",name_en:"الاسم بالإنجليزية",description:"الوصف",price_baisa:"السعر",compare_at_baisa:"السعر قبل الخصم",unit:"الوحدة",category_name:"التصنيف",status:"الحالة",is_published:"منشور",display_name:"اسم العرض"};
+const hv=(k,v)=>v==null?"—":/_baisa$/.test(k)&&!isNaN(+v)?(+v/1000).toFixed(3):typeof v==="object"?JSON.stringify(v).slice(0,60):String(v).slice(0,100);
+function vBin(){load("bin");const L=U.bin;const st=U.f.bin||"deleted";
+ const rows=!L?wait:L.length?L.map(x=>{const mine=["order","media","row"].includes(x.entity)&&!x.locked;
+  return`<div class="psx-row"><span class="psx-rm"><b>${E(x.label||x.record_id)}</b><span class="psx-sub">${E(BENT[x.entity]||x.entity)} · حذفه ${E(x.deleted_by||"—")} · ${D(x.deleted_at)}${x.reason?" · "+E(x.reason):""}${x.restored_at?" · استُرجع "+D(x.restored_at)+" ("+E(x.restored_by||"")+")":""}</span></span>
+  ${st==="deleted"?(mine?`<button class="psx-b sm" data-p="binRes" data-v="${E(x.id)}">↩️ استرجاع</button>`:`<span class="psx-sub">${x.locked?"خارج صلاحياتك":"يسترجعه المالك"}</span>`):""}</div>`}).join(""):`<div class="psx-empty">لا شيء هنا.</div>`;
+ return`<section class="psx-sec"><p class="psx-mut">ما يُحذف في المنصة يأتي هنا أولًا. تستطيع استرجاع الطلبات والصور وسجلات «متجري الخاص» التي تسمح بها صلاحياتك. المنتجات والشركاء يسترجعها المالك من برنامجه، والحذف النهائي له وحده.</p>
+ <div class="psx-chips">${[["deleted","المحذوفة"],["restored","المسترجعة"]].map(x=>`<button class="psx-chip${st===x[0]?" on":""}" data-p="binSt" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
+ <input class="psx-in" placeholder="بحث بالاسم أو الرقم أو من حذف" data-enter="qBin" value="${E(U.q.bin||"")}">${errBox("bin")}</section><section class="psx-sec">${rows}</section>`}
+function vLog(){load("log");const L=U.log;
+ const rows=!L?wait:L.length?L.map(x=>`<div class="psx-row${x.action==="denied"?" bad":""}"><span class="psx-rm"><b>${E(HACT[x.action]||x.action)}</b> · ${E(HT[x.table]||x.table)}<span class="psx-sub">${D(x.at)} · ${E(x.actor||"النظام")}${x.reason?" · "+E(x.reason==='no permission'?'بلا صلاحية':x.reason):""}</span>
+  ${x.changes?Object.entries(x.changes).filter(([k])=>!/^(id|created_at|updated_at)$/.test(k)).slice(0,6).map(([k,v])=>`<span class="psx-sub">${E(HF[k]||k)}: <s>${E(hv(k,v.from))}</s> ← <b>${E(hv(k,v.to))}</b></span>`).join(""):""}</span></div>`).join(""):`<div class="psx-empty">لا سجلات.</div>`;
+ return`<section class="psx-sec"><p class="psx-mut">سجل محمي لا يُعدّل ولا يُحذف. القيم القديمة والجديدة تظهر للمنتجات والمتاجر فقط؛ التكاليف والأموال وبيانات الزبائن لا تظهر هنا.</p>
+ <div class="psx-chips">${[["","الكل"],["update","تعديل"],["soft_delete","حذف"],["restore","استرجاع"],["denied","مرفوضة"]].map(x=>`<button class="psx-chip${(U.f.log||"")===x[0]?" on":""}" data-p="logAct" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
+ <input class="psx-in" placeholder="رقم السجل أو نص" data-enter="qLog" value="${E(U.q.log||"")}">${errBox("log")}</section><section class="psx-sec">${rows}</section>`}
 function vStaff(){load("staff");const L=U.staff;const link=C.staffLink?C.staffLink():"";
  return`<section class="psx-sec"><p class="psx-mut">لكل موظف رمز دخول (مثل ST-001) ورقم سري من 6 أرقام، وصلاحيات منفصلة. الموظف يدخل من رابط صفحة الموظفين، ولا يرى إلا ما تسمح به صلاحياته — ولا يدخل «إدارة أعمالي».</p>
  ${link?`<div class="psx-q">🔗 رابط صفحة الموظفين: <code dir="ltr">${E(link)}</code> <button class="psx-b sm" data-p="copy" data-v="${E(link)}">نسخ</button></div>`:""}<div class="psx-btns"><button class="psx-b pri" data-p="stfForm">+ موظف</button></div>${errBox("staff")}</section>
- <section class="psx-sec">${!L?wait:L.length?L.map(x=>`<button class="psx-row" data-p="stf" data-id="${x.id}"><span class="psx-th">👤</span><span class="psx-rm"><b>${E(x.name)}</b> <small dir="ltr">${E(x.code)}</small><span class="psx-sub">${x.active?"":pill("موقوف","bad")+" · "}${x.locked?pill("مقفل 15 دقيقة","wa")+" · ":""}${(x.perms||[]).map(p=>(PERMS.find(y=>y[0]===p)||[0,p])[1].split(" ")[0]).join("، ")||"بلا صلاحيات"}${x.has_pin?"":" · بلا رقم سري"}${x.last_login_at?" · آخر دخول "+D(x.last_login_at):""}</span></span></button>`).join(""):`<div class="psx-empty">لا موظفين بعد.</div>`}</section>`}
+ <section class="psx-sec">${!L?wait:L.length?L.map(x=>`<button class="psx-row" data-p="stf" data-id="${x.id}"><span class="psx-th">👤</span><span class="psx-rm"><b>${E(x.name)}</b> <small dir="ltr">${E(x.code)}</small><span class="psx-sub">${x.active?"":pill("موقوف","bad")+" · "}${x.locked?pill("مقفل 15 دقيقة","wa")+" · ":""}${(x.perms||[]).map(p=>pn(p)).join("، ")||"بلا صلاحيات"}${x.has_pin?"":" · بلا رقم سري"}${x.last_login_at?" · آخر دخول "+D(x.last_login_at):""}</span></span></button>`).join(""):`<div class="psx-empty">لا موظفين بعد.</div>`}</section>`}
 function stfForm(id){const x=(U.staff||[]).find(y=>y.id===id)||{perms:[],active:true};U._st=x.id||"";
  modal(`<div class="psx-mh"><h2>${x.id?"تعديل "+E(x.name):"موظف جديد"}</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>${x.code?`<p>رمز الدخول: <b dir="ltr">${E(x.code)}</b></p>`:""}
  ${fld("psx_wn","الاسم",x.name)}${fld("psx_wp","الهاتف (اختياري)",x.phone)}<h3>الصلاحيات</h3>${PERMS.map(p=>`<label class="psx-chk"><input type="checkbox" class="psx-wperm" value="${p[0]}"${(x.perms||[]).includes(p[0])?" checked":""}> ${p[1]}</label>`).join("")}
@@ -294,7 +316,10 @@ async function stfSave(){const set={name:val("psx_wn"),phone:val("psx_wp"),perms
 let _ps=0;async function paySync(list){if(!C.paySync||_ps)return;_ps=1;try{let L=list;if(!L){const j=await api("purchase",{do:"list"});if(!j.ok)return;L=j.l}
  for(const p of L){if(["reserved","cancelled"].includes(p.status))continue;const r=await C.paySync(p);if(r&&r.ref&&r.ref!==p.payable_ref)await api("purchase",{id:p.id,set:{payable_ref:r.ref}});if(r&&r.paid!=null&&r.paid>+p.paid+0.0005)await api("purchase",{id:p.id,set:{paid:String(r.paid)}})}}finally{_ps=0}}
 /* ---------- clicks ---------- */
-const A={tab:d=>{U.tab=d.v;paint();load(d.v)},reload:()=>{Object.keys(U).filter(k=>k.startsWith("at_")).forEach(k=>U[k]=0);load(U.tab,true);load("dash",true)},out:()=>C.onOut&&C.onOut(),x:()=>close(),
+const A={tab:d=>{U.tab=d.v;paint();load(d.v)},
+ binSt:d=>{U.f.bin=d.v;U.bin=null;paint();load("bin",true)},logAct:d=>{U.f.log=d.v;U.log=null;paint();load("log",true)},
+ binRes:async d=>{if(!window.confirm("استرجاع هذا العنصر إلى مكانه؟"))return;const j=await api("bin",{sub:"restore",ids:[d.v]});if(!j.ok)return toast(er(j));const x=(j.r||[]).find(y=>y.id===d.v)||{};
+  if(!x.ok)return toast(x.why||er({error:x.error}),4000);toast("استُرجع ✓");U.bin=null;paint();load("bin",true)},reload:()=>{Object.keys(U).filter(k=>k.startsWith("at_")).forEach(k=>U[k]=0);load(U.tab,true);load("dash",true)},out:()=>C.onOut&&C.onOut(),x:()=>close(),
  go:d=>{const[t,f]=d.v.split(":");U.tab=t;if(f){if(t==="orders")U.f.ord=f;if(t==="prods")U.f.prod=f;if(t==="buys")U.f.pur=f}U["at_"+t]=0;paint();load(t,true)},
  fOrd:d=>{U.f.ord=d.v;U.orders=null;paint();load("orders",true)},fProd:d=>{U.f.prod=d.v;U.prods=null;paint();load("prods",true)},fSup:d=>{U.f.sup=d.v;U.sups=null;paint();load("sups",true)},fInq:d=>{U.f.inq=d.v;U.inq=null;paint();load("inq",true)},fPur:d=>{U.f.pur=d.v;U.buys=null;paint();load("buys",true)},fPr:d=>{U.f.pr=d.v;U.profit=null;paint();load("profit",true)},
  ord:d=>openOrd(d.id),backOrd:()=>U.ord?drawOrd():close(),askGo:async()=>{const f=U._ask;if(f)await f()},
@@ -324,7 +349,7 @@ const A={tab:d=>{U.tab=d.v;paint();load(d.v)},reload:()=>{Object.keys(U).filter(
  copy:async d=>{try{await navigator.clipboard.writeText(d.v);toast("تم النسخ")}catch(e){prompt("انسخ:",d.v)}}};
 function onClick(e){const b=e.target.closest("[data-p]");if(!b||!(R&&R.contains(b))&&!b.closest(".psx-scrim"))return;const f=A[b.dataset.p];if(!f)return;e.preventDefault();e.stopPropagation();try{const r=f(b.dataset,b);if(r&&r.catch)r.catch(err=>{console.error(err);toast(ERR.net)})}catch(err){console.error(err)}}
 function onKey(e){if(e.key!=="Enter")return;const t=e.target;if(!t||!t.dataset||!t.dataset.enter)return;e.preventDefault();const k=t.dataset.enter;const v=t.value.trim();
- if(k==="qOrd"){U.q.ord=v;U.orders=null;paint();load("orders",true)}if(k==="qProd"){U.q.prod=v;U.prods=null;paint();load("prods",true)}if(k==="qSup"){U.q.sup=v;U.sups=null;paint();load("sups",true)}}
+ if(k==="qOrd"){U.q.ord=v;U.orders=null;paint();load("orders",true)}if(k==="qProd"){U.q.prod=v;U.prods=null;paint();load("prods",true)}if(k==="qSup"){U.q.sup=v;U.sups=null;paint();load("sups",true)}if(k==="qBin"){U.q.bin=v;U.bin=null;paint();load("bin",true)}if(k==="qLog"){U.q.log=v;U.log=null;paint();load("log",true)}}
 function onChange(e){const t=e.target;if(t&&t.id==="psx_ikind"&&U._inq){const m=document.getElementById("psx_imsg");if(m)m.value=U._inq.fill(t.value)}}
 let _wired=0;function wire(){if(_wired)return;_wired=1;document.addEventListener("click",onClick,true);document.addEventListener("keydown",onKey,true);document.addEventListener("change",onChange,true)}
 const CSS=`.psx{--pb:var(--brand,#1e4b41);--pl:var(--line,#dfe3e1);--pc:var(--surface,#fff);--pm:var(--muted,#6b7470);--pk:var(--ink,#16231f);color:var(--pk);font-size:15px}

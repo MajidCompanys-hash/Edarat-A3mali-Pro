@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 44; // server version — every reply reports this one number
+const SRV_V = 45; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -252,18 +252,18 @@ function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: fals
   if (o.paid) return _json({ ok: false, error: "paid" }); if (o.pvWait) return _json({ ok: false, error: "pvwait" }); const ret = String(b.ret || ""); if (!/^https:\/\//.test(ret) && !/^http:\/\/localhost[:/]/.test(ret)) return _json({ ok: false, error: "ret" });
   const sep = ret.indexOf("?") >= 0 ? "&" : "?";
   const products = (o.items || []).map(function (i) { return { name: String(i.name).slice(0, 40), quantity: Math.max(1, Math.round(i.qty)), unit_amount: Math.round(i.price * 1000) }; });
-  if (+o.fee) products.push({ name: "التوصيل / Delivery", quantity: 1, unit_amount: Math.round(o.fee * 1000) });
+  if (+o.fee && o.feePay !== "cod") products.push({ name: "التوصيل / Delivery", quantity: 1, unit_amount: Math.round(o.fee * 1000) });
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session", { method: "post", contentType: "application/json", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true,
     payload: JSON.stringify({ client_reference_id: o.number, mode: "payment", products: products, success_url: ret + sep + "pay=ok&ord=" + encodeURIComponent(o.number), cancel_url: ret + sep + "pay=cancel&ord=" + encodeURIComponent(o.number), metadata: { order: o.number, biz: o.biz || "" } }) });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {}
   if (!j.success || !j.data || !j.data.session_id) return _json({ ok: false, error: "gw", msg: _clean(j.description, 200) });
   _props().setProperty("PS_" + o.number, j.data.session_id + "|" + Date.now()); _maybeGc();
-  return _json({ ok: true, url: _thBase(c) + "/pay/" + j.data.session_id + "?key=" + c.pub }); }
+  try { if (+o.fee && o.feePay !== "cod") _dfee("online_start", { ref: o.number, actor: "customer" }); } catch (x) {} return _json({ ok: true, url: _thBase(c) + "/pay/" + j.data.session_id + "?key=" + c.pub }); }
 function _paychk(no) { const cc = CacheService.getScriptCache(); const hit = cc.get("pc_" + no); if (hit) { try { return JSON.parse(hit); } catch (e) {} } if (!_rate("pck_" + no, 60, 3600) || !_rate("g_pck", 600, 3600)) return { s: "unknown" }; const out = _paychk0(no); try { cc.put("pc_" + no, JSON.stringify(out), out.s === "paid" ? 21600 : 20); } catch (e) {} return out; }
 function _paychk0(no) { const c = _payCfg(); const sid = String(_props().getProperty("PS_" + no) || "").split("|")[0]; if (!c.sec || !sid) return { s: "none" };
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session/" + sid, { method: "get", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {} const st = j.data && j.data.payment_status || "unknown";
-  if (st === "paid") { const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const f = _findOrder(no); if (f && !f.o.paid) { f.o.paid = true; f.o.paidAt = Date.now(); f.o.payRef = sid; _sheet().getRange(f.row, 15).setValue(JSON.stringify(f.o)); _mailOwner(f.o.biz, "💳 تم الدفع إلكترونيًا — طلب " + no + " — " + (+f.o.total || 0).toFixed(3), ["الطلب: " + no, "الزبون: " + (f.o.shop || f.o.name || "") + " (" + (f.o.phone || "") + ")", "المبلغ: " + (+f.o.total || 0).toFixed(3), "مرجع الدفع: " + sid, "", "المبلغ يصل لحسابك في ثواني. جهّز الطلب للشحن."]); } } finally { lock.releaseLock(); } }
+  if (st === "paid") { try { const fo0 = _findOrder(no); if (fo0 && +fo0.o.fee > 0 && fo0.o.feePay !== "cod") { let pr0 = _dfee("online_paid", { ref: no, pay_ref: sid, key: "paid:" + no, actor: "thawani" }); if (pr0 && pr0.error === "none" && _dfEnsure(no)) _dfee("online_paid", { ref: no, pay_ref: sid, key: "paid:" + no, actor: "thawani" }); } } catch (x) {} const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const f = _findOrder(no); if (f && !f.o.paid) { f.o.paid = true; f.o.paidAt = Date.now(); f.o.payRef = sid; _sheet().getRange(f.row, 15).setValue(JSON.stringify(f.o)); _mailOwner(f.o.biz, "💳 تم الدفع إلكترونيًا — طلب " + no + " — " + (+f.o.total || 0).toFixed(3), ["الطلب: " + no, "الزبون: " + (f.o.shop || f.o.name || "") + " (" + (f.o.phone || "") + ")", "المبلغ: " + (+f.o.total || 0).toFixed(3), "مرجع الدفع: " + sid, "", "المبلغ يصل لحسابك في ثواني. جهّز الطلب للشحن."]); } } finally { lock.releaseLock(); } }
   return { s: st, total: j.data ? (+j.data.total_amount || 0) / 1000 : 0 }; }
 function _paystat(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const out = {}; String(p.nos || "").split(",").slice(0, 15).forEach(function (n) { n = _clean(n, 40); if (n) out[n] = _paychk(n); }); return _json({ ok: true, st: out }); }
 /* ---------- توقيع اتفاق المستثمر من بوابته ---------- */
@@ -349,6 +349,7 @@ function _mdeliv(b) {
   if (d.s === "done") return _json({ ok: true, already: true });
   const v = String(_props().getProperty("DC_" + no) || "").split("|");
   if (!v[0] || v[0] !== String(b.code || "").replace(/\D/g, "")) { d.tries = (d.tries || 0) + 1; _jput("M_", t, cur); return _json({ ok: false, error: "code" }); }
+  const fx = _dfOnDeliver(no, b.fee, "merchant:" + _clean(cur.name || cur.mid, 60), "merchant"); if (fx) return _json(fx);
   d.s = "done"; d.at = Date.now(); delete d.tries; _jput("M_", t, cur); _props().setProperty("DD_" + no, String(Date.now()));
   return _json({ ok: true });
 }
@@ -486,11 +487,12 @@ function _dreg(b) {
       return { no: _clean(o.no, 30), name: _clean(o.name, 80), phone: _clean(o.phone, 20), area: _clean(o.area, 60), address: _clean(o.address, 200), total: +o.total || 0, pay: _clean(o.pay, 20), items: _clean(o.items, 400), notes: _clean(o.notes, 300), s: p ? "done" : "new", at: p ? p.at : 0 }; }) }); n++; });
   return _json({ ok: true, n: n });
 }
-function _dme(p) { const d = _jget("D_", _clean(p.d, 40)); if (!d || d.active === false) return _json({ ok: false, error: "token" }); return _json({ ok: true, name: d.name, orders: d.orders || [] }); }
+function _dme(p) { const d = _jget("D_", _clean(p.d, 40)); if (!d || d.active === false) return _json({ ok: false, error: "token" }); const L = d.orders || []; _dfAttach(L); return _json({ ok: true, name: d.name, orders: L }); }
 function _ddeliv(b) {
   const t = _clean(b.token, 40); const d = _jget("D_", t); if (!d || d.active === false) return _json({ ok: false, error: "token" }); if (!_rate("dd_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
   const no = _clean(b.no, 30); const o = (d.orders || []).filter(function (x) { return x.no === no; })[0]; if (!o) return _json({ ok: false, error: "order" }); if (o.s === "done") return _json({ ok: true, already: true });
   const v = String(_props().getProperty("DC_" + no) || "").split("|"); if (!v[0] || v[0] !== String(b.code || "").replace(/\D/g, "")) return _json({ ok: false, error: "code" });
+  const fx = _dfOnDeliver(no, b.fee, "courier:" + _clean(d.name, 60), "platform"); if (fx) return _json(fx);
   o.s = "done"; o.at = _now(); _jput("D_", t, d); _props().setProperty("DD_" + no, String(_now())); return _json({ ok: true });
 }
 /* ---------- تتبّع طلب الانضمام + رمز الدعوة (الإصدار 13 من الخادم) ---------- */
@@ -677,7 +679,7 @@ function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScript
      with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
    • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
    • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
-const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance"];
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit"];
 const PS_ID = "__private__";
 function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
 function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
@@ -716,7 +718,7 @@ function _psApi(b) {
   if (op === "staff") { // the owner manages staff accounts
     if (!P.owner) return _json({ ok: false, error: "perm" });
     const sub = b.sub === "set" ? "set" : b.sub === "delete" ? "delete" : "list";
-    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 4) : undefined, active: b.set.active } : null;
+    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 8) : undefined, active: b.set.active } : null;
     const pin = String((b.set && b.set.pin) || "").replace(/\D/g, ""); if (pin && pin.length !== 6) return _json({ ok: false, error: "pin" });
     let r = _sbCall("bridge_ps_staff", { op: sub, id: _clean(b.id, 40), set: v, owner: true, actor: "owner" });
     if (sub === "set" && r && r.ok && pin) { const cd = _sbCall("bridge_ps_staff", { op: "code", id: r.id, owner: true });
@@ -728,10 +730,11 @@ function _psApi(b) {
   if (op === "furl" || op === "fdel") {
     const g = _sbCall("bridge_ps_file", Object.assign({ id: _clean(b.id, 40) }, op === "fdel" ? { delete: true } : { get: true }, P));
     if (!g || !g.ok) return _json({ ok: false, error: (g && g.error) || "net" });
-    if (op === "fdel") { try { _sbStorage("delete", "object/private-docs/" + g.path); } catch (e) {} return _json({ ok: true }); }
+    if (op === "fdel") return _json({ ok: true }); // the document went to the recycle bin; its stored file is removed only by «حذف نهائي»
     const r = _sbStorage("post", "object/sign/private-docs/" + g.path, { contentType: "application/json", payload: JSON.stringify({ expiresIn: 300 }) }); let j = null; try { j = JSON.parse(r.getContentText()); } catch (e) {}
     const su = j && (j.signedURL || j.signedUrl); if (!su) return _json({ ok: false, error: "sign" });
     return _json({ ok: true, url: _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su), name: g.name, mime: g.mime, expires: 300 }); }
+  if (op === "bin" || op === "hist") return _psBin(op, b, P);
   const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
   if (!_rate("psop_" + (P.owner ? "o" : w.sid), 600, 3600)) return _json({ ok: false, error: "rate" });
   const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
@@ -816,6 +819,60 @@ function _psOrd(p) { const no = _clean(p.no, 40); const ph = _clean(p.phone, 30)
 /* ===== (v44) one recycle bin and one audit log for the whole platform =====
    Deleting marks a record «deleted» (who, when, why) and puts it in the bin; restore puts it back; only the owner may delete
    for good, and the database refuses anything that carries orders, payments or history. Every step lands in the audit log. */
+/* (45) staff with «المحذوفات» see the platform bin and bring back what lives only in the database (orders, pictures, «متجري الخاص» rows);
+   staff with «سجل التدقيق» read the audit log. Delete for good and «restore an old value» stay the owner's. */
+const PS_ROW_AREA = { private_expenses: "private.finance", private_supplier_contacts: "private.suppliers", private_files: "private.orders" };
+const PS_HIST_OPEN = ["products", "stores", "product_images", "categories", "product", "media"];
+function _psBin(op, b, P) {
+  const need = op === "bin" ? "platform.bin" : "platform.audit";
+  if (!P.owner && P.perms.indexOf(need) < 0) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:" + op, entity: need, why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
+  const ctx = { actor: P.actor, owner: !!P.owner, section: "staff" };
+  if (op === "hist") { const r = _sbCall("bridge_history", Object.assign({ op: "list", table: _clean(b.table, 40), record_id: _clean(b.record_id, 80), action: _clean(b.act, 20), actor: _clean(b.who, 80), q: _clean(b.q, 80), limit: Math.min(+b.limit || 100, 200) }, ctx));
+    if (!r || !r.ok) return _json(r || { ok: false, error: "net" });
+    // staff see who did what and when everywhere; the old → new values only for the catalogue (never costs, suppliers, money or customers' details)
+    if (!P.owner) (r.l || []).forEach(function (x) { if (PS_HIST_OPEN.indexOf(x.table) < 0) x.changes = null; });
+    return _json(r); }
+  const sub = String(b.sub || "list");
+  // a «متجري الخاص» row is shown and brought back only by someone who may work in that area (an expense needs «المالية», a contact «الموردون»)
+  const rowOk = function (x) { if (P.owner || x.entity !== "row") return true; const need = x.app_coll === "private_files" ? ({ supplier: "private.suppliers", quote: "private.suppliers", purchase: "private.finance" }[(x.snapshot || {}).entity] || "private.orders") : PS_ROW_AREA[x.app_coll]; return !need || P.perms.indexOf(need) >= 0; };
+  const list = function (st) { return _sbCall("bridge_bin", Object.assign({ op: "list", q: _clean(b.q, 80), status: _clean(st, 20), entity: _clean(b.entity, 20), limit: 200 }, ctx)); };
+  if (sub === "list") { const r = list(b.status); if (!r || !r.ok) return _json(r || { ok: false, error: "net" });
+    r.l = (r.l || []).map(function (x) { if (!rowOk(x)) { x.label = "سجل من «متجري الخاص» (خارج صلاحياتك)"; x.locked = true; x.snapshot = null; } else if (!P.owner) x.snapshot = null; return x; });
+    return _json(r); }
+  if (sub === "restore") { let ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 50).map(function (x) { return _clean(x, 40); });
+    if (!P.owner) { const cur = list("deleted"); const ok = {}; ((cur && cur.l) || []).forEach(function (x) { if (rowOk(x)) ok[x.id] = 1; }); ids = ids.filter(function (x) { return ok[x]; }); }
+    if (!ids.length) return _json({ ok: false, error: "perm" });
+    return _json(_sbCall("bridge_bin", Object.assign({ op: "restore", ids: ids }, ctx)) || { ok: false, error: "net" }); }
+  return _json({ ok: false, error: "op" }); }
+/* ---------- (45) delivery fees: one ledger row per order in the database; every step once ---------- */
+function _dfMode(o) { return o.pay === "online" && o.feePay !== "cod" ? "platform" : "courier"; }
+function _dfee(op, body) { if (!_sbCfg()) return null; return _sbCall("bridge_dfee", Object.assign({ op: op }, body || {})); }
+/* the ledger row is written when the order's queue is sent; if a step comes first, the row is made from the order itself */
+function _dfEnsure(no) { const fo = _findOrder(no); if (!fo || !(+fo.o.fee > 0)) return null; const o = fo.o;
+  return _dfee("ensure", { ref: no, fee: o.fee, mode: _dfMode(o), customer: o.shop || o.name, area: o.area, merchant: o.mid || "", actor: "system" }); }
+function _dfGet(no) { let r = _dfee("get", { ref: no }); if (r && r.ok === false && r.error === "none") { _dfEnsure(no); r = _dfee("get", { ref: no }); } return r; }
+const DF_ST = { unpaid: "غير مدفوعة", awaiting_online: "بانتظار تأكيد الدفع الإلكتروني", paid_online: "مدفوعة إلكترونيًا", due_on_delivery: "مستحقة عند الاستلام", collected: "تم تحصيلها بواسطة المندوب", failed: "تعذّر التحصيل", refund_pending: "قيد الاسترداد", refunded: "مستردة", cancelled: "ملغاة" };
+function _dfAttach(list) { if (!list || !list.length || !_sbCfg()) return; const refs = list.map(function (o) { return o.no; }).filter(Boolean).slice(0, 80); if (!refs.length) return;
+  const r = _dfee("get_many", { refs: refs }); const m = (r && r.l) || {}; let k = 0;
+  list.forEach(function (o) { let f = m[o.no]; if (!f && o.no && k < 10) { k++; const e = _dfEnsure(o.no); if (e && e.f) f = { fee: e.f.fee, mode: e.f.mode, status: e.f.status }; } if (f) o.df = { fee: f.fee, mode: f.mode, st: f.status, t: DF_ST[f.status] || f.status }; }); }
+/* at handover: a fee due on delivery must be confirmed as received (the amount on record, never typed), once; a fee paid through the platform is never asked for */
+function _dfOnDeliver(no, fee, actor, kind) { if (!_sbCfg()) return null; const r = _dfGet(no); if (!r || !r.ok || !r.f) return null; const f = r.f;
+  if (f.status !== "due_on_delivery" && f.status !== "failed") return null;
+  if (!fee || !fee.got) return { ok: false, error: "fee", fee: f.fee };
+  const c = _dfee("collect", { ref: no, amount: f.fee, actor: actor, kind: kind, courier: actor.split(":")[1] || "", method: fee.m === "card" ? "card" : fee.m === "transfer" ? "transfer" : "cash", proof: "رمز التسليم من الزبون", key: "collect:" + no });
+  if (!c || !c.ok) return { ok: false, error: c && c.error === "amount" ? "fee" : "net" }; return null; }
+/* the customer: the state of the delivery fee of his own order (order number + his phone) */
+function _dfst(p) { const no = _clean(p.no, 30); const ph = _ph8(p.ph); if (!_rate("dfst_" + ph, 60, 3600) || !_rate("g_dfst", 800, 3600)) return _json({ ok: false, error: "rate" });
+  const f = _findOrder(no); if (!f || _ph8(f.o.phone) !== ph) return _json({ ok: false, error: "order" }); const r = _dfGet(no);
+  if (!r || !r.ok) return _json({ ok: true, none: true }); return _json({ ok: true, fee: r.f.fee, mode: r.f.mode, st: r.f.status }); }
+/* the owner: the ledger, its settings, and the steps only the owner takes (refund, change of fee or payment way — always with a reason) */
+const DF_OPS = ["list", "get", "settings", "assign", "collect", "fail", "cancel", "refund_start", "refund_done", "set_mode", "set_fee", "reopen", "ensure"];
+function _dfeeOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_dfdeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "dfee:" + _clean(b.op, 20), entity: "delivery_fees", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" }); const op = String(b.op || ""); if (DF_OPS.indexOf(op) < 0) return _json({ ok: false, error: "op" });
+  const body = { owner: true, actor: "owner", section: "dfee" }; ["ref", "status", "courier", "merchant", "q", "from", "to", "kind", "courier_ref", "method", "proof", "collect_ref", "refund_ref", "reason", "note", "mode", "customer", "area"].forEach(function (k) { if (b[k] != null) body[k] = _clean(b[k], 300); }); if (b.opkey) body.key = _clean(b.opkey, 120);
+  ["fee", "amount"].forEach(function (k) { if (b[k] != null && isFinite(+b[k])) body[k] = +b[k]; }); if (b.set && typeof b.set === "object") body.set = b.set; if (b.delivered) body.delivered = true;
+  if (op === "collect") body.actor = "owner (" + (_clean(b.by, 60) || "تسجيل يدوي") + ")";
+  return _json(_dfee(op, body) || { ok: false, error: "net" }); }
 function _bin(b) {
   if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
@@ -1089,7 +1146,7 @@ function _sbMark(ok, d) { try { const P = _props(); if (ok) P.setProperty("SB_OK
 function _sbQSheet() { return _shN("مزامنة Supabase", ["الوقت", "الدالة", "المرجع", "json", "الحالة", "المحاولات"]); }
 /* orders, complaints and their status are written to the queue only (the customer never waits for Supabase);
    the queue is sent when the app checks for orders, from «الحالة», or every 5 minutes with sbInstallTrigger */
-const SB_LATER = { bridge_order: 1, bridge_ticket: 1, bridge_ticket_status: 1 };
+const SB_LATER = { bridge_order: 1, bridge_ticket: 1, bridge_ticket_status: 1, bridge_dfee: 1 };
 function _sbEnq(fn, body, ref) { try { const s = JSON.stringify(body); if (s.length < 45000) _sbQSheet().appendRow([new Date(), fn, String(ref || "").slice(0, 60), s, "", 0]); } catch (e) {} }
 /* owner actions (catalog, merchants) are sent at once; if that fails they join the queue */
 function _sbQ(fn, body, ref) { if (!_sbCfg()) return; if (SB_LATER[fn]) { _sbEnq(fn, body, ref); return; } let r = null; try { r = _sbCall(fn, body); } catch (e) { r = { ok: false }; }
@@ -1586,6 +1643,7 @@ function doGet(e) {
     if (p.action === "live") return _live(p);
     if (p.action === "usage") return _usage(p);
     if (p.action === "dstat") return _dstat(p);
+    if (p.action === "dfst") return _dfst(p);
     if (p.action === "coupon") return _coupon(p);
     if (p.action === "acme") return _acme(p);
     if (p.action === "acreqs") return _acreqs(p);
@@ -1593,7 +1651,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmps") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, list: _rows(_shN("الشكاوى", ["رقم الشكوى"]), 10, +p.since || 0, 800) }); }
@@ -1808,6 +1866,7 @@ function doPost(e) {
     if (b.action === "order") return _order(b.order || {});
     if (b.action === "ps") return _psApi(b);
     if (b.action === "bin") return _bin(b);
+    if (b.action === "dfee") return _dfeeOwner(b);
     if (b.action === "psconf") return _psConf(b);
     return _json({ ok: false, error: "action" });
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
@@ -1857,6 +1916,7 @@ function _order(o) {
     _ordDirect(o, ord, cat, byId);
     if (!ord.dcode) { ord.dcode = String(Math.floor(1000 + Math.random() * 9000)); pr.setProperty("DC_" + ord.number, ord.dcode + "||" + ord.ts); }
     _post(ord, _pr, cat);
+    try { if (+ord.fee > 0) _sbQ("bridge_dfee", { op: "ensure", ref: ord.number, fee: ord.fee, mode: _dfMode(ord), customer: ord.shop || ord.name, area: ord.area, merchant: ord.mid || "", actor: "customer" }, ord.number); } catch (x) {}
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
       items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
     try { _sbQ("bridge_order", ord, ord.number); } catch (x) {}
