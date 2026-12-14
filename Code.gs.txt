@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 45; // server version — every reply reports this one number
+const SRV_V = 46; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -679,7 +679,7 @@ function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScript
      with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
    • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
    • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
-const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish", "sugg.manage"];
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish", "sugg.manage", "center.search", "center.customers"];
 const PS_ID = "__private__";
 function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
 function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
@@ -718,7 +718,7 @@ function _psApi(b) {
   if (op === "staff") { // the owner manages staff accounts
     if (!P.owner) return _json({ ok: false, error: "perm" });
     const sub = b.sub === "set" ? "set" : b.sub === "delete" ? "delete" : "list";
-    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 14) : undefined, active: b.set.active } : null;
+    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 20) : undefined, active: b.set.active } : null;
     const pin = String((b.set && b.set.pin) || "").replace(/\D/g, ""); if (pin && pin.length !== 6) return _json({ ok: false, error: "pin" });
     let r = _sbCall("bridge_ps_staff", { op: sub, id: _clean(b.id, 40), set: v, owner: true, actor: "owner" });
     if (sub === "set" && r && r.ok && pin) { const cd = _sbCall("bridge_ps_staff", { op: "code", id: r.id, owner: true });
@@ -737,6 +737,7 @@ function _psApi(b) {
   if (op === "bin" || op === "hist") return _psBin(op, b, P);
   if (op === "onb") return _onbStaff(b, P, w);
   if (op === "sugg") return _sgStaff(b, P);
+  if (op === "srch") return _srStaff(b, P);
   const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
   if (!_rate("psop_" + (P.owner ? "o" : w.sid), 600, 3600)) return _json({ ok: false, error: "rate" });
   const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
@@ -977,6 +978,18 @@ function _sgOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g
   if (sub === "propose") { const r = _sg(Object.assign({ op: "propose", field: _clean(b.field, 40), value: _clean(b.value, 1500), parent: _clean(b.parent, 80) }, base)); if (r.ok) _sgDrop(); return _json(r); }
   if (SG_MGR.indexOf(sub) < 0 && sub !== "field") return _json({ ok: false, error: "op" });
   return _json(_sgDo(sub, b, base)); }
+/* ===== «مركز البحث الشامل» (v46): one paged search over products, sellers/stores, orders and customers ===== */
+function _srBody(b, allow, costs) { return { q: _clean(b.q, 80), kind: _clean(b.kind, 20), page: Math.max(0, Math.min(200, +b.page || 0)), size: Math.max(1, Math.min(50, +b.size || 20)), allow: allow, costs: !!costs }; }
+function _srOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_srdeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "search", entity: "search", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  return _pbRes(_sbCall("bridge_search", _srBody(b, ["products", "sellers", "orders", "customers"], true))); }
+/* staff: «البحث الشامل» = products + sellers/stores; «الطلبات والزبائن» adds orders + customers; costs only with «المالية» */
+function _srStaff(b, P) { const has = function (k) { return P.owner || P.perms.indexOf(k) >= 0; };
+  if (!has("center.search") && !has("center.customers")) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:search", entity: "search", why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("srch_" + P.actor, 240, 3600)) return _json({ ok: false, error: "rate" });
+  const allow = []; if (has("center.search")) allow.push("products", "sellers"); if (has("center.customers")) allow.push("orders", "customers");
+  return _pbRes(_sbCall("bridge_search", _srBody(b, allow, has("private.finance")))); }
 function _bin(b) {
   if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
@@ -1977,6 +1990,7 @@ function doPost(e) {
     if (b.action === "onbrv") return _onbReview(b);
     if (b.action === "onb") return _onbOwner(b);
     if (b.action === "sugg") return _sgOwner(b);
+    if (b.action === "srch") return _srOwner(b);
     if (b.action === "sugguse") return _sgUse(b);
     if (b.action === "suggprop") return _sgMerchant(b);
     if (b.action === "psconf") return _psConf(b);
