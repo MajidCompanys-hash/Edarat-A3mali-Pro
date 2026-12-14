@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.64.0";
+const APP_VER="3.65.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.65.0","التقييمات والتوصيات — المرحلة 5 (خادم 41 لموقع المتجر 3.67): في نافذة المنتج صفوف «🛒 يشتريه الزبائن معه» (من الطلبات الحقيقية في قاعدة البيانات — رموز المنتجات وأعدادها فقط، بلا أي بيانات زبائن)، و«🧩 منتجات مشابهة»، و«👀 شاهدتها مؤخرًا» (محفوظة في هاتف الزبون فقط). وفي الرئيسية — حين تعرض المنتجات — «⭐ الأعلى تقييمًا» و«👍 الأكثر إعجابًا» و«شاهدتها مؤخرًا». الترتيب الافتراضي للمنتجات صار يجمع المبيعات والتقييم والإعجاب والمخزون والجديد والعروض، والنافد يبقى آخرًا، و«الأكثر مبيعًا» يبقى بالمبيعات فقط. المنتج النافد فيه زر «🔔 أبلغني عند توفره» يحفظه في مفضلة الزبون ويفعّل إشعاراته، فيصله التنبيه تلقائيًا عند إعادة التوفير. التقييمات تظهر بعلامة «✓ مشترٍ موثّق». وأُصلح خلل قديم: ضغطة ♡ لم تكن تُرسل المفضلة لحساب الزبون إلا في الزيارة التالية، فكان تنبيه التوفر يتأخر."],
  ["3.64.0","رسائل الزبائن — المرحلة 4 (خادم 40 لموقع المتجر 3.66): صفحة «💬 رسائل الزبائن» بجانب «الأسئلة والتعليقات». فيها محادثات الزبائن الخاصة مع متجرك (منتجات «متجري» في المنصة): ترد، ترسل صورة، تستخدم ردودًا سريعة، وتحظر من يزعج؛ وعلامة «✓✓ قرأها» عندما يقرأ الزبون. وفيها «🚩 البلاغات» عن أي محادثة في المنصة مع آخر رسائلها: إخفاء الرسالة، أو إيقاف الزبون عن المراسلة في كل المنصة (ويمكن رفعه)، أو تجاهل البلاغ. التجار يردون على زبائنهم من صفحاتهم (تبويب «💬 الرسائل»، والموظف يحتاج صلاحية «الرد على الأسئلة»)، ولا تظهر لك هنا محادثات المتاجر الأخرى. يصلك إشعار عند رسالة جديدة لمتجرك أو بلاغ. المحادثات في قاعدة بيانات المنصة: لا يُحفظ رقم هاتف الزبون فيها، والصور في مخزن خاص بروابط تنتهي بعد ساعة، ولا تُقبل أرقام الهواتف والروابط في الرسائل."],
  ["3.63.0","خادم 39 لموقع المتجر 3.65: الإعجاب وعدم الإعجاب بالمنتجات صار في قاعدة بيانات المنصة (جدول product_reactions): صوت واحد لكل حساب لكل منتج، يُغيَّر أو يُلغى، ويحتاج تسجيل الدخول. الحساب يُحفظ هناك كرمز مشفّر لا كرقم هاتف. الأصوات السابقة تُنقل مرة واحدة تلقائيًا فلا ينقص أي عدد. عدد «عدم الإعجاب» لا يصل للزبائن؛ تراه أنت (في تقييمات المنصة) ويراه الشريك لمنتجاته في «منتجاتي»."],
  ["3.62.0","دمج المنتجات المكررة — المرحلة 7: زر «🔀 دمج» على كل زوج في «المنتجات المكررة» (من قاعدة البيانات أو من فحص هذا الجهاز). تختار المنتج الرئيسي بمقارنة جنبًا إلى جنب (السعر، المتوفر، المبيعات، تاريخ الإضافة، الرموز)، ولا يُحذف شيء: المنتج الآخر يُؤرشف ويُشار إلى أنه «مدموج في» الرئيسي؛ مبيعاته وطلباته السابقة تنتقل للرئيسي مع بقاء أسمائها وأسعارها وتواريخها؛ مخزونه يُضاف (اختياري)؛ الباركود التجاري ورمز SKU ينتقلان فقط إن لم يكن لدى الرئيسي مثلهما؛ رموزه الداخلية FS تبقى له ولا تُعاد. الدمج داخل المتجر الواحد فقط. «🗂️ سجل الدمج» يعرض كل عملية مع من نفذها ومتى وما الذي انتقل، و«↩️ تراجع» يعيد كل شيء. مسح ملصق المنتج المدموج يفتح الرئيسي. في قاعدة البيانات (خادم 38) الدمج عملية واحدة مقفلة، ولا يستطيع نشر قديم إعادة المنتج المدموج."],
@@ -1944,13 +1945,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 40 (Server v40)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 41 (Server v41)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 40; // server version — every reply reports this one number
+const SRV_V = 41; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2312,6 +2313,7 @@ function _pubCat(c) {
   try { const rv = _rvAgg(); (o.products || []).forEach(function (p) { if (rv[p.id]) p.rv = rv[p.id]; }); } catch (e) {}
   try { const lk = _lkPub(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c) p.lk = c; else delete p.lk; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c) s.lk = c; else delete s.lk; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
   try { const qn = {}; ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { qn[e.t] = (qn[e.t] || 0) + 1; }); (o.products || []).forEach(function (p) { if (qn["p_" + p.id]) p.qn = qn["p_" + p.id]; }); } catch (e) {}
+  try { const ab = _abMap(); if (ab) { const ids = {}; (o.products || []).forEach(function (p) { ids[p.id] = 1; }); const out = {}; Object.keys(ab).forEach(function (k) { if (!ids[k]) return; const l = (ab[k] || []).filter(function (x) { return ids[x]; }); if (l.length) out[k] = l; }); o.ab = out; } } catch (e) {}
   return o;
 }
 /* ---------- FamilySouq phase B: coupons, loyalty points, customer accounts, reviews, family drivers ---------- */
@@ -2608,6 +2610,11 @@ function _mcset(b) { const m = _mget(_clean(b.token, 40)); if (!m || !m.mid) ret
   const o = { on: !!c.on && !!(wa || em), wa: wa, em: em, from: hh(c.from), to: hh(c.to), days: (Array.isArray(c.days) ? c.days : []).filter(function (d) { return d >= 0 && d <= 6; }).slice(0, 7), note: _clean(c.note, 80) };
   _props().setProperty("MC_" + m.mid, JSON.stringify(o)); return _json({ ok: true, ct: o }); }
 function _appLink(biz, view, id) { try { let u = (_catalog(biz || "") || {}).appUrl || (_catalog("") || {}).appUrl || ""; if (!u) return ""; return String(u).split("#")[0].split("?")[0] + "?go=" + view + (id ? "&rq=" + encodeURIComponent(id) : "") + "#" + view; } catch (e) { return ""; } }
+/* (v41) «يشتريه الزبائن معه»: products bought together in the same orders, from the platform database (codes and counts only —
+   no customer, no order), remembered for 30 minutes and added to the catalog and its overlay. */
+function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScriptCache(); const h = c.get("ABX"); if (h) { try { return JSON.parse(h); } catch (e) {} }
+  let m = null; try { const r = _sbCall("bridge_also_bought", { top: 6, days: 365 }); if (r && r.ok) m = r.m || {}; } catch (e) {} if (!m) return null;
+  try { const t = JSON.stringify(m); if (t.length < 90000) c.put("ABX", t, 1800); } catch (e) {} return m; }
 function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _mmOf(s.id); if (x.mode) { s.mode = x.mode; s.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) s.ct = x.ct; }); } catch (e) {} }
 /* ---------- التوسّع: الأجزاء المتغيرة للكتالوج الثابت، وقياس السعة (الإصدار 17 من الخادم) ---------- */
 /* what changes between publishes (likes, reviews, questions, the members' selling choice and contact) — small, cached for a minute */
@@ -2615,7 +2622,8 @@ function _ovl(p) { const b = _clean(p.b, 40); const c = CacheService.getScriptCa
   const cat = _catalog(b) || {}; const st = {}; (cat.stores || []).forEach(function (s) { const x = _mmOf(s.id); const o = {}; if (x.mode) { o.mode = x.mode; o.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) o.ct = x.ct; if (Object.keys(o).length) st[s.id] = o; });
   const qn = {}; try { ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { if (e.t.indexOf("p_") === 0) qn[e.t.slice(2)] = (qn[e.t.slice(2)] || 0) + 1; }); } catch (e) {}
   let rv = {}; try { rv = _rvAgg(); } catch (e) {} let lk = {}; try { lk = _lkPub(); } catch (e) {}
-  const out = JSON.stringify({ ok: true, pts: +cat.pubTs || 0, closed: cat.closed || null, st: st, qn: qn, rv: rv, lk: lk, prate: _prpub() });
+  let ab = null; try { ab = _abMap(); } catch (e) {}
+  const out = JSON.stringify({ ok: true, pts: +cat.pubTs || 0, closed: cat.closed || null, st: st, qn: qn, rv: rv, lk: lk, prate: _prpub(), ab: ab || undefined });
   try { if (out.length < 95000) c.put(k, out, 60); } catch (e) {} return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON); }
 /* capacity: settings storage, Drive, e-mails left today, catalog sizes — owner only */
 function _cap(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const P = _props().getProperties(); let props = 0; Object.keys(P).forEach(function (k) { props += k.length + String(P[k]).length; });
