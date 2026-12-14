@@ -1837,7 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
- ["3.68.0","«🚚 رسوم التوصيل» (خادم 45، مع المتجر 3.71): لكل طلب سجل مستقل لرسوم توصيله في قاعدة البيانات بتسع حالات (غير مدفوعة، بانتظار تأكيد الدفع الإلكتروني، مدفوعة إلكترونيًا، مستحقة عند الاستلام، حصّلها المندوب، تعذّر التحصيل، قيد الاسترداد، مستردة، ملغاة). الدفع الإلكتروني لا يُعتمد إلا بعد تأكيد ثواني، والمندوب أو التاجر الذي يسلّم يرى هل يحصّل الرسوم أم لا ويؤكد استلام المبلغ المسجّل مرة واحدة مع رمز التسليم — لا يغيّر المبلغ ولا يُحصَّل مرتين. لوحة فيها المدفوع إلكترونيًا والمحصّل والمتبقي والمتأخر والمسترد، وتقارير حسب المندوب والتاجر والفترة، وتفاصيل وسجل كل طلب، وتصدير Excel وPDF، وإعدادات (طرق الدفع، من يحصّل، من يتحمّل، سياسة تغيير طريقة الدفع والاسترداد). الاسترداد وتعديل الرسوم أو طريقة الدفع لك وحدك مع سبب. والرسوم منفصلة عن قيمة المنتجات وعن عمولة 7%. و«🧠 المقترحات الذكية» (Smart Input & Suggestions): قائمة مركزية واحدة في قاعدة البيانات تظهر داخل الخانات في الموقع وصفحات الشركاء والبرنامج وصفحة الموظفين (المحافظات والولايات، التصنيفات، الوحدات، العلامات، أسباب الحذف، قوالب الأوصاف والملاحظات والرسائل…)، مع الكتابة الحرة دائمًا، و«هل تقصد…؟» لمنع التكرار، والقيم المقيدة للحالات الرسمية، والولايات حسب المحافظة. ما يكتبه كل شخص لنفسه يبقى على جهازه فقط، والقيم الجديدة المشتركة لا تظهر للجميع قبل اعتمادها، وترتيبها حسب الأكثر استخدامًا. و«🏪 الانضمام وتجهيز المتاجر» (Join FamilySouq – We Manage Your Store): في الموقع قسم «هل ترغب في البيع معنا؟ دعنا نجهز متجرك!» باستمارة بسيطة أو واتساب برقم طلب، ومتابعة آمنة برقم الطلب والهاتف. في البرنامج تُسند كل خطوة لموظف (استقبال، مراجعة وقبول، إدخال منتجات، مراجعة الصور والأسعار، النشر) والموظف يرى المسند إليه فقط. الفريق يدخل المنتجات والصور نيابة عن التاجر دون كلمة مروره، مع كشف المكرر والناقص، ثم يرسلها للتاجر برابط مراجعة خاص فيوافق أو يطلب تعديلًا أو يرفض، ولا يُنشر شيء قبل موافقته إلا بتفويض منه (صلاحيات منفصلة يلغيها متى شاء). الرسوم تُعرض عليه ولا تُطبَّق قبل موافقته، وهي منفصلة عن عمولة 7%. وكل خطوة مسجّلة باسم من نفّذها ووقتها. وأيضًا — الموظفون والصلاحيات: لنفس حسابات الموظفين (رمز ورقم سري لكل موظف، بلا كلمات مرور مشتركة) صلاحيتان جديدتان: «المحذوفات» يرى سلة المنصة ويسترجع الطلبات والصور وسجلات متجري الخاص المسموحة له، و«سجل التدقيق» يرى من فعل ماذا ومتى دون التكاليف أو الأموال أو بيانات الزبائن. الحذف النهائي واسترجاع القيم السابقة لك وحدك. وحذف جهة اتصال مورد أو مصروف أو مستند في «متجري الخاص» صار يذهب للمحذوفات ويمكن استرجاعه، وحذف موظف صار إيقافًا يحفظ اسمه على كل ما فعله."],
+ ["3.68.0","«🚚 رسوم التوصيل» (خادم 45، مع المتجر 3.71): لكل طلب سجل مستقل لرسوم توصيله في قاعدة البيانات بتسع حالات (غير مدفوعة، بانتظار تأكيد الدفع الإلكتروني، مدفوعة إلكترونيًا، مستحقة عند الاستلام، حصّلها المندوب، تعذّر التحصيل، قيد الاسترداد، مستردة، ملغاة). الدفع الإلكتروني لا يُعتمد إلا بعد تأكيد ثواني، والمندوب أو التاجر الذي يسلّم يرى هل يحصّل الرسوم أم لا ويؤكد استلام المبلغ المسجّل مرة واحدة مع رمز التسليم — لا يغيّر المبلغ ولا يُحصَّل مرتين. لوحة فيها المدفوع إلكترونيًا والمحصّل والمتبقي والمتأخر والمسترد، وتقارير حسب المندوب والتاجر والفترة، وتفاصيل وسجل كل طلب، وتصدير Excel وPDF، وإعدادات (طرق الدفع، من يحصّل، من يتحمّل، سياسة تغيير طريقة الدفع والاسترداد). الاسترداد وتعديل الرسوم أو طريقة الدفع لك وحدك مع سبب. والرسوم منفصلة عن قيمة المنتجات وعن عمولة 7%. و«🏪 الانضمام وتجهيز المتاجر» (Join FamilySouq – We Manage Your Store): في الموقع قسم «هل ترغب في البيع معنا؟ دعنا نجهز متجرك!» باستمارة بسيطة أو واتساب برقم طلب، ومتابعة آمنة برقم الطلب والهاتف. في البرنامج تُسند كل خطوة لموظف (استقبال، مراجعة وقبول، إدخال منتجات، مراجعة الصور والأسعار، النشر) والموظف يرى المسند إليه فقط. الفريق يدخل المنتجات والصور نيابة عن التاجر دون كلمة مروره، مع كشف المكرر والناقص، ثم يرسلها للتاجر برابط مراجعة خاص فيوافق أو يطلب تعديلًا أو يرفض، ولا يُنشر شيء قبل موافقته إلا بتفويض منه (صلاحيات منفصلة يلغيها متى شاء). الرسوم تُعرض عليه ولا تُطبَّق قبل موافقته، وهي منفصلة عن عمولة 7%. وكل خطوة مسجّلة باسم من نفّذها ووقتها. وأيضًا — الموظفون والصلاحيات: لنفس حسابات الموظفين (رمز ورقم سري لكل موظف، بلا كلمات مرور مشتركة) صلاحيتان جديدتان: «المحذوفات» يرى سلة المنصة ويسترجع الطلبات والصور وسجلات متجري الخاص المسموحة له، و«سجل التدقيق» يرى من فعل ماذا ومتى دون التكاليف أو الأموال أو بيانات الزبائن. الحذف النهائي واسترجاع القيم السابقة لك وحدك. وحذف جهة اتصال مورد أو مصروف أو مستند في «متجري الخاص» صار يذهب للمحذوفات ويمكن استرجاعه، وحذف موظف صار إيقافًا يحفظ اسمه على كل ما فعله."],
  ["3.67.0","«🗑️ المحذوفات والسجل» (خادم 44): كل حذف في المنصة يذهب لسلة محذوفات واحدة في قاعدة البيانات — المنتجات والشركاء والطلبات تُعلَّم «محذوفة / مؤرشفة» هناك أيضًا فتختفي من كل الواجهات لا من هذه الشاشة فقط، وتعود لمكانها عند الاسترجاع (مع فحص تعارض الباركود). الحذف النهائي لك وحدك وبتأكيدين، ويُرفض لما عليه طلبات أو مدفوعات (يبقى مؤرشفًا). والصور التي لم يعد يستخدمها أي منتج تذهب للسلة تلقائيًا عند النشر. وسجل تدقيق محمي: من غيّر ماذا ومتى (القيمة القديمة ← الجديدة) والمحاولات المرفوضة، مع «استرجاع القيمة السابقة» للمنتجات. وصور المنتجات تظهر كاملة بلا قص في كل الشاشات. وفي قاعدة البيانات: أُوقف الحذف المتسلسل للطلبات والمدفوعات والتجار، وأُصلح خطأ كان يُخفي منتجات «متجري الخاص» عند نشر الكتالوج."],
  ["3.66.0","«🛍️ إدارة متجري الخاص» (خادم 43 لموقع المتجر 3.69): متجر جديد مستقل تبيع فيه منتجات محلات وموردين من خارج المنصة دون تسجيلهم شركاء، ولا يدخله الشركاء. فيه: لوحة تحكم بما يحتاج إجراءً، وسجل موردين سري (الأرقام والأسعار المتفق عليها وبطاقات العمل وعروض الأسعار في مخزن خاص)، ومنتجات بسعر بيع وسعر شراء وهامش ربح ومورّد، ونظام «تأكيد التوفر مع المورد» برسائل واتساب جاهزة قابلة للتعديل يُسجَّل وقتها وردّها وتنبيه إن تأخر الرد، وطلبات بـ12 مرحلة (لا تؤكَّد للعميل ولا يُفتح له الدفع قبل تأكيد التوفر والسعر، ثم يؤكد العميل من صفحة طلبه)، والشراء من المورد (يُسجَّل تلقائيًا كفاتورة مورد في «لك وعليك» ويتزامن السداد)، و3 طرق توصيل، وأرباح منفصلة عن عمولات الشركاء لا تصبح نهائية إلا بعد التسليم والتحصيل وسداد المورد. وللموظفين صفحة دخول مستقلة (ps.html) برمز ورقم سري وصلاحيات منفصلة: المنتجات، الموردون، الطلبات، المالية. أسعار الشراء والموردون في قاعدة البيانات فقط، ولا تظهر للعملاء أبدًا."],
  ["3.65.0","التقييمات والتوصيات — المرحلة 5 (خادم 41 لموقع المتجر 3.67): في نافذة المنتج صفوف «🛒 يشتريه الزبائن معه» (من الطلبات الحقيقية في قاعدة البيانات — رموز المنتجات وأعدادها فقط، بلا أي بيانات زبائن)، و«🧩 منتجات مشابهة»، و«👀 شاهدتها مؤخرًا» (محفوظة في هاتف الزبون فقط). وفي الرئيسية — حين تعرض المنتجات — «⭐ الأعلى تقييمًا» و«👍 الأكثر إعجابًا» و«شاهدتها مؤخرًا». الترتيب الافتراضي للمنتجات صار يجمع المبيعات والتقييم والإعجاب والمخزون والجديد والعروض، والنافد يبقى آخرًا، و«الأكثر مبيعًا» يبقى بالمبيعات فقط. المنتج النافد فيه زر «🔔 أبلغني عند توفره» يحفظه في مفضلة الزبون ويفعّل إشعاراته، فيصله التنبيه تلقائيًا عند إعادة التوفير. التقييمات تظهر بعلامة «✓ مشترٍ موثّق». وأُصلح خلل قديم: ضغطة ♡ لم تكن تُرسل المفضلة لحساب الزبون إلا في الزيارة التالية، فكان تنبيه التوفر يتأخر."],
@@ -2628,7 +2628,7 @@ function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScript
      with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
    • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
    • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
-const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish", "sugg.manage"];
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish"];
 const PS_ID = "__private__";
 function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
 function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
@@ -2667,7 +2667,7 @@ function _psApi(b) {
   if (op === "staff") { // the owner manages staff accounts
     if (!P.owner) return _json({ ok: false, error: "perm" });
     const sub = b.sub === "set" ? "set" : b.sub === "delete" ? "delete" : "list";
-    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 14) : undefined, active: b.set.active } : null;
+    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 12) : undefined, active: b.set.active } : null;
     const pin = String((b.set && b.set.pin) || "").replace(/\D/g, ""); if (pin && pin.length !== 6) return _json({ ok: false, error: "pin" });
     let r = _sbCall("bridge_ps_staff", { op: sub, id: _clean(b.id, 40), set: v, owner: true, actor: "owner" });
     if (sub === "set" && r && r.ok && pin) { const cd = _sbCall("bridge_ps_staff", { op: "code", id: r.id, owner: true });
@@ -2685,7 +2685,6 @@ function _psApi(b) {
     return _json({ ok: true, url: _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su), name: g.name, mime: g.mime, expires: 300 }); }
   if (op === "bin" || op === "hist") return _psBin(op, b, P);
   if (op === "onb") return _onbStaff(b, P, w);
-  if (op === "sugg") return _sgStaff(b, P);
   const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
   if (!_rate("psop_" + (P.owner ? "o" : w.sid), 600, 3600)) return _json({ ok: false, error: "rate" });
   const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
@@ -2897,35 +2896,6 @@ function _onbOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("
   const sub = String(b.sub || "list"); if (ONB_SUB.indexOf(sub) < 0 && ONB_OWNER_SUB.indexOf(sub) < 0) return _json({ ok: false, error: "op" });
   try { const base = String(b.base || ""); if (/^https:\/\/[^\s"'<>]{6,280}$/.test(base) && _props().getProperty("ONB_BASE") !== base) _props().setProperty("ONB_BASE", base); } catch (e) {}
   return _json(_onbCall(sub, b, { owner: true, perms: [], staff_id: "", actor: "owner", section: "onboarding" })); }
-/* ---------- (45) Smart suggestions: one central source for every field; only approved values are shared ---------- */
-function _sg(body) { if (!_sbCfg()) return { ok: false, error: "off" }; return _sbCall("bridge_sugg", body) || { ok: false, error: "net" }; }
-function _sgDrop() { try { CacheService.getScriptCache().removeAll(["SGP_customer", "SGP_merchant", "SGP_staff", "SGP_admin"]); } catch (e) {} }
-/* the public packs (customer, merchant): approved values only, cached ten minutes */
-function _sgPack(p) { const a = p.a === "merchant" ? "merchant" : "customer"; const c = CacheService.getScriptCache(); const hit = c.get("SGP_" + a);
-  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
-  if (!_rate("g_sgp", 3000, 3600)) return _json({ ok: false, error: "rate" });
-  const r = _sg({ op: "pack", aud: a }); const t = JSON.stringify(r); if (r.ok) { try { c.put("SGP_" + a, t, 600); } catch (e) {} } return ContentService.createTextOutput(t).setMimeType(ContentService.MimeType.JSON); }
-function _sgUse(b) { if (!_rate("g_sguse", 3000, 3600)) return _json({ ok: false, error: "rate" }); const ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 30).map(function (x) { return _clean(x, 40); }).filter(function (x) { return /^[0-9a-f-]{36}$/.test(x); });
-  if (!ids.length) return _json({ ok: true, n: 0 }); return _json(_sg({ op: "use", ids: ids })); }
-/* a partner proposes a new value (brand, category, unit…) from his page: it waits for approval */
-function _sgMerchant(b) { const tk = _clean(b.m, 40); const m = _mget(tk); if (!m || m.active === false) return _json({ ok: false, error: "token" }); if (!_rate("sgm_" + tk, 60, 3600)) return _json({ ok: false, error: "rate" });
-  return _json(_sg({ op: "propose", aud: "merchant", field: _clean(b.field, 40), value: _clean(b.value, 1500), parent: _clean(b.parent, 80), actor: "merchant:" + _clean(m.name || m.mid || "", 60) })); }
-const SG_MGR = ["admin", "items", "check", "save", "decide", "delete"];
-function _sgStaff(b, P) { const sub = String(b.sub || "pack"); const mgr = P.owner || P.perms.indexOf("sugg.manage") >= 0;
-  const base = { aud: P.owner ? "admin" : "staff", actor: P.actor, manage: mgr, owner: !!P.owner };
-  if (sub === "pack") return _json(_sg(Object.assign({ op: "pack" }, base)));
-  if (sub === "propose") { const r = _sg(Object.assign({ op: "propose", field: _clean(b.field, 40), value: _clean(b.value, 1500), parent: _clean(b.parent, 80) }, base)); if (r.ok && r.status === "approved") _sgDrop(); return _json(r); }
-  if (SG_MGR.indexOf(sub) < 0) return _json({ ok: false, error: "op" });
-  if (!mgr) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:sugg:" + sub, entity: "suggestions", why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
-  return _json(_sgDo(sub, b, base)); }
-function _sgDo(sub, b, base) { const body = Object.assign({ op: sub }, base); ["id", "field", "q", "value", "parent", "decision", "note"].forEach(function (k) { if (b[k] != null) body[k] = _clean(b[k], 1500); });
-  if (b.set && typeof b.set === "object") body.set = b.set; const r = _sg(body); if (r.ok && ["save", "decide", "delete", "field"].indexOf(sub) >= 0) _sgDrop(); return r; }
-function _sgOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_sgdeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "sugg:" + _clean(b.sub, 20), entity: "suggestions", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
-  const sub = String(b.sub || "pack"); const base = { aud: "admin", actor: "owner", manage: true, owner: true };
-  if (sub === "pack") return _json(_sg(Object.assign({ op: "pack" }, base)));
-  if (sub === "propose") { const r = _sg(Object.assign({ op: "propose", field: _clean(b.field, 40), value: _clean(b.value, 1500), parent: _clean(b.parent, 80) }, base)); if (r.ok) _sgDrop(); return _json(r); }
-  if (SG_MGR.indexOf(sub) < 0 && sub !== "field") return _json({ ok: false, error: "op" });
-  return _json(_sgDo(sub, b, base)); }
 function _bin(b) {
   if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
@@ -3697,7 +3667,6 @@ function doGet(e) {
     if (p.action === "usage") return _usage(p);
     if (p.action === "dstat") return _dstat(p);
     if (p.action === "dfst") return _dfst(p);
-    if (p.action === "sugg") return _sgPack(p);
     if (p.action === "coupon") return _coupon(p);
     if (p.action === "acme") return _acme(p);
     if (p.action === "acreqs") return _acreqs(p);
@@ -3925,9 +3894,6 @@ function doPost(e) {
     if (b.action === "onbapp") return _onbApplicant(b);
     if (b.action === "onbrv") return _onbReview(b);
     if (b.action === "onb") return _onbOwner(b);
-    if (b.action === "sugg") return _sgOwner(b);
-    if (b.action === "sugguse") return _sgUse(b);
-    if (b.action === "suggprop") return _sgMerchant(b);
     if (b.action === "psconf") return _psConf(b);
     return _json({ ok: false, error: "action" });
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
@@ -11908,7 +11874,7 @@ const IT={needs_confirm:["يحتاج تأكيد","wa"],inquiry_sent:["بانتظ
 const PU={reserved:"محجوز",ordered:"شراء مؤكد",paid:"مسدد",received:"مُستلم",returned:"مُرتجع",cancelled:"ملغي"};
 const DM={supplier:"المورد يوصّل للعميل",staff:"موظف أو مندوب يستلم ويوصّل",courier:"شركة توصيل"};
 const DS={planned:"مجدول",picked_up:"تم الاستلام من المورد",on_way:"في الطريق",delivered:"تم التسليم",failed:"تعذّر"};
-const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"],["platform.bin","المحذوفات: رؤية سلة المنصة واسترجاع الطلبات والصور وسجلات متجري الخاص (الحذف النهائي للمالك فقط)"],["platform.audit","سجل التدقيق: من فعل ماذا ومتى (بلا تكاليف أو أموال أو بيانات زبائن)"],["onb.intake","الانضمام — الاستقبال: استقبال طلبات تجهيز المتاجر والتواصل وطلب المعلومات"],["onb.review","الانضمام — المراجعة: قبول المتقدمين، ومراجعة الصور والأسعار وإرسالها للتاجر"],["onb.products","الانضمام — المنتجات: تجهيز المتجر وإدخال المنتجات والصور نيابة عن التاجر"],["onb.publish","الانضمام — النشر: اعتماد نشر ما وافق عليه التاجر"],["sugg.manage","المقترحات: إدارة المقترحات الذكية واعتماد القيم الجديدة"]];
+const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"],["platform.bin","المحذوفات: رؤية سلة المنصة واسترجاع الطلبات والصور وسجلات متجري الخاص (الحذف النهائي للمالك فقط)"],["platform.audit","سجل التدقيق: من فعل ماذا ومتى (بلا تكاليف أو أموال أو بيانات زبائن)"],["onb.intake","الانضمام — الاستقبال: استقبال طلبات تجهيز المتاجر والتواصل وطلب المعلومات"],["onb.review","الانضمام — المراجعة: قبول المتقدمين، ومراجعة الصور والأسعار وإرسالها للتاجر"],["onb.products","الانضمام — المنتجات: تجهيز المتجر وإدخال المنتجات والصور نيابة عن التاجر"],["onb.publish","الانضمام — النشر: اعتماد نشر ما وافق عليه التاجر"]];
 const pn=k=>{const l=(PERMS.find(x=>x[0]===k)||[0,k])[1];return l.includes(":")?l.split(":")[0]:l.split(" ")[0]};
 const ERR={perm:"ليست لديك صلاحية لهذا.",auth:"انتهت الجلسة أو المفتاح غير صحيح.",session:"انتهت الجلسة — ادخل مرة أخرى.",off:"قاعدة البيانات غير متصلة بالخادم.",net:"تعذّر الاتصال. حاول مرة أخرى.",rate:"طلبات كثيرة — انتظر قليلًا.",
  name:"أدخل اسمًا صحيحًا (حرفان على الأقل).",price:"أدخل سعر البيع.",unconfirmed:"أكّد توفر كل الأصناف أولًا (أو علّم غير المتوفر).",empty:"لا أصناف متوفرة في الطلب.",customer_first:"يجب أن يؤكد العميل الطلب أولًا.",
@@ -11927,13 +11893,13 @@ function close(){const s=document.getElementById("psx_scrim");if(s)s.remove()}
 const val=id=>{const e=document.getElementById(id);if(!e)return undefined;if(e.type==="checkbox")return e.checked;return e.value.trim()};
 /* ---------- tabs ---------- */
 function tabs(){const anyP=own()||["private.products","private.suppliers","private.orders","private.finance"].some(can);const T=[["dash","لوحة التحكم",anyP],["orders","الطلبات",can("private.orders")||can("private.finance")],["prods","المنتجات",can("private.products")||can("private.orders")||can("private.suppliers")],["sups","الموردون",can("private.suppliers")],
- ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()],["bin","🗑️ المحذوفات",!own()&&can("platform.bin")],["log","📜 سجل التدقيق",!own()&&can("platform.audit")],["onb","🏪 الانضمام",!own()&&["onb.intake","onb.review","onb.products","onb.publish"].some(can)],["sugg","🧠 المقترحات",!own()&&can("sugg.manage")]];
+ ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()],["bin","🗑️ المحذوفات",!own()&&can("platform.bin")],["log","📜 سجل التدقيق",!own()&&can("platform.audit")],["onb","🏪 الانضمام",!own()&&["onb.intake","onb.review","onb.products","onb.publish"].some(can)]];
  const L=T.filter(x=>x[2]);if(L.length&&!L.some(x=>x[0]===U.tab))U.tab=L[0][0];return L}
 function shell(){const d=U.dash||{};const b={orders:d.action,inq:d.late_replies,prods:d.need_confirm};
  return`<div class="psx"><div class="psx-hd"><div><h2>${own()||["private.products","private.suppliers","private.orders","private.finance"].some(can)?"🛍️ إدارة متجري الخاص":"👥 صفحة الموظفين"}</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>pn(p)).join("، ")||"—"}`}</p></div>
  <div class="psx-hb">${C.onOut?`<button class="psx-b ghost sm" data-p="out">خروج</button>`:""}<button class="psx-b ghost sm" data-p="reload">↻</button></div></div>
  <nav class="psx-tabs">${tabs().map(x=>`<button class="${U.tab===x[0]?"on":""}" data-p="tab" data-v="${x[0]}">${x[1]}${+b[x[0]]?` <em>${+b[x[0]]}</em>`:""}</button>`).join("")}</nav><div id="psx_body">${body()}</div></div>`}
-function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff,bin:vBin,log:vLog,onb:vOnb,sugg:vSugg}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
+function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff,bin:vBin,log:vLog,onb:vOnb}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
 function paint(){if(!R||!document.body.contains(R))return;R.innerHTML=shell()}
 const wait=`<div class="psx-empty">جارٍ التحميل…</div>`;
 async function load(t,force){const k=t||U.tab;if(U["_b"+k])return;if(!force&&U["at_"+k]&&Date.now()-U["at_"+k]<20000)return;U["_b"+k]=1;
@@ -12150,7 +12116,6 @@ const HACT={insert:"إضافة",update:"تعديل",delete:"حذف",soft_delete:
 const HT={products:"المنتجات",stores:"المتاجر",sellers:"التجار",orders:"الطلبات",seller_orders:"طلبات التجار",payments:"المدفوعات",commissions:"العمولات",product:"منتج",order:"طلب",media:"صورة",record:"سجل",seller:"تاجر",private_store:"متجري الخاص",private_products:"منتجات متجري الخاص",private_suppliers:"الموردون",private_orders:"طلبات متجري الخاص",private_expenses:"مصروفات متجري الخاص",private_files:"مستندات",private_supplier_contacts:"جهات اتصال الموردين",private_staff:"الموظفون",bin:"المحذوفات"};
 const HF={name_ar:"الاسم",name_en:"الاسم بالإنجليزية",description:"الوصف",price_baisa:"السعر",compare_at_baisa:"السعر قبل الخصم",unit:"الوحدة",category_name:"التصنيف",status:"الحالة",is_published:"منشور",display_name:"اسم العرض"};
 const hv=(k,v)=>v==null?"—":/_baisa$/.test(k)&&!isNaN(+v)?(+v/1000).toFixed(3):typeof v==="object"?JSON.stringify(v).slice(0,60):String(v).slice(0,100);
-function vSugg(){setTimeout(()=>{const el=document.getElementById("psx_sgm");if(el&&window.SGM&&!el.dataset.on){el.dataset.on=1;SGM.mount(el,(sub,b)=>C.api("sugg",{sub,...(b||{})}),"staff")}},0);return`<section class="psx-sec"><div id="psx_sgm"></div></section>`}
 function vOnb(){setTimeout(()=>{const el=document.getElementById("psx_onb");if(el&&window.ONBUI&&!el.dataset.on){el.dataset.on=1;ONBUI.mount(el,{api:(sub,b)=>C.api("onb",{sub,...(b||{})}),owner:false,perms:(C.me&&C.me.perms)||[],toast:(m,ms)=>toast(m,ms),onSession:C.onSession})}},0);return`<div id="psx_onb"></div>`}
 function vBin(){load("bin");const L=U.bin;const st=U.f.bin||"deleted";
  const rows=!L?wait:L.length?L.map(x=>{const mine=["order","media","row"].includes(x.entity)&&!x.locked;
@@ -12388,145 +12353,6 @@ window.ONBUI={mount(el,cfg){C=cfg;R=el;try{window.PSUI&&PSUI.css&&PSUI.css()}cat
   if(!wired){wired=1;document.addEventListener("click",onClick,true);document.addEventListener("change",onChange,true)}
   if(own()&&C.staffList&&!U.staff)C.staffList().then(l=>{U.staff=l||[];if(U.cur)paint()}).catch(()=>{});paint();if(!U.L&&!U.cur)load()},
  refresh(){U.L=null;if(U.cur)open(U.cur.id);else{paint();load()}},openReq(id){open(id)},get state(){return U}};
-})();
-
-/* ===== Smart Input & Suggestions — one component for every field of the platform (store 3.71, admin 3.68, staff page) =====
-   SmartInput / SmartAutocomplete / SmartSelect (strict) / SmartMultiSelect / SmartTextarea (templates) / SmartSuggestions — all from one central,
-   approved list (Supabase, managed in «المقترحات الذكية»). What a person types for himself is remembered on his own device only. The person can
-   always type something new; only strict fields (official statuses) refuse an unknown value. Suggestions never bypass the form's own checks. */
-(()=>{"use strict";
-if(window.SMART)return;
-const C={aud:"customer",lang:"ar",map:[],canPropose:false};let PACK=null,BOX=null,CUR=null,ACT=-1,LIST=[],USED=[],uT=0;
-const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const LS={get(k,d){try{const v=localStorage.getItem("sg_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("sg_"+k,JSON.stringify(v))}catch(e){}}};
-// the same spelling rules as the database: «محافظة مسقط» = «مسقط», «العطور» = «عطور», hamzas and taa marbuta folded
-const norm=t=>String(t||"").toLowerCase().trim().replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة(\s|$)/g,"ه$1")
- .replace(/^(محافظه|محافظة|ولايه|ولاية|مدينه|مدينة|منطقه|منطقة)\s+/,"").replace(/(^|\s)ال/g,"$1").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-const L=(a,e)=>C.lang==="en"&&e?e:a;
-/* ---------- the central pack ---------- */
-async function loadPack(force){const k="pack_"+C.aud;const c=LS.get(k,null);if(c&&c.p&&!force){PACK=c.p;if(Date.now()-c.t<30*60e3)return PACK}
- try{const p=C.load?await C.load():null;if(p&&p.ok){PACK=p;LS.set(k,{t:Date.now(),p})}}catch(e){}return PACK}
-const fieldOf=f=>(PACK&&PACK.fields&&PACK.fields[f])||null;
-function items(f,par){let l=((PACK&&PACK.items&&PACK.items[f])||[]);if(par!=null&&par!==""){const np=norm(par);const m=l.filter(x=>norm(x.p)===np);if(m.length)l=m}return l}
-const rec=f=>LS.get("rec_"+C.aud+"_"+f,[]);
-function remember(f,v){v=String(v||"").trim();if(!v||v.length>300)return;const r=rec(f).filter(x=>norm(x)!==norm(v));r.unshift(v);LS.set("rec_"+C.aud+"_"+f,r.slice(0,8))}
-function useId(id){if(!id||!C.use)return;USED.push(id);clearTimeout(uT);uT=setTimeout(flushUse,15000)}
-function flushUse(){if(!USED.length||!C.use)return;const ids=[...new Set(USED.splice(0))].slice(0,30);try{C.use(ids)}catch(e){}}
-addEventListener("pagehide",flushUse);
-document.addEventListener("mousedown",e=>{if(BOX&&BOX.classList.contains("on")&&!BOX.contains(e.target)&&e.target!==CUR&&!(e.target.classList&&e.target.classList.contains("sg-tpl")))hide()},true);
-/* ---------- what each input is ---------- */
-function confOf(el){if(el._sg)return el._sg;let f=el.dataset.sg||"",o={};
- if(!f){for(const m of C.map){try{if(el.matches(m[0])){f=m[1];o=m[2]||{};break}}catch(e){}}}
- if(!f)return null;const meta=fieldOf(f)||{};const kind=o.kind||meta.k||(el.tagName==="TEXTAREA"?"template":"free");
- return el._sg={f,kind,multi:o.multi||kind==="multi",parentSel:o.parent||"",also:o.also||[],extra:o.extra||null,local:o.local||!meta.k,allowNew:o.allowNew!=null?o.allowNew:meta.n!==false,label:meta.l||""}}
-function parentVal(c,el){if(!c.parentSel)return"";const p=(el.form||document).querySelector(c.parentSel)||document.querySelector(c.parentSel);return p?p.value.trim():""}
-/* ---------- the list under the field ---------- */
-function build(el){const c=el._sg;const raw=el.value;const multi=c.multi;const parts=multi?raw.split(/[،,]\s*/):[raw];const q=(parts[parts.length-1]||"").trim();const nq=norm(q);
- const chosen=multi?parts.slice(0,-1).map(norm):[];const par=parentVal(c,el);
- let src=[...items(c.f,par)];c.also.forEach(f=>src=src.concat(items(f).map(x=>({...x,h:x.h||(fieldOf(f)||{}).l}))));if(c.extra)try{src=src.concat(c.extra().map(v=>({v,ex:1})))}catch(e){}
- const seen=new Set();const out=[];const push=x=>{const k=norm(x.v);if(!k||seen.has(k)||chosen.includes(k))return;seen.add(k);out.push(x)};
- rec(c.f).forEach(v=>{if(!nq||norm(v).includes(nq))push({v,r:1})});
- const rank=x=>{const n=norm(x.v),e=norm(x.en);return n===nq?0:n.startsWith(nq)||e.startsWith(nq)?1:n.split(" ").some(w=>w.startsWith(nq))?2:n.includes(nq)||e.includes(nq)?3:9};
- src.map(x=>({x,r:nq?rank(x):5})).filter(o=>o.r<9).sort((a,b)=>a.r-b.r||(b.x.u||0)-(a.x.u||0)).forEach(o=>push(o.x));
- let res=out.slice(0,8);const exact=src.find(x=>norm(x.v)===nq);
- // «did you mean»: same meaning, different spelling
- const dym=q&&exact&&exact.v.trim()!==q.trim()?exact:null;
- const canAdd=q.length>=2&&!exact&&!rec(c.f).some(v=>norm(v)===nq)&&C.canPropose&&c.allowNew&&!c.local&&c.kind!=="strict"&&c.kind!=="template";
- return{q,res,dym,canAdd,par}}
-function ensureBox(){if(BOX)return BOX;BOX=document.createElement("div");BOX.className="sg-box";BOX.setAttribute("role","listbox");document.body.appendChild(BOX);
- BOX.addEventListener("mousedown",e=>e.preventDefault());BOX.addEventListener("touchstart",()=>{BOX._t=Date.now()},{passive:true});BOX.addEventListener("click",onPick);return BOX}
-function place(el){const r=el.getBoundingClientRect();const b=ensureBox();const vw=innerWidth,vh=(window.visualViewport&&visualViewport.height)||innerHeight;
- b.style.width=Math.min(Math.max(r.width,220),vw-16)+"px";b.style.left=Math.max(8,Math.min(r.left,vw-8-Math.min(Math.max(r.width,220),vw-16)))+"px";
- const below=vh-r.bottom;if(below<200&&r.top>below){b.style.top="";b.style.bottom=(innerHeight-r.top+4)+"px";b.style.maxHeight=Math.min(300,r.top-12)+"px"}else{b.style.bottom="";b.style.top=(r.bottom+4)+"px";b.style.maxHeight=Math.min(300,below-12)+"px"}}
-function show(el){const c=el._sg;if(!c||document.activeElement!==el)return hide();if(c.kind==="template")return hide();const d=build(el);LIST=d.res;ACT=-1;
- if(!d.res.length&&!d.dym&&!d.canAdd)return hide();const b=ensureBox();
- b.innerHTML=(d.dym?`<button class="sg-i sg-dym" data-k="dym" data-v="${E(d.dym.v)}" data-id="${E(d.dym.id||"")}">${L("هل تقصد","Did you mean")} «<b>${E(L(d.dym.v,d.dym.en))}</b>»؟</button>`:"")
-  +d.res.map((x,i)=>`<button class="sg-i" role="option" data-k="i" data-i="${i}">${x.r?`<span class="sg-r" aria-hidden="true">🕘</span>`:""}<span class="sg-v">${E(L(x.v,x.en))}</span>${x.h&&!d.par?`<span class="sg-h">${E(x.h)}</span>`:""}</button>`).join("")
-  +(d.canAdd?`<button class="sg-i sg-add" data-k="add" data-v="${E(d.q)}">＋ ${L("اقترح إضافة","Suggest adding")} «${E(d.q)}» ${L("للجميع","for everyone")}<span class="sg-h">${L("تُراجع قبل اعتمادها","reviewed first")}</span></button>`:"");
- place(el);b.classList.add("on");CUR=el;el.setAttribute("aria-expanded","true")}
-function hide(){if(BOX)BOX.classList.remove("on");if(CUR)CUR.setAttribute("aria-expanded","false");CUR=null;ACT=-1}
-function setVal(el,v){const c=el._sg;if(c.multi){const parts=el.value.split(/[،,]\s*/);parts[parts.length-1]=v;el.value=parts.filter(Boolean).join("، ")+"، "}else el.value=v;
- el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));check(el)}
-async function onPick(e){const t=e.target.closest(".sg-i");if(!t||!CUR)return;const el=CUR,c=el._sg;
- if(t.dataset.k==="t"){const x=LIST[+t.dataset.i];if(!x)return;el.value=el.value.trim()?el.value.trim()+"\n"+x.v:x.v;el.dispatchEvent(new Event("input",{bubbles:true}));if(x.id)useId(x.id);hide();el.focus();
-  const i=el.value.indexOf("[");if(i>=0&&el.setSelectionRange){const j=el.value.indexOf("]",i);el.setSelectionRange(i,j>i?j+1:i+1)}return}
- if(t.dataset.k==="i"){const x=LIST[+t.dataset.i];if(!x)return;setVal(el,x.v);remember(c.f,x.v);if(x.id)useId(x.id)}
- else if(t.dataset.k==="dym"){setVal(el,t.dataset.v);remember(c.f,t.dataset.v);if(t.dataset.id)useId(t.dataset.id)}
- else if(t.dataset.k==="add"&&C.propose){const v=t.dataset.v;t.disabled=true;let j=null;try{j=await C.propose(c.f,v,parentVal(c,el))}catch(_){}
-  note(el,!j||!j.ok?L("تعذّر الإرسال","Couldn't send"):j.exists?L("موجودة باسم: ","Already there as: ")+((j.similar||[])[0]||{}).v:j.status==="approved"?L("أُضيفت للمقترحات ✓","Added ✓"):L("أُرسلت للمراجعة ✓ — تستطيع استخدامها الآن","Sent for review ✓ — you can use it now"));remember(c.f,v)}
- if(c.multi){el.focus();setTimeout(()=>show(el),0)}else hide()}
-function note(el,m){let n=el.parentNode&&el.parentNode.querySelector(":scope > .sg-note");if(!n){n=document.createElement("div");n.className="sg-note";el.insertAdjacentElement("afterend",n)}n.textContent=m;clearTimeout(n._t);n._t=setTimeout(()=>n.remove(),5000)}
-/* strict fields (official statuses): an unknown value is refused, kindly */
-function check(el){const c=el._sg;if(!c||c.kind!=="strict")return true;const v=el.value.trim();const ok=!v||items(c.f).some(x=>norm(x.v)===norm(v));
- el.setCustomValidity(ok?"":L("اختر من القائمة","Choose from the list"));el.classList.toggle("sg-bad",!ok);if(!ok)note(el,L("هذه الخانة تقبل القيم المعتمدة فقط — اختر من القائمة.","This field accepts listed values only."));return ok}
-/* templates for longer text: pick, then edit freely */
-function tplButton(el){const c=el._sg;if(el._sgBtn)return;const l=items(c.f);if(!l.length)return;const b=document.createElement("button");b.type="button";b.className="sg-tpl";b.textContent="📝 "+L("نصوص جاهزة","Templates");el._sgBtn=b;el.insertAdjacentElement("afterend",b);
- b.addEventListener("click",ev=>{ev.preventDefault();const box=ensureBox();LIST=items(c.f).concat(rec(c.f).map(v=>({v,r:1})));CUR=el;
-  box.innerHTML=LIST.slice(0,12).map((x,i)=>`<button class="sg-i" data-k="t" data-i="${i}">${x.r?"🕘 ":""}<span class="sg-v">${E(x.v)}</span></button>`).join("");place(b);box.classList.add("on")})}
-/* ---------- wiring ---------- */
-function attach(el){if(el._sgOn||el.disabled||el.readOnly||el.type==="hidden"||el.type==="password"||el.type==="number"||el.type==="date")return;const c=confOf(el);if(!c)return;el._sgOn=1;
- if(el.getAttribute("list"))el.removeAttribute("list");el.setAttribute("autocomplete","off");el.setAttribute("aria-autocomplete","list");el.classList.add("sg-on");
- if(c.kind==="template"){tplButton(el);el.addEventListener("blur",()=>remember(c.f,el.value.length<300?el.value:""));return}
- el.addEventListener("focus",()=>show(el));el.addEventListener("input",()=>{el.classList.remove("sg-bad");el.setCustomValidity("");show(el)});
- el.addEventListener("blur",()=>{setTimeout(()=>{if(CUR===el&&!(BOX&&BOX._t&&Date.now()-BOX._t<400))hide()},120);if(el.value.trim()&&c.kind!=="strict"&&!c.multi)remember(c.f,el.value.trim());check(el)});
- el.addEventListener("keydown",e=>{if(!BOX||!BOX.classList.contains("on")||CUR!==el)return;const bs=[...BOX.querySelectorAll(".sg-i")];
-  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();ACT=(ACT+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle("act",i===ACT));bs[ACT].scrollIntoView({block:"nearest"})}
-  else if(e.key==="Enter"&&ACT>=0){e.preventDefault();bs[ACT].click()}else if(e.key==="Escape")hide()})}
-function scan(root){(root||document).querySelectorAll("input,textarea").forEach(attach)}
-const CSS=`.sg-box{position:fixed;z-index:2147483646;display:none;background:var(--surface,#fff);color:var(--ink,#16231f);border:1px solid var(--line,#dfe3e1);border-radius:14px;box-shadow:0 12px 32px #0003;overflow:auto;padding:4px;overscroll-behavior:contain}
-.sg-box.on{display:block}.sg-i{display:flex;align-items:center;gap:8px;width:100%;text-align:start;background:none;border:0;border-radius:10px;padding:10px 12px;min-height:44px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
-.sg-i:hover,.sg-i.act{background:color-mix(in srgb,var(--brand,#1e4b41) 10%,transparent)}.sg-v{flex:1}.sg-h{font-size:12px;opacity:.6;white-space:nowrap}.sg-r{opacity:.6;font-size:13px}
-.sg-dym{background:color-mix(in srgb,#e2c27a 25%,transparent)}.sg-add{color:var(--brand,#1e4b41);font-weight:600;flex-wrap:wrap}.sg-note{font-size:12.5px;opacity:.85;margin-top:3px}
-.sg-bad{outline:2px solid var(--bad,#b3372e)!important}.sg-tpl{margin-top:6px;border:1px dashed var(--line,#cfd6d3);background:none;color:var(--brand,#1e4b41);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
-@media(prefers-color-scheme:dark){.sg-box{background:var(--surface,#18201d);color:var(--ink,#e8eeeb)}}`;
-let started=0;
-window.SMART={init(cfg){Object.assign(C,cfg||{});if(!document.getElementById("sg_css")){const s=document.createElement("style");s.id="sg_css";s.textContent=CSS;document.head.appendChild(s)}
-  loadPack().then(()=>{scan();if(!started){started=1;new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches("input,textarea"))attach(n);else if(n.querySelectorAll)scan(n)}})}).observe(document.body,{childList:true,subtree:true});
-   addEventListener("scroll",()=>{if(CUR)place(CUR)},true);addEventListener("resize",()=>{if(CUR)place(CUR)})}});const c0=LS.get("pack_"+C.aud,null);if(c0&&Date.now()-c0.t>10*60e3)loadPack(true)},
- refresh(){return loadPack(true)},items,norm,get pack(){return PACK},set(cfg){Object.assign(C,cfg)},attach,scan};
-})();
-/* ===== «Smart Suggestions Management — إدارة المقترحات الذكية» (owner app + staff with «المقترحات») ===== */
-(()=>{"use strict";if(window.SGM)return;
-const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const AUD={customer:"الزبون",merchant:"التاجر",staff:"الموظفون",admin:"الإدارة"},KIND={free:"مرنة (اختيار أو كتابة)",strict:"مقيدة (القيم المعتمدة فقط)",template:"قوالب نصية",multi:"اختيار متعدد"};
-let R=null,A=null,T=null,S={f:"",q:"",admin:null,items:null};
-const er=j=>({perm:"ليست لديك صلاحية.",duplicate:"القيمة موجودة من قبل (أو بصيغة قريبة).",net:"تعذّر الاتصال.",off:"قاعدة البيانات غير متصلة.",value:"اكتب القيمة."}[j&&j.error]||"تعذّر");
-async function load(){const j=await A("admin");if(j.ok){S.admin=j;if(!S.f&&j.fields.length)S.f=j.fields[0].key}draw();if(S.f)items()}
-async function items(){const j=await A("items",{field:S.f,q:S.q});S.items=j.ok?j.l:[];draw()}
-function draw(){if(!R||!document.body.contains(R))return;const J=S.admin;if(!J){R.innerHTML=`<p class="muted">جارٍ التحميل…</p>`;return}
- const F=J.fields.find(x=>x.key===S.f)||{};const parents=F.parent_field?(S.items||[]).map(x=>x.p).filter((v,i,a)=>v&&a.indexOf(v)===i):[];
- R.innerHTML=`<div class="sgm">
- ${J.pending.length?`<section class="sgm-sec"><h3>بانتظار الاعتماد (${J.pending.length})</h3><p class="muted">قيم اقترحها التجار أو الموظفون. لا تظهر لأحد قبل اعتمادها، وتُعرض القيم المشابهة لتجنّب التكرار.</p>${J.pending.map(x=>`<div class="sgm-r"><div class="sgm-m"><b>${E(x.v)}</b> <span class="muted">· ${E((J.fields.find(f=>f.key===x.field)||{}).label||x.field)}${x.p?" · "+E(x.p):""} · ${E(x.proposed_by||"")}</span>
-   ${(x.similar||[]).length?`<div class="sgm-w">⚠️ مشابه: ${x.similar.map(s=>`«${E(s.v)}»${s.status==="pending"?" (معلّق)":""}`).join("، ")}</div>`:""}</div>
-   <div class="sgm-a"><button class="btn sm primary" data-g="ok" data-v="${x.id}">اعتماد</button><button class="btn sm" data-g="okEdit" data-v="${x.id}" data-t="${E(x.v)}">تعديل ثم اعتماد</button><button class="btn sm ghost" data-g="no" data-v="${x.id}">رفض</button></div></div>`).join("")}</section>`:""}
- <section class="sgm-sec"><div class="sgm-tabs">${J.fields.map(f=>`<button class="${S.f===f.key?"on":""}" data-g="f" data-v="${f.key}">${E(f.label)} <span>${f.n}${f.pending?` · ${f.pending} معلّق`:""}</span></button>`).join("")}</div>
-  <div class="sgm-meta"><b>${E(F.label||"")}</b> — ${E(KIND[F.kind]||F.kind)} · يظهر لـ: ${(F.audiences||[]).map(a=>AUD[a]).join("، ")} · ${F.allow_new?"يُسمح باقتراح قيم جديدة":"لا تُقترح قيم جديدة"}${F.parent_field?" · مرتبط بـ«"+E((J.fields.find(f=>f.key===F.parent_field)||{}).label||"")+"»":""} ${T==="owner"?`<button class="btn sm" data-g="fset">إعدادات الخانة</button>`:""}</div>
-  <div class="row sgm-add"><input id="sgm_v" placeholder="قيمة جديدة"><input id="sgm_en" placeholder="بالإنجليزية (اختياري)">${F.parent_field?`<input id="sgm_p" placeholder="${E((J.fields.find(f=>f.key===F.parent_field)||{}).label||"")}" list="sgm_pl"><datalist id="sgm_pl">${parents.map(p=>`<option value="${E(p)}">`).join("")}</datalist>`:""}<button class="btn primary" data-g="add">إضافة</button></div>
-  <div class="row"><input id="sgm_q" placeholder="بحث في «${E(F.label||"")}»" value="${E(S.q)}" style="flex:1"><button class="btn sm" data-g="q">بحث</button></div>
-  <div class="sgm-list">${S.items==null?`<p class="muted">جارٍ التحميل…</p>`:S.items.length?S.items.map(x=>`<div class="sgm-r${x.active?"":" off"}"><div class="sgm-m"><b>${E(x.v)}</b>${x.en?` <span class="muted" dir="ltr">${E(x.en)}</span>`:""}${x.p?` <span class="muted">· ${E(x.p)}</span>`:""}<div class="muted" style="font-size:12px">استُخدم ${x.u} مرة · ${(x.audiences||[]).map(a=>AUD[a]).join("، ")}${x.original?" · الأصل: «"+E(x.original)+"»":""}${x.active?"":" · معطّل"}</div></div>
-   <div class="sgm-a"><button class="btn sm" data-g="ed" data-v="${x.id}">تعديل</button><button class="btn sm" data-g="tog" data-v="${x.id}" data-a="${x.active?0:1}">${x.active?"تعطيل":"تفعيل"}</button><button class="btn sm ghost" data-g="del" data-v="${x.id}">حذف</button></div></div>`).join(""):`<p class="muted">لا قيم.</p>`}</div></section></div>`}
-const H={f:d=>{S.f=d.v;S.q="";S.items=null;draw();items()},q:()=>{S.q=(document.getElementById("sgm_q")||{}).value||"";S.items=null;draw();items()},
- add:async()=>{const g=id=>((document.getElementById(id)||{}).value||"").trim();const v=g("sgm_v");if(!v)return;const ch=await A("check",{field:S.f,value:v,parent:g("sgm_p")});
-  if(ch.ok&&(ch.similar||[]).length&&!confirm("قيم مشابهة موجودة:\n"+ch.similar.map(s=>"• "+s.v+(s.same?" (نفس القيمة)":"")).join("\n")+"\n\nإضافة رغم ذلك؟"))return;
-  const j=await A("save",{field:S.f,set:{value:v,value_en:g("sgm_en"),parent:g("sgm_p")}});if(!j.ok)return alert(er(j));load()},
- ed:async d=>{const x=(S.items||[]).find(y=>y.id===d.v);if(!x)return;const v=prompt("القيمة:",x.v);if(v==null)return;const en=prompt("بالإنجليزية (اختياري):",x.en||"");if(en==null)return;
-  const au=prompt("يظهر لـ (اكتب: customer, merchant, staff, admin):",(x.audiences||[]).join(", "));if(au==null)return;
-  const j=await A("save",{id:x.id,set:{value:v,value_en:en,audiences:au.split(/[,،\s]+/).filter(Boolean)}});if(!j.ok)return alert(er(j));items()},
- tog:async d=>{const j=await A("save",{id:d.v,set:{active:d.a==="1"}});if(!j.ok)return alert(er(j));load()},
- del:async d=>{if(!confirm("حذف هذا المقترح؟ يذهب إلى المحذوفات ويمكن استرجاعه."))return;const j=await A("delete",{id:d.v});if(!j.ok)return alert(er(j));load()},
- ok:async d=>{const j=await A("decide",{id:d.v,decision:"approve"});if(!j.ok)return alert(er(j));load()},
- okEdit:async d=>{const v=prompt("اعتمدها بهذه الصيغة:",d.t);if(!v)return;const j=await A("decide",{id:d.v,decision:"approve",value:v});if(!j.ok)return alert(er(j));load()},
- no:async d=>{const n=prompt("سبب الرفض (اختياري):","")??null;if(n==null)return;const j=await A("decide",{id:d.v,decision:"reject",note:n});if(!j.ok)return alert(er(j));load()},
- fset:async()=>{const F=S.admin.fields.find(x=>x.key===S.f);const l=prompt("اسم الخانة:",F.label);if(l==null)return;const an=confirm("السماح باقتراح قيم جديدة لهذه الخانة؟ (موافق = نعم)");
-  const au=prompt("تظهر لـ (customer, merchant, staff, admin):",(F.audiences||[]).join(", "));if(au==null)return;const j=await A("field",{field:S.f,set:{label:l,allow_new:an,audiences:au.split(/[,،\s]+/).filter(Boolean)}});if(!j.ok)return alert(er(j));load()}};
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-g]");if(!b||!R||!R.contains(b))return;e.preventDefault();const f=H[b.dataset.g];if(f)f(b.dataset,b)});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="sgm_q"&&R&&R.contains(e.target)){e.preventDefault();H.q()}});
-if(!document.getElementById("sgm_css")){const s=document.createElement("style");s.id="sgm_css";s.textContent=`.sgm-sec{border:1px solid var(--line,#dfe3e1);border-radius:16px;padding:12px;margin-bottom:12px}.sgm-sec h3{margin:0 0 6px}
-.sgm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.sgm-tabs button{border:1px solid var(--line,#dfe3e1);background:none;border-radius:99px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer;color:inherit}
-.sgm-tabs button.on{background:var(--brand,#1e4b41);color:#fff;border-color:var(--brand,#1e4b41)}.sgm-tabs span{opacity:.7;font-size:12px}.sgm-meta{font-size:13.5px;margin:6px 0 10px}
-.sgm .row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.sgm .row input{flex:1;min-width:120px}.sgm-r{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line,#dfe3e1);padding:8px 0;flex-wrap:wrap}
-.sgm-r.off{opacity:.55}.sgm-m{flex:1;min-width:200px}.sgm-a{display:flex;gap:4px;flex-wrap:wrap}.sgm-w{font-size:12.5px;color:#a86b00}.sgm-list{max-height:60vh;overflow:auto}`;document.head.appendChild(s)}
-window.SGM={mount(el,api,who){R=el;A=api;T=who||"owner";S.admin=null;S.items=null;draw();load()}};
 })();
 
 /* ===== (3.66) «إدارة متجري الخاص» — the owner's boutique of outside suppliers' products (server 43 + platform database).
@@ -12788,23 +12614,6 @@ setTimeout(onbCount,8000);setInterval(onbCount,5*60*1000);
 try{const OBI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg>';
  if(!PRAIL.some(x=>x[0]==="s-onb")){const v=["s-onb","الانضمام وتجهيز المتاجر",OBI];let i=PRAIL.findIndex(x=>x[0]==="s-preq");if(i<0)i=PRAIL.findIndex(x=>/join/.test(x[0]));PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);if(typeof SRAIL!=="undefined"&&!SRAIL.some(x=>x[0]==="s-onb"))SRAIL.push(v);PSET.add("s-onb")}
  const g=STN.find(x=>x[2].includes("s-preq"))||STN[0];if(g&&!g[2].includes("s-onb")){const j=g[2].indexOf("s-preq");g[2].splice(j>=0?j+1:g[2].length,0,"s-onb")}STN_SEC["s-onb"]=g?g[0]:"";
- if(typeof stnGroups==="function"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}catch(e){}
-
-/* ===== (3.68) Smart Input & Suggestions in «إدارة أعمالي» + «🧠 المقترحات الذكية» (Smart Suggestions Management) ===== */
-const SG_SV=45;const sgOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=SG_SV;
-const sgApi=(sub,b)=>wPost({action:"sugg",key:wcfg().key,sub,...(b||{})});
-function sgStart(){if(!sgOn()||!window.SMART)return;SMART.init({aud:"admin",canPropose:true,load:()=>sgApi("pack"),use:ids=>{wPost({action:"sugguse",ids}).catch(()=>{})},
- propose:(field,value,parent)=>sgApi("propose",{field,value,parent}),
- map:[["#frm:has(#f_unit) #f_category,#frm:has(#f_unit) #f_cat","category"],["#f_unit","unit"],["#f_city","wilayat",{also:["governorate"]}],["#frm:has(#f_unit) #f_desc","product_desc"],
-  ["#f_reason","delete_reason"],["#onb_note","staff_note"],["#op_c","category"],["#op_u","unit"],["#op_d","product_desc"],["#psx_rs,#f_why","delete_reason"]]})}
-setTimeout(sgStart,2500);
-VIEWS["s-sugg"]=function(){if(!sgOn())return`<section class="panel"><h2 style="margin-top:0">🧠 المقترحات الذكية</h2><p class="muted">تحتاج خادم الطلبات ${SG_SV} أو أحدث مع ربط قاعدة البيانات.</p></section>`;
- setTimeout(()=>{const el=document.getElementById("sgm_root");if(el&&window.SGM&&!el.dataset.on){el.dataset.on=1;SGM.mount(el,(sub,b)=>sgApi(sub,b),"owner")}},0);
- return`<section class="panel"><h2 style="margin-top:0">🧠 المقترحات الذكية <span class="muted" style="font-size:13px;font-weight:400">Smart Suggestions Management</span></h2>
- <p class="muted">قائمة مركزية واحدة تظهر داخل خانات المنصة كلها: الموقع وصفحات الشركاء والبرنامج وصفحة الموظفين. أي تعديل هنا يصل لكل الصفحات خلال دقائق. يستطيع كل شخص الكتابة بحرية دائمًا، وما يكتبه لنفسه يبقى على جهازه فقط. القيم الجديدة المشتركة لا تظهر للجميع قبل اعتمادها.</p><div id="sgm_root"></div></section>`};
-try{const SGI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>';
- if(!PRAIL.some(x=>x[0]==="s-sugg")){const v=["s-sugg","المقترحات الذكية",SGI];const i=PRAIL.findIndex(x=>x[0]==="s-bin");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);if(typeof SRAIL!=="undefined"&&!SRAIL.some(x=>x[0]==="s-sugg"))SRAIL.push(v);PSET.add("s-sugg")}
- const g=STN.find(x=>x[2].includes("s-bin"));if(g&&!g[2].includes("s-sugg"))g[2].splice(g[2].indexOf("s-bin")+1,0,"s-sugg");STN_SEC["s-sugg"]=g?g[0]:"";
  if(typeof stnGroups==="function"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}catch(e){}
 
 /* ========== events ========== */
