@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.71.0";
+const APP_VER="3.75.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,10 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.75.0","«مركز القيادة الذكي» — المرحلة 7: «🔄 التزامن والنسخ» (خادم 51). بيانات المنصة تتحدّث فورًا: البرنامج يسأل الخادم كل 15 ثانية «هل تغيّر شيء؟» (قراءة خفيفة جدًا)، ولا يجلب الطلبات أو الشركاء أو الخصومات إلا عند وجود تغيير — ومؤشر «مباشر» أعلى الشاشة. جهازان معًا: كل 45 ثانية يفحص إن حفظ جهاز آخر في Google Drive فيدمج تعديلاته (لكل سجل الأحدث، والمحذوف يبقى محذوفًا). انقطاع الإنترنت: شريط واضح، وتعديلاتك محفوظة في الجهاز، ونشر الكتالوج والمنصة ورسائل حالة الطلب للزبائن تنتظر وتُرسل وحدها عند العودة، ولا تظهر رسالة نجاح قبل تأكيد الخادم؛ وما يرفضه الخادم يظهر في التنبيهات. «🧪 اختبار استعادة النسخ»: يفتح آخر نسخة تلقائية والنسخة الأسبوعية المشفّرة ونسخة قاعدة بيانات المنصة في بيئة منفصلة ويتأكد أنها سليمة دون لمس بياناتك، ويذكّرك شهريًا."],
+ ["3.74.0","«مركز القيادة الذكي» — المرحلة 6: «🤖 المساعد الذكي» (خادم 50 لـ Claude فقط). «المستشار الذكي» صار المساعد الذكي، في «مركز القيادة الذكي» بالقائمة. مهارات جديدة بالقواعد المدمجة (مجانية وفورية): ماذا يحتاج انتباهي، ماذا أطلب من كل مورد مع تجهيز أمر الشراء، توقع الطلب للشهر القادم (للكل أو لمنتج)، اقتراح خصومات للبضاعة البطيئة أو قريبة الانتهاء ضمن حدك وهامشك الأدنى مع «راجع واعتمد»، المنتجات المكررة، العمليات غير الطبيعية (بيع بأقل من التكلفة، خصومات كبيرة، إلغاء أو حذف بكثرة، مخزون بالسالب، طلبات متكررة من رقم واحد)، وتقرير عربي لليوم أو الأسبوع أو الشهر بالنسخ وواتساب. اختياريًا: Claude للأسئلة الحرة — المفتاح يُحفظ في خادمك فقط، ويُرسل ملخص أرقام دون أسماء الزبائن أو أرقامهم، مع حد يومي. المساعد للقراءة والاقتراح فقط: لا يعتمد خصمًا ولا يشتري ولا يحذف — كل اقتراح يفتح صفحته لتوافق أنت، ويُسجَّل."],
+ ["3.73.0","«مركز القيادة الذكي» — المرحلة 5: صفحة «🔔 التنبيهات والمهام» (بدون تحديث للخادم أو المتجر). «التنبيهات»: مركز واحد يجمع كل ما يحتاج قرارك من بياناتك الحالية — مستندات منتهية، التزامات وآجل متأخر، أصناف ستنفد، منتجات تُباع بأقل من تكلفتها أو بهامش ضعيف، طلبات خصم تنتظرك، طلبات لم تُعالج منذ يوم، شكاوى، طلبات الشركاء، فشل التزامن، تقارير معتمدة تغيّرت. لكل تنبيه «افتح» للصفحة التي تعالجه، و«＋ مهمة»، و«لاحقًا»، و«إخفاء» (يعود إن تغيّر). العاجل الجديد يصلك على 🔔 وإشعار الجهاز، و🔔 تبدأ بملخص التنبيهات. «المهام والتذكيرات»: مهمة بموعد وساعة وأولوية وتكرار (يومي/أسبوعي/شهري) ومسؤول، مع تذكير في موعدها؛ المتكررة تنتقل لموعدها القادم عند إنجازها، والمحذوفة تذهب لسلة المحذوفات. «مركز التقارير»: أربعة تقارير جديدة — المخزون والطلب، الخصومات والأسعار، الزبائن، التنبيهات والمهام — بالطباعة وCSV وواتساب، وزر «⏰ تذكير دوري» لأي تقرير."],
+ ["3.72.0","«مركز القيادة الذكي» — المرحلة 4: صفحة «📦 المخزون والطلب» (خادم 49، مع المتجر 3.73). «إعادة الطلب»: لكل صنف كم يكفي مخزونه حسب سرعة بيعه آخر 30 يومًا (المحل وطلبات المنصة)، مع مدة التوريد وأيام الأمان وما طلبته ولم يصل، وكم تطلب — مجمّعة حسب آخر مورد، وزر «إنشاء أمر شراء» يفتح أمر الشراء جاهزًا، أو «مشاركة القائمة» لإرسالها للمورد. «الطلب على غير المتوفر»: في موقع الزبائن كل ضغطة على «🔔 أبلغني عند توفره» تُعلمك بأن المنتج مطلوب، وتُحسب الأصناف التي نفدت أثناء إرسال الطلب، وعمليات البحث التي لم تجد شيئًا — دون اسم الزبون أو رقمه، وكل جهاز مرة في اليوم. «المقارنة»: بين منتجين إلى أربعة (السعر، التكلفة، الهامش، المخزون، البيع والربح 30 يومًا، الطلب عليه) أو بين التجار (المنتجات، غير المتوفر، الطلبات، الإلغاء، المبيعات، العمولة)، ومن بطاقة المنتج زر «⚖️ قارن». «سلوك الزبائن والمبيعات»: نسبة العودة للشراء، متوسط الطلب، أيام وساعات البيع، المناطق، القنوات، أكبر الزبائن، ومن توقف عن الشراء."],
  ["3.71.0","«مركز القيادة الذكي» — المرحلة 3: «الأدوار والصلاحيات» (خادم 48). في «متجري الخاص ← الموظفون» تختار لكل موظف دورًا جاهزًا: مدير الإدارة، موظف الإدارة، المحاسب، مسؤول المخزون، خدمة العملاء — فتُحدَّد صلاحياته، ويمكنك تعديلها له وحده («مخصص»). وتحت الصلاحيات جدول حيّ يبيّن ماذا يستطيع: مشاهدة، إضافة، تعديل، اعتماد، تصدير — لكل مجال. وفي صفحة الموظفين «📋 الأدوار والصلاحيات» يشرح كل دور، ومعه دورك (مدير المنصة) ودور التاجر. صلاحية جديدة «التصدير»: تنزيل نتائج البحث ملف CSV من صفحة الموظفين، وكل تصدير يُسجَّل في سجل التدقيق (من، ماذا، كم سطرًا)، ومن لا يملكها يُرفض ويُسجَّل. التكاليف والهوامش تبقى مخفية في التصدير أيضًا لمن لا يملك «المالية». الموظفون الحاليون يبقون بصلاحياتهم كما هي."],
  ["3.70.0","«مركز القيادة الذكي» — المرحلة 2: «💹 الأرباح والخصومات» (خادم 47، مع المتجر 3.72). من بطاقة أي منتج زر «💹 الربح والخصم»: السعر والتكلفة وهامش الربح وربح الوحدة وبيع وربح آخر 30 يومًا (وللشركاء عمولة المنصة)، ثم خصم بالنسبة أو بالسعر مع الهامش بعده فورًا، وتحذير إن تجاوز حدودك أو نزل الهامش أو السعر تحت التكلفة، والاعتماد في خطوة واحدة مع سبب مكتوب. حدود الخصم في قاعدة البيانات وتسري على الجميع: الموظف يطبّق حتى الحد دون اعتماد، وما فوقه ينتظر قرارك، ولا يعتمد أحد طلبه بنفسه، ولا يتجاوز أحد الحد الأقصى (وأنت فقط بتأكيد يُسجَّل باسمك). خصم منتج الشريك لا يُطبَّق إلا بعد موافقة التاجر من صفحته. الطلبات والقرارات لا تُعدَّل ولا تُحذف، والخطأ يُصحَّح بـ«تصحيح» موثّق يشير للطلب القديم. وسجل دائم لكل تغيير في السعر وسعر العرض والتكلفة: من غيّره ومتى ولماذا. وصفحة «الأرباح والخصومات» فيها: القرارات والخصومات الجارية، ومحلل الأرباح (المنتجات قليلة الهامش أو بلا تكلفة أو تحت التكلفة، والأكثر ربحًا)، وسجل الأسعار والتكلفة، وحدود الخصم. وللموظفين صلاحيتان جديدتان: «الخصومات» و«اعتماد الخصومات»."],
  ["3.69.0","«مركز القيادة الذكي» — المرحلة 1: «مركز البحث الشامل». بحث واحد من أي صفحة (Ctrl+K أو «/» أو زر 🔍 العائم في الهاتف والآيباد): بالباركود، والرمز الداخلي، واسم المنتج أو علامته، والتاجر والرف (يظهر التاجر ومنتجاته)، ورقم الطلب، والزبون واسمه أو هاتفه. فلاتر سريعة (المنتجات، الطلبات، الزبائن، التجار والرفوف)، و«عرض الكل» للنتائج الكثيرة، وزر 📷 للمسح بالكاميرا داخل البحث. قارئ الباركود الخارجي يعمل من أي صفحة: امسح فيفتح المنتج مباشرة. المنتج يفتح في بطاقته السريعة، ومنها «☆ أضف للمفضلة». المفضلة وآخر عمليات البحث تظهر عند فتح البحث، وتتزامن مع أجهزتك. وفي قاعدة البيانات بحث موحّد مرقّم الصفحات لصفحة الموظفين (خادم 46) بصلاحيتين جديدتين: «البحث الشامل» و«الطلبات والزبائن»، والتكاليف والهوامش لا تظهر إلا لمن لديه صلاحية «المالية»."],
@@ -1957,7 +1961,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 48; // server version — every reply reports this one number
+const SRV_V = 51; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2986,6 +2990,53 @@ function _dcMerchant(b) { const tk = _clean(b.m, 40); const m = _mget(tk); if (!
   if (sub === "decide") { if (!_rate("mdc_" + tk, 60, 3600)) return _json({ ok: false, error: "rate" });
     return _pbRes(_sbCall("bridge_discount", { op: "partner_decide", seller: m.mid, id: _clean(b.id, 40), decision: b.decision === "accept" ? "accept" : "decline", note: _clean(b.note, 300), actor: "partner:" + _clean(m.name || m.mid, 60) })); }
   return _json({ ok: false, error: "op" }); }
+/* ===== «الطلب على غير المتوفر» (v49): anonymous demand signals from the customer site — no names, phones or addresses ===== */
+function _dmLog(b) { if (!_sbCfg()) return _json({ ok: true, off: true }); if (!_rate("g_dmd", 4000, 3600)) return _json({ ok: false, error: "rate" });
+  const dev = String(b.d || "").replace(/[^a-z0-9]/gi, "").slice(0, 32); if (dev.length < 8) return _json({ ok: false, error: "device" });
+  if (!_rate("dmd_" + dev, 60, 3600)) return _json({ ok: false, error: "rate" });
+  const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, 20).map(function (x) { x = x || {}; return { kind: _clean(x.k, 10), product: _clean(x.p, 80), name: _clean(x.n, 160), store: _clean(x.s, 80), q: _clean(x.q, 60), qty: Math.max(1, Math.min(99, +x.qty || 1)) }; })
+    .filter(function (x) { return ["want", "blocked", "miss"].indexOf(x.kind) >= 0; });
+  if (!ev.length) return _json({ ok: true, n: 0 });
+  return _pbRes(_sbCall("bridge_demand", { op: "log", device: Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "fsd:" + dev)).slice(0, 22), events: ev })); }
+function _dmStats(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  return _pbRes(_sbCall("bridge_demand", { op: "stats", days: Math.max(1, Math.min(365, +b.days || 30)) })); }
+/* ===== «المساعد الذكي» (v50): optional Claude for the owner. The key lives only here (Script Properties), never in the
+   app or the browser. The app sends a numbers-only summary (no customer names, phones or addresses) and a question;
+   the answer is text — the assistant cannot change, approve or delete anything. Daily cap to control cost. ===== */
+const AI_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"];
+function _aiCfg() { const P = _props(); const m = P.getProperty("AI_MODEL"); return { key: P.getProperty("CLAUDE_API_KEY") || "", model: AI_MODELS.indexOf(m) >= 0 ? m : AI_MODELS[0], cap: Math.max(1, Math.min(2000, +(P.getProperty("AI_CAP") || 100))) }; }
+function _aiDay() { return Utilities.formatDate(new Date(), "Asia/Muscat", "yyyyMMdd"); }
+function _aiUsed() { return +(_props().getProperty("AI_USED_" + _aiDay()) || 0); }
+function _aiStat(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const c = _aiCfg();
+  return _json({ ok: true, has: !!c.key, last4: c.key ? c.key.slice(-4) : "", model: c.model, models: AI_MODELS, cap: c.cap, used: _aiUsed() }); }
+function _aiKey(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const P = _props();
+  if (b.clear) { P.deleteProperty("CLAUDE_API_KEY"); return _aiStat(b); }
+  if (b.k != null) { const k = String(b.k).trim(); if (!/^sk-ant-[A-Za-z0-9_\-]{20,200}$/.test(k)) return _json({ ok: false, error: "format" }); P.setProperty("CLAUDE_API_KEY", k); }
+  if (b.model != null) { if (AI_MODELS.indexOf(String(b.model)) < 0) return _json({ ok: false, error: "model" }); P.setProperty("AI_MODEL", String(b.model)); }
+  if (b.cap != null) P.setProperty("AI_CAP", String(Math.max(1, Math.min(2000, Math.round(+b.cap || 100)))));
+  return _aiStat(b); }
+const AI_SYS = "أنت «المساعد الذكي» لإدارة FamilySouq ولبرنامج «إدارة أعمالي» في سلطنة عُمان (العملة ر.ع بثلاث خانات عشرية). " +
+  "تجيب صاحب العمل بالعربية الفصحى المبسطة، باختصار ووضوح، بنقاط عند الحاجة. تعتمد فقط على الأرقام في «البيانات» المرفقة؛ إن لم تكفِ فقل ذلك ولا تخترع أرقامًا. " +
+  "أنت مستشار للقراءة فقط: لا تستطيع تنفيذ أي تغيير ولا اعتماد خصم ولا حذف ولا دفع. عند اقتراح إجراء مالي (خصم، تغيير سعر، شراء) اذكر أنه يحتاج موافقته من الصفحة المختصة، " +
+  "واحترم حد الخصم والهامش الأدنى المذكورين في البيانات. عند التوقعات اذكر أنها تقديرية ومبنية على المبيعات السابقة.";
+function _aiAsk(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const c = _aiCfg(); if (!c.key) return _json({ ok: false, error: "nokey" });
+  const q = _clean(b.q, 600); if (q.length < 2) return _json({ ok: false, error: "q" });
+  const lock = LockService.getScriptLock(); lock.waitLock(10000); let used;
+  try { used = _aiUsed(); if (used >= c.cap) return _json({ ok: false, error: "cap", cap: c.cap }); _props().setProperty("AI_USED_" + _aiDay(), String(used + 1)); } finally { lock.releaseLock(); }
+  const ctx = String(b.ctx == null ? "" : b.ctx).slice(0, 14000);
+  const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-6).map(function (h) { return { role: h && h.r === "a" ? "assistant" : "user", content: _clean(h && h.t, 1500) || "…" }; });
+  while (hist.length && hist[0].role !== "user") hist.shift();
+  const msgs = hist.concat([{ role: "user", content: "البيانات (ملخص أرقام من البرنامج الآن):\n" + ctx + "\n\nالسؤال: " + q }]);
+  for (let i = msgs.length - 2; i >= 0; i--) if (msgs[i].role === msgs[i + 1].role) msgs.splice(i, 1);
+  let r; try { r = UrlFetchApp.fetch("https://api.anthropic.com/v1/messages", { method: "post", contentType: "application/json", muteHttpExceptions: true,
+      headers: { "x-api-key": c.key, "anthropic-version": "2023-06-01" }, payload: JSON.stringify({ model: c.model, max_tokens: 1200, system: AI_SYS, messages: msgs }) }); }
+  catch (e) { return _json({ ok: false, error: "net" }); }
+  const code = r.getResponseCode(); let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {}
+  if (code === 401 || code === 403) return _json({ ok: false, error: "badkey" });
+  if (code === 429) return _json({ ok: false, error: "busy" });
+  if (code >= 300) return _json({ ok: false, error: "api", status: code, msg: _clean(j.error && j.error.message, 200) });
+  const text = (j.content || []).filter(function (x) { return x && x.type === "text"; }).map(function (x) { return x.text; }).join("\n").slice(0, 8000);
+  return _json({ ok: true, text: text, model: c.model, used: used + 1, cap: c.cap, usage: j.usage || null }); }
 function _bin(b) {
   if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
@@ -3736,6 +3787,7 @@ function doGet(e) {
     { const sg = _ssIn(p, p.action, "g"); if (sg) return sg; }
     if (p.action === "maccs") return _maccs(p);
     if (p.action === "aiag") return _aiag(p);
+    if (p.action === "sig") return _sigGet(p);
     if (p.action === "spget") return _spget(p);
     if (p.action === "spreq") return _spreq(p);
     if (p.action === "pcodes") return _pcodes(p);
@@ -3878,7 +3930,23 @@ function _chApi(b) { if (!_sbCfg()) return _json({ ok: false, error: "off" }); c
     const r = _sbCall("bridge_chat_review", { id: _clean(b.id, 40), decision: d, note: _clean(b.note, 200), by: "owner" }); return _json(r && r.ok ? r : { ok: false, error: (r && r.error) || "db" }); }
   return _json({ ok: false, error: "action" }); }
 
-function doPost(e) {
+/* ===== (v51) «التحديث الفوري»: a tiny change signal for the owner's app. Every write that comes from customers,
+   partners or staff stamps the time and kind; the app asks «what changed since …?» every few seconds (a cache read,
+   no database or sheet query) and only then fetches the real data with the routes it already uses. ===== */
+const SIG_KIND = { order: "o", paystart: "o", ddeliv: "o", mdeliv: "o", apply: "m", msub: "m", mcset: "m", mvset: "m", mpwset: "m", mreg: "m",
+  onbapp: "m", onbapply: "m", onbrv: "m", mdisc: "d", qadd: "q", qrep: "q", qflag: "q", rvadd: "r", prate: "r", cmp: "c", acreg: "c" };
+const SIG_PS = { order: "o", product: "p", onb: "m", disc: "d", bin: "p", fup: "p", fdel: "p", pimg: "p", inquiry: "q", sugg: "p", settings: "p" };
+function _sigBump(kind) { try { const c = CacheService.getScriptCache(); const raw = c.get("SIG") || _props().getProperty("SIG") || "{}"; let s = {}; try { s = JSON.parse(raw); } catch (e) {}
+  const t = Date.now(); s[kind] = t; s.at = t; const v = JSON.stringify(s); c.put("SIG", v, 21600); if (!s.pt || t - s.pt > 60000) { s.pt = t; _props().setProperty("SIG", JSON.stringify(s)); c.put("SIG", JSON.stringify(s), 21600); } } catch (e) {} }
+function _sigGet(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let s = {}; try { s = JSON.parse(CacheService.getScriptCache().get("SIG") || _props().getProperty("SIG") || "{}"); } catch (e) {}
+  delete s.pt; return _json({ ok: true, s: s, now: Date.now() }); }
+function doPost(e) { const out = _doPost0(e);
+  try { const b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); if (b && b.key !== OWNER_KEY) {
+      let k = SIG_KIND[b.action] || (/^och/.test(String(b.action || "")) && b.action !== "och" ? "q" : "");
+      if (!k && b.action === "ps") { k = SIG_PS[b.op] || ""; if (k && (b.sub === "list" || b.sub === "history" || b.sub === "policy")) k = ""; }
+      if (k) _sigBump(k); } } catch (x) {}
+  return out; }
+function _doPost0(e) {
   let b = {};
   try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) { return _json({ ok: false, error: "json" }); }
   try {
@@ -3990,6 +4058,11 @@ function doPost(e) {
     if (b.action === "disc") return _dcOwner(b);
     if (b.action === "mdisc") return _dcMerchant(b);
     if (b.action === "sugguse") return _sgUse(b);
+    if (b.action === "dmd") return _dmLog(b);
+    if (b.action === "dmdstat") return _dmStats(b);
+    if (b.action === "aistat") return _aiStat(b);
+    if (b.action === "aikey") return _aiKey(b);
+    if (b.action === "aiask") return _aiAsk(b);
     if (b.action === "suggprop") return _sgMerchant(b);
     if (b.action === "psconf") return _psConf(b);
     return _json({ ok: false, error: "action" });
@@ -7409,7 +7482,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=48;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=51;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -13245,6 +13318,581 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .dc-out{margin:10px 0}.dc-warn{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--ink);font-size:13px}.dc-ok{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ok) 12%,transparent);font-size:13px}
 .dc-tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.dc-tbl table{width:100%;border-collapse:collapse;font-size:13px}.dc-tbl th,.dc-tbl td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.dc-tbl th{background:var(--surface-2);font-weight:600;white-space:nowrap}.dc-tbl tr.dc-bad td{background:color-mix(in srgb,var(--warn) 6%,transparent)}
 .dc-r{align-items:flex-start}
+</style>`);
+
+/* ===== (3.72) «📦 المخزون والطلب» — Smart Admin Control Center, phase 4 =====
+   Reorder assistant (sales + platform orders, lead time, safety days, what is already on order) that turns into a real
+   purchase order per supplier; demand for out-of-stock products and searches that found nothing (anonymous, server 49);
+   side-by-side comparison of products and partners; customer & sales behaviour. Uses the app's own data. */
+const INV_SV=49;
+const invCfg=()=>({lead:7,safety:5,review:7,...((S.db.settings.cc||{}).inv||{})});
+const ixDig=s=>String(s||"").replace(/\D/g,"").slice(-8);
+/* units sold per product in the last N days: shop sales + platform orders */
+function ixSold(days){const since=ymd(new Date(Date.now()-days*864e5));const q={},rev={},last={};
+ liveSales(since).forEach(s=>(s.items||[]).forEach(i=>{if(!i.productId)return;const u=(+i.qty||0)*(+i.f||1);q[i.productId]=(q[i.productId]||0)+u;rev[i.productId]=(rev[i.productId]||0)+(+i.qty||0)*(+i.price||0);if(!last[i.productId]||s.date>last[i.productId])last[i.productId]=s.date}));
+ const t0=Date.now()-days*864e5;(S.db.orders||[]).filter(o=>o.status!=="cancelled"&&!o.saleId&&(o.ts||0)>=t0).forEach(o=>(o.items||[]).forEach(i=>{if(!i.id)return;const u=(+i.qty||0)*(+i.f||1);q[i.id]=(q[i.id]||0)+u;rev[i.id]=(rev[i.id]||0)+(+i.qty||0)*(+i.price||0);const d=ymd(new Date(o.ts));if(!last[i.id]||d>last[i.id])last[i.id]=d}));
+ return{q,rev,last}}
+function ixOnOrder(){const m={};(S.db.purchases||[]).filter(p=>p.status==="ordered"||p.status==="partial").forEach(p=>(p.items||[]).forEach(i=>{if(i.productId)m[i.productId]=(m[i.productId]||0)+Math.max(0,(+i.qty||0)-(+i.rcv||0))}));return m}
+function ixReorder(){const c=invCfg();const S30=ixSold(30);const oo=ixOnOrder();const out=[];
+ (S.db.products||[]).filter(p=>p.active!==false&&!p.deleted&&p.track!=="no"&&p.track!=="bundle"&&!p.merchantId).forEach(p=>{
+  const v=(S30.q[p.id]||0)/30;const st=Math.max(0,+p.stock||0);const on=oo[p.id]||0;const lead=+p.leadDays||c.lead;const tgt=lead+c.safety+c.review;
+  const cover=v>0?st/v:Infinity;const min=+p.minStock||0;let need=Math.ceil(v*tgt-st-on);let why="";
+  if(v>0&&cover<=lead+c.safety&&need>0)why=cover<lead?"urgent":"soon";
+  else if(st<=min&&min>0){need=Math.max(need,Math.ceil(min*2-st-on));if(need>0)why="min"}
+  if(!why||need<=0)return;const sup=p.lastSupplier||p.supplier||"";
+  out.push({p,v,st,on,lead,cover,need,why,sup,cost:+p.cost||+p.lastCost||0})});
+ return out.sort((a,b)=>({urgent:0,soon:1,min:2}[a.why]-{urgent:0,soon:1,min:2}[b.why])||a.cover-b.cover)}
+const IXW={urgent:["سينفد قبل وصول الطلب","bad"],soon:["يقترب من النفاد","warn"],min:["تحت حد التنبيه","info"]};
+const ixD=n=>!isFinite(n)?"—":n<1?"أقل من يوم":Math.round(n)+" يوم";
+/* demand from the customer site (anonymous) */
+async function ixDemand(force){if(S._ixD&&!force&&Date.now()-S._ixD.t<5*60e3)return S._ixD;if(!(typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=INV_SV))return null;
+ try{const j=await wPost({action:"dmdstat",key:wcfg().key,days:S.f.ixDays||30});if(j&&j.ok){S._ixD={...j,t:Date.now()};return S._ixD}}catch(e){}return null}
+/* customer & sales behaviour */
+function ixCust(days){const t0=Date.now()-days*864e5;const since=ymd(new Date(t0));const buys=[];const byPh={};(S.db.customers||[]).forEach(c=>{const k=ixDig(c.phone);if(k.length>=7)byPh[k]=c});
+ (S.db.orders||[]).filter(o=>o.status!=="cancelled"&&(o.ts||0)>=t0).forEach(o=>{const c=byPh[ixDig(o.phone)];buys.push({k:c?"c"+c.id:"p"+(ixDig(o.phone)||o.id),name:c?c.name:o.name||"",area:o.area||(c&&c.area)||"",ts:o.ts,total:+o.total||((o.items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0)),ch:"المنصة",hasTime:1})});
+const fromO=new Set((S.db.orders||[]).map(o=>o.saleId).filter(Boolean));
+ liveSales(since).filter(s=>!fromO.has(s.id)).forEach(s=>{const c=s.customerId&&custById(s.customerId);buys.push({k:c?"c"+c.id:s.customerName?"n"+s.customerName:"x"+s.id,name:c?c.name:s.customerName||"",area:(c&&c.area)||"",ts:new Date((s.date||today())+"T"+(s.time||"12:00")).getTime(),total:saleTot(s).total,ch:s.channel||"المحل",hasTime:!!s.time,anon:!c&&!s.customerName})});
+ const by={};buys.filter(b=>!b.anon).forEach(b=>{(by[b.k]=by[b.k]||{k:b.k,name:b.name,area:b.area,n:0,tot:0,ts:[]});const x=by[b.k];x.n++;x.tot+=b.total;x.ts.push(b.ts);if(b.name)x.name=b.name;if(b.area)x.area=b.area});
+ const L=Object.values(by);L.forEach(x=>{x.ts.sort((a,b)=>a-b);x.first=x.ts[0];x.last=x.ts[x.ts.length-1];x.gap=x.n>1?(x.last-x.first)/(x.n-1)/864e5:null;x.tot=r3(x.tot)});
+ const rep=L.filter(x=>x.n>1);const dow=[0,0,0,0,0,0,0],hrs=Array(24).fill(0);buys.forEach(b=>{const d=new Date(b.ts);dow[d.getDay()]++;if(b.hasTime)hrs[d.getHours()]++});
+ const areas={};buys.forEach(b=>{if(b.area)areas[b.area]=(areas[b.area]||0)+1});const chans={};buys.forEach(b=>{chans[b.ch]=(chans[b.ch]||0)+1});
+ const total=r3(buys.reduce((a,b)=>a+b.total,0));const t30=Date.now()-30*864e5;
+ return{buys,L,rep,n:buys.length,cust:L.length,repPct:L.length?Math.round(rep.length*100/L.length):0,avg:buys.length?r3(total/buys.length):0,total,
+  gap:rep.length?Math.round(rep.reduce((a,x)=>a+x.gap,0)/rep.length):null,newC:L.filter(x=>x.first>=t30).length,
+  dormant:L.filter(x=>x.n>=2&&x.last<Date.now()-Math.max(45,(x.gap||30)*2)*864e5).sort((a,b)=>b.tot-a.tot),top:L.slice().sort((a,b)=>b.tot-a.tot).slice(0,10),
+  dow,hrs,areas:Object.entries(areas).sort((a,b)=>b[1]-a[1]).slice(0,8),chans:Object.entries(chans).sort((a,b)=>b[1]-a[1])}}
+const ixBars=(rows,fmt)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return`<div class="ix-bars">${rows.map(([l,v])=>`<div class="ix-b"><span class="ix-bl">${esc(l)}</span><span class="ix-bt"><i style="width:${Math.round(v*100/mx)}%"></i></span><b>${fmt?fmt(v):v}</b></div>`).join("")}</div>`};
+/* comparison */
+function ixPRow(p,S30,dm){const x=typeof dcProfit==="function"?dcProfit(p):{margin:null,cost:+p.cost||null};const v=(S30.q[p.id]||0)/30;const d=dm&&dm.products?(dm.products.find(r=>r.product===p.id)||{}):{};
+ return{name:p.name,price:+p.price||0,cost:x.partner?null:x.cost,margin:x.margin,stock:p.track==="no"?"∞":+p.stock||0,cover:p.track==="no"?Infinity:v>0?(+p.stock||0)/v:Infinity,q30:S30.q[p.id]||0,rev30:r3(S30.rev[p.id]||0),profit30:x.unit!=null&&x.unit!==undefined?r3(x.unit*(S30.q[p.id]||0)):null,last:S30.last[p.id]||"",dem:+d.devices||0,m:p.merchantId?mkName(mById(p.merchantId)||{}):"—"}}
+function ixMRow(m,S30,dm){const P=(S.db.products||[]).filter(p=>p.merchantId===m.id&&!p.deleted);const act=P.filter(p=>p.active!==false);const out=act.filter(p=>p.track!=="no"&&(+p.stock||0)<=0).length;
+ const ids=new Set(P.map(p=>p.id));const t0=Date.now()-30*864e5;const os=(S.db.orders||[]).filter(o=>(o.ts||0)>=t0&&(o.items||[]).some(i=>ids.has(i.id)));const ok=os.filter(o=>o.status!=="cancelled");
+ const rev=r3(ok.reduce((a,o)=>a+(o.items||[]).filter(i=>ids.has(i.id)).reduce((b,i)=>b+(+i.qty||0)*(+i.price||0),0),0));const comm=m.model!=="price"?r3(rev*(+m.rate||0)/100):null;
+ const dem=dm&&dm.products?dm.products.filter(r=>ids.has(r.product)).reduce((a,r)=>a+(+r.devices||0),0):0;
+ return{name:mkName(m),act:act.length,out,orders:ok.length,cancel:os.length?Math.round((os.length-ok.length)*100/os.length):0,rev,comm,rate:m.model!=="price"?(+m.rate||0)+"%":"حسب السعر",avg:ok.length?r3(rev/ok.length):0,dem}}
+VIEWS["s-ccinv"]=function(){const tab=S.f.ix||"re";const c=invCfg();
+ const ch=(v,l,n)=>`<button class="chip${tab===v?" on":""}" data-act="ixTab" data-v="${v}">${l}${n?` <b>${n}</b>`:""}</button>`;let body="";const R=ixReorder();
+ if(tab==="re"){const g={};R.forEach(r=>{(g[r.sup||"—"]=g[r.sup||"—"]||[]).push(r)});const keys=Object.keys(g).sort((a,b)=>a==="—"?1:b==="—"?-1:a.localeCompare(b,"ar"));
+  body=`<p class="muted" style="margin-top:0">الحساب: سرعة البيع آخر 30 يومًا (المحل + طلبات المنصة) × (مدة التوريد ${c.lead} + أمان ${c.safety} + حتى الطلب القادم ${c.review} يوم) − المخزون − ما طلبته ولم يصل. منتجات الشركاء خارج الحساب لأنهم يوفرونها بأنفسهم.</p>
+  ${R.length?keys.map(k=>{const l=g[k];const tot=r3(l.reduce((a,r)=>a+r.need*r.cost,0));return`<section class="ix-g"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">${k==="—"?"بدون مورد مسجل":"🚚 "+esc(k)} <span class="muted" style="font-size:13px;font-weight:400">${l.length} صنف · تقديرًا ${money(tot)} ر.ع</span></h3>
+   <span class="row" style="gap:6px"><button class="btn sm primary" data-act="ixPO" data-v="${esc(k)}">إنشاء أمر شراء</button><button class="btn sm" data-act="ixShare" data-v="${esc(k)}">مشاركة القائمة</button></span></div>
+   <div class="dc-tbl" style="margin-top:6px"><table><thead><tr><th>المنتج</th><th>المخزون</th><th>يكفي</th><th>بيع/يوم</th><th>في الطريق</th><th>اطلب</th><th>التكلفة تقديرًا</th></tr></thead><tbody>${l.map(r=>`<tr><td>${esc(r.p.name)} <span class="pill ${IXW[r.why][1]}">${IXW[r.why][0]}</span></td><td class="num">${r.st}</td><td class="num">${ixD(r.cover)}</td><td class="num">${Math.round(r.v*10)/10}</td><td class="num">${r.on||"—"}</td><td class="num"><b>${r.need}</b> ${esc(r.p.unit||"")}</td><td class="num">${r.cost?money(r3(r.need*r.cost)):"—"}</td></tr>`).join("")}</tbody></table></div></section>`}).join(""):`<div class="empty">لا شيء يحتاج طلبًا الآن — المخزون يكفي حسب سرعة البيع.</div>`}
+  <details style="margin-top:12px"><summary>إعدادات الحساب</summary><div class="row" style="gap:10px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:140px"><label for="ix_lead">مدة التوريد المعتادة (يوم)</label><input id="ix_lead" type="number" min="0" max="90" value="${c.lead}"></div><div class="fld" style="flex:1;min-width:140px"><label for="ix_safe">أيام أمان</label><input id="ix_safe" type="number" min="0" max="60" value="${c.safety}"></div><div class="fld" style="flex:1;min-width:140px"><label for="ix_rev">كل كم يوم تطلب</label><input id="ix_rev" type="number" min="1" max="60" value="${c.review}"></div></div>
+  <p class="muted" style="font-size:12px">لمنتج له مدة توريد مختلفة اكتبها في حقل «مدة التوريد (يوم)» داخل المنتج إن وُجد، وإلا تُستخدم المدة المعتادة.</p><div class="row-end"><span class="sp"></span><button class="btn" data-act="ixCfg">حفظ</button></div></details>`}
+ else if(tab==="dm"){const D=S._ixD;if(!D&&!S._ixDL){S._ixDL=1;ixDemand(1).finally(()=>{S._ixDL=0;if(S.view==="s-ccinv")render()})}
+  const on=typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=INV_SV;
+  if(!on)body=`<div class="tip">⚠️<span>يحتاج خادم الطلبات ${INV_SV} والمتجر 3.73.0: الزبون يضغط «🔔 أبلغني عند توفره» على المنتج غير المتوفر، ويُسجَّل الطلب دون اسمه أو رقمه.</span></div>`;
+  else if(!D)body=`<div class="muted">جارٍ التحميل…</div>`;
+  else{const rows=(D.products||[]).map(r=>({r,p:prodById(r.product)})).filter(x=>x.p);const outNow=x=>x.p.track!=="no"&&(+x.p.stock||0)<=0;
+   body=`<p class="muted" style="margin-top:0">من موقع الزبائن خلال آخر ${D.days} يومًا، دون أي بيانات شخصية: «أبلغني عند توفره» على منتج غير متوفر، وأصناف نفدت أثناء إرسال الطلب، وعمليات بحث لم تجد شيئًا. كل جهاز يُحسب مرة واحدة في اليوم.</p>
+   <h3>منتجات يطلبها الزبائن (${rows.length})</h3>${rows.length?`<div class="dc-tbl"><table><thead><tr><th>المنتج</th><th>الحالة</th><th>أجهزة طلبته</th><th>«أبلغني»</th><th>نفد أثناء الطلب</th><th>بيع ضائع تقديرًا</th><th>آخر طلب</th><th></th></tr></thead><tbody>${rows.map(({r,p})=>`<tr><td>${esc(p.name)}${p.merchantId?`<div class="muted" style="font-size:11.5px">🤝 ${esc(mkName(mById(p.merchantId)||{}))}</div>`:""}</td><td>${outNow({p})?`<span class="pill bad">غير متوفر</span>`:`<span class="pill ok">متوفر الآن</span>`}</td><td class="num"><b>${r.devices}</b></td><td class="num">${r.want}</td><td class="num">${r.blocked?r.blocked+" ("+(r.qty||r.blocked)+" قطعة)":"—"}</td><td class="num">${money(r3(r.devices*(+p.price||0)))}</td><td>${new Date(r.last).toLocaleDateString("ar-OM")}</td><td>${!p.merchantId&&outNow({p})?`<button class="btn sm" data-act="ixPO1" data-id="${esc(p.id)}">اطلبه</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">لم يطلب الزبائن منتجًا غير متوفر في هذه الفترة.</div>`}
+   <h3>عمليات بحث لم تجد شيئًا (${(D.misses||[]).length})</h3><p class="muted" style="margin-top:0">كلمات يبحث عنها الزبائن ولا يجدون منتجًا: فرصة لإضافة منتج أو اسم بديل.</p>
+   ${(D.misses||[]).length?ixBars(D.misses.slice(0,25).map(m=>["«"+m.q+"»",+m.devices]),v=>v+" جهاز"):`<div class="empty">لا شيء.</div>`}
+   <div class="row" style="gap:6px;margin-top:10px">${[7,30,90].map(d=>`<button class="chip${(S.f.ixDays||30)===d?" on":""}" data-act="ixDays" data-v="${d}">آخر ${d} يومًا</button>`).join("")}</div>`}}
+ else if(tab==="cmp"){const S30=ixSold(30);const D=S._ixD;const mode=S.f.ixCm||"p";const sel=(mode==="p"?S.f.ixCP:S.f.ixCM)||[];
+  const items=mode==="p"?sel.map(id=>prodById(id)).filter(Boolean).map(p=>ixPRow(p,S30,D)):sel.map(id=>mById(id)).filter(Boolean).map(m=>ixMRow(m,S30,D));
+  const PF=[["price","السعر",v=>money(v)],["cost","التكلفة",v=>v==null?"—":money(v)],["margin","الهامش / العمولة",v=>v==null?"—":Math.round(v*10)/10+"%"],["stock","المخزون",v=>v],["cover","يكفي",ixD],["q30","بيع 30 يومًا",v=>v],["rev30","إيراد 30 يومًا",v=>money(v)],["profit30","ربح 30 يومًا",v=>v==null?"—":money(v)],["last","آخر بيع",v=>v||"—"],["dem","طلبات وهو غير متوفر",v=>v],["m","التاجر",v=>esc(v)]];
+  const MF=[["act","منتجات معروضة",v=>v],["out","منها غير متوفر",v=>v],["orders","طلبات 30 يومًا",v=>v],["cancel","نسبة الإلغاء",v=>v+"%"],["rev","مبيعات 30 يومًا",v=>money(v)],["avg","متوسط الطلب",v=>money(v)],["rate","العمولة",v=>v],["comm","عمولة المنصة 30 يومًا",v=>v==null?"—":money(v)],["dem","طلبات على غير المتوفر",v=>v]];
+  const F=mode==="p"?PF:MF;const better={price:"low",cost:"low",margin:"high",cover:"high",q30:"high",rev30:"high",profit30:"high",dem:"none",act:"high",out:"low",orders:"high",cancel:"low",rev:"high",avg:"high",comm:"high"};
+  const best=k=>{const vals=items.map(r=>r[k]).filter(v=>typeof v==="number"&&isFinite(v));if(vals.length<2||!better[k]||better[k]==="none")return null;return better[k]==="high"?Math.max(...vals):Math.min(...vals)};
+  body=`<div class="row" style="gap:6px;margin-bottom:8px">${[["p","المنتجات"],["m","التجار"]].map(([v,l])=>`<button class="chip${mode===v?" on":""}" data-act="ixCm" data-v="${v}">${l}</button>`).join("")}</div>
+  <div class="fld"><label for="ix_add">أضف ${mode==="p"?"منتجًا":"تاجرًا"} للمقارنة (حتى 4)</label><input id="ix_add" list="ix_dl" placeholder="اكتب الاسم…" autocomplete="off"><datalist id="ix_dl">${(mode==="p"?(S.db.products||[]).filter(p=>!p.deleted&&p.active!==false).slice(0,3000).map(p=>`<option value="${esc(p.name)}">`):(S.db.merchants||[]).filter(m=>!m.archived).map(m=>`<option value="${esc(mkName(m))}">`)).join("")}</datalist></div>
+  ${items.length?`<div class="dc-tbl"><table class="ix-cmp"><thead><tr><th></th>${items.map((r,i)=>`<th>${esc(r.name)} <button class="btn sm ghost" data-act="ixRm" data-v="${i}" aria-label="إزالة">✕</button></th>`).join("")}</tr></thead><tbody>${F.map(([k,l,f])=>{const b=best(k);return`<tr><th>${l}</th>${items.map(r=>`<td class="num${b!=null&&r[k]===b?" ix-best":""}">${f(r[k])}</td>`).join("")}</tr>`}).join("")}</tbody></table></div><p class="muted" style="font-size:12px">الخلية الملوّنة هي الأفضل في كل صف.</p>`:`<div class="empty">اختر ${mode==="p"?"منتجين":"تاجرين"} أو أكثر للمقارنة.</div>`}`}
+ else if(tab==="cu"){const days=S.f.ixCd||90;const X=ixCust(days);const M_=n=>money(n)+" ر.ع";
+  body=`<div class="row" style="gap:6px;margin-bottom:10px">${[30,90,365].map(d=>`<button class="chip${days===d?" on":""}" data-act="ixCd" data-v="${d}">آخر ${d} يومًا</button>`).join("")}</div>
+  <div class="dc-k">${[["طلبات ومبيعات",X.n],["زبائن معروفون",X.cust],["يعودون للشراء",X.repPct+"%"],["متوسط الطلب",M_(X.avg)],["يعود الزبون كل",X.gap!=null?X.gap+" يوم":"—"],["زبائن جدد (30 يومًا)",X.newC]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>
+  <div class="ix-2"><div><h3>أيام الأسبوع</h3>${ixBars(DOWN.map((d,i)=>[d,X.dow[i]]))}</div><div><h3>ساعات اليوم</h3>${X.hrs.some(v=>v)?ixBars(X.hrs.map((v,h)=>[h+":00",v]).filter(r=>r[1]>0)):`<div class="muted">لا أوقات مسجلة بعد.</div>`}</div></div>
+  <div class="ix-2"><div><h3>أكثر المناطق</h3>${X.areas.length?ixBars(X.areas):`<div class="muted">لا مناطق مسجلة.</div>`}</div><div><h3>القنوات</h3>${ixBars(X.chans)}</div></div>
+  <h3>أكبر الزبائن</h3>${X.top.length?`<div class="dc-tbl"><table><thead><tr><th>الزبون</th><th>المنطقة</th><th>عدد الطلبات</th><th>المجموع</th><th>آخر شراء</th></tr></thead><tbody>${X.top.map(x=>`<tr><td>${esc(x.name||"—")}</td><td>${esc(x.area||"")}</td><td class="num">${x.n}</td><td class="num">${money(x.tot)}</td><td>${new Date(x.last).toLocaleDateString("ar-OM")}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">لا زبائن بعد.</div>`}
+  <h3>زبائن توقفوا (${X.dormant.length})</h3><p class="muted" style="margin-top:0">اشتروا مرتين أو أكثر، ثم غابوا ضعف مدتهم المعتادة (45 يومًا على الأقل).</p>${X.dormant.length?`<div class="dc-tbl"><table><thead><tr><th>الزبون</th><th>عدد الطلبات</th><th>المجموع</th><th>آخر شراء</th><th>كان يعود كل</th></tr></thead><tbody>${X.dormant.slice(0,30).map(x=>`<tr><td>${esc(x.name||"—")}</td><td class="num">${x.n}</td><td class="num">${money(x.tot)}</td><td>${new Date(x.last).toLocaleDateString("ar-OM")}</td><td class="num">${x.gap!=null?Math.round(x.gap)+" يوم":"—"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">لا أحد — زبائنك المنتظمون ما زالوا يشترون.</div>`}`}
+ return`<section class="panel"><h2 style="margin-top:0">📦 المخزون والطلب <span class="muted" style="font-size:13px;font-weight:400">Inventory & Demand</span></h2>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0 12px">${ch("re","إعادة الطلب",R.length)}${ch("dm","الطلب على غير المتوفر")}${ch("cmp","المقارنة")}${ch("cu","سلوك الزبائن والمبيعات")}</div>${body}</section>`};
+function ixGroup(k){return ixReorder().filter(r=>(r.sup||"—")===k)}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act^=ix]");if(!b)return;const a=b.dataset.act;if(!/^ix(Tab|PO|PO1|Share|Cfg|Days|Cm|Rm|Cd)$/.test(a))return;e.preventDefault();e.stopPropagation();
+ if(a==="ixTab"){S.f.ix=b.dataset.v;return render()}
+ if(a==="ixCm"){S.f.ixCm=b.dataset.v;return render()}if(a==="ixCd"){S.f.ixCd=+b.dataset.v;return render()}
+ if(a==="ixDays"){S.f.ixDays=+b.dataset.v;S._ixD=null;return render()}
+ if(a==="ixRm"){const k=(S.f.ixCm||"p")==="p"?"ixCP":"ixCM";S.f[k]=(S.f[k]||[]).filter((_,i)=>i!==+b.dataset.v);return render()}
+ if(a==="ixCfg"){const c=S.db.settings.cc=S.db.settings.cc||{};c.inv={lead:Math.max(0,+$("#ix_lead").value||0),safety:Math.max(0,+$("#ix_safe").value||0),review:Math.max(1,+$("#ix_rev").value||7)};S.db.settings.u=now();save();toast("✓ حُفظت إعدادات الحساب");return render()}
+ if(a==="ixPO"||a==="ixPO1"){const l=a==="ixPO1"?(()=>{const p=prodById(b.dataset.id);const r=ixReorder().find(x=>x.p.id===p.id);return[{p,need:r?r.need:Math.max(1,+p.minStock||1),cost:+p.cost||0,sup:p.lastSupplier||p.supplier||""}]})():ixGroup(b.dataset.v);if(!l.length)return;
+  purForm(null,false,l.map(r=>({productId:r.p.id,name:r.p.name,qty:r.need,cost:r.cost||""})));setTimeout(()=>{const s=$("#pu_sup");const sup=a==="ixPO"?b.dataset.v:l[0].sup;if(s&&sup&&sup!=="—"){s.value=sup;s.dispatchEvent(new Event("input",{bubbles:true}))}},60);return}
+ if(a==="ixShare"){const l=ixGroup(b.dataset.v);const txt=`طلبية${b.dataset.v!=="—"?" — "+b.dataset.v:""} — ${today()}\n`+l.map((r,i)=>`${i+1}) ${r.p.name}${r.p.sku?" ["+r.p.sku+"]":""} — ${r.need} ${r.p.unit||""}`).join("\n");return shareSheet("قائمة الطلب من المورد",txt,[])}},true);
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="ix_add"){const v=e.target.value.trim();const mode=S.f.ixCm||"p";const k=mode==="p"?"ixCP":"ixCM";
+ const id=mode==="p"?((S.db.products||[]).find(p=>p.name===v)||{}).id:((S.db.merchants||[]).find(m=>mkName(m)===v)||{}).id;if(!id)return;S.f[k]=[...new Set([...(S.f[k]||[]),id])].slice(-4);render()}},true);
+/* «قارن» from the product card */
+{const _sh3=scShow;scShow=function(h){const r=_sh3.apply(this,arguments);try{const p=prodById(h.p.id)||h.p;const end=[...document.querySelectorAll("#scrim .row-end")].pop();
+  if(end&&!end.querySelector("[data-act=ixCmpAdd]"))end.insertAdjacentHTML("afterbegin",`<button class="btn sm" data-act="ixCmpAdd" data-id="${esc(p.id)}">⚖️ قارن</button>`)}catch(e){}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act=ixCmpAdd]");if(!b)return;e.preventDefault();e.stopPropagation();S.f.ixCm="p";S.f.ixCP=[...new Set([...(S.f.ixCP||[]),b.dataset.id])].slice(-4);S.f.ix="cmp";closeModal();if(S.view==="s-ccinv")render();else go("s-ccinv");toast(S.f.ixCP.length<2?"أُضيف — أضف منتجًا آخر للمقارنة":"✓ أُضيف للمقارنة")},true);
+try{const IXI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>';
+ const v=["s-ccinv","المخزون والطلب",IXI];if(!PRAIL.some(x=>x[0]==="s-ccinv")){const i=PRAIL.findIndex(x=>x[0]==="s-ccdisc");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);PSET.add("s-ccinv")}
+ if(!SRAIL.some(x=>x[0]==="s-ccinv")){const i=SRAIL.findIndex(x=>x[0]==="s-pur");SRAIL.splice(i>=0?i+1:SRAIL.length,0,v)}}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.ix-g{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.ix-bars{display:flex;flex-direction:column;gap:5px}.ix-b{display:grid;grid-template-columns:minmax(70px,30%) 1fr auto;gap:8px;align-items:center;font-size:13px}.ix-bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ix-bt{height:10px;border-radius:6px;background:var(--surface-2);overflow:hidden}.ix-bt i{display:block;height:100%;background:var(--brand);border-radius:6px}
+.ix-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.ix-cmp td.ix-best{background:color-mix(in srgb,var(--ok) 14%,transparent);font-weight:700}.ix-cmp thead th{white-space:normal;min-width:120px}
+</style>`);
+
+/* ===== (3.73) «🔔 التنبيهات والمهام» — Smart Admin Control Center, phase 5 =====
+   ONE alerts center that reads what the app already knows (documents, bills, receivables, stock, prices, discounts,
+   orders, complaints, partners, sync, reports, tasks) — it does not keep a second copy of anything. Each alert opens the
+   page that fixes it, can be snoozed, hidden until it changes, or turned into a task. Urgent new ones reach the existing
+   bell (🔔) and the device notification. Tasks & reminders live in the synced database (Google Drive) like every other
+   record; deleting one goes to «سلة المحذوفات». Reports: four new types inside the existing «مركز التقارير», and any
+   report can be scheduled as a recurring reminder. */
+if(!COLL.includes("cctasks"))COLL.push("cctasks");
+try{LBL.cctasks="مهمة"}catch(e){}
+const tkL=()=>S.db.cctasks||(S.db.cctasks=[]);
+const alCfg=()=>{const c=S.db.settings.cc=S.db.settings.cc||{};return c.al||(c.al={sn:{},dm:{}})};
+const alSave=()=>{S.db.settings.u=now();save()};
+try{NTK.task=["⏰","تذكير مهمة"];NTK.alert=["🚨","تنبيه"]}catch(e){}
+const AL_CAT={stock:"المخزون والأسعار",money:"المال",orders:"الطلبات والزبائن",partners:"الشركاء",system:"النظام",tasks:"المهام"};
+function ccAlerts(){const A=[];const add=(id,lv,cat,ic,t,s,n,go,f,sig)=>A.push({id,lv,cat,ic,t,s,n,go,f:f||null,sig:String(sig??n)});const T=today();
+ const tr=fn=>{try{fn()}catch(e){}};
+ tr(()=>{const al=alertsList();const ex=al.filter(x=>x.s.k==="expired"),so=al.filter(x=>x.s.k==="soon");
+  if(ex.length)add("docs-exp","bad","money","📄",`${ex.length} مستند منتهي`,ex.slice(0,3).map(x=>x.d.name||x.d.title||"").filter(Boolean).join("، "),ex.length,"docs",{filter:"expired"},ex.map(x=>x.d.id).join());
+  if(so.length)add("docs-soon","warn","money","📄",`${so.length} مستند ينتهي خلال 30 يومًا`,so.slice(0,3).map(x=>(x.d.name||"")+" ("+x.s.txt+")").join("، "),so.length,"docs",{filter:"soon"},so.map(x=>x.d.id).join())});
+ tr(()=>{const od=(S.db.bills||[]).filter(coOk).filter(b=>billStatus(b).k==="overdue");if(od.length)add("bills-od","bad","money","🧾",`${od.length} التزام شهري متأخر`,od.slice(0,3).map(b=>b.name||"").join("، "),od.length,"money",null,od.map(b=>b.id).join())});
+ tr(()=>{const l=salesAR().filter(x=>x.i.due&&x.i.due<T);if(l.length){const sum=r3(l.reduce((a,x)=>a+x.t.due,0));add("ar-od","warn","money","💰",`${l.length} مبلغ آجل تجاوز موعده — ${money(sum)} ر.ع`,l.slice(0,3).map(x=>x.i.client).filter(Boolean).join("، "),l.length,"s-cust",null,l.length+"|"+sum)}});
+ tr(()=>{if(typeof ixReorder!=="function")return;const R=ixReorder();const u=R.filter(r=>r.why==="urgent"),s=R.filter(r=>r.why!=="urgent");
+  if(u.length)add("re-urgent","bad","stock","📦",`${u.length} صنف سينفد قبل وصول الطلب`,u.slice(0,4).map(r=>r.p.name).join("، "),u.length,"s-ccinv",{ix:"re"},u.map(r=>r.p.id).join());
+  if(s.length)add("re-soon","info","stock","📦",`${s.length} صنف يقترب من النفاد أو تحت حد التنبيه`,s.slice(0,4).map(r=>r.p.name).join("، "),s.length,"s-ccinv",{ix:"re"},s.map(r=>r.p.id).join())});
+ const own=(S.db.products||[]).filter(p=>p.active!==false&&!p.deleted&&!p.merchantId);
+ tr(()=>{const o=own.filter(p=>p.track!=="no"&&p.track!=="bundle"&&(+p.stock||0)<=0);if(o.length)add("out","warn","stock","⛔",`${o.length} منتج نفد من المخزون`,o.slice(0,4).map(p=>p.name).join("، "),o.length,"s-prod",null,o.map(p=>p.id).join())});
+ tr(()=>{const l=own.filter(p=>p.expiry&&daysTo(p.expiry)!==null&&daysTo(p.expiry)<=30&&(+p.stock||0)>0);if(l.length){const ex=l.filter(p=>daysTo(p.expiry)<0).length;add("p-exp",ex?"bad":"warn","stock","⏳",`${l.length} منتج ${ex?"منتهي أو ":""}تنتهي صلاحيته خلال 30 يومًا`,l.slice(0,4).map(p=>p.name+" ("+p.expiry+")").join("، "),l.length,"s-prod",null,l.map(p=>p.id+p.expiry).join())}});
+ tr(()=>{const pol=typeof dcPol==="function"?dcPol():{min_margin_pct:10};const below=[],low=[],nc=[];own.forEach(p=>{const x=dcProfit(p);const eff=x.offer||x.price;if(x.cost==null){if(x.price>0)nc.push(p);return}
+   const net=(x.vatInc?eff*100/(100+vatR()):eff);if(net<x.cost-1e-9)below.push(p);else if(net>0&&(net-x.cost)*100/net<+pol.min_margin_pct)low.push(p)});
+  if(below.length)add("below-cost","bad","stock","🔻",`${below.length} منتج يُباع بأقل من تكلفته`,below.slice(0,4).map(p=>p.name).join("، "),below.length,"s-ccdisc",{dc:"profit"},below.map(p=>p.id+":"+(p.offer||p.price)).join());
+  if(low.length)add("low-margin","warn","stock","📉",`${low.length} منتج هامشه أقل من ${pol.min_margin_pct}%`,low.slice(0,4).map(p=>p.name).join("، "),low.length,"s-ccdisc",{dc:"profit"},low.map(p=>p.id).join());
+  if(nc.length)add("no-cost","info","stock","❔",`${nc.length} منتج بلا تكلفة مسجلة — لا يمكن حساب ربحه`,nc.slice(0,4).map(p=>p.name).join("، "),nc.length,"s-prod",null,nc.length)});
+ tr(()=>{const L=(S._dcL&&S._dcL.l)||[];const p=L.filter(r=>r.status==="pending");if(p.length)add("dc-pend","bad","stock","💹",`${p.length} طلب خصم ينتظر اعتمادك`,p.slice(0,3).map(r=>r.product_name+" ("+Math.round(r.pct)+"%)").join("، "),p.length,"s-ccdisc",{dc:"todo"},p.map(r=>r.id).join());
+  const w=L.filter(r=>r.status==="awaiting_partner"&&Date.now()-new Date(r.created_at||Date.now()).getTime()>3*864e5);if(w.length)add("dc-partner","info","partners","🤝",`${w.length} عرض خصم لم يرد عليه الشريك منذ 3 أيام`,w.slice(0,3).map(r=>r.product_name).join("، "),w.length,"s-ccdisc",{dc:"todo"},w.map(r=>r.id).join())});
+ tr(()=>{const l=(S.db.orders||[]).filter(o=>o.status==="new"&&(o.ts||0)<Date.now()-24*3600e3);if(l.length)add("ord-late","bad","orders","🛒",`${l.length} طلب جديد لم يُعالَج منذ أكثر من يوم`,l.slice(0,4).map(o=>(o.number||"")+" "+(o.name||"")).join("، "),l.length,"s-web",null,l.map(o=>o.id).join())});
+ tr(()=>{const c=cxOpenL();const late=c.filter(cxLate);if(c.length)add("cx",late.length?"bad":"warn","orders","⚠️",`${c.length} شكوى مفتوحة${late.length?` (${late.length} تجاوزت 48 ساعة)`:""}`,c.slice(0,3).map(x=>x.name).join("، "),c.length,"s-cx",null,c.map(x=>x.id).join())});
+ tr(()=>{const r=(S.db.preqs||[]).filter(x=>x.status==="new"&&x.type!=="investor"),s=(S.db.msubs||[]).filter(x=>x.status==="new"&&!["accept","conf"].includes(x.kind));
+  if(s.length)add("p-subs","warn","partners","🆕",`${s.length} منتج أو تعديل من الشركاء ينتظر موافقتك`,s.slice(0,3).map(x=>x.name).filter(Boolean).join("، "),s.length,"s-mk",{mk:"sub"},s.map(x=>x.id).join());
+  if(r.length)add("p-reqs","info","partners","🤝",`${r.length} طلب انضمام شريك جديد`,r.slice(0,3).map(x=>x.name).filter(Boolean).join("، "),r.length,"s-mk",{mk:"req"},r.map(x=>x.id).join())});
+ tr(()=>{const m=(S.db.merchants||[]).filter(m=>m.active!==false&&wrnActive(m).length>=3);if(m.length)add("p-warn","warn","partners","🚩",`${m.length} شريك وصل 3 إنذارات`,m.map(mkName).join("، "),m.length,"s-pwarn",null,m.map(x=>x.id).join())});
+ tr(()=>{if(S.syncState==="err")add("sync","bad","system","☁️","تعذّر التزامن مع Google Drive","آخر تعديلاتك محفوظة على هذا الجهاز ولم تصل للنسخة السحابية بعد. افتح «البيانات والنسخ» وأعد الاتصال.",1,"data",null,"err");
+  if(!navigator.onLine)add("offline","warn","system","📴","لا يوجد اتصال بالإنترنت","تعمل على ما في هذا الجهاز. الطلبات الجديدة والخصومات تُحدَّث عند عودة الاتصال.",1,"home",null,"off");
+  const q=(S.db.settings.pcq||[]);if(q.length&&Date.now()-(+q[0].at||+q[0].ts||Date.now())>30*60e3)add("pcq","warn","system","🗂️",`${q.length} تغيير سعر/تكلفة لم يُرسل لسجل التدقيق بعد`,"يُرسل تلقائيًا عند الاتصال بالخادم. إن بقي، تأكد من إعداد الخادم.",q.length,"s-ccdisc",{dc:"log"},q.length)});
+ tr(()=>{const c=(S.db.reports||[]).filter(r=>r.state==="chg");if(c.length)add("rep-chg","warn","money","📊",`${c.length} تقرير معتمد تغيّرت أرقامه بعد اعتماده`,c.slice(0,3).map(r=>r.title).join("، "),c.length,"s-rpc",null,c.map(r=>r.id).join())});
+ tr(()=>{const D=S._ixD;if(!D||!D.products)return;const l=D.products.map(r=>({r,p:prodById(r.product)})).filter(x=>x.p&&!x.p.merchantId&&x.p.track!=="no"&&(+x.p.stock||0)<=0&&+x.r.devices>=3);
+  if(l.length)add("demand","warn","stock","🔔",`${l.length} منتج غير متوفر يطلبه الزبائن`,l.slice(0,4).map(x=>x.p.name+" ("+x.r.devices+")").join("، "),l.length,"s-ccinv",{ix:"dm"},l.map(x=>x.p.id).join())});
+ tr(()=>{const o=tkOpen().filter(t=>tkState(t)==="late");if(o.length)add("tasks-late","bad","tasks","⏰",`${o.length} مهمة متأخرة`,o.slice(0,4).map(t=>t.t).join("، "),o.length,"s-ccal",{cal:"tk",tkf:"late"},o.map(t=>t.id+t.due).join());
+  const td=tkOpen().filter(t=>tkState(t)==="today");if(td.length)add("tasks-today","info","tasks","📝",`${td.length} مهمة اليوم`,td.slice(0,4).map(t=>t.t).join("، "),td.length,"s-ccal",{cal:"tk",tkf:"today"},td.map(t=>t.id+t.due).join())});
+ const ord={bad:0,warn:1,info:2};return A.sort((a,b)=>ord[a.lv]-ord[b.lv])}
+function alState(a){const c=alCfg();if(c.dm[a.id]&&c.dm[a.id]===a.sig)return"hid";if(c.sn[a.id]&&c.sn[a.id]>Date.now())return"sn";return"on"}
+const alActive=()=>ccAlerts().filter(a=>alState(a)==="on");
+/* ---- tasks ---- */
+const tkOpen=()=>tkL().filter(t=>t.status!=="done");
+function tkState(t){if(t.status==="done")return"done";if(!t.due)return"none";const n=daysTo(t.due);if(n<0)return"late";if(n===0){if(t.time&&t.time<new Date().toTimeString().slice(0,5))return"late";return"today"}return n===1?"tom":"later"}
+const TKS={late:["bad","متأخرة"],today:["warn","اليوم"],tom:["info","غدًا"],later:["","قادمة"],none:["","بلا موعد"],done:["ok","منجزة"]};
+const TKP={high:["bad","عالية"],normal:["","عادية"],low:["","منخفضة"]};const TKR={none:"لا تتكرر",daily:"يوميًا",weekly:"أسبوعيًا",monthly:"شهريًا"};
+function tkNext(due,rep){const d=pd(due||today());if(rep==="daily")d.setDate(d.getDate()+1);else if(rep==="weekly")d.setDate(d.getDate()+7);else if(rep==="monthly"){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return ymd(d)}
+function tkForm(t,preset){t=t?{...t}:{id:"",t:"",note:"",due:today(),time:"",prio:"normal",rep:"none",who:"",link:null,...(preset||{})};S._tk=t;
+ modal(`<h2>${t.id?"تعديل المهمة":"⏰ مهمة أو تذكير جديد"}</h2>
+ <div class="fld"><label for="tk_t">المهمة *</label><input id="tk_t" value="${esc(t.t)}" maxlength="140" placeholder="مثال: الاتصال بمورد العطور"></div>
+ <div class="row" style="gap:10px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:140px"><label for="tk_d">التاريخ</label><input id="tk_d" type="date" value="${esc(t.due||"")}"></div><div class="fld" style="flex:1;min-width:110px"><label for="tk_h">الساعة (للتذكير)</label><input id="tk_h" type="time" value="${esc(t.time||"")}"></div></div>
+ <div class="row" style="gap:10px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:120px"><label for="tk_p">الأولوية</label><select id="tk_p">${Object.entries(TKP).map(([k,v])=>`<option value="${k}"${t.prio===k?" selected":""}>${v[1]}</option>`).join("")}</select></div><div class="fld" style="flex:1;min-width:120px"><label for="tk_r">التكرار</label><select id="tk_r">${Object.entries(TKR).map(([k,v])=>`<option value="${k}"${t.rep===k?" selected":""}>${v}</option>`).join("")}</select></div></div>
+ <div class="fld"><label for="tk_w">المسؤول</label><input id="tk_w" value="${esc(t.who||"")}" placeholder="أنا (اتركه فارغًا) أو اسم الموظف"></div>
+ <div class="fld"><label for="tk_n">ملاحظة</label><textarea id="tk_n" rows="2" maxlength="600">${esc(t.note||"")}</textarea></div>
+ ${t.link?`<div class="muted" style="font-size:12.5px">مرتبطة بـ: <b>${esc(t.link.label||"")}</b></div>`:""}
+ <p class="muted" style="font-size:12px;margin:6px 0 0">يصلك التذكير في الموعد بإشعار داخل التطبيق وعلى الجهاز (إن فعّلت إشعارات الجهاز) ما دام التطبيق مفتوحًا أو في الخلفية.</p>
+ <div class="row-end"><span class="sp"></span><button class="btn ghost" data-act="close">إلغاء</button><button class="btn primary" data-act="tkSave">حفظ</button></div>`);setTimeout(()=>{const i=$("#tk_t");i&&i.focus()},60)}
+async function tkSave(){const t=S._tk;const title=$("#tk_t").value.trim();if(!title)return toast("اكتب المهمة أولًا");
+ const r={...t,id:t.id||uid(),t:title,due:$("#tk_d").value||"",time:$("#tk_h").value||"",prio:$("#tk_p").value,rep:$("#tk_r").value,who:$("#tk_w").value.trim(),note:$("#tk_n").value.trim(),status:t.status||"open",at:t.at||now()};
+ if(r.rep!=="none"&&!r.due)r.due=today();upsert("cctasks",r);await save();closeModal();toast(t.id?"✓ عُدّلت المهمة":"✓ أُضيفت المهمة");if(S.view==="s-ccal"||S.view==="s-rpc")render();ntBadgeCC()}
+async function tkDone(id){const t=tkL().find(x=>x.id===id);if(!t)return;
+ if(t.status==="done"){upsert("cctasks",{...t,status:"open",doneAt:null});await save();render();return toast("أُعيدت المهمة مفتوحة")}
+ if(t.rep&&t.rep!=="none"){const nx=tkNext(t.due,t.rep);upsert("cctasks",{...t,due:nx,lastDone:now(),doneN:(t.doneN||0)+1});await save();render();return toast(`✓ أُنجزت — موعدها القادم ${nx}`)}
+ upsert("cctasks",{...t,status:"done",doneAt:now()});await save();render();toast("✓ أُنجزت المهمة")}
+function tkGo(t){if(!t.link)return;const L=t.link;if(L.rp){S.f.rp={...(S.f.rp||{}),...L.rp};}if(L.f)Object.assign(S.f,L.f);closeModal();if(S.view===L.go)render();else go(L.go)}
+/* reminders: once per due moment, on this device */
+function tkTick(){const R=S.local.ccRem||(S.local.ccRem={});const nowS=today()+"T"+new Date().toTimeString().slice(0,5);const fresh=[];
+ tkOpen().forEach(t=>{if(!t.due)return;const at=t.due+"T"+(t.time||"08:00");if(at>nowS)return;const key=t.id+"@"+t.due;if(R[t.id]===key)return;R[t.id]=key;fresh.push({k:"task",t:t.t,s:(t.time?t.due+" "+t.time:t.due)+(t.who?" · "+t.who:""),go:"s-ccal",ref:key,pl:"biz",ty:"تذكير مهمة"})});
+ let changed=fresh.length>0;
+ /* new urgent alerts → the bell, once per change */
+ try{const SEEN=S.local.alSeen||(S.local.alSeen={});alActive().filter(a=>a.lv==="bad").forEach(a=>{const k=a.id+"|"+a.sig;if(SEEN[a.id]===k)return;SEEN[a.id]=k;changed=true;fresh.push({k:"alert",t:a.t,s:a.s||"",go:a.go,f:a.f,ref:"al:"+k.slice(0,80),pl:/^s-(p|mk)/.test(a.go)?"fs":"biz",ty:"تنبيه"})})}catch(e){}
+ if(fresh.length)ntAdd(fresh);else if(changed)saveLocal()}
+setTimeout(()=>{try{tkTick()}catch(e){}},7000);setInterval(()=>{try{tkTick()}catch(e){}},60000);
+{const _g=ACT2.ntGo;ACT2.ntGo=function(ds){const n=ntList().find(x=>x.id===ds.id);if(n&&(n.k==="task"||n.k==="alert")){n.r=true;saveLocal();ntBadge();if(n.k==="task"){closeModal();S.f.cal="tk";S.f.tkf="open";if(S.view==="s-ccal")render();else go("s-ccal");return}return alOpen({go:n.go,f:n.f||(n.go==="s-ccal"?{cal:"al"}:null)})}return _g.apply(this,arguments)}}
+/* the bell shows the alerts center first */
+{const _o=ntOpen;ntOpen=function(){const r=_o.apply(this,arguments);try{const a=alActive();const tk=tkOpen().filter(t=>["late","today"].includes(tkState(t))).length;const bad=a.filter(x=>x.lv==="bad").length;
+ const h=document.querySelector("#scrim .sheet h2");if(h&&(a.length||tk)){const row=h.closest(".row")||h;row.insertAdjacentHTML("afterend",`<button class="al-bell${bad?" bad":""}" data-act="alGo"><span>🚨</span><span class="main"><b>${a.length} تنبيه يحتاج انتباهك${bad?` · ${bad} عاجل`:""}</b>${tk?`<small>${tk} مهمة اليوم أو متأخرة</small>`:""}</span><span>←</span></button>`)}}catch(e){}return r}}
+function ntBadgeCC(){try{sbBuild()}catch(e){}}
+{const _nb=navBadge;navBadge=function(k){if(k==="s-ccal"){try{const a=alActive();const n=a.filter(x=>x.lv!=="info").length;return n?`<em class="sb-b${a.some(x=>x.lv==="bad")?" bad":""}">${n}</em>`:""}catch(e){return""}}return _nb.apply(this,arguments)}}
+/* ---- the page ---- */
+VIEWS["s-ccal"]=function(){const tab=S.f.cal||"al";const all=ccAlerts();const on=all.filter(a=>alState(a)==="on");const off=all.filter(a=>alState(a)!=="on");
+ const ch=(v,l,n,bad)=>`<button class="chip${tab===v?" on":""}" data-act="calTab" data-v="${v}">${l}${n?` <b class="mk-n${bad?" bad":""}">${n}</b>`:""}</button>`;let body="";
+ const lateN=tkOpen().filter(t=>tkState(t)==="late").length;
+ if(tab==="al"){const cf=S.f.alc||"all";const cats=[...new Set(on.map(a=>a.cat))];const L=cf==="all"?on:on.filter(a=>a.cat===cf);
+  body=`<p class="muted" style="margin-top:0">كل ما يحتاج قرارك في مكان واحد، محسوب لحظيًا من بياناتك. العاجل يصلك أيضًا على 🔔 وإشعار الجهاز.</p>
+  ${cats.length>1?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="chip${cf==="all"?" on":""}" data-act="alCat" data-v="all">الكل</button>${cats.map(c=>`<button class="chip${cf===c?" on":""}" data-act="alCat" data-v="${c}">${AL_CAT[c]} <b>${on.filter(a=>a.cat===c).length}</b></button>`).join("")}</div>`:""}
+  ${L.length?`<div class="al-l">${L.map(a=>`<div class="al-i al-${a.lv}" data-id="${a.id}"><span class="al-ic">${a.ic}</span><span class="main"><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:""}<span class="al-c">${AL_CAT[a.cat]}</span></span>
+   <span class="al-a"><button class="btn sm primary" data-act="alOpen" data-id="${a.id}">افتح</button><button class="btn sm" data-act="alTask" data-id="${a.id}" title="حوّلها إلى مهمة">＋ مهمة</button><button class="btn sm ghost" data-act="alSnz" data-id="${a.id}">لاحقًا</button><button class="btn sm ghost" data-act="alHide" data-id="${a.id}" title="يعود إن تغيّر">إخفاء</button></span></div>`).join("")}</div>`
+   :`<div class="empty">✓ لا شيء يحتاج انتباهك الآن.</div>`}
+  ${off.length?`<details style="margin-top:12px"><summary>مؤجلة أو مخفية (${off.length})</summary><div class="al-l">${off.map(a=>`<div class="al-i al-off"><span class="al-ic">${a.ic}</span><span class="main"><b>${esc(a.t)}</b><small>${alState(a)==="sn"?"مؤجلة حتى "+new Date(alCfg().sn[a.id]).toLocaleString("ar-OM",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"مخفية — تعود إن تغيّرت"}</small></span><span class="al-a"><button class="btn sm" data-act="alBack" data-id="${a.id}">إظهار</button></span></div>`).join("")}</div></details>`:""}`}
+ else{const f=S.f.tkf||"open";const L0=tkL();const by={open:L0.filter(t=>t.status!=="done"),today:L0.filter(t=>tkState(t)==="today"),late:L0.filter(t=>tkState(t)==="late"),later:L0.filter(t=>["tom","later","none"].includes(tkState(t))),done:L0.filter(t=>t.status==="done")};
+  const L=(by[f]||by.open).slice().sort((a,b)=>f==="done"?(b.doneAt||0)-(a.doneAt||0):((a.due||"9")+(a.time||"")).localeCompare((b.due||"9")+(b.time||""))||((a.prio==="high")?-1:0));
+  const fc=(v,l)=>`<button class="chip${f===v?" on":""}" data-act="tkF" data-v="${v}">${l} <b>${by[v].length}</b></button>`;
+  body=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">${fc("open","المفتوحة")}${fc("late","المتأخرة")}${fc("today","اليوم")}${fc("later","القادمة")}${fc("done","المنجزة")}<span class="sp"></span><button class="btn primary sm" data-act="tkNew">＋ مهمة</button></div>
+  ${L.length?`<div class="al-l">${L.map(t=>{const st=tkState(t);return`<div class="tk-i${t.status==="done"?" done":""}"><button class="tk-c" data-act="tkDone" data-id="${t.id}" aria-label="${t.status==="done"?"إعادة فتح":"إنجاز"}">${t.status==="done"?"✓":""}</button><span class="main"><b>${esc(t.t)}</b>
+   <span class="tk-m"><span class="pill ${TKS[st][0]}">${TKS[st][1]}${t.due?" · "+esc(t.due)+(t.time?" "+esc(t.time):""):""}</span>${t.prio==="high"?`<span class="pill bad">أولوية عالية</span>`:""}${t.rep&&t.rep!=="none"?`<span class="pill info">🔁 ${TKR[t.rep]}</span>`:""}${t.who?`<span>👤 ${esc(t.who)}</span>`:""}${t.doneN?`<span class="muted">أُنجزت ${t.doneN} مرة</span>`:""}</span>${t.note?`<small>${esc(t.note)}</small>`:""}</span>
+   <span class="al-a">${t.link?`<button class="btn sm" data-act="tkLink" data-id="${t.id}">${esc(t.link.label||"فتح")}</button>`:""}<button class="btn sm ghost" data-act="tkEdit" data-id="${t.id}">تعديل</button><button class="btn sm ghost" data-act="tkDel" data-id="${t.id}">حذف</button></span></div>`}).join("")}</div>`
+   :`<div class="empty">${f==="done"?"لا مهام منجزة بعد.":"لا مهام هنا. أضف مهمة، أو حوّل أي تنبيه إلى مهمة، أو جدول تقريرًا دوريًا من «مركز التقارير»."}</div>`}`}
+ return`<section class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0">🔔 التنبيهات والمهام <span class="muted" style="font-size:13px;font-weight:400">Alerts & Tasks</span></h2><button class="btn sm" data-go="s-rpc">📊 مركز التقارير</button></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0 12px">${ch("al","التنبيهات",on.length,on.some(a=>a.lv==="bad"))}${ch("tk","المهام والتذكيرات",tkOpen().length,lateN>0)}</div>${body}</section>`};
+const alById=id=>ccAlerts().find(a=>a.id===id);
+function alOpen(a){if(!a)return;if(a.f){const f=a.f;if(f.ix)S.f.ix=f.ix;if(f.dc)S.f.dc=f.dc;if(f.mk)S.f.mk=f.mk;if(f.cal)S.f.cal=f.cal;if(f.tkf)S.f.tkf=f.tkf;if(f.filter)S.f.docs={who:"all",st:f.filter,q:""}}closeModal();if(S.view===a.go)render();else go(a.go)}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(!/^(calTab|alCat|alOpen|alTask|alSnz|alSnzD|alHide|alBack|alGo|tkF|tkNew|tkSave|tkDone|tkEdit|tkDel|tkLink|ccSched|ccSchedSave)$/.test(a))return;e.preventDefault();e.stopPropagation();const id=b.dataset.id;
+ if(a==="calTab"){S.f.cal=b.dataset.v;return render()}if(a==="alCat"){S.f.alc=b.dataset.v;return render()}if(a==="tkF"){S.f.tkf=b.dataset.v;return render()}
+ if(a==="alGo"){closeModal();S.f.cal="al";return S.view==="s-ccal"?render():go("s-ccal")}
+ if(a==="alOpen")return alOpen(alById(id));
+ if(a==="alTask"){const x=alById(id);if(!x)return;return tkForm(null,{t:x.t,note:x.s||"",prio:x.lv==="bad"?"high":"normal",link:{go:x.go,f:x.f,label:"افتح"}})}
+ if(a==="alSnz"){return modal(`<h2>تأجيل التنبيه</h2><p class="muted" style="margin-top:0">${esc((alById(id)||{}).t||"")}</p><div class="row" style="gap:8px;flex-wrap:wrap">${[[3,"3 ساعات"],[24,"يوم"],[72,"3 أيام"],[168,"أسبوع"]].map(([h,l])=>`<button class="btn" data-act="alSnzD" data-id="${id}" data-h="${h}">${l}</button>`).join("")}</div>`)}
+ if(a==="alSnzD"){alCfg().sn[id]=Date.now()+(+b.dataset.h)*3600e3;alSave();closeModal();render();return toast("أُجّل التنبيه")}
+ if(a==="alHide"){const x=alById(id);if(!x)return;alCfg().dm[id]=x.sig;alSave();render();return toast("أُخفي — يعود إن تغيّر")}
+ if(a==="alBack"){delete alCfg().dm[id];delete alCfg().sn[id];alSave();return render()}
+ if(a==="tkNew")return tkForm();if(a==="tkSave")return tkSave();if(a==="tkDone")return tkDone(id);
+ if(a==="tkEdit")return tkForm(tkL().find(t=>t.id===id));
+ if(a==="tkLink")return tkGo(tkL().find(t=>t.id===id)||{});
+ if(a==="tkDel"){const t=tkL().find(x=>x.id===id);if(!t)return;return ask(`حذف المهمة «${t.t}»؟ تُنقل إلى «سلة المحذوفات» ويمكنك استرجاعها خلال 60 يومًا.`,async()=>{remove("cctasks",id);await save();closeModal();render();toast("نُقلت إلى سلة المحذوفات")})}
+ if(a==="ccSched"){const f=rpF();const lab=(RPT.find(x=>x[0]===f.type)||[])[1]||"تقرير";
+  return modal(`<h2>⏰ تذكير دوري بالتقرير</h2><p class="muted" style="margin-top:0">«${esc(lab)}» — ${{month:"هذا الشهر",lastm:"الشهر الماضي",q:"هذا الربع",year:"هذه السنة",custom:"الفترة المحددة"}[f.per]||""}. يصلك تذكير في الموعد، ومن المهمة تفتح التقرير جاهزًا للطباعة أو الإرسال.</p>
+  <div class="row" style="gap:10px;flex-wrap:wrap"><div class="fld" style="flex:1;min-width:130px"><label for="sc_r">كل</label><select id="sc_r"><option value="weekly">أسبوع</option><option value="monthly">شهر</option><option value="daily">يوم</option></select></div><div class="fld" style="flex:1;min-width:130px"><label for="sc_d">أول موعد</label><input id="sc_d" type="date" value="${tkNext(today(),"daily")}"></div><div class="fld" style="flex:1;min-width:100px"><label for="sc_h">الساعة</label><input id="sc_h" type="time" value="09:00"></div></div>
+  <div class="row-end"><span class="sp"></span><button class="btn ghost" data-act="close">إلغاء</button><button class="btn primary" data-act="ccSchedSave">حفظ التذكير</button></div>`)}
+ if(a==="ccSchedSave"){const f=rpF();const lab=(RPT.find(x=>x[0]===f.type)||[])[1]||"تقرير";const per=f.per==="custom"?"month":f.per;
+  upsert("cctasks",{id:uid(),t:"📊 تقرير «"+lab+"»",note:"افتح التقرير، راجعه، ثم اطبعه أو أرسله.",due:$("#sc_d").value||today(),time:$("#sc_h").value||"09:00",prio:"normal",rep:$("#sc_r").value,who:"",status:"open",at:now(),link:{go:"s-rpc",rp:{type:f.type,per},label:"افتح التقرير"}});await save();closeModal();render();return toast("✓ سيصلك تذكير بالتقرير في موعده")}},true);
+/* ---- reports: four new types in the existing «مركز التقارير» ---- */
+RPT.push(["inv","المخزون والطلب"],["disc","الخصومات والأسعار"],["cust","الزبائن"],["ops","التنبيهات والمهام"]);
+const CCR=new Set(["inv","disc","cust","ops"]);
+function ccRep(d,type){const K=[],SEC=[],TX=[];const k=(l,v,c)=>K.push([l,v,c||""]);const sec=(h,head,rows,note)=>SEC.push({h,head,rows,note});const days=Math.max(1,Math.round((Date.now()-pd(d.a).getTime())/864e5)+1);
+ if(type==="inv"){const R=ixReorder();const own=(S.db.products||[]).filter(p=>p.active!==false&&!p.deleted&&!p.merchantId);const out=own.filter(p=>p.track!=="no"&&p.track!=="bundle"&&(+p.stock||0)<=0);
+  const val=r3(own.reduce((a,p)=>a+Math.max(0,+p.stock||0)*(+p.cost||0),0));const sold=ixSold(days);
+  k("قيمة المخزون بالتكلفة",money(val),"ok");k("منتجات نشطة",own.length);k("نفدت",out.length,out.length?"warn":"");k("تحتاج طلبًا",R.length,R.length?"warn":"");k("تكلفة الطلب المقترح",money(r3(R.reduce((a,r)=>a+r.need*r.cost,0))));
+  sec("تحتاج إعادة طلب",["المنتج","المورد","المخزون","يكفي","اطلب"],R.map(r=>[esc(r.p.name),esc(r.sup||"—"),r.st,ixD(r.cover),r.need]));
+  const top=Object.entries(sold.q).map(([id,q])=>({p:prodById(id),q,r:r3(sold.rev[id]||0)})).filter(x=>x.p).sort((a,b)=>b.r-a.r).slice(0,15);
+  sec("الأكثر بيعًا في الفترة",["المنتج","الكمية","الإيراد"],top.map(x=>[esc(x.p.name),x.q,money(x.r)]));
+  const dead=own.filter(p=>(+p.stock||0)>0&&!sold.q[p.id]).sort((a,b)=>(+b.stock||0)*(+b.cost||0)-(+a.stock||0)*(+a.cost||0)).slice(0,15);
+  sec("لم يُبع منها شيء في الفترة (مخزون راكد)",["المنتج","المخزون","قيمته"],dead.map(p=>[esc(p.name),+p.stock||0,money(r3((+p.stock||0)*(+p.cost||0)))]));
+  const D=S._ixD;if(D&&D.products){const l=D.products.map(r=>({r,p:prodById(r.product)})).filter(x=>x.p);sec("طلب الزبائن على غير المتوفر (آخر "+D.days+" يومًا)",["المنتج","أجهزة طلبته","بيع ضائع تقديرًا"],l.slice(0,15).map(x=>[esc(x.p.name),x.r.devices,money(r3(x.r.devices*(+x.p.price||0)))]))}
+  TX.push(`قيمة المخزون: ${money(val)} ر.ع · نفد ${out.length} · يحتاج طلبًا ${R.length}`)}
+ else if(type==="disc"){const L=((S._dcL&&S._dcL.l)||[]).filter(r=>{const t=String(r.created_at||"").slice(0,10);return t>=d.a&&t<=d.b});const by=s=>L.filter(r=>r.status===s).length;
+  const ap=L.filter(r=>["approved","applied","ended"].includes(r.status));k("طلبات خصم",L.length);k("طُبّقت أو اعتُمدت",ap.length,"ok");k("مرفوضة",by("rejected")+by("declined_by_partner"));k("تنتظر",by("pending")+by("awaiting_partner"),(by("pending")+by("awaiting_partner"))?"warn":"");k("متوسط الخصم",(ap.length?Math.round(ap.reduce((a,r)=>a+(+r.pct||0),0)/ap.length*10)/10:0)+"%");
+  const ST={pending:"ينتظر الاعتماد",awaiting_partner:"ينتظر الشريك",approved:"معتمد",rejected:"مرفوض",applied:"مطبّق",ended:"انتهى",cancelled:"أُلغي",declined_by_partner:"رفضه الشريك"};
+  sec("كل طلبات الخصم في الفترة",["الرقم","المنتج","السعر","بعد الخصم","النسبة","الحالة","طلبه"],L.map(r=>[esc(r.ref),esc(r.product_name),money(r.price),money(r.new_price),Math.round(r.pct*10)/10+"%",ST[r.status]||r.status,esc(r.requested_by||"")]),L.length?"":"يحتاج الاتصال بالخادم 47 أو أحدث لعرض الطلبات.");
+  const pol=typeof dcPol==="function"?dcPol():{};const own=(S.db.products||[]).filter(p=>p.active!==false&&!p.deleted&&!p.merchantId);const low=own.map(p=>({p,x:dcProfit(p)})).filter(o=>o.x.margin!=null&&o.x.margin<+pol.min_margin_pct).sort((a,b)=>a.x.margin-b.x.margin).slice(0,20);
+  sec(`منتجات هامشها أقل من ${pol.min_margin_pct}%`,["المنتج","السعر","التكلفة","الهامش"],low.map(o=>[esc(o.p.name),money(o.x.price),money(o.x.cost),Math.round(o.x.margin*10)/10+"%"]));
+  TX.push(`طلبات الخصم: ${L.length} · اعتُمد ${ap.length} · ينتظر ${by("pending")+by("awaiting_partner")}`)}
+ else if(type==="cust"){const X=ixCust(days);k("طلبات ومبيعات",X.n);k("زبائن معروفون",X.cust);k("يعودون للشراء",X.repPct+"%","ok");k("متوسط الطلب",money(X.avg));k("زبائن جدد (30 يومًا)",X.newC);k("توقفوا عن الشراء",X.dormant.length,X.dormant.length?"warn":"");
+  sec("أكبر الزبائن",["الزبون","المنطقة","الطلبات","المجموع"],X.top.map(x=>[esc(x.name||"—"),esc(x.area||""),x.n,money(x.tot)]));
+  sec("أيام الأسبوع",["اليوم","العمليات"],DOWN.map((n,i)=>[n,X.dow[i]]));sec("المناطق",["المنطقة","العمليات"],X.areas.map(([a,n])=>[esc(a),n]));
+  sec("زبائن توقفوا عن الشراء",["الزبون","الطلبات","المجموع","آخر شراء"],X.dormant.slice(0,25).map(x=>[esc(x.name||"—"),x.n,money(x.tot),new Date(x.last).toLocaleDateString("en-CA")]));
+  TX.push(`الزبائن: ${X.cust} · يعودون ${X.repPct}% · متوسط الطلب ${money(X.avg)} ر.ع · توقفوا ${X.dormant.length}`)}
+ else if(type==="ops"){const A=ccAlerts();const on=A.filter(a=>alState(a)==="on");const T=tkL();const inP=t=>t.doneAt&&ymd(new Date(t.doneAt))>=d.a&&ymd(new Date(t.doneAt))<=d.b;
+  k("تنبيهات قائمة",on.length,on.length?"warn":"ok");k("عاجلة",on.filter(a=>a.lv==="bad").length,on.some(a=>a.lv==="bad")?"bad":"");k("مهام مفتوحة",tkOpen().length);k("متأخرة",tkOpen().filter(t=>tkState(t)==="late").length);k("أُنجزت في الفترة",T.filter(inP).length,"ok");
+  sec("التنبيهات القائمة",["الدرجة","التنبيه","التفاصيل"],on.map(a=>[{bad:"عاجل",warn:"مهم",info:"للعلم"}[a.lv],esc(a.t),esc(a.s||"")]));
+  sec("المهام المفتوحة",["المهمة","الموعد","المسؤول","الأولوية"],tkOpen().map(t=>[esc(t.t),esc((t.due||"—")+(t.time?" "+t.time:"")),esc(t.who||"أنا"),TKP[t.prio||"normal"][1]]));
+  sec("مهام أُنجزت في الفترة",["المهمة","أُنجزت"],T.filter(inP).map(t=>[esc(t.t),new Date(t.doneAt).toLocaleDateString("en-CA")]));
+  TX.push(`تنبيهات قائمة: ${on.length} (عاجلة ${on.filter(a=>a.lv==="bad").length}) · مهام مفتوحة ${tkOpen().length}`)}
+ return{K,SEC,TX}}
+{const _b=rpBody;rpBody=function(d,type){if(!CCR.has(type))return _b.apply(this,arguments);const R=ccRep(d,type);
+ return`<div class="rp-ks">${R.K.map(([l,v,c])=>kp(l,v,c)).join("")}</div>${R.SEC.map(s=>`<h3>${s.h}</h3>${s.note&&!s.rows.length?`<p class="muted">${esc(s.note)}</p>`:tb(s.head,s.rows)}`).join("")}<p class="muted" style="font-size:11.5px">${type==="inv"||type==="ops"?"تقرير لحظي: يعرض الحال وقت إصداره، والفترة للمبيعات فقط.":"الفترة: "+d.a+" إلى "+d.b}</p>`}}
+const ccRepTxt=(d,type)=>{const R=ccRep(d,type);return[`📊 ${rpTitle(d,type)}`,`الفترة: ${d.a} إلى ${d.b}`,...R.TX,...R.K.map(([l,v])=>`${l}: ${v}`)].join("\n")};
+{const W=ACT2.rpWa,M=ACT2.rpMail,SH=ACT2.rpShare,C=ACT2.rpCsv;
+ ACT2.rpWa=function(){const{f,d}=rpCur();if(!CCR.has(f.type))return W.apply(this,arguments);window.open("https://wa.me/?text="+encodeURIComponent(ccRepTxt(d,f.type)+"\n\n— إدارة أعمالي · م. ماجد الرميمي"),"_blank")};
+ ACT2.rpMail=function(){const{f,d,title}=rpCur();if(!CCR.has(f.type))return M.apply(this,arguments);location.href=`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(ccRepTxt(d,f.type)+"\n\nللنسخة الكاملة: اطبع التقرير PDF من التطبيق وأرفقه.\n— إدارة أعمالي")}`};
+ ACT2.rpShare=async function(){const{f,d,title}=rpCur();if(!CCR.has(f.type))return SH.apply(this,arguments);try{await navigator.share({title,text:ccRepTxt(d,f.type)})}catch(e){}};
+ ACT2.rpCsv=function(){const{f,d,title}=rpCur();if(!CCR.has(f.type))return C.apply(this,arguments);const R=ccRep(d,f.type);const q=v=>{let s=String(v??"").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return`"${s.replace(/"/g,'""')}"`};
+  const rows=[[title],[`${d.a} - ${d.b}`],[],...R.K.map(([l,v])=>[l,v]),[]];R.SEC.forEach(s=>{rows.push([s.h],s.head,...s.rows,[])});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));a.download=title.replace(/[\\/:*?"<>|]/g,"-")+".csv";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),400)}}
+{const _v=VIEWS.rpc;VIEWS.rpc=function(){let h=_v.apply(this,arguments);const f=rpF();
+ h=h.replace('<button class="btn" data-act="rpCsv">Excel (CSV)</button>','<button class="btn" data-act="rpCsv">Excel (CSV)</button><button class="btn" data-act="ccSched">⏰ تذكير دوري</button>');
+ if(CCR.has(f.type))h=h.replace(/<button class="btn( sm primary)?" data-act="rpAppr">[^<]*<\/button>/,'<span class="muted" style="font-size:12.5px">تقرير تشغيلي — اطبعه أو أرسله (الاعتماد والأرشفة للتقارير المالية).</span>').replace(/<span class="pill (ok|bad)">[^<]*<\/span>(<button class="btn sm primary" data-act="rpAppr">[^<]*<\/button>)?/,"");
+ return h}}
+/* menu */
+try{const ALI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M12 2v1"/></svg>';
+ const v=["s-ccal","التنبيهات والمهام",ALI];if(!PRAIL.some(x=>x[0]==="s-ccal")){const i=PRAIL.findIndex(x=>x[0]==="s-ccinv");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);PSET.add("s-ccal")}
+ if(!SRAIL.some(x=>x[0]==="s-ccal")){const i=SRAIL.findIndex(x=>x[0]==="s-ccinv");SRAIL.splice(i>=0?i+1:SRAIL.length,0,v)}}catch(e){}
+/* the platform side menu: one group «مركز القيادة الذكي» for the control-center pages (phases 2, 4 and 5) */
+try{if(typeof STN!=="undefined"&&!STN.some(g=>g[2].includes("s-ccal"))){STN.splice(1,0,["مركز القيادة الذكي","🧭",["s-ccal","s-ccdisc","s-ccinv"]]);["s-ccal","s-ccdisc","s-ccinv"].forEach(k=>STN_SEC[k]="مركز القيادة الذكي");
+ if(typeof stnGroups==="function"&&typeof SB_P!=="undefined"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.al-l{display:flex;flex-direction:column;gap:8px}
+.al-i,.tk-i{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.al-i .main,.tk-i .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.al-i small,.tk-i small{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.al-ic{font-size:20px;line-height:1.2}.al-bad{border-inline-start:4px solid var(--bad)}.al-warn{border-inline-start:4px solid var(--warn,#d9a400)}.al-info{border-inline-start:4px solid var(--line)}.al-off{opacity:.7}
+.al-c{font-size:11px;color:var(--muted)}.al-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
+.tk-c{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--brand);background:transparent;color:#fff;font-weight:700;cursor:pointer;margin-top:2px}.tk-i.done .tk-c{background:var(--brand)}.tk-i.done b{text-decoration:line-through;opacity:.6}
+.tk-m{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+.al-bell{display:flex;gap:10px;align-items:center;width:100%;text-align:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--surface-2);cursor:pointer;color:inherit;font:inherit}.al-bell .main{flex:1;display:flex;flex-direction:column}.al-bell small{color:var(--muted)}.al-bell.bad{border-color:var(--bad)}
+.mk-n.bad{background:var(--bad);color:#fff}
+@media (max-width:640px){.al-i,.tk-i{flex-wrap:wrap}.al-a{max-width:none;width:100%;justify-content:flex-start}}
+</style>`);
+
+/* ===== (3.74) «🤖 المساعد الذكي» — Smart Admin Control Center, phase 6 =====
+   Built into the existing «المستشار الذكي» (one assistant, not a second one). New skills from the control-center data:
+   what needs attention, reorder by supplier, demand forecast, discount suggestions inside the limits, duplicates,
+   unusual operations, an Arabic report. Optional Claude (server 50, the key stays in the server) answers free questions
+   from a numbers-only summary — no customer names, phones or addresses leave the app.
+   The assistant is read-only: every suggestion opens the normal screen (discount analyzer, purchase order, task) where
+   YOU confirm; nothing is changed, approved or deleted by the assistant, and each opened suggestion is logged. */
+const AI_SV=50;
+const aiOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=AI_SV;
+const aiCfg=()=>{const c=S.db.settings.cc=S.db.settings.cc||{};return c.ai||(c.ai={claude:true,send:true})};
+ADVQ.unshift("ماذا يحتاج انتباهي؟","اقترح خصومات","توقع الطلب للشهر القادم","هل توجد عمليات غير طبيعية؟","هل توجد منتجات مكررة؟","اكتب تقرير الأسبوع","ماذا تستطيع أن تفعل؟");
+const aiLi=a=>`<ul style="margin:6px 0;padding-inline-start:18px">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;const aiM=v=>`<b>${money(v)}</b> ر.ع`;
+const aiBtn=(act,lb,attrs)=>`<button class="btn sm" data-act="${act}"${attrs||""}>${lb}</button>`;
+/* ---- skills ---- */
+function aiQty(days,off){const a=ymd(new Date(Date.now()-(days+off)*864e5)),b=ymd(new Date(Date.now()-off*864e5-1));const q={};
+ liveSales(a,b).forEach(s=>(s.items||[]).forEach(i=>{if(i.productId)q[i.productId]=(q[i.productId]||0)+(+i.qty||0)*(+i.f||1)}));
+ const t0=Date.now()-(days+off)*864e5,t1=Date.now()-off*864e5;(S.db.orders||[]).filter(o=>o.status!=="cancelled"&&!o.saleId&&(o.ts||0)>=t0&&(o.ts||0)<t1).forEach(o=>(o.items||[]).forEach(i=>{if(i.id)q[i.id]=(q[i.id]||0)+(+i.qty||0)*(+i.f||1)}));return q}
+function aiForecast(){const a=aiQty(30,0),b=aiQty(30,30);const ids=new Set([...Object.keys(a),...Object.keys(b)]);
+ return[...ids].map(id=>{const p=prodById(id);if(!p)return null;const q1=a[id]||0,q0=b[id]||0;const f=Math.round((0.7*q1+0.3*q0)*10)/10;const tr=q0?Math.round((q1-q0)*100/q0):(q1?100:0);
+  const st=p.track==="no"?Infinity:Math.max(0,+p.stock||0);return{p,q1,q0,f,tr,st,short:st<f?Math.ceil(f-st):0}}).filter(Boolean).sort((x,y)=>y.f-x.f)}
+function aiDiscounts(){const pol=dcPol();const max=+pol.max_pct||10,minM=+pol.min_margin_pct||10;const sold=aiQty(60,0);const out=[];
+ (S.db.products||[]).filter(p=>p.active!==false&&!p.deleted&&!p.merchantId&&p.track!=="no"&&(+p.stock||0)>0&&!(+p.offer>0)).forEach(p=>{const x=dcProfit(p);if(x.cost==null||!x.price)return;
+  const v=(sold[p.id]||0)/60;const cover=v>0?(+p.stock||0)/v:Infinity;const exp=p.expiry?daysTo(p.expiry):null;let why="";
+  if(exp!==null&&exp>=0&&exp<=45)why=`تنتهي صلاحيته بعد ${exp} يوم`;else if(cover===Infinity)why="لم يُبع منه شيء آخر 60 يومًا";else if(cover>120)why=`مخزونه يكفي ${Math.round(cover)} يومًا بسرعة البيع الحالية`;if(!why)return;
+  const vat=x.vatInc?100/(100+vatR()):1;let best=0;for(let pct=max;pct>=5;pct-=5){const np=x.price*(1-pct/100);const net=np*vat;if(net>0&&(net-x.cost)*100/net>=minM-1e-9){best=pct;break}}
+  if(!best)return;const np=r3(x.price*(1-best/100));const net=np*vat;out.push({p,x,pct:best,np,why,marginAfter:Math.round((net-x.cost)*1000/net)/10,tie:r3((+p.stock||0)*x.cost)})});
+ return{pol,l:out.sort((a,b)=>b.tie-a.tie).slice(0,12)}}
+function aiAnomalies(){const A=[];const d30=addDays(-30),d7=addDays(-7);const L=liveSales(d30,today());
+ const below=[];L.forEach(s=>(s.items||[]).forEach(i=>{const c=+i.cost||0;const net=(+i.price||0)*(s.vatInc?100/(100+(+s.vatRate||0)):1);if(c>0&&net<c-1e-9)below.push({s,i})}));
+ if(below.length)A.push(["bad",`${below.length} سطر بيع بسعر أقل من التكلفة (آخر 30 يومًا)`,below.slice(0,5).map(({s,i})=>`${esc(s.number||"")} — ${esc(i.name)}: ${money(i.price)} والتكلفة ${money(i.cost)}`)]);
+ const bigD=L.filter(s=>{const sub=(s.items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0);return sub>0&&(+s.discount||0)/sub>0.3});
+ if(bigD.length)A.push(["warn",`${bigD.length} عملية بيع بخصم أكبر من 30%`,bigD.slice(0,5).map(s=>`${esc(s.number||"")} — ${esc(s.customerName||"")}: خصم ${money(s.discount)}`)]);
+ const canc=(S.db.sales||[]).filter(s=>s.cancelled&&s.date>=d7);if(canc.length>=3)A.push(["warn",`${canc.length} عمليات بيع أُلغيت خلال 7 أيام`,canc.slice(0,5).map(s=>`${esc(s.number||"")} — ${esc(s.date)}`)]);
+ const del=(S.db.log||[]).filter(l=>l.act==="حذف"&&l.at>Date.now()-7*864e5);if(del.length>=10)A.push(["warn",`${del.length} عملية حذف خلال 7 أيام`,Object.entries(del.reduce((o,l)=>{o[l.dev||"—"]=(o[l.dev||"—"]||0)+1;return o},{})).map(([d,n])=>`${esc(d)}: ${n}`)]);
+ const neg=(S.db.products||[]).filter(p=>p.track!=="no"&&(+p.stock||0)<0);if(neg.length)A.push(["warn",`${neg.length} منتج مخزونه بالسالب`,neg.slice(0,5).map(p=>`${esc(p.name)}: ${p.stock}`)]);
+ const offB=(S.db.products||[]).filter(p=>+p.offer>0&&+p.cost>0&&+p.offer<+p.cost);if(offB.length)A.push(["bad",`${offB.length} منتج سعر عرضه أقل من تكلفته`,offB.slice(0,5).map(p=>`${esc(p.name)}: عرض ${money(p.offer)} والتكلفة ${money(p.cost)}`)]);
+ const byPh={};(S.db.orders||[]).filter(o=>(o.ts||0)>Date.now()-864e5).forEach(o=>{const k=String(o.phone||"").replace(/\D/g,"").slice(-8);if(k)byPh[k]=(byPh[k]||0)+1});const spam=Object.entries(byPh).filter(([,n])=>n>=4);
+ if(spam.length)A.push(["warn",`${spam.length} رقم أرسل 4 طلبات أو أكثر خلال يوم`,spam.map(([k,n])=>`…${k.slice(-4)}: ${n} طلبات`)]);
+ const night=L.filter(s=>s.time&&s.time>="00:00"&&s.time<"05:00");if(night.length>=3)A.push(["info",`${night.length} عمليات بيع بين منتصف الليل والخامسة فجرًا`,night.slice(0,5).map(s=>`${esc(s.number||"")} — ${esc(s.date)} ${esc(s.time)}`)]);
+ return A}
+function aiReport(k){const per=k==="today"?[today(),today(),"اليوم"]:k==="month"?[...monthRange(0).slice(0,1),today(),"هذا الشهر"]:[addDays(-6),today(),"آخر 7 أيام"];const[a,b,lab]=per;
+ const n=Math.round((pd(b)-pd(a))/864e5)+1;const pa=ymd(new Date(pd(a).getTime()-n*864e5)),pb=addDays(-1,a);
+ const cur=liveSales(a,b),prev=liveSales(pa,pb);const T=l=>r3(l.reduce((x,s)=>x+saleTot(s).total,0)),P=l=>r3(l.reduce((x,s)=>x+saleTot(s).profit,0));
+ const ord=(S.db.orders||[]).filter(o=>{const d=ymd(new Date(o.ts||0));return d>=a&&d<=b&&o.status!=="cancelled"&&!o.saleId});const oT=r3(ord.reduce((x,o)=>x+(+o.total||0),0));
+ const t1=T(cur)+oT,t0=T(prev);const ch=t0?Math.round((t1-t0)*100/t0):null;
+ const top={};cur.forEach(s=>(s.items||[]).forEach(i=>{top[i.name]=(top[i.name]||0)+(+i.qty||0)*(+i.price||0)}));const tp=Object.entries(top).sort((x,y)=>y[1]-x[1]).slice(0,5);
+ const al=alActive();const R=ixReorder();const tk=tkOpen().filter(t=>["late","today"].includes(tkState(t)));
+ const L=[`📊 تقرير ${lab} (${a} إلى ${b})`,``,`• المبيعات: ${money(t1)} ر.ع من ${cur.length+ord.length} عملية${ch!==null?` (${ch>=0?"+":""}${ch}% عن الفترة السابقة)`:""}.`,`• الربح التقديري من مبيعات المحل: ${money(P(cur))} ر.ع.`,
+  ord.length?`• طلبات المنصة والكتالوج غير المُسلّمة بعد: ${ord.length} بقيمة ${money(oT)} ر.ع.`:"",tp.length?`• الأكثر مبيعًا: ${tp.map(([n,v])=>`${n} (${money(v)})`).join("، ")}.`:"",
+  `• يحتاج إعادة طلب: ${R.length} صنف${R.filter(r=>r.why==="urgent").length?`، منها ${R.filter(r=>r.why==="urgent").length} عاجل`:""}.`,`• تنبيهات قائمة: ${al.length}${al.filter(x=>x.lv==="bad").length?` (${al.filter(x=>x.lv==="bad").length} عاجلة)`:""}.`,tk.length?`• مهام اليوم أو متأخرة: ${tk.length}.`:"",
+  al.filter(x=>x.lv==="bad").length?`\nالأهم الآن: ${al.filter(x=>x.lv==="bad").slice(0,3).map(x=>x.t).join("؛ ")}.`:""].filter(x=>x!=="");
+ return L.join("\n")}
+function aiSkill(q){const n=nName(q);const has=re=>re.test(n);
+ if(has(/ماذا تستطيع|ماذا يمكنك|وش تقدر|ما قدراتك|مساعده|help|صلاحيات/))return`أنا المساعد الذكي. أقرأ بياناتك وأقترح، ولا أنفّذ شيئًا بنفسي:${aiLi(["ما يحتاج انتباهك الآن (التنبيهات والمهام).","ماذا تطلب من كل مورد، وتوقع الطلب للشهر القادم.","المنتجات ضعيفة الربح، واقتراح خصومات ضمن حدّك والهامش الأدنى.","المنتجات المكررة، والعمليات غير الطبيعية.","تقرير عربي جاهز لليوم أو الأسبوع أو الشهر.","اسم أي منتج: سعره وربحه ومخزونه وكم يكفي."])}<div class="muted" style="font-size:12.5px">أي خصم أو شراء أو حذف يتم من صفحته بموافقتك، ويُسجَّل. ${aiOn()&&S._aiSt&&S._aiSt.has?"وأستعين بـ Claude للأسئلة الحرة.":""}</div>`;
+ if(has(/انتباه|عاجل|ماذا يحتاج|المهم اليوم|وش المهم|ما المهم|تنبيهات/)){const al=alActive();const tk=tkOpen().filter(t=>["late","today"].includes(tkState(t)));if(!al.length&&!tk.length)return"✓ لا شيء يحتاج انتباهك الآن.";
+  return`${al.length?`يحتاج انتباهك (${al.length}):${aiLi(al.slice(0,7).map(a=>`${a.lv==="bad"?"🔴":a.lv==="warn"?"🟠":"⚪"} ${esc(a.t)}`))}`:""}${tk.length?`مهام اليوم أو متأخرة:${aiLi(tk.slice(0,5).map(t=>esc(t.t)))}`:""}${aiBtn("aiGo","افتح التنبيهات والمهام",' data-v="s-ccal"')}`}
+ if(has(/توقع|تنبؤ|متوقع|الشهر القادم|الشهر الجاي|forecast/)){const F=aiForecast();const p=findProdQ(q);const one=p&&F.find(x=>x.p.id===p.id);
+  if(p){const x=one||{q1:0,q0:0,f:0,tr:0,st:+p.stock||0,short:0};return`<b>${esc(p.name)}</b> — توقع الثلاثين يومًا القادمة: <b>${x.f}</b> ${esc(p.unit||"")} (آخر 30 يومًا ${x.q1}، وقبلها ${x.q0}${x.q0?`، ${x.tr>=0?"زيادة":"نقص"} ${Math.abs(x.tr)}%`:""}).${p.track==="no"?"":`<br>المخزون ${x.st}${x.short?` — <b style="color:var(--bad)">ينقصك نحو ${x.short}</b>`:" — يكفي"}.`}<div class="muted" style="font-size:12px">تقدير من المبيعات السابقة (70% لآخر شهر و30% للذي قبله).</div>`}
+  if(!F.length)return"لا توجد مبيعات كافية للتوقع بعد.";const sh=F.filter(x=>x.short);
+  return`توقع الطلب للثلاثين يومًا القادمة (تقدير من آخر شهرين):${aiLi(F.slice(0,10).map(x=>`${esc(x.p.name)}: <b>${x.f}</b>${x.q0?` <span class="muted">(${x.tr>=0?"↑":"↓"}${Math.abs(x.tr)}%)</span>`:""}${x.short?` — <b style="color:var(--bad)">ينقص ${x.short}</b>`:""}`))}${sh.length?`${sh.length} صنف مخزونه لا يكفي الطلب المتوقع. `:""}${aiBtn("aiGo","مساعد إعادة الطلب",' data-v="s-ccinv"')}`}
+ if(has(/خصم|خصومات|تخفيض|تنزيل السعر|عروض|عرض على|اقترح سعر|discount/)){const D=aiDiscounts();if(!D.l.length)return`لا أقترح خصومات الآن: لا يوجد منتج بطيء البيع أو قريب الانتهاء يحتمل خصمًا ضمن حدّك (${D.pol.max_pct}%) مع إبقاء الهامش ${D.pol.min_margin_pct}% على الأقل.`;
+  return`اقتراحات خصم ضمن حدّك (${D.pol.max_pct}%) والهامش الأدنى (${D.pol.min_margin_pct}%)، لتحريك بضاعة بطيئة:${aiLi(D.l.map(o=>`<b>${esc(o.p.name)}</b> — ${o.pct}%: من ${money(o.x.price)} إلى ${money(o.np)}، الهامش بعده ${o.marginAfter}%. <span class="muted">${esc(o.why)} · مخزون بقيمة ${money(o.tie)}</span> ${aiBtn("aiDisc","راجع واعتمد",` data-id="${esc(o.p.id)}" data-pct="${o.pct}" data-why="${esc(o.why)}"`)}`))}<div class="muted" style="font-size:12px">«راجع واعتمد» يفتح محلل الخصم بالنسبة المقترحة؛ لا يُطبَّق شيء حتى تضغط أنت «اعتماد الخصم».</div>`}
+ if(has(/مكرر|تكرار|متشابه|مكرره|duplicate/)){let pr=[];try{pr=pbLocalPairs()}catch(e){}if(!pr.length)return`لا أرى منتجات مكررة بين منتجاتك. ${aiBtn("aiGo","صفحة المنتجات المكررة",' data-v="s-pdup"')}`;
+  return`وجدت ${pr.length} زوجًا متشابهًا:${aiLi(pr.slice(0,8).map(x=>`${x.level==="certain"?"🔴 مطابق":"🟠 متشابه جدًا"}: ${esc(x.a.name)} ↔ ${esc(x.b.name)}${x.why?` <span class="muted">(${esc(x.why)})</span>`:""}`))}لا يُحذف أو يُدمج شيء تلقائيًا. ${aiBtn("aiGo","راجعها في المنتجات المكررة",' data-v="s-pdup"')}`}
+ if(has(/غير طبيعي|غريب|مشبوه|شاذ|غش|تلاعب|anomal|مريب/)){const A=aiAnomalies();if(!A.length)return"✓ لم أجد عمليات غير طبيعية في آخر 30 يومًا: لا بيع بأقل من التكلفة، ولا خصومات كبيرة، ولا إلغاءات أو حذف بكثرة، ولا مخزون بالسالب.";
+  return`لاحظت ما يلي (للمراجعة، وليس اتهامًا):${aiLi(A.map(([lv,t,d])=>`${lv==="bad"?"🔴":lv==="warn"?"🟠":"⚪"} <b>${esc(t)}</b>${d.length?aiLi(d):""}`))}${aiBtn("aiGo","سجل التغييرات",' data-v="log"')}`}
+ if(has(/تقرير|ملخص|اكتب|لخص|report/)){const k=has(/اليوم|يومي/)?"today":has(/شهر/)?"month":"week";const txt=aiReport(k);S._aiTxt=txt;
+  return`<div style="white-space:pre-wrap">${esc(txt)}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${aiBtn("aiCopy","نسخ")}${aiBtn("aiWa","واتساب")}${aiBtn("aiGo","تقرير مفصّل في مركز التقارير",' data-v="s-rpc"')}</div>`}
+ if(has(/اطلب|المورد|ينفد|طلبيه|اعاده الطلب|reorder|اشتري/)){const R=ixReorder();if(!R.length)return"لا يوجد صنف يحتاج طلبًا الآن — المخزون يكفي حسب سرعة البيع.";const g={};R.forEach(r=>{(g[r.sup||"—"]=g[r.sup||"—"]||[]).push(r)});
+  return`اطلب هذه الأصناف (تكفي حتى طلبيتك القادمة):${Object.entries(g).map(([s,l])=>`<div style="margin-top:6px"><b>${s==="—"?"بدون مورد مسجل":"🚚 "+esc(s)}</b>${aiLi(l.map(r=>`${esc(r.p.name)}: <b>${r.need}</b> ${esc(r.p.unit||"")} — ${r.why==="urgent"?"<b style='color:var(--bad)'>سينفد قبل وصول الطلب</b>":r.why==="min"?"تحت حد التنبيه":"يقترب من النفاد"}`))}${s!=="—"?aiBtn("aiPO","جهّز أمر الشراء",` data-v="${esc(s)}"`):""}</div>`).join("")}<div class="muted" style="font-size:12px">«جهّز أمر الشراء» يفتحه جاهزًا ولا يُحفظ حتى تضغط حفظ.</div>`}
+ return null}
+/* ---- Claude (optional) ---- */
+function aiCtx(){const X=salesStats();const pol=dcPol();const F=aiForecast().slice(0,15);const R=ixReorder().slice(0,15);const al=alActive();const D=aiDiscounts();
+ const own=(S.db.products||[]).filter(p=>p.active!==false&&!p.deleted);const val=r3(own.reduce((a,p)=>a+(p.track!=="no"&&p.track!=="bundle"?Math.max(0,+p.stock||0)*(+p.cost||0):0),0));
+ const L=[`التاريخ: ${today()}`,`حد الخصم: ${pol.max_pct}% · الهامش الأدنى: ${pol.min_margin_pct}%`,
+  `المبيعات: اليوم ${money(X.tot(liveSales(X.td,X.td)))} · هذا الشهر ${money(X.tot(X.mon))} (${X.mon.length} عملية، ربح ${money(X.prof(X.mon))}) · الشهر الماضي ${money(X.tot(X.prev))}`,
+  `المنتجات: ${own.length} نشط · قيمة المخزون بالتكلفة ${money(val)} · بلا تكلفة ${X.noCost.length}`,
+  `الأكثر مبيعًا وتوقع 30 يومًا (الاسم | آخر 30 | قبلها | توقع | المخزون | السعر | الهامش%):`,...F.map(x=>{const y=dcProfit(x.p);return`- ${x.p.name} | ${x.q1} | ${x.q0} | ${x.f} | ${x.st===Infinity?"خدمة":x.st} | ${money(y.price)} | ${y.margin==null?"؟":Math.round(y.margin*10)/10}`}),
+  `يحتاج إعادة طلب (الاسم | المورد | المخزون | يكفي يوم | اطلب):`,...R.map(r=>`- ${r.p.name} | ${r.sup||"—"} | ${r.st} | ${isFinite(r.cover)?Math.round(r.cover):"—"} | ${r.need}`),
+  `هامش ضعيف (أقل من 10%): ${X.lowM.slice(0,10).map(p=>p.name+" "+pMargin(p)+"%").join("، ")||"لا يوجد"}`,
+  `راكد (لم يُبع 60 يومًا): ${X.dead.slice(0,10).map(x=>x.p.name+" (قيمة "+money(x.val)+")").join("، ")||"لا يوجد"}`,
+  `اقتراحات خصم ضمن الحد: ${D.l.slice(0,8).map(o=>o.p.name+" "+o.pct+"% ("+o.why+")").join("، ")||"لا يوجد"}`,
+  `الزبائن: ${S.db.customers.length} · آجل مستحق ${money(r3(X.ar.reduce((a,x)=>a+x.t.due,0)))} (متأخر ${X.od.length}) · غير نشطين ${X.inactive.length}`,
+  `طلبات المنصة: جديدة ${(S.db.orders||[]).filter(o=>o.status==="new").length} · الشركاء ${(S.db.merchants||[]).filter(m=>m.active!==false).length}`,
+  `التنبيهات القائمة: ${al.map(a=>a.t).slice(0,12).join("؛ ")||"لا يوجد"}`];
+ return L.join("\n").slice(0,13500)}
+async function aiStat(force){if(!aiOn())return null;if(S._aiSt&&!force&&Date.now()-S._aiSt.t<10*60e3)return S._aiSt;try{const j=await wPost({action:"aistat",key:wcfg().key});if(j&&j.ok){S._aiSt={...j,t:Date.now()};return S._aiSt}}catch(e){}return null}
+const aiFmt=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/^#{1,4} ?(.+)$/gm,"<b>$1</b>").replace(/^[-•*] (.+)$/gm,"• $1").replace(/\n/g,"<br>");
+const AIE={nokey:"لم يُضف مفتاح Claude في الخادم بعد.",cap:"وصلت الحد اليومي لأسئلة Claude. يمكنك رفعه من «إعدادات المساعد».",badkey:"مفتاح Claude غير صحيح أو أُلغي.",busy:"Claude مشغول الآن، حاول بعد دقيقة.",net:"تعذّر الاتصال بـ Claude.",api:"رد Claude بخطأ.",auth:"مفتاح الخادم غير صحيح."};
+async function aiClaude(q){const ch=S.advChat=S.advChat||[];const hist=ch.filter(m=>m.cl||m.me).slice(-6).map(m=>({r:m.me?"u":"a",t:m.me?m.t:String(m.raw||"").slice(0,1500)}));
+ ch.push({me:1,t:q},{t:`<span class="ai-wait">🧠 Claude يفكّر…</span>`,pend:1});S.advChat=ch.slice(-20);render();aiScroll();let j;
+ try{j=await wPost({action:"aiask",key:wcfg().key,q,ctx:aiCfg().send!==false?aiCtx():"(لم يُسمح بإرسال البيانات — أجب بنصيحة عامة)",hist})}catch(e){j={ok:false,error:"net"}}
+ const i=S.advChat.findIndex(m=>m.pend);const msg=j&&j.ok?{t:`<div class="ai-cl">${aiFmt(j.text||"")}</div><div class="muted" style="font-size:11.5px;margin-top:4px">🧠 Claude · ${esc(j.model||"")} · ${j.used}/${j.cap} اليوم · اقتراح للقراءة فقط</div>`,cl:1,raw:j.text||""}:{t:`⚠️ ${esc(AIE[j&&j.error]||"تعذّر الحصول على إجابة.")}`};
+ if(i>=0)S.advChat[i]=msg;else S.advChat.push(msg);if(j&&j.used&&S._aiSt){S._aiSt.used=j.used}if(S.view==="s-adv")render();aiScroll()}
+const aiScroll=()=>setTimeout(()=>{const l=$("#advLog");if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:"nearest",behavior:"smooth"})},60);
+const aiClaudeOn=()=>aiOn()&&S._aiSt&&S._aiSt.has&&aiCfg().claude!==false;
+const advAnswerBase=advAnswer;
+{const _a=advAnswer;advAnswer=function(q){const r=aiSkill(q);if(r!==null)return r+(aiClaudeOn()?`<div style="margin-top:6px">${aiBtn("aiDeep","🧠 تحليل أعمق من Claude",` data-q="${esc(q)}"`)}</div>`:"");return _a.apply(this,arguments)}}
+{const _q=advAsk;advAsk=function(q){q=String(q||"").trim();if(!q)return;const r=aiSkill(q);
+ if(r===null&&aiClaudeOn()){const n=nName(q);const old=_aiOld(q);if(old===null){const i=$("#advQ");if(i)i.value="";return aiClaude(q)}}return _q.apply(this,arguments)}}
+function _aiOld(q){try{const h=advAnswerBase(q);return/^لم أفهم السؤال/.test(h)?null:h}catch(e){return null}}
+/* ---- page: the existing advisor, now the assistant ---- */
+{const _v=VIEWS["s-adv"];VIEWS["s-adv"]=function(){if(aiOn()&&!S._aiSt&&!S._aiStL){S._aiStL=1;aiStat().finally(()=>{S._aiStL=0;if(S.view==="s-adv")render()})}
+ let h=_v.apply(this,arguments);const st=S._aiSt;const mode=aiClaudeOn()?`🧠 القواعد المدمجة + Claude (${esc(st.model)}) · ${st.used}/${st.cap} سؤالًا اليوم`:aiOn()&&st&&st.has?"القواعد المدمجة فقط (أوقفت Claude)":"القواعد المدمجة — مجانية وفورية";
+ h=h.replace("المستشار الذكي للمبيعات","🤖 المساعد الذكي").replace("يحلل مبيعاتك ومخزونك وأرباحك وزبائنك، ويجيب عن أسئلتك.","يحلل مبيعاتك ومخزونك وأرباحك وزبائنك ويقترح عليك — ولا ينفّذ أي تغيير إلا من صفحته وبموافقتك.");
+ h=h.replace(`<section class="panel"><h2>`,`<section class="panel ai-mode"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>الوضع:</b> ${mode}</span><button class="btn sm" data-act="aiSet">⚙️ إعدادات المساعد</button></div><div class="muted" style="font-size:12px;margin-top:4px">🔒 صلاحياته: قراءة واقتراح فقط. الخصم والشراء والحذف والاعتماد تتم من صفحاتها بموافقتك وتُسجَّل.</div></section><section class="panel"><h2>`);
+ return h}}
+function aiSet(){const st=S._aiSt;const c=aiCfg();if(!aiOn())return modal(`<h2>⚙️ إعدادات المساعد</h2><p>Claude يحتاج خادم الطلبات ${AI_SV} أو أحدث. القواعد المدمجة تعمل الآن دون خادم.</p><div class="row-end"><span class="sp"></span><button class="btn" data-act="close">حسنًا</button></div>`);
+ modal(`<h2>⚙️ إعدادات المساعد</h2>
+ <div class="nt-o"><div><b>🧠 الاستعانة بـ Claude للأسئلة الحرة</b><div class="muted">${st&&st.has?`المفتاح محفوظ في الخادم (…${esc(st.last4)}).`:"لم يُضف مفتاح بعد."} الأسئلة المعروفة تُجاب بالقواعد المدمجة مجانًا دائمًا.</div></div><label class="sw"><input type="checkbox" id="ai_on"${c.claude!==false?" checked":""}${st&&st.has?"":" disabled"}><span></span></label></div>
+ <div class="nt-o"><div><b>📊 إرسال ملخص الأرقام مع السؤال</b><div class="muted">أرقام المبيعات والمخزون وأسماء المنتجات والموردين فقط — دون أسماء الزبائن أو أرقامهم أو عناوينهم. بدونه يجيب Claude بنصيحة عامة.</div></div><label class="sw"><input type="checkbox" id="ai_send"${c.send!==false?" checked":""}><span></span></label></div>
+ <details><summary>عرض ما يُرسل</summary><pre class="ai-pre">${esc(aiCtx())}</pre></details>
+ <div class="fld"><label for="ai_key">مفتاح Claude (يُحفظ في خادمك فقط ولا يبقى في البرنامج)</label><input id="ai_key" dir="ltr" autocomplete="off" placeholder="${st&&st.has?"اتركه فارغًا للإبقاء على الحالي":"sk-ant-…"}"></div>
+ <div class="row" style="gap:10px;flex-wrap:wrap"><div class="fld" style="flex:2;min-width:180px"><label for="ai_model">النموذج</label><select id="ai_model">${((st&&st.models)||["claude-haiku-5-5"]).map(m=>`<option${st&&st.model===m?" selected":""}>${m}</option>`).join("")}</select></div><div class="fld" style="flex:1;min-width:110px"><label for="ai_cap">الحد اليومي</label><input id="ai_cap" type="number" min="1" max="2000" value="${st?st.cap:100}"></div></div>
+ <p class="muted" style="font-size:12px;margin:0">Haiku الأرخص ويكفي لمعظم الأسئلة. التكلفة تُدفع لـ Anthropic من حسابك حسب الاستخدام، والحد اليومي يحميك من المفاجآت.</p>
+ <div class="row-end">${st&&st.has?`<button class="btn ghost danger" data-act="aiKeyDel">حذف المفتاح</button>`:""}<span class="sp"></span><button class="btn ghost" data-act="close">إلغاء</button><button class="btn primary" data-act="aiSave">حفظ</button></div>`)}
+async function aiSave(){const c=aiCfg();c.claude=$("#ai_on").checked||(!S._aiSt||!S._aiSt.has);c.send=$("#ai_send").checked;S.db.settings.u=now();save();
+ const k=$("#ai_key").value.trim();const body={action:"aikey",key:wcfg().key,model:$("#ai_model").value,cap:+$("#ai_cap").value||100};if(k)body.k=k;
+ try{const j=await wPost(body);if(!j||!j.ok){return toast(j&&j.error==="format"?"المفتاح غير صحيح — يبدأ بـ sk-ant-":"تعذّر الحفظ في الخادم",4500)}S._aiSt={...j,t:Date.now()};if(k)c.claude=true;S.db.settings.u=now();save();try{logIt(k?"إضافة مفتاح Claude":"تعديل إعدادات المساعد","products",{name:"المساعد الذكي"})}catch(e){}closeModal();render();toast("✓ حُفظت إعدادات المساعد")}catch(e){toast("تعذّر الاتصال بالخادم",4500)}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(!/^(aiGo|aiDisc|aiPO|aiCopy|aiWa|aiDeep|aiSet|aiSave|aiKeyDel)$/.test(a))return;e.preventDefault();e.stopPropagation();
+ if(a==="aiGo"){const v=b.dataset.v;if(v==="s-ccal")S.f.cal="al";if(v==="s-ccinv")S.f.ix="re";return go(v)}
+ if(a==="aiDisc"){const p=prodById(b.dataset.id);if(!p)return;try{logIt("فتح اقتراح خصم من المساعد","products",p)}catch(e){}S._aiSug={id:p.id,pct:+b.dataset.pct,why:b.dataset.why};dcOpen(p.id);
+  setTimeout(()=>{const P=$("#dc_pct"),R=$("#dc_rs");if(P){P.value=String(S._aiSug.pct);P.dispatchEvent(new Event("input",{bubbles:true}))}if(R&&!R.value)R.value="🤖 اقتراح المساعد: "+S._aiSug.why},120);return}
+ if(a==="aiPO"){const l=ixReorder().filter(r=>(r.sup||"—")===b.dataset.v);if(!l.length)return;try{logIt("فتح أمر شراء مقترح من المساعد","purchases",{name:b.dataset.v})}catch(e){}
+  purForm(null,false,l.map(r=>({productId:r.p.id,name:r.p.name,qty:r.need,cost:r.cost||""})));setTimeout(()=>{const s=$("#pu_sup");if(s){s.value=b.dataset.v;s.dispatchEvent(new Event("input",{bubbles:true}))}},60);return}
+ if(a==="aiCopy"){try{await navigator.clipboard.writeText(S._aiTxt||"");toast("✓ نُسخ التقرير")}catch(e){toast("انسخه يدويًا")}return}
+ if(a==="aiWa"){return window.open("https://wa.me/?text="+encodeURIComponent((S._aiTxt||"")+"\n\n— إدارة أعمالي"),"_blank")}
+ if(a==="aiDeep"){return aiClaude(b.dataset.q+" — حلّل بعمق واقترح خطوات عملية.")}
+ if(a==="aiSet"){await aiStat(true);return aiSet()}if(a==="aiSave")return aiSave();
+ if(a==="aiKeyDel"){return ask("حذف مفتاح Claude من الخادم؟ يبقى المساعد يعمل بالقواعد المدمجة.",async()=>{const j=await wPost({action:"aikey",key:wcfg().key,clear:1});if(j&&j.ok)S._aiSt={...j,t:Date.now()};closeModal();render();toast("حُذف المفتاح")},"حذف المفتاح")}},true);
+try{const F=FEAT["s-adv"];if(F){F.title="المساعد الذكي";F.tip="اسأل: ماذا يحتاج انتباهي؟ اقترح خصومات، توقع الطلب — أو اكتب اسم منتج.";F.what="يحلل مبيعاتك ومخزونك وأرباحك وزبائنك ويقترح عليك، ولا ينفّذ أي تغيير إلا من صفحته وبموافقتك."}}catch(e){}
+/* menu: the assistant joins «مركز القيادة الذكي» on the platform side too */
+try{const ix=SRAIL.find(x=>x[0]==="s-adv");if(ix&&!PRAIL.some(x=>x[0]==="s-adv")){PRAIL.push(["s-adv","المساعد الذكي",ix[2]]);PSET.add("s-adv")}if(ix)ix[1]="المساعد الذكي";
+ const g=typeof STN!=="undefined"&&STN.find(x=>x[2].includes("s-ccal"));if(g&&!g[2].includes("s-adv")){g[2].unshift("s-adv");STN_SEC["s-adv"]="مركز القيادة الذكي";if(typeof stnGroups==="function"&&typeof SB_P!=="undefined"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style>.ai-pre{white-space:pre-wrap;font-size:11.5px;max-height:220px;overflow:auto;background:var(--surface-2);padding:8px;border-radius:10px}.ai-cl{line-height:1.8}.ai-wait{opacity:.75}.ai-mode{padding:10px 14px}</style>`);
+
+/* ===== (3.75) «🔄 التزامن والنسخ» — Smart Admin Control Center, phase 7 =====
+   1) Live platform data: the app asks the server (51) «what changed since …?» every 15 s while it is open — a cache read
+      on the server — and only when something changed fetches orders / partners / discounts with the routes it already
+      uses. 2) Two devices: every 45 s it looks at the Drive file's change time (a few bytes) and pulls + merges only when
+      another device saved. 3) Offline: a clear banner; nothing is lost — your edits are already on this device; catalog
+      publishing and order-status messages wait in a queue and go out by themselves when the connection is back; nothing
+      shows «done» before the server confirms. 4) Restore test: opens the latest backups in a sandbox (never over your
+      data), checks they read and are complete, and keeps the result; the alerts center reminds you if it is overdue. */
+const SY_SV=51;
+const syOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=SY_SV;
+const SY=S._sy=S._sy||{last:null,at:0,chg:0,err:0,peek:0,rmtAt:0};
+const syCfg=()=>{const c=S.db.settings.cc=S.db.settings.cc||{};return c.sy||(c.sy={live:true})};
+/* ---- 1) platform signal ---- */
+async function syTick(force){if(!syOn()||(!force&&document.hidden)||!navigator.onLine||syCfg().live===false||SY.busy)return;SY.busy=1;
+ try{const j=await wGet({action:"sig",key:wcfg().key});SY.at=Date.now();SY.err=0;if(!j||!j.ok)return;const s=j.s||{};const prev=SY.last;SY.last=s;
+  if(prev===null){S.local.sySeen=S.local.sySeen||s.at||0;if(!s.at||s.at<=S.local.sySeen)return}
+  const seen=S.local.sySeen||0;if(!s.at||s.at<=seen)return;const kinds=Object.keys(s).filter(k=>k.length===1&&s[k]>seen);S.local.sySeen=s.at;saveLocal();SY.chg=Date.now();await syRefresh(kinds)}
+ catch(e){SY.err++}finally{SY.busy=0;syDot()}}
+async function syRefresh(kinds){const K=new Set(kinds||["o","m","d","q","p","r","c"]);const jobs=[];
+ if(K.has("o")||K.has("c")||K.has("p")||K.has("r"))jobs.push(Promise.resolve().then(()=>fetchOrders(false)));
+ if(K.has("m")||K.has("p")||K.has("o"))jobs.push(Promise.resolve().then(()=>typeof mkFetch==="function"&&mkFetch(false)));
+ if(K.has("d")&&typeof dcSync==="function")jobs.push(Promise.resolve().then(()=>dcSync()));
+ if(K.has("q")&&typeof qaLoad==="function")jobs.push(Promise.resolve().then(()=>qaLoad(true)));
+ if(K.has("q")&&typeof chaLoad==="function")jobs.push(Promise.resolve().then(()=>chaLoad(true)));
+ await Promise.allSettled(jobs);try{if(["s-ccal","s-ccdisc","s-ccsync"].includes(S.view))render();sbBuild()}catch(e){}}
+setInterval(()=>syTick(false),15000);setTimeout(()=>syTick(true),5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){syTick(true);syPeek(true)}});
+/* ---- 2) two devices (Google Drive) ---- */
+async function syRemoteMeta(){const q=encodeURIComponent(`name='${wsMain()}'`);const r=await gfetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)&pageSize=1`);const f=((await r.json()).files||[])[0];return f?f.modifiedTime:""}
+async function syPeek(force){try{if(!S.sync||!S.sync.connected||!S.token||!(S.tokenExp>now()+60000)||!navigator.onLine||S.syncState==="busy")return;if(!force&&(document.hidden||Date.now()-SY.peek<40000))return;SY.peek=Date.now();
+ const m=await syRemoteMeta();if(!m)return;if(S.sync.rmt&&m!==S.sync.rmt){SY.pull=Date.now();await syncNow(true)}else if(!S.sync.rmt){S.sync.rmt=m;saveLocal()}}catch(e){}}
+{const _s=syncNow;syncNow=async function(){const r=await _s.apply(this,arguments);try{if(S.syncState==="on"&&S.token){S.sync.rmt=await syRemoteMeta();await saveLocal()}}catch(e){}return r}}
+setInterval(()=>syPeek(false),45000);
+/* ---- 3) offline: banner, waiting queue, catch-up ---- */
+const obx=()=>S.local.obx||(S.local.obx=[]);
+function obxAdd(it){const L=obx();if(it.one){const i=L.findIndex(x=>x.one===it.one);if(i>=0)L.splice(i,1)}L.push({id:uid(),at:Date.now(),tries:0,...it});S.local.obx=L.slice(-200);saveLocal();syDot()}
+const isNetErr=e=>!navigator.onLine||e instanceof TypeError||/fetch|network|Failed|Load failed/i.test(String(e&&e.message||e));
+{const _p=publishCatalog;publishCatalog=async function(silent){if(!navigator.onLine&&webOn()){obxAdd({one:"publish",kind:"fn",fn:"publish",t:"نشر الكتالوج"});if(!silent)toast("📴 لا يوجد اتصال — سيُنشر الكتالوج تلقائيًا عند عودته. لم يُنشر بعد.",5000);return}return _p.apply(this,arguments)}}
+if(typeof pfPublish==="function"){const _pf=pfPublish;pfPublish=async function(silent){if(!navigator.onLine&&webOn()){obxAdd({one:"pfpublish",kind:"fn",fn:"pfpublish",t:"نشر المنصة"});if(!silent)toast("📴 لا يوجد اتصال — ستُنشر المنصة تلقائيًا عند عودته.",5000);return}return _pf.apply(this,arguments)}}
+{const _w=wPost;wPost=async function(body){try{return await _w.apply(this,arguments)}catch(e){
+  if(body&&body.action==="pushc"&&isNetErr(e))obxAdd({kind:"post",body,t:"إشعار الزبون بحالة طلبه",exp:Date.now()+6*3600e3});
+  if(isNetErr(e))syNet(false);throw e}}}
+async function obxFlush(){if(!navigator.onLine||S._obxB||!obx().length)return 0;S._obxB=1;let sent=0,fail=0;
+ try{for(const it of obx().slice()){if(it.exp&&Date.now()>it.exp){S.local.obx=obx().filter(x=>x.id!==it.id);continue}
+   try{let ok=false;if(it.kind==="fn"){if(it.fn==="publish"){await publishCatalog(true);ok=!webDirty()||((wcfg().publishedAt||0)>it.at)}else if(it.fn==="pfpublish"){await pfPublish(true);ok=true}}
+    else{const j=await wPost(it.body);ok=!!(j&&j.ok)}
+    if(ok){sent++;S.local.obx=obx().filter(x=>x.id!==it.id)}else{it.tries++;fail++;if(it.tries>=5){S.local.obxF=[...(S.local.obxF||[]),{...it,failAt:Date.now()}].slice(-50);S.local.obx=obx().filter(x=>x.id!==it.id)}}}
+   catch(e){if(isNetErr(e))break;it.tries++;fail++}}
+  saveLocal()}finally{S._obxB=0;syDot()}return sent}
+async function syBack(){const n0=obx().length;const sent=await obxFlush();const extra=[];
+ try{if(typeof dcFlush==="function")extra.push(dcFlush())}catch(e){}try{if(typeof binFlush==="function")extra.push(binFlush())}catch(e){}
+ await Promise.allSettled(extra);syTick(true);syPeek(true);try{if(S.sync&&S.sync.connected&&S.token&&S.tokenExp>now()+60000)scheduleSync()}catch(e){}
+ try{if(webOn()&&webDirty()&&!obx().some(x=>x.one==="publish"))publishCatalog(true)}catch(e){}
+ toast(`🟢 عاد الاتصال${sent?` — أُرسلت ${sent} ${sent===1?"عملية مؤجلة":"عمليات مؤجلة"}`:""}${n0-sent>0&&obx().length?` · ${obx().length} لم تُرسل بعد`:""}`,4000)}
+function syNet(on){const was=!S._offline;S._offline=!on;document.documentElement.classList.toggle("sy-off",!on);let b=document.getElementById("sy_ban");
+ if(!on){if(!b){document.body.insertAdjacentHTML("beforeend",`<div id="sy_ban" role="status" aria-live="polite">📴 <span>لا يوجد اتصال بالإنترنت — تعمل على ما في جهازك وكل تعديلاتك محفوظة فيه. ما يحتاج الخادم ينتظر ويُرسل تلقائيًا عند عودة الاتصال.</span></div>`)}}
+ else if(b)b.remove();if(on&&!was)syBack();syDot()}
+addEventListener("offline",()=>syNet(false));addEventListener("online",()=>syNet(true));setTimeout(()=>{if(!navigator.onLine)syNet(false)},1500);
+setInterval(()=>{if(navigator.onLine&&obx().length)obxFlush()},60000);
+/* status dot in the top bar */
+function syDot(){try{const t=document.querySelector(".top-in");if(!t)return;let d=t.querySelector(".tb-live");if(!d){const bell=t.querySelector(".tb-bell");if(!bell)return;bell.insertAdjacentHTML("beforebegin",`<button class="tb-live" data-go="s-ccsync" title="التزامن"></button>`);d=t.querySelector(".tb-live")}
+ const off=!navigator.onLine,q=obx().length,live=syOn()&&syCfg().live!==false&&SY.at&&Date.now()-SY.at<60000;d.className="tb-live"+(off?" off":q?" q":live?" on":"");
+ d.innerHTML=`<i></i><span>${off?"غير متصل":q?q+" تنتظر":live?"مباشر":"تحديث دوري"}</span>`;d.title=off?"لا يوجد اتصال":live?"بيانات المنصة تتحدّث تلقائيًا":"التزامن"}catch(e){}}
+{const _t=topBuild;topBuild=function(){const r=_t.apply(this,arguments);try{syDot()}catch(e){}return r}}
+/* ---- 4) restore test ---- */
+function rtCheck(db,label){const R={label,ok:true,issues:[],counts:{}};try{const d=normalizeDB(JSON.parse(JSON.stringify(db)));
+  COLL.forEach(c=>{const a=d[c];if(!Array.isArray(a)){R.ok=false;R.issues.push(`«${c}» ليست قائمة`);return}R.counts[c]=a.length;const ids=new Set();let dup=0,noid=0;a.forEach(x=>{if(!x||!x.id){noid++;return}if(ids.has(x.id))dup++;ids.add(x.id)});if(dup)R.issues.push(`${dup} سجل مكرر في «${c}»`);if(noid){R.ok=false;R.issues.push(`${noid} سجل بلا معرّف في «${c}»`)}});
+  const P=new Set((d.products||[]).map(p=>p.id));let miss=0;(d.sales||[]).forEach(s=>(s.items||[]).forEach(i=>{if(i.productId&&!P.has(i.productId)&&!(d.del||{})[i.productId])miss++}));if(miss)R.issues.push(`${miss} سطر بيع لمنتج غير موجود (قد يكون محذوفًا)`);
+  if(!d.settings||typeof d.settings!=="object"){R.ok=false;R.issues.push("الإعدادات مفقودة")}
+  const m=mergeDB(d,d);if(COLL.some(c=>(m[c]||[]).length!==(d[c]||[]).length)){R.ok=false;R.issues.push("الدمج لا يحافظ على السجلات")}}
+ catch(e){R.ok=false;R.issues.push("تعذّرت قراءة النسخة: "+String(e.message||e).slice(0,80))}return R}
+async function rtRun(){const res=[];const cur=S.db;
+ try{const l=await snapList();const x=l[0];if(!x)res.push({label:"النسخة التلقائية على هذا الجهاز",ok:false,issues:["لا توجد نسخة تلقائية بعد — اضغط «حفظ نسخة الآن»."]});
+  else{const j=await kvGet(x.k);if(!j)res.push({label:"النسخة التلقائية",ok:false,issues:["ملف النسخة مفقود"]});else{const r=rtCheck(JSON.parse(j),`النسخة التلقائية (${new Date(x.at).toLocaleString("ar-OM")})`);r.at=x.at;
+   const newer=COLL.reduce((a,c)=>a+Math.max(0,(cur[c]||[]).length-(r.counts[c]||0)),0);r.note=newer?`بياناتك الآن فيها ${newer} سجلًا أحدث من النسخة — طبيعي.`:"مطابقة لعدد سجلاتك الآن.";res.push(r)}}}catch(e){res.push({label:"النسخة التلقائية على هذا الجهاز",ok:false,issues:["تعذّرت قراءة النسخة: "+String(e.message||e).slice(0,80)]})}
+ try{if(S.sync&&S.sync.connected&&S.token&&S.tokenExp>now()+60000&&typeof wkList==="function"){const L=await wkList();const f=L[0];
+   if(f){const plain=JSON.parse(new TextDecoder().decode(await dec(await download(f.id))));const r=rtCheck(plain.db||plain,`النسخة الأسبوعية على Drive (${String(plain.at||f.name||"").slice(0,10)})`);r.note="فُكّ تشفيرها وقُرئت بكلمة التشفير الحالية.";res.push(r)}
+   else res.push({label:"النسخة الأسبوعية على Drive",ok:true,issues:[],note:"لا توجد نسخة أسبوعية بعد (فعّلها من «الأمان»)."})}
+  else res.push({label:"النسخة الأسبوعية على Drive",skip:true,ok:true,issues:[],note:"تحتاج تسجيل الدخول إلى Google Drive (مزامنة الآن) لاختبارها."})}catch(e){res.push({label:"النسخة الأسبوعية على Drive",ok:false,issues:[e&&e.message==="pass"?"كلمة التشفير لا تفتحها":"تعذّر فتحها: "+String(e.message||e).slice(0,80)]})}
+ try{if(typeof sbBak==="function"&&typeof SB!=="undefined"&&+(wcfg().sv||0)>=26&&webOn()){await sbBak("test");const t=SB.bk&&(SB.bk.result||SB.bk.test);if(t)res.push({label:"قاعدة بيانات المنصة (Supabase)",ok:t.ok!==false,issues:t.ok===false?[String(t.error||"فشل الاختبار")]:[],note:t.ok!==false?"اختبار الاستعادة في الخادم ناجح.":""})}}catch(e){}
+ const ok=res.filter(r=>!r.skip).every(r=>r.ok);const c=syCfg();c.rt=[{at:Date.now(),ok,res:res.map(r=>({label:r.label,ok:r.ok,skip:!!r.skip,issues:r.issues.slice(0,6),note:r.note||"",counts:r.counts?{products:r.counts.products,sales:r.counts.sales,customers:r.counts.customers,orders:r.counts.orders}:null}))},...(c.rt||[])].slice(0,12);
+ S.db.settings.u=now();await save();try{logIt(ok?"اختبار استعادة ناجح":"اختبار استعادة وجد مشكلة","settings",{id:"rt",name:"اختبار الاستعادة"})}catch(e){}return c.rt[0]}
+/* alerts center: queue, failures, restore test overdue */
+{const _al=ccAlerts;ccAlerts=function(){const A=_al.apply(this,arguments);try{const add=(id,lv,ic,t,s,n,sig)=>A.push({id,lv,cat:"system",ic,t,s,n,go:"s-ccsync",f:null,sig:String(sig)});
+  const q=obx();if(q.length&&Date.now()-q[0].at>10*60e3)add("obx","warn","⏳",`${q.length} عملية تنتظر الإرسال للخادم`,q.slice(0,3).map(x=>x.t).join("، "),q.length,q.length);
+  const F=S.local.obxF||[];if(F.length)add("obxF","bad","⛔",`${F.length} عملية لم يقبلها الخادم بعد 5 محاولات`,F.slice(-3).map(x=>x.t).join("، "),F.length,F.length);
+  const rt=(syCfg().rt||[])[0];if(!rt)add("rt-none","info","🧪","لم يُجرَ اختبار استعادة النسخ بعد","اختبار سريع يفتح نسخك في بيئة منفصلة ويتأكد أنها سليمة، دون لمس بياناتك.",1,"none");
+  else if(!rt.ok)add("rt-fail","bad","🧪","آخر اختبار استعادة وجد مشكلة",rt.res.filter(r=>!r.ok).map(r=>r.label).join("، "),1,rt.at);
+  else if(Date.now()-rt.at>30*864e5)add("rt-old","warn","🧪",`آخر اختبار استعادة قبل ${Math.round((Date.now()-rt.at)/864e5)} يومًا`,"يُنصح باختبار شهري.",1,rt.at)}catch(e){}
+ const ord={bad:0,warn:1,info:2};return A.sort((a,b)=>ord[a.lv]-ord[b.lv])}}
+/* ---- page ---- */
+VIEWS["s-ccsync"]=function(){const c=syCfg();const q=obx(),F=S.local.obxF||[];const rt=c.rt||[];const off=!navigator.onLine;const ago=t=>t?new Date(t).toLocaleString("ar-OM",{dateStyle:"short",timeStyle:"short"}):"—";
+ const live=syOn()&&c.live!==false;const drive=S.sync&&S.sync.connected;
+ return`<section class="panel"><h2 style="margin-top:0">🔄 التزامن والنسخ <span class="muted" style="font-size:13px;font-weight:400">Sync & Backup</span></h2>
+ <div class="sy-g">
+  <div class="sy-c ${off?"bad":"ok"}"><b>${off?"📴 غير متصل":"🟢 متصل"}</b><small>${off?"تعديلاتك محفوظة في الجهاز، وما يحتاج الخادم ينتظر.":"الإنترنت يعمل."}</small></div>
+  <div class="sy-c ${live?"ok":""}"><b>⚡ بيانات المنصة</b><small>${!syOn()?`تتحدّث كل دقيقتين. للتحديث الفوري حدّث الخادم إلى ${SY_SV}.`:c.live===false?"التحديث الفوري موقوف — تتحدّث كل دقيقتين.":`مباشر: يُفحص كل 15 ثانية، آخر فحص ${ago(SY.at)}${SY.chg?`، آخر تغيير ${ago(SY.chg)}`:""}.`}</small>${syOn()?`<label class="row" style="gap:6px;margin-top:6px;font-size:13px"><input type="checkbox" id="sy_live"${c.live!==false?" checked":""}> تحديث فوري</label>`:""}</div>
+  <div class="sy-c ${drive?(S.syncState==="err"?"bad":"ok"):""}"><b>☁️ أجهزتك (Google Drive)</b><small>${drive?`آخر مزامنة ${ago(S.sync.lastSync)}. يُفحص كل 45 ثانية إن عدّل جهاز آخر، فتُدمج تعديلاته: لكل سجل الأحدث، والمحذوف يبقى محذوفًا.`:"غير مربوط — بياناتك على هذا الجهاز فقط."}</small><div style="margin-top:6px">${drive?`<button class="btn sm" data-act="sySync">مزامنة الآن</button>`:`<button class="btn sm" data-go="data">ربط Google Drive</button>`}</div></div>
+ </div></section>
+ <section class="panel"><h2 style="margin-top:0">⏳ عمليات تنتظر الإرسال (${q.length})</h2>
+  ${q.length?`<div class="al-l">${q.map(x=>`<div class="al-i al-warn"><span class="al-ic">⏳</span><span class="main"><b>${esc(x.t)}</b><small>منذ ${ago(x.at)}${x.tries?` · ${x.tries} محاولة`:""}</small></span></div>`).join("")}</div><div class="row" style="gap:6px;margin-top:8px"><button class="btn sm primary" data-act="syFlush"${off?" disabled":""}>إرسال الآن</button></div>`:`<div class="empty">لا شيء ينتظر — كل ما يحتاج الخادم وصل.</div>`}
+  ${F.length?`<h3>لم يقبلها الخادم</h3><div class="al-l">${F.map(x=>`<div class="al-i al-bad"><span class="al-ic">⛔</span><span class="main"><b>${esc(x.t)}</b><small>${ago(x.failAt)}</small></span><span class="al-a"><button class="btn sm" data-act="syRetry" data-id="${x.id}">إعادة</button><button class="btn sm ghost" data-act="syDrop" data-id="${x.id}">تجاهل</button></span></div>`).join("")}</div>`:""}
+  <p class="muted" style="font-size:12.5px">تعديلاتك (المبيعات، المنتجات، المهام…) تُحفظ في الجهاز فورًا ولا تضيع عند الانقطاع. ما يحتاج الخادم — نشر الكتالوج والمنصة، رسائل حالة الطلب للزبائن، سجل الأسعار، سلة المحذوفات — ينتظر ويُرسل وحده عند عودة الاتصال. لا تظهر رسالة نجاح قبل أن يؤكد الخادم.</p></section>
+ <section class="panel"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h2 style="margin:0">🧪 اختبار استعادة النسخ</h2><button class="btn primary" data-act="syRt">اختبر الآن</button></div>
+  <p class="muted" style="font-size:12.5px">يفتح آخر نسخة تلقائية على الجهاز، وآخر نسخة أسبوعية مشفّرة على Drive، ونسخة قاعدة بيانات المنصة — كلٌّ في بيئة منفصلة، ويتأكد أنها تُقرأ وكاملة. <b>لا يغيّر بياناتك.</b> للاسترجاع الفعلي: «النسخ التلقائية» ← «استرجاع» (تُحفظ نسختك الحالية أولًا).</p>
+  ${rt.length?rt.slice(0,1).map(r=>`<div class="al-l">${r.res.map(x=>`<div class="al-i ${x.skip?"al-info":x.ok?"al-ok":"al-bad"}"><span class="al-ic">${x.skip?"⏭️":x.ok?"✅":"⛔"}</span><span class="main"><b>${esc(x.label)}</b>${x.counts?`<small>${x.counts.products} منتج · ${x.counts.sales} بيع · ${x.counts.customers} زبون · ${x.counts.orders} طلب</small>`:""}${x.note?`<small>${esc(x.note)}</small>`:""}${x.issues.length?`<small>${x.issues.map(esc).join(" · ")}</small>`:""}</span></div>`).join("")}</div><p class="muted" style="font-size:12px">آخر اختبار: ${ago(r.at)} — ${r.ok?"ناجح":"وجد مشكلة"}.${rt.length>1?` الاختبارات السابقة: ${rt.slice(1,6).map(x=>(x.ok?"✅":"⛔")+" "+ago(x.at)).join("، ")}.`:""}</p>`).join(""):`<div class="empty">لم يُجرَ اختبار بعد.</div>`}
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="snapNow">حفظ نسخة الآن</button><button class="btn sm" data-act="syRtSched">⏰ تذكير شهري بالاختبار</button></div></section>`};
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="sy_live"){syCfg().live=e.target.checked;S.db.settings.u=now();save();if(e.target.checked)syTick(true);syDot()}},true);
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(!/^(syFlush|syRetry|syDrop|syRt|syRtSched|sySync)$/.test(a))return;e.preventDefault();e.stopPropagation();
+ if(a==="syFlush"){const n=await obxFlush();toast(n?`✓ أُرسلت ${n}`:"لم يُرسل شيء — ما زال الخادم غير متاح");return render()}
+ if(a==="syRetry"){const F=S.local.obxF||[];const x=F.find(y=>y.id===b.dataset.id);if(x){S.local.obxF=F.filter(y=>y.id!==x.id);obxAdd({...x,tries:0,failAt:undefined})}await obxFlush();return render()}
+ if(a==="syDrop"){S.local.obxF=(S.local.obxF||[]).filter(y=>y.id!==b.dataset.id);saveLocal();return render()}
+ if(a==="sySync"){try{await syncNow(false)}catch(e){}return render()}
+ if(a==="syRt"){b.disabled=true;b.textContent="جارٍ الاختبار…";try{const r=await rtRun();toast(r.ok?"✓ اختبار الاستعادة ناجح":"⚠️ الاختبار وجد مشكلة — التفاصيل في الصفحة",4500)}catch(e){toast("تعذّر الاختبار")}return render()}
+ if(a==="syRtSched"){if(tkL().some(t=>t.link&&t.link.go==="s-ccsync"&&t.status!=="done"))return toast("التذكير موجود في «المهام»");upsert("cctasks",{id:uid(),t:"🧪 اختبار استعادة النسخ الاحتياطية",note:"افتح «التزامن والنسخ» واضغط «اختبر الآن».",due:tkNext(today(),"monthly"),time:"10:00",prio:"normal",rep:"monthly",who:"",status:"open",at:now(),link:{go:"s-ccsync",label:"افتح"}});await save();return toast("✓ سيصلك تذكير شهري")}},true);
+/* menu */
+try{const SYI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>';
+ const v=["s-ccsync","التزامن والنسخ",SYI];if(!PRAIL.some(x=>x[0]==="s-ccsync")){PRAIL.push(v);PSET.add("s-ccsync")}if(!SRAIL.some(x=>x[0]==="s-ccsync"))SRAIL.push(v);
+ const g=typeof STN!=="undefined"&&STN.find(x=>x[2].includes("s-ccal"));if(g&&!g[2].includes("s-ccsync")){g[2].push("s-ccsync");STN_SEC["s-ccsync"]="مركز القيادة الذكي";if(typeof stnGroups==="function"&&typeof SB_P!=="undefined"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style>
+#sy_ban{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;background:#3a2a00;color:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+@media (max-width:760px){#sy_ban{bottom:calc(84px + env(safe-area-inset-bottom))}}
+.tb-live{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.tb-live i{width:8px;height:8px;border-radius:50%;background:#aaa}.tb-live.on i{background:#22a35a;box-shadow:0 0 0 3px color-mix(in srgb,#22a35a 25%,transparent)}.tb-live.off i{background:var(--bad)}.tb-live.q i{background:#d99a00}
+@media (max-width:760px){.tb-live span{display:none}.tb-live{padding:0 8px}}@media (max-width:600px){.tb-live{display:none}}
+.sy-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.sy-c{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.sy-c small{color:var(--muted);font-size:12.5px;line-height:1.6}.sy-c.ok{border-inline-start:4px solid #22a35a}.sy-c.bad{border-inline-start:4px solid var(--bad)}.al-ok{border-inline-start:4px solid #22a35a}
 </style>`);
 
 /* ========== events ========== */
