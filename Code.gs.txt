@@ -679,7 +679,7 @@ function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScript
      with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
    • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
    • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
-const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit"];
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish"];
 const PS_ID = "__private__";
 function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
 function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
@@ -718,7 +718,7 @@ function _psApi(b) {
   if (op === "staff") { // the owner manages staff accounts
     if (!P.owner) return _json({ ok: false, error: "perm" });
     const sub = b.sub === "set" ? "set" : b.sub === "delete" ? "delete" : "list";
-    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 8) : undefined, active: b.set.active } : null;
+    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 12) : undefined, active: b.set.active } : null;
     const pin = String((b.set && b.set.pin) || "").replace(/\D/g, ""); if (pin && pin.length !== 6) return _json({ ok: false, error: "pin" });
     let r = _sbCall("bridge_ps_staff", { op: sub, id: _clean(b.id, 40), set: v, owner: true, actor: "owner" });
     if (sub === "set" && r && r.ok && pin) { const cd = _sbCall("bridge_ps_staff", { op: "code", id: r.id, owner: true });
@@ -735,6 +735,7 @@ function _psApi(b) {
     const su = j && (j.signedURL || j.signedUrl); if (!su) return _json({ ok: false, error: "sign" });
     return _json({ ok: true, url: _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su), name: g.name, mime: g.mime, expires: 300 }); }
   if (op === "bin" || op === "hist") return _psBin(op, b, P);
+  if (op === "onb") return _onbStaff(b, P, w);
   const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
   if (!_rate("psop_" + (P.owner ? "o" : w.sid), 600, 3600)) return _json({ ok: false, error: "rate" });
   const body = {}; PS_KEYS.forEach(function (k) { if (b[k] !== undefined && b[k] !== null) body[k] = b[k]; });
@@ -873,6 +874,79 @@ function _dfeeOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate(
   ["fee", "amount"].forEach(function (k) { if (b[k] != null && isFinite(+b[k])) body[k] = +b[k]; }); if (b.set && typeof b.set === "object") body.set = b.set; if (b.delivered) body.delivered = true;
   if (op === "collect") body.actor = "owner (" + (_clean(b.by, 60) || "تسجيل يدوي") + ")";
   return _json(_dfee(op, body) || { ok: false, error: "net" }); }
+/* ---------- (45) «Join FamilySouq – We Manage Your Store»: requests, files, products entered for the merchant, his approval and delegation ---------- */
+const ONB_MIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf", "text/csv": "csv", "text/plain": "txt",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx", "application/vnd.ms-excel": "xls" };
+function _onbRnd(n, abc) { const A = abc || "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let r = ""; for (let i = 0; i < n; i++) r += A.charAt(Math.floor(Math.random() * A.length)); return r; }
+function _onbTok() { return Utilities.getUuid().replace(/-/g, "") + _onbRnd(8, "abcdefghijkmnpqrstuvwxyz23456789"); }
+function _onb(body) { if (!_sbCfg()) return { ok: false, error: "off" }; return _sbCall("bridge_onb", body) || { ok: false, error: "net" }; }
+/* applicant: the request — only name and phone are required; nothing goes to WhatsApp from here */
+function _onbApply(b) { const a = b.app || {}; const name = _clean(a.name, 80); const phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20); const ph = _ph8(phone);
+  if (name.length < 2 || ph.length < 7) return _json({ ok: false, error: "contact" });
+  if (!_rate("onb_" + ph, 5, 3600) || !_rate("g_onb", 120, 3600)) return _json({ ok: false, error: "rate" });
+  const yn = function (v) { return v === true || v === "yes" ? true : v === false || v === "no" ? false : null; };
+  const r = _onb({ op: "create", ref: "JN-" + _onbRnd(6), token: _onbTok(), name: name, phone8: ph, phone: phone, wa: _clean(a.wa, 30), store_name: _clean(a.store, 80), category: _clean(a.category, 120),
+    city: _clean(a.city, 80), about: _clean(a.about, 1000), has_products: yn(a.has_products), has_photos: yn(a.has_photos), need_photo: yn(a.need_photo), need_entry: yn(a.need_entry), notes: _clean(a.notes, 1000),
+    channel: a.channel === "whatsapp" ? "whatsapp" : "app", actor: "applicant" });
+  if (!r.ok) return _json({ ok: false, error: r.error || "net" });
+  if (!r.dup) { try { _push("o", { t: "🏪 طلب تجهيز متجر " + r.ref, b: name + (a.store ? " · " + _clean(a.store, 60) : "") + (a.category ? " · " + _clean(a.category, 40) : ""), u: { go: "s-onb" }, tag: "onb" }); } catch (e) {} }
+  return _json({ ok: true, ref: r.ref, dup: !!r.dup, status: r.status }); }
+/* applicant: follow the request, answer a question, send files — always with the request number AND the phone it was sent from */
+function _onbApplicant(b) { const ref = _clean(b.ref, 12).toUpperCase(); const ph = _ph8(b.ph); if (!/^JN-[A-Z0-9]{6}$/.test(ref) || ph.length < 7) return _json({ ok: false, error: "nf" });
+  if (!_rate("onbt_" + ref, 60, 3600) || !_rate("onbtp_" + ph, 60, 3600) || !_rate("g_onbt", 800, 3600)) return _json({ ok: false, error: "rate" });
+  const op = String(b.op || "track");
+  if (op === "track") return _json(_onb({ op: "track", ref: ref, phone8: ph }));
+  if (op === "info") return _json(_onb({ op: "info_reply", ref: ref, phone8: ph, text: _clean(b.text, 1000) }));
+  if (op === "file") { const t = _onb({ op: "track", ref: ref, phone8: ph }); if (!t.ok) return _json(t); if (t.status === "rejected" || t.status === "published") return _json({ ok: false, error: "closed" });
+    const up = _onbUpload(ref, b); if (!up.ok) return _json(up);
+    const kind = /^(product_photo|logo|list|document)$/.test(String(b.kind || "")) ? b.kind : "other";
+    const a = _onb({ op: "applicant_file", ref: ref, phone8: ph, path: up.path, name: _clean(b.name, 120) || "ملف", mime: up.mime, size: up.size, kind: kind });
+    if (!a.ok) { try { _sbStorage("delete", "object/private-docs/" + up.path); } catch (e) {} } return _json(a); }
+  return _json({ ok: false, error: "op" }); }
+function _onbUpload(ref, b) { const d = String(b.data || ""); const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,/.exec(d); if (!m || !ONB_MIME[m[1]]) return { ok: false, error: "type" };
+  const bytes = Utilities.base64Decode(d.slice(d.indexOf(",") + 1)); if (bytes.length > 6291456) return { ok: false, error: "size" };
+  const path = "onb/" + ref + "/" + Utilities.getUuid().replace(/-/g, "").slice(0, 20) + "." + ONB_MIME[m[1]];
+  const r = _sbStorage("post", "object/private-docs/" + path, { contentType: m[1], payload: bytes, headers: { "x-upsert": "false", "cache-control": "no-store" } });
+  if (!r || r.getResponseCode() >= 300) return { ok: false, error: "upload" }; return { ok: true, path: path, mime: m[1], size: bytes.length }; }
+/* signed 10-minute links for pictures and files of one request (a path outside that request is never signed) */
+function _onbSign(ref, paths) { const out = {}; (paths || []).slice(0, 120).forEach(function (pth) { pth = String(pth || ""); if (pth.indexOf("onb/" + ref + "/") !== 0 || pth.indexOf("..") >= 0) return;
+  try { const r = _sbStorage("post", "object/sign/private-docs/" + pth, { contentType: "application/json", payload: JSON.stringify({ expiresIn: 600 }) }); const j = JSON.parse(r.getContentText()); const su = j && (j.signedURL || j.signedUrl);
+    if (su) out[pth] = _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su); } catch (e) {} }); return out; }
+function _onbImgs(ref, list) { const ps = []; (list || []).forEach(function (x) { (x.images || []).forEach(function (i) { ps.push(i); }); }); return _onbSign(ref, ps); }
+/* the merchant's private review link: approve / ask for a change / reject each product, accept the service fees, grant or withdraw a delegation */
+function _onbReview(b) { const t = String(b.t || ""); if (!/^[a-z0-9]{32,48}$/.test(t)) return _json({ ok: false, error: "token" });
+  if (!_rate("onbrv_" + t.slice(0, 12), 120, 3600) || !_rate("g_onbrv", 1000, 3600)) return _json({ ok: false, error: "rate" });
+  const op = String(b.op || "get");
+  if (op === "get") { const r = _onb({ op: "rv_get", token: t }); if (r.ok) r.urls = _onbImgs(r.ref, r.products); return _json(r); }
+  if (op === "decide") return _json(_onb({ op: "rv_decide", token: t, id: _clean(b.id, 40), decision: _clean(b.decision, 10), note: _clean(b.note, 600) }));
+  if (op === "quote") return _json(_onb({ op: "rv_quote", token: t }));
+  if (op === "delegate") return _json(_onb({ op: "rv_delegate", token: t, perms: (Array.isArray(b.perms) ? b.perms : []).slice(0, 8).map(function (x) { return _clean(x, 20); }) }));
+  return _json({ ok: false, error: "op" }); }
+/* staff (code + PIN session) and the owner: the same steps; the database decides who may do what on which request */
+const ONB_SUB = ["list", "get", "status", "note", "contact", "product", "product_del", "send_review", "publish_ok", "file_add", "file_url", "img_urls", "settings"];
+const ONB_OWNER_SUB = ["assign", "link_seller", "to_import", "imported"];
+function _onbCall(sub, b, base) { const body = Object.assign({ op: sub }, base);
+  ["id", "ref", "status", "q", "to", "note", "label", "via", "pid", "role", "staff_to", "seller_ref", "file"].forEach(function (k) { if (b[k] != null) body[k] = _clean(b[k], 1000); });
+  if (b.set && typeof b.set === "object") body.set = b.set; if (b.map && typeof b.map === "object") body.map = b.map;
+  if (sub === "status" || sub === "send_review") body.token = _onbTok();
+  if (sub === "file_add" || sub === "file_url" || sub === "img_urls") {
+    const g = _onb(Object.assign({}, base, { op: "get", id: body.id, ref: body.ref })); if (!g.ok) return g; const ref = g.r.ref;
+    if (sub === "img_urls") return { ok: true, urls: _onbSign(ref, Array.isArray(b.paths) ? b.paths : []) };
+    if (sub === "file_url") { const f = _onb(Object.assign({}, base, { op: "file_get", id: g.r.id, file: body.file })); if (!f || !f.ok) return { ok: false, error: "id" }; const u = _onbSign(ref, [f.path]); return { ok: !!u[f.path], url: u[f.path], name: f.name, mime: f.mime }; }
+    const up = _onbUpload(ref, b); if (!up.ok) return up;
+    const kind = /^(product_photo|logo|list|document)$/.test(String(b.kind || "")) ? b.kind : "other";
+    const a = _onb(Object.assign({}, base, { op: "file_add", id: g.r.id, path: up.path, name: _clean(b.name, 120) || "ملف", mime: up.mime, size: up.size, kind: kind }));
+    if (!a.ok) { try { _sbStorage("delete", "object/private-docs/" + up.path); } catch (e) {} return a; } a.path = up.path; return a; }
+  const r = _onb(body); if (sub === "get" && r.ok) { r.urls = _onbImgs(r.r.ref, r.products); r.rv_base = _props().getProperty("ONB_BASE") || ""; }
+  return r; }
+function _onbStaff(b, P, w) { const sub = String(b.sub || "list"); if (ONB_SUB.indexOf(sub) < 0 && !(P.owner && ONB_OWNER_SUB.indexOf(sub) >= 0)) return _json({ ok: false, error: "op" });
+  if (!P.owner && !P.perms.some(function (x) { return x.indexOf("onb.") === 0; })) { try { if (_rate("g_psdeny", 120, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:onb", entity: "onboarding", why: "no permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
+  if (sub === "settings" && b.set && !P.owner) return _json({ ok: false, error: "perm" });
+  return _json(_onbCall(sub, b, { owner: !!P.owner, perms: P.perms, staff_id: P.owner ? "" : String((w.s && w.s.id) || ""), actor: P.actor, section: "onboarding" })); }
+function _onbOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_onbdeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "onb:" + _clean(b.sub, 20), entity: "onboarding", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
+  const sub = String(b.sub || "list"); if (ONB_SUB.indexOf(sub) < 0 && ONB_OWNER_SUB.indexOf(sub) < 0) return _json({ ok: false, error: "op" });
+  try { const base = String(b.base || ""); if (/^https:\/\/[^\s"'<>]{6,280}$/.test(base) && _props().getProperty("ONB_BASE") !== base) _props().setProperty("ONB_BASE", base); } catch (e) {}
+  return _json(_onbCall(sub, b, { owner: true, perms: [], staff_id: "", actor: "owner", section: "onboarding" })); }
 function _bin(b) {
   if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_bindeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "bin:" + _clean(b.op, 20), entity: "bin", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
@@ -1867,6 +1941,10 @@ function doPost(e) {
     if (b.action === "ps") return _psApi(b);
     if (b.action === "bin") return _bin(b);
     if (b.action === "dfee") return _dfeeOwner(b);
+    if (b.action === "onbapply") return _onbApply(b);
+    if (b.action === "onbapp") return _onbApplicant(b);
+    if (b.action === "onbrv") return _onbReview(b);
+    if (b.action === "onb") return _onbOwner(b);
     if (b.action === "psconf") return _psConf(b);
     return _json({ ok: false, error: "action" });
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }

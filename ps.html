@@ -44,7 +44,7 @@ const IT={needs_confirm:["يحتاج تأكيد","wa"],inquiry_sent:["بانتظ
 const PU={reserved:"محجوز",ordered:"شراء مؤكد",paid:"مسدد",received:"مُستلم",returned:"مُرتجع",cancelled:"ملغي"};
 const DM={supplier:"المورد يوصّل للعميل",staff:"موظف أو مندوب يستلم ويوصّل",courier:"شركة توصيل"};
 const DS={planned:"مجدول",picked_up:"تم الاستلام من المورد",on_way:"في الطريق",delivered:"تم التسليم",failed:"تعذّر"};
-const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"],["platform.bin","المحذوفات: رؤية سلة المنصة واسترجاع الطلبات والصور وسجلات متجري الخاص (الحذف النهائي للمالك فقط)"],["platform.audit","سجل التدقيق: من فعل ماذا ومتى (بلا تكاليف أو أموال أو بيانات زبائن)"]];
+const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"],["platform.bin","المحذوفات: رؤية سلة المنصة واسترجاع الطلبات والصور وسجلات متجري الخاص (الحذف النهائي للمالك فقط)"],["platform.audit","سجل التدقيق: من فعل ماذا ومتى (بلا تكاليف أو أموال أو بيانات زبائن)"],["onb.intake","الانضمام — الاستقبال: استقبال طلبات تجهيز المتاجر والتواصل وطلب المعلومات"],["onb.review","الانضمام — المراجعة: قبول المتقدمين، ومراجعة الصور والأسعار وإرسالها للتاجر"],["onb.products","الانضمام — المنتجات: تجهيز المتجر وإدخال المنتجات والصور نيابة عن التاجر"],["onb.publish","الانضمام — النشر: اعتماد نشر ما وافق عليه التاجر"]];
 const pn=k=>{const l=(PERMS.find(x=>x[0]===k)||[0,k])[1];return l.includes(":")?l.split(":")[0]:l.split(" ")[0]};
 const ERR={perm:"ليست لديك صلاحية لهذا.",auth:"انتهت الجلسة أو المفتاح غير صحيح.",session:"انتهت الجلسة — ادخل مرة أخرى.",off:"قاعدة البيانات غير متصلة بالخادم.",net:"تعذّر الاتصال. حاول مرة أخرى.",rate:"طلبات كثيرة — انتظر قليلًا.",
  name:"أدخل اسمًا صحيحًا (حرفان على الأقل).",price:"أدخل سعر البيع.",unconfirmed:"أكّد توفر كل الأصناف أولًا (أو علّم غير المتوفر).",empty:"لا أصناف متوفرة في الطلب.",customer_first:"يجب أن يؤكد العميل الطلب أولًا.",
@@ -63,13 +63,13 @@ function close(){const s=document.getElementById("psx_scrim");if(s)s.remove()}
 const val=id=>{const e=document.getElementById(id);if(!e)return undefined;if(e.type==="checkbox")return e.checked;return e.value.trim()};
 /* ---------- tabs ---------- */
 function tabs(){const anyP=own()||["private.products","private.suppliers","private.orders","private.finance"].some(can);const T=[["dash","لوحة التحكم",anyP],["orders","الطلبات",can("private.orders")||can("private.finance")],["prods","المنتجات",can("private.products")||can("private.orders")||can("private.suppliers")],["sups","الموردون",can("private.suppliers")],
- ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()],["bin","🗑️ المحذوفات",!own()&&can("platform.bin")],["log","📜 سجل التدقيق",!own()&&can("platform.audit")]];
+ ["inq","الاستفسارات",can("private.suppliers")],["buys","الشراء",can("private.suppliers")||can("private.finance")],["profit","الأرباح",can("private.finance")],["set","الإعدادات",own()],["staff","الموظفون",own()],["bin","🗑️ المحذوفات",!own()&&can("platform.bin")],["log","📜 سجل التدقيق",!own()&&can("platform.audit")],["onb","🏪 الانضمام",!own()&&["onb.intake","onb.review","onb.products","onb.publish"].some(can)]];
  const L=T.filter(x=>x[2]);if(L.length&&!L.some(x=>x[0]===U.tab))U.tab=L[0][0];return L}
 function shell(){const d=U.dash||{};const b={orders:d.action,inq:d.late_replies,prods:d.need_confirm};
- return`<div class="psx"><div class="psx-hd"><div><h2>🛍️ إدارة متجري الخاص</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>pn(p)).join("، ")||"—"}`}</p></div>
+ return`<div class="psx"><div class="psx-hd"><div><h2>${own()||["private.products","private.suppliers","private.orders","private.finance"].some(can)?"🛍️ إدارة متجري الخاص":"👥 صفحة الموظفين"}</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>pn(p)).join("، ")||"—"}`}</p></div>
  <div class="psx-hb">${C.onOut?`<button class="psx-b ghost sm" data-p="out">خروج</button>`:""}<button class="psx-b ghost sm" data-p="reload">↻</button></div></div>
  <nav class="psx-tabs">${tabs().map(x=>`<button class="${U.tab===x[0]?"on":""}" data-p="tab" data-v="${x[0]}">${x[1]}${+b[x[0]]?` <em>${+b[x[0]]}</em>`:""}</button>`).join("")}</nav><div id="psx_body">${body()}</div></div>`}
-function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff,bin:vBin,log:vLog}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
+function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff,bin:vBin,log:vLog,onb:vOnb}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
 function paint(){if(!R||!document.body.contains(R))return;R.innerHTML=shell()}
 const wait=`<div class="psx-empty">جارٍ التحميل…</div>`;
 async function load(t,force){const k=t||U.tab;if(U["_b"+k])return;if(!force&&U["at_"+k]&&Date.now()-U["at_"+k]<20000)return;U["_b"+k]=1;
@@ -286,6 +286,7 @@ const HACT={insert:"إضافة",update:"تعديل",delete:"حذف",soft_delete:
 const HT={products:"المنتجات",stores:"المتاجر",sellers:"التجار",orders:"الطلبات",seller_orders:"طلبات التجار",payments:"المدفوعات",commissions:"العمولات",product:"منتج",order:"طلب",media:"صورة",record:"سجل",seller:"تاجر",private_store:"متجري الخاص",private_products:"منتجات متجري الخاص",private_suppliers:"الموردون",private_orders:"طلبات متجري الخاص",private_expenses:"مصروفات متجري الخاص",private_files:"مستندات",private_supplier_contacts:"جهات اتصال الموردين",private_staff:"الموظفون",bin:"المحذوفات"};
 const HF={name_ar:"الاسم",name_en:"الاسم بالإنجليزية",description:"الوصف",price_baisa:"السعر",compare_at_baisa:"السعر قبل الخصم",unit:"الوحدة",category_name:"التصنيف",status:"الحالة",is_published:"منشور",display_name:"اسم العرض"};
 const hv=(k,v)=>v==null?"—":/_baisa$/.test(k)&&!isNaN(+v)?(+v/1000).toFixed(3):typeof v==="object"?JSON.stringify(v).slice(0,60):String(v).slice(0,100);
+function vOnb(){setTimeout(()=>{const el=document.getElementById("psx_onb");if(el&&window.ONBUI&&!el.dataset.on){el.dataset.on=1;ONBUI.mount(el,{api:(sub,b)=>C.api("onb",{sub,...(b||{})}),owner:false,perms:(C.me&&C.me.perms)||[],toast:(m,ms)=>toast(m,ms),onSession:C.onSession})}},0);return`<div id="psx_onb"></div>`}
 function vBin(){load("bin");const L=U.bin;const st=U.f.bin||"deleted";
  const rows=!L?wait:L.length?L.map(x=>{const mine=["order","media","row"].includes(x.entity)&&!x.locked;
   return`<div class="psx-row"><span class="psx-rm"><b>${E(x.label||x.record_id)}</b><span class="psx-sub">${E(BENT[x.entity]||x.entity)} · حذفه ${E(x.deleted_by||"—")} · ${D(x.deleted_at)}${x.reason?" · "+E(x.reason):""}${x.restored_at?" · استُرجع "+D(x.restored_at)+" ("+E(x.restored_by||"")+")":""}</span></span>
@@ -386,12 +387,142 @@ function css(){if(document.getElementById("psx_css"))return;const s=document.cre
 window.PSUI={
  mount(el,cfg){C=cfg;R=el;css();wire();R.innerHTML=shell();load(U.tab);if(U.tab!=="dash")load("dash")},
  init(cfg){if(!C)C=cfg;css();wire()},
+ css(){css()},
  refresh(){if(R&&document.body.contains(R))paint()},
  open(tab){if(tab)U.tab=tab},
  badge(){const d=U.dash||{};return(+d.action||0)+(+d.late_replies||0)},
  dashLoad(){return load("dash",true)},
  reset(){Object.keys(U).forEach(k=>{if(!["tab","f","q"].includes(k))delete U[k]});U.tab="dash"},
  get state(){return U}};
+})();
+
+/* ===== «Seller Onboarding & Store Setup — إدارة طلبات انضمام التجار وتجهيز المتاجر» (admin 3.68 + staff page) =====
+   One module for both: the owner (every request, assigns staff, links the partner, imports what was released) and a staff member
+   (code + PIN; only the requests assigned to them, only within their areas). Every rule is checked again by the database. */
+(()=>{"use strict";
+let C=null,R=null;const U={f:"",q:"",L:null,cur:null,busy:0,err:""};
+const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const D=a=>{if(!a)return"";try{return new Date(a).toLocaleString("ar-OM-u-nu-latn",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return""}};
+const ST={received:["تم استلام الطلب","warn"],review:["بانتظار مراجعة البيانات","warn"],need_info:["نحتاج معلومات إضافية","bad"],contacted:["تم التواصل",""],approved:["تمت الموافقة على الانضمام","ok"],
+ rejected:["مرفوض","bad"],store_setup:["جارٍ تجهيز المتجر",""],adding_products:["جارٍ إضافة المنتجات",""],awaiting_merchant:["بانتظار موافقة التاجر","warn"],store_ready:["المتجر جاهز","ok"],published:["منشور ويستقبل الطلبات","ok"]};
+const PS={draft:["مسودة",""],sent:["عند التاجر","warn"],approved:["وافق التاجر","ok"],changes:["طلب التاجر تعديلًا","bad"],rejected:["رفضه التاجر","bad"],to_publish:["معتمد للنشر","ok"],published:["منشور","ok"]};
+// which area moves a request into each state (the database checks it again)
+const NEXT=[["review","onb.intake","بدء مراجعة البيانات"],["contacted","onb.intake","تم التواصل"],["need_info","onb.intake","طلب معلومات إضافية",1],["approved","onb.review","قبول الانضمام"],["rejected","onb.review","رفض مع السبب",1],
+ ["store_setup","onb.products","بدء تجهيز المتجر"]];
+const ROLES=[["intake","استقبال الطلب والتواصل"],["review","مراجعة البيانات والقبول"],["products","إدخال المنتجات"],["quality","مراجعة الصور والأسعار"],["approval","متابعة موافقة التاجر"],["publish","اعتماد نشر المتجر"]];
+const DLG={add:"إضافة منتجات",edit_text:"تعديل الأسماء والوصف",images:"رفع الصور",arrange:"ترتيب المنتجات والتصنيفات",stock:"تحديث المخزون",prices:"تعديل الأسعار",publish_direct:"النشر دون مراجعة مسبقة"};
+const ER={perm:"ليست لديك صلاحية لهذا، أو الطلب غير مُسند إليك.",not_approved:"اقبل طلب الانضمام أولًا.",note:"اكتب السبب أو المطلوب بوضوح.",missing:"أكمل المنتجات الناقصة (السعر والتصنيف وصورة) قبل إرسالها.",
+ nothing:"لا منتجات جاهزة لهذه الخطوة.",fee_needed:"تجاوزت المنتجات المجانية — يجب أن يوافق التاجر على الرسوم من رابط المراجعة أولًا.",name:"اكتب اسم المنتج.",published:"المنتج منشور — عدّله من المنتجات.",
+ type:"نوع الملف غير مقبول.",size:"الملف أكبر من 6 م.ب.",upload:"تعذّر رفع الملف.",off:"قاعدة البيانات غير متصلة.",net:"تعذّر الاتصال.",auth:"المفتاح غير صحيح.",session:"انتهت الجلسة — ادخل مرة أخرى.",nothing_published:"لم يُنشر أي منتج بعد."};
+const er=j=>ER[(j&&j.error)]||((j&&j.error)?"تعذّر: "+j.error:"تعذّر الاتصال.");
+const pill=s=>{const x=ST[s]||[s,""];return`<span class="psx-pill ${x[1]}">${E(x[0])}</span>`};
+const ppill=s=>{const x=PS[s]||[s,""];return`<span class="psx-pill ${x[1]}">${E(x[0])}</span>`};
+const own=()=>!!(C&&C.owner);const can=k=>own()||((C&&C.perms)||[]).includes(k);
+const toast=(m,ms)=>{if(C&&C.toast)return C.toast(m,ms);alert(m)};
+async function api(sub,b){try{const j=await C.api(sub,b||{});if(j&&j.error==="session"&&C.onSession)C.onSession();return j||{ok:false,error:"net"}}catch(e){return{ok:false,error:"net"}}}
+const wa=ph=>"https://wa.me/"+String(ph||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^(?=[79]\d{7}$)/,"968");
+const rvLink=t=>{const b=(U.cur&&U.cur.rv_base)||(C.reviewBase&&C.reviewBase())||"";return b?b+(b.includes("?")?"&":"?")+"rv="+t:""};
+const fileData=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+async function small(f){if(!/^image\/(jpeg|png|webp)/.test(f.type)||f.size<900000)return fileData(f);return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",.85))};im.onerror=()=>{URL.revokeObjectURL(u);fileData(f).then(res)};im.src=u})}
+/* ---------- list ---------- */
+async function load(){U.busy=1;const j=await api("list",{status:U.f,q:U.q});U.busy=0;if(j.ok){U.L=j;U.err=""}else U.err=er(j);paint()}
+function vList(){const J=U.L;if(!J&&!U.busy){load();return`<div class="psx-empty">جارٍ التحميل…</div>`}if(!J)return`<div class="psx-empty">جارٍ التحميل…</div>`;const c=J.counts||{};
+ const chips=[["","الكل"],...Object.keys(ST).map(k=>[k,ST[k][0]])].map(x=>`<button class="psx-chip${U.f===x[0]?" on":""}" data-o="f" data-v="${x[0]}">${E(x[1])}${x[0]&&c[x[0]]?` (${c[x[0]]})`:""}</button>`).join("");
+ const rows=(J.l||[]).length?J.l.map(x=>`<button class="psx-row onb-r" data-o="open" data-v="${E(x.id)}"><span class="psx-rm"><b>${E(x.store||x.name)}</b> <span class="psx-sub" dir="ltr">${E(x.ref)}</span>
+   <span class="psx-sub">${E(x.name)} · ${E(x.category||"—")}${x.city?" · "+E(x.city):""} · ${x.channel==="whatsapp"?"واتساب":"التطبيق"} · ${D(x.created_at)}</span>
+   <span class="psx-sub">${x.products?x.products+" منتج":""}${x.to_publish&&own()?` · <b>${x.to_publish} معتمد للنشر</b>`:""}${Object.keys(x.assigned||{}).length?" · مُسند":own()?" · غير مُسند":""}</span></span>${pill(x.status)}</button>`).join(""):`<div class="psx-empty">لا طلبات${U.f?" بهذه الحالة":""}.</div>`;
+ return`<section class="psx-sec"><p class="psx-mut">«أنت اهتم بمنتجاتك، ونحن نساعدك في تجهيز متجرك!» — طلبات من يريد البيع معنا ولا يعرف كيف يجهّز متجره. ${own()?"تُسند كل خطوة لموظف، والتاجر يوافق على منتجاته قبل نشرها.":"تظهر لك الطلبات المسندة إليك فقط."}</p>
+ <div class="psx-chips">${chips}</div><div class="psx-btns" style="gap:6px"><input class="psx-in" style="flex:1" id="onb_q" placeholder="بحث بالرقم أو الاسم أو الهاتف" value="${E(U.q)}"><button class="psx-b sm" data-o="find">بحث</button>${own()?`<button class="psx-b sm" data-o="cfg">⚙️ الرسوم</button>${C.importNow?`<button class="psx-b sm pri" data-o="import">⬇️ استيراد المنتجات المعتمدة</button>`:""}`:""}</div>${U.err?`<div class="psx-err">${E(U.err)}</div>`:""}</section><section class="psx-sec">${rows}</section>`}
+/* ---------- one request ---------- */
+async function open(id){U.cur={id,busy:1};paint();const j=await api("get",{id});if(!j.ok){U.cur=null;toast(er(j));return paint()}U.cur=j;U.cur.id=id;paint()}
+function vReq(){const J=U.cur;if(!J||J.busy)return`<div class="psx-empty">جارٍ التحميل…</div>`;const r=J.r,q=J.quote||{},dl=J.delegation||[];const urls=J.urls||{};const yn=v=>v===true?"نعم":v===false?"لا":"—";
+ const acts=NEXT.filter(n=>can(n[1])&&n[0]!==r.status&&!(["approved","store_setup","adding_products","awaiting_merchant","store_ready","published"].includes(r.status)&&["review","contacted","need_info","approved"].includes(n[0]))).map(n=>`<button class="psx-b sm${n[0]==="rejected"?" ghost":""}" data-o="st" data-v="${n[0]}" data-r="${n[3]?1:""}">${E(n[2])}</button>`).join("");
+ const P=J.products||[];const nP=P.filter(x=>["draft","changes"].includes(x.status)).length,nA=P.filter(x=>x.status==="approved").length;
+ const link=J.review_token?rvLink(J.review_token):"";
+ const prow=x=>`<div class="psx-row onb-p"><span class="onb-th">${(x.images||[])[0]&&urls[x.images[0]]?`<img src="${E(urls[x.images[0]])}" alt="">`:"📦"}</span><span class="psx-rm"><b>${E(x.name)}</b> <span class="psx-sub" dir="ltr">${E(x.code)}</span>
+  <span class="psx-sub">${x.price!=null?(+x.price).toFixed(3)+" ر.ع":"بلا سعر"} · ${x.qty!=null?"الكمية "+x.qty:"بلا كمية"} · ${E(x.category||"بلا تصنيف")}${x.barcode?" · باركود "+E(x.barcode):""}</span>
+  ${(x.missing||[]).length?`<span class="psx-sub" style="color:var(--bad,#b3372e)">ناقص: ${E(x.missing.join("، "))}</span>`:""}${x.merchant_note?`<span class="psx-sub">💬 التاجر: ${E(x.merchant_note)}</span>`:""}
+  <span class="psx-sub">أدخله ${E(x.entered_by||"")}${x.reviewed_by?" · راجعه "+E(x.reviewed_by):""}${x.decided_at?" · قرار التاجر "+D(x.decided_at)+(x.approved_via==="delegation"?" (بالتفويض)":""):""}${x.published_at?" · نُشر "+D(x.published_at):""}</span></span>
+  <span style="display:grid;gap:4px;justify-items:end">${ppill(x.status)}${can("onb.products")&&x.status!=="published"?`<span><button class="psx-b sm" data-o="pedit" data-v="${x.id}">تعديل</button> <button class="psx-b sm ghost" data-o="pdel" data-v="${x.id}">حذف</button></span>`:""}</span></div>`;
+ return`<section class="psx-sec"><div class="psx-mh"><h3 style="margin:0">${E(r.store_name||r.name)} <span class="psx-sub" dir="ltr">${E(r.ref)}</span></h3><button class="psx-b sm ghost" data-o="back">رجوع</button></div>
+  <div style="margin:6px 0">${pill(r.status)}${r.info_request&&r.status==="need_info"?` <span class="psx-sub">المطلوب: ${E(r.info_request)}</span>`:""}${r.reject_reason&&r.status==="rejected"?` <span class="psx-sub">السبب: ${E(r.reject_reason)}</span>`:""}</div>
+  <div class="psx-kv onb-kv"><span>صاحب الطلب</span><b>${E(r.name)}</b><span>الهاتف</span><b><bdi dir="ltr">${E(r.phone||"")}</bdi></b><span>واتساب</span><b><bdi dir="ltr">${E(r.wa||r.phone||"")}</bdi></b><span>النشاط</span><b>${E(r.category||"—")}</b><span>المدينة</span><b>${E(r.city||"—")}</b>
+   <span>منتجات جاهزة / صور</span><b>${yn(r.has_products)} / ${yn(r.has_photos)}</b><span>يحتاج تصويرًا / إدخالًا</span><b>${yn(r.need_photo)} / ${yn(r.need_entry)}</b><span>قُدّم</span><b>${D(r.created_at)} · ${r.channel==="whatsapp"?"واتساب":"التطبيق"}</b>${r.about?`<span>عن النشاط</span><b>${E(r.about)}</b>`:""}${r.notes?`<span>ملاحظات</span><b>${E(r.notes)}</b>`:""}</div>
+  <div class="psx-btns" style="gap:6px;flex-wrap:wrap"><a class="psx-b sm" href="tel:${E(r.phone||"")}">📞 اتصال</a><a class="psx-b sm" target="_blank" rel="noopener" href="${wa(r.wa||r.phone)}?text=${encodeURIComponent(`مرحبًا ${String(r.name||"").split(" ")[0]}، معك فريق FamilySouq بخصوص طلب تجهيز متجرك رقم ${r.ref}.`)}" data-o="walog">💬 واتساب</a>${acts}</div></section>
+ ${own()?`<section class="psx-sec"><h3 style="margin-top:0">الموظفون المسؤولون</h3><div class="onb-as">${ROLES.map(x=>`<label class="psx-f"><span>${x[1]}</span><select class="psx-in" data-o2="assign" data-v="${x[0]}"><option value="">— غير مُسند —</option>${(U.staff||[]).filter(s=>s.active).map(s=>`<option value="${E(s.id)}"${(r.assigned||{})[x[0]]===s.id?" selected":""}>${E(s.name)} (${E(s.code)})</option>`).join("")}</select></label>`).join("")}</div>
+  <div class="psx-btns" style="gap:6px;flex-wrap:wrap">${C.linkSeller?`<button class="psx-b sm" data-o="link">${r.seller_ref?"🔗 مربوط بشريك — تغيير":"🔗 ربط بشريك في المنصة"}</button>`:""}</div></section>`:""}
+ <section class="psx-sec"><h3 style="margin-top:0">المنتجات (${P.length})</h3>
+  <p class="psx-mut">مجانًا حتى ${q.free_products||0} منتج${q.extra?` · <b>زائد ${q.extra}</b> برسوم ${(+q.extra_fee||0).toFixed(3)} ر.ع للمنتج`:""}${q.accepted_at?` · ✅ وافق التاجر على الرسوم ${D(q.accepted_at)}`:""}${dl.length?` · تفويض التاجر: ${dl.map(k=>E(DLG[k]||k)).join("، ")}`:" · لا تفويض — كل منتج يحتاج موافقة التاجر"}</p>
+  ${P.length?P.map(prow).join(""):`<div class="psx-empty">لا منتجات بعد.</div>`}
+  <div class="psx-btns" style="gap:6px;flex-wrap:wrap">${can("onb.products")?`<button class="psx-b sm pri" data-o="pnew">+ منتج</button>`:""}${can("onb.review")&&nP?`<button class="psx-b sm pri" data-o="send">📤 مراجعة وإرسال ${nP} للتاجر</button>`:""}${can("onb.publish")&&nA?`<button class="psx-b sm pri" data-o="pub">✅ اعتماد نشر ${nA} منتج</button>`:""}</div>
+  ${link?`<div class="psx-q">🔗 رابط مراجعة التاجر الخاص (أرسله له فقط): <code dir="ltr" style="word-break:break-all">${E(link)}</code><div class="psx-btns" style="gap:6px"><button class="psx-b sm" data-o="copy" data-v="${E(link)}">نسخ</button><a class="psx-b sm" target="_blank" rel="noopener" href="${wa(r.wa||r.phone)}?text=${encodeURIComponent("مرحبًا، جهّزنا منتجات متجرك في FamilySouq. راجعها ووافق عليها أو اطلب التعديل من هنا:\n"+link)}">💬 إرسال للتاجر</a></div></div>`:""}</section>
+ <section class="psx-sec"><h3 style="margin-top:0">الملفات والصور (${(J.files||[]).length})</h3>${(J.files||[]).map(f=>`<div class="psx-row"><span class="psx-rm"><b>${E(f.name||"ملف")}</b><span class="psx-sub">${E({product_photo:"صورة منتج",logo:"شعار",list:"قائمة منتجات",document:"مستند"}[f.kind]||"ملف")} · ${E(f.by==="applicant"?"من التاجر":f.by)} · ${D(f.at)}</span></span><button class="psx-b sm" data-o="fopen" data-v="${f.id}">فتح</button></div>`).join("")||`<div class="psx-empty">لا ملفات.</div>`}
+  ${can("onb.products")||can("onb.intake")?`<label class="psx-b sm" style="cursor:pointer">📎 رفع ملف أو صور<input type="file" multiple hidden data-o2="fup" accept="image/*,.pdf,.csv,.txt,.xlsx,.xls"></label>`:""}</section>
+ <section class="psx-sec"><h3 style="margin-top:0">سجل التواصل والإجراءات</h3><div class="psx-btns" style="gap:6px"><input class="psx-in" id="onb_note" style="flex:1" placeholder="ملاحظة داخلية أو ملخص اتصال"><button class="psx-b sm" data-o="note">حفظ ملاحظة</button><button class="psx-b sm" data-o="contact">📞 سجّل تواصلًا</button></div>
+  <div class="psx-log">${(J.events||[]).map(e=>`<div><b>${E(e.note||e.action)}</b> <span class="psx-sub">${D(e.at)} · ${E(e.actor)}${e.internal?" · داخلي":""}</span></div>`).join("")}</div></section>`}
+/* ---------- product form ---------- */
+function pForm(x){const J=U.cur;const imgs=(x&&x.images)||[];U.pimgs=imgs.slice();const urls=J.urls||{};const photos=(J.files||[]).filter(f=>/^image\//.test(f.mime||""));
+ const f=(id,lb,v,t,ph)=>`<label class="psx-f"><span>${lb}</span>${t==="ta"?`<textarea id="${id}" class="psx-in" rows="3">${E(v??"")}</textarea>`:`<input id="${id}" class="psx-in" ${t==="n"?'inputmode="decimal"':""} value="${E(v??"")}" placeholder="${E(ph||"")}">`}</label>`;
+ modal(`<div class="psx-mh"><h2>${x?"تعديل منتج":"منتج جديد"} — ${E(J.r.store_name||J.r.name)}</h2><button class="psx-b sm ghost" data-o="mx">إغلاق</button></div>
+  ${f("op_n","اسم المنتج *",x&&x.name)}${f("op_d","الوصف",x&&x.description,"ta")}<div class="psx-2">${f("op_p","السعر (ر.ع)",x&&x.price,"n")}${f("op_q","الكمية",x&&x.qty,"n")}</div>
+  <div class="psx-2">${f("op_c","التصنيف",x&&x.category,"",J.r.category||"")}${f("op_u","الوحدة",x&&x.unit,"","حبة، علبة، كيلو")}</div>${f("op_b","الباركود (إن وجد — وإلا يُنشأ رمز داخلي)",x&&x.barcode,"n")}
+  <div class="psx-f"><span>الصور</span><div class="onb-imgs" id="op_imgs"></div>${photos.length?`<details><summary class="psx-sub">من صور الطلب (${photos.length})</summary><div class="onb-pick">${photos.map(p=>`<button class="psx-b sm" data-o="pickf" data-v="${p.id}">${E(p.name||"صورة")}</button>`).join("")}</div></details>`:""}
+   <label class="psx-b sm" style="cursor:pointer;width:max-content">📷 رفع صورة<input type="file" accept="image/*" multiple hidden data-o2="pimg"></label></div>
+  ${x&&["approved","to_publish"].includes(x.status)?`<div class="psx-hint">وافق التاجر على هذا المنتج. تغيير السعر أو الكمية أو النص أو الصور يعيده إليه للموافقة، إلا ما يغطيه تفويضه.</div>`:""}
+  <div id="op_msg"></div><div class="psx-btns"><button class="psx-b pri" data-o="psave" data-v="${x?x.id:""}">حفظ</button></div>`);
+ drawImgs()}
+function drawImgs(){const el=document.getElementById("op_imgs");if(!el)return;const urls=(U.cur&&U.cur.urls)||{};el.innerHTML=(U.pimgs||[]).map((p,i)=>`<span class="onb-im">${urls[p]?`<img src="${E(urls[p])}" alt="">`:"🖼️"}<button data-o="prm" data-v="${i}" aria-label="إزالة">×</button></span>`).join("")||`<span class="psx-sub">لا صور بعد.</span>`}
+/* ---------- modal ---------- */
+function modal(h){mclose();const s=document.createElement("div");s.className="psx-scrim psx";s.id="onb_scrim";s.innerHTML=`<div class="psx-sheet wide" role="dialog" aria-modal="true">${h}</div>`;s.addEventListener("click",e=>{if(e.target===s)mclose()});document.body.appendChild(s)}
+function mclose(){const s=document.getElementById("onb_scrim");if(s)s.remove()}
+/* ---------- actions ---------- */
+const A={
+ f:d=>{U.f=d.v;U.L=null;paint();load()},find:()=>{U.q=(document.getElementById("onb_q")||{}).value||"";U.L=null;paint();load()},back:()=>{U.cur=null;U.L=null;paint();load()},
+ open:d=>open(d.v),mx:()=>mclose(),copy:d=>{try{navigator.clipboard.writeText(d.v);toast("نُسخ ✓")}catch(e){prompt("انسخ الرابط:",d.v)}},
+ walog:()=>{api("contact",{id:U.cur.id,via:"whatsapp",note:"فُتحت محادثة واتساب مع المتقدم"})},
+ st:async d=>{const lb=(NEXT.find(n=>n[0]===d.v)||[])[2]||d.v;let note="";if(d.r){note=prompt(d.v==="rejected"?"سبب الرفض (يظهر للمتقدم):":"ما المعلومات المطلوبة؟ (تظهر للمتقدم)")||"";if(note.trim().length<3)return toast("اكتب السبب أو المطلوب")}
+  else if(!confirm(lb+"؟"))return;const j=await api("status",{id:U.cur.id,to:d.v,note,label:ST[d.v]?ST[d.v][0]:lb});if(!j.ok)return toast(er(j),4500);toast("تم ✓");open(U.cur.id)},
+ note:async()=>{const n=(document.getElementById("onb_note")||{}).value||"";if(n.trim().length<2)return;const j=await api("note",{id:U.cur.id,note:n});if(!j.ok)return toast(er(j));open(U.cur.id)},
+ contact:async()=>{const n=prompt("ملخص التواصل (اتصال، رسالة…):");if(!n)return;const j=await api("contact",{id:U.cur.id,via:"phone",note:n});if(!j.ok)return toast(er(j));open(U.cur.id)},
+ fopen:async d=>{const j=await api("file_url",{id:U.cur.id,file:d.v});if(!j.ok||!j.url)return toast(er(j));window.open(j.url,"_blank","noopener")},
+ pnew:()=>pForm(null),pedit:d=>pForm((U.cur.products||[]).find(x=>x.id===d.v)),
+ pdel:async d=>{const x=(U.cur.products||[]).find(y=>y.id===d.v);if(!x||!confirm(`نقل «${x.name}» إلى المحذوفات؟`))return;const j=await api("product_del",{id:U.cur.id,pid:d.v});if(!j.ok)return toast(er(j));open(U.cur.id)},
+ prm:d=>{U.pimgs.splice(+d.v,1);drawImgs()},
+ pickf:async d=>{const f=(U.cur.files||[]).find(x=>x.id===d.v);if(!f)return;const u=await api("file_url",{id:U.cur.id,file:d.v});if(!u.ok)return toast(er(u));
+  // the picture already lives in this request's folder: point at it
+  const path=(u.url.match(/private-docs\/(onb\/[^?]+)/)||[])[1];if(!path)return toast("تعذّر");U.cur.urls=U.cur.urls||{};U.cur.urls[decodeURIComponent(path)]=u.url;U.pimgs.push(decodeURIComponent(path));drawImgs()},
+ psave:async(d,b)=>{const g=id=>((document.getElementById(id)||{}).value||"").trim();const m=document.getElementById("op_msg");const set={name:g("op_n"),description:g("op_d"),price:g("op_p")===""?null:+g("op_p"),qty:g("op_q")===""?null:+g("op_q"),category:g("op_c"),unit:g("op_u"),barcode:g("op_b"),images:U.pimgs||[]};
+  if(set.name.length<2){m.innerHTML=`<div class="psx-err">اكتب اسم المنتج.</div>`;return}if(set.price!=null&&!(set.price>=0)){m.innerHTML=`<div class="psx-err">السعر غير صحيح.</div>`;return}
+  b.disabled=true;const j=await api("product",{id:U.cur.id,pid:d.v||"",set});b.disabled=false;if(!j.ok){m.innerHTML=`<div class="psx-err">${E(er(j))}</div>`;return}
+  if((j.dups||[]).length&&!confirm("⚠️ منتج مشابه موجود:\n"+j.dups.map(x=>`• ${x.name} (${x.code||""}) — ${x.where}`).join("\n")+"\n\nحُفظ المنتج. هل تريد إبقاءه؟ (إلغاء = نقله للمحذوفات)")){await api("product_del",{id:U.cur.id,pid:j.p.id})}
+  mclose();open(U.cur.id)},
+ send:async()=>{if(!confirm("راجعت الصور والأسعار؟ تُرسل المنتجات للتاجر للموافقة (أو تُعتمد مباشرة إن فوّضك بالنشر).")) return;const j=await api("send_review",{id:U.cur.id});if(!j.ok)return toast(er(j),5000);
+  toast(j.direct?`اعتُمد ${j.n} منتجًا بتفويض التاجر ✓`:`أُرسل ${j.n} منتجًا للتاجر ✓ — أرسل له الرابط`,4500);open(U.cur.id)},
+ pub:async()=>{if(!confirm("اعتماد نشر المنتجات التي وافق عليها التاجر؟"))return;const j=await api("publish_ok",{id:U.cur.id});if(!j.ok)return toast(er(j),4500);toast(`اعتُمد ${j.n} منتجًا للنشر ✓`+(own()?"":" — تنشرها الإدارة"),4500);open(U.cur.id)},
+ link:async()=>{if(!C.linkSeller)return;const ref=await C.linkSeller(U.cur.r);if(!ref)return;const j=await api("link_seller",{id:U.cur.id,seller_ref:ref});if(!j.ok)return toast(er(j));toast("رُبط ✓");open(U.cur.id)},
+ import:async()=>{if(!C.importNow)return;const n=await C.importNow(api);if(n!=null)toast(n?`استُورد ونُشر ${n} منتج ✓`:"لا منتجات معتمدة للنشر الآن",4500);U.L=null;paint();load()},
+ cfg:async()=>{const j=await api("settings");if(!j.ok)return toast(er(j));const c=j.cfg||{};const f=(id,lb,v)=>`<label class="psx-f"><span>${lb}</span><input id="${id}" class="psx-in" inputmode="decimal" value="${E(v??"")}"></label>`;
+  modal(`<div class="psx-mh"><h2>⚙️ رسوم خدمة تجهيز المتجر</h2><button class="psx-b sm ghost" data-o="mx">إغلاق</button></div><p class="psx-mut">تُعرض على التاجر بوضوح في رابط المراجعة، ولا تُطبَّق قبل موافقته. منفصلة عن الاشتراك وعن عمولة 7%.</p>
+   <label class="psx-chk"><input type="checkbox" id="oc_free"${c.setup_free!==false?" checked":""}> التجهيز الأولي مجاني</label>${f("oc_n","عدد المنتجات المجانية",c.free_products)}${f("oc_x","رسوم كل منتج إضافي (ر.ع)",c.extra_product_fee)}${f("oc_ph","رسوم تصوير المنتجات (ر.ع)",c.photo_fee)}${f("oc_m","باقة إدارة المنتجات الشهرية (ر.ع، 0 = لا يوجد)",c.monthly_fee)}
+   <label class="psx-f"><span>الشروط</span><textarea id="oc_t" class="psx-in" rows="3">${E(c.terms||"")}</textarea></label><div class="psx-btns"><button class="psx-b pri" data-o="cfgs">حفظ</button></div>`)},
+ cfgs:async()=>{const g=id=>(document.getElementById(id)||{}).value;const j=await api("settings",{set:{setup_free:document.getElementById("oc_free").checked,free_products:String(+g("oc_n")||0),extra_product_fee:String(+g("oc_x")||0),photo_fee:String(+g("oc_ph")||0),monthly_fee:String(+g("oc_m")||0),terms:g("oc_t")}});
+  if(!j.ok)return toast(er(j));toast("حُفظت ✓");mclose()}};
+async function onChange(e){const t=e.target;if(!t.dataset||!t.dataset.o2||!(R&&(R.contains(t)||document.getElementById("onb_scrim")&&document.getElementById("onb_scrim").contains(t))))return;const k=t.dataset.o2;
+ if(k==="assign"){const j=await api("assign",{id:U.cur.id,role:t.dataset.v,staff_to:t.value});if(!j.ok)return toast(er(j));toast("حُفظ التكليف ✓");open(U.cur.id)}
+ if(k==="fup"||k==="pimg"){const fs=[...t.files].slice(0,10);let ok=0,last=null;for(const f of fs){const data=await small(f);const j=await api("file_add",{id:U.cur.id,data,name:f.name,kind:/^image\//.test(f.type)?"product_photo":/sheet|excel|csv/.test(f.type)?"list":"document"});
+   if(!j.ok){toast(er(j));continue}ok++;if(k==="pimg"){U.pimgs.push(j.path);const u=await api("img_urls",{id:U.cur.id,paths:[j.path]});if(u.ok)Object.assign(U.cur.urls=U.cur.urls||{},u.urls)}}
+  t.value="";if(k==="pimg"){drawImgs();const g=await api("get",{id:U.cur.id});if(g.ok){const keep=U.pimgs;U.cur=Object.assign(g,{id:U.cur.id});U.cur.urls=Object.assign({},g.urls,U.cur.urls);U.pimgs=keep}}else{toast(`رُفع ${ok} ✓`);open(U.cur.id)}}}
+function onClick(e){const b=e.target.closest&&e.target.closest("[data-o]");if(!b)return;const inside=(R&&R.contains(b))||b.closest("#onb_scrim");if(!inside)return;const f=A[b.dataset.o];if(!f)return;if(b.tagName!=="A")e.preventDefault();try{const r=f(b.dataset,b);if(r&&r.catch)r.catch(err=>{console.error(err);toast("تعذّر")})}catch(err){console.error(err)}}
+function paint(){if(!R||!document.body.contains(R))return;R.innerHTML=`<div class="psx onb">${U.cur?vReq():vList()}</div>`}
+let wired=0;const CSS=`.onb .onb-r{width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--pl,#dfe3e1);font:inherit;color:inherit;cursor:pointer}.onb .onb-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0}.onb .onb-kv span{opacity:.7}
+.onb .onb-th{width:54px;height:54px;border-radius:10px;overflow:hidden;background:var(--img-bg,#f2f4f3);display:grid;place-items:center;flex:none}.onb .onb-th img{width:100%;height:100%;object-fit:contain}
+.onb .onb-p{align-items:flex-start;gap:10px}.onb .onb-as{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.onb-imgs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.onb-im{position:relative;width:72px;height:72px;border:1px solid var(--line,#dfe3e1);border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--img-bg,#f2f4f3)}
+.onb-im img{width:100%;height:100%;object-fit:contain}.onb-im button{position:absolute;top:2px;inset-inline-end:2px;border:0;border-radius:99px;width:22px;height:22px;background:#0009;color:#fff;cursor:pointer}.onb-pick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}`;
+window.ONBUI={mount(el,cfg){C=cfg;R=el;try{window.PSUI&&PSUI.css&&PSUI.css()}catch(e){}if(!document.getElementById("onb_css")){const s=document.createElement("style");s.id="onb_css";s.textContent=CSS;document.head.appendChild(s)}
+  if(!wired){wired=1;document.addEventListener("click",onClick,true);document.addEventListener("change",onChange,true)}
+  if(own()&&C.staffList&&!U.staff)C.staffList().then(l=>{U.staff=l||[];if(U.cur)paint()}).catch(()=>{});paint();if(!U.L&&!U.cur)load()},
+ refresh(){U.L=null;if(U.cur)open(U.cur.id);else{paint();load()}},openReq(id){open(id)},get state(){return U}};
 })();
 
 </script>
