@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 47; // server version — every reply reports this one number
+const SRV_V = 48; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -679,7 +679,7 @@ function _abMap() { if (!_sbCfg()) return null; const c = CacheService.getScript
      with their own permissions (products / suppliers / orders / finance), checked again every 2 minutes.
    • the database itself removes purchase prices, margins and suppliers from replies the person may not see.
    • customers receive only the public fields of the boutique (name, price, pictures, availability label). */
-const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish", "sugg.manage", "center.search", "center.customers", "center.discount", "center.approve"];
+const PS_PERMS = ["private.products", "private.suppliers", "private.orders", "private.finance", "platform.bin", "platform.audit", "onb.intake", "onb.review", "onb.products", "onb.publish", "sugg.manage", "center.search", "center.customers", "center.discount", "center.approve", "center.export"];
 const PS_ID = "__private__";
 function _psHash(code, pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, "psu|" + OWNER_KEY.slice(0, 8) + "|" + code + "|" + pin)); }
 function _psSid(v) { return /^ps[0-9a-f]{30}$/.test(String(v || "")); }
@@ -718,7 +718,7 @@ function _psApi(b) {
   if (op === "staff") { // the owner manages staff accounts
     if (!P.owner) return _json({ ok: false, error: "perm" });
     const sub = b.sub === "set" ? "set" : b.sub === "delete" ? "delete" : "list";
-    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 20) : undefined, active: b.set.active } : null;
+    const v = b.set && typeof b.set === "object" ? { name: _clean(b.set.name, 80), phone: _clean(b.set.phone, 30), perms: Array.isArray(b.set.perms) ? b.set.perms.slice(0, 20) : undefined, role: b.set.role != null ? _clean(b.set.role, 20) : undefined, active: b.set.active } : null;
     const pin = String((b.set && b.set.pin) || "").replace(/\D/g, ""); if (pin && pin.length !== 6) return _json({ ok: false, error: "pin" });
     let r = _sbCall("bridge_ps_staff", { op: sub, id: _clean(b.id, 40), set: v, owner: true, actor: "owner" });
     if (sub === "set" && r && r.ok && pin) { const cd = _sbCall("bridge_ps_staff", { op: "code", id: r.id, owner: true });
@@ -990,6 +990,18 @@ function _srStaff(b, P) { const has = function (k) { return P.owner || P.perms.i
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
   if (!_rate("srch_" + P.actor, 240, 3600)) return _json({ ok: false, error: "rate" });
   const allow = []; if (has("center.search")) allow.push("products", "sellers"); else if (has("center.discount") || has("center.approve")) allow.push("products"); if (has("center.customers")) allow.push("orders", "customers");
+  /* «التصدير»: up to 200 rows a kind, only with the permission, and every export is written to the audit log */
+  if (b.export) {
+    if (!has("center.export")) { try { _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:export", entity: "search", why: "no export permission" }); } catch (e) {} return _json({ ok: false, error: "perm" }); }
+    if (!_rate("exp_" + P.actor, 30, 3600)) return _json({ ok: false, error: "rate" });
+    const body = _srBody(b, allow, has("private.finance")); body.size = 50;
+    const out = { ok: true }; let total = 0;
+    ["products", "sellers", "orders", "customers"].forEach(function (k) { if (allow.indexOf(k) < 0 || (body.kind && body.kind !== "all" && body.kind !== k)) return;
+      let rows = []; for (let pg = 0; pg < 4; pg++) { const r = _sbCall("bridge_search", Object.assign({}, body, { kind: k, page: pg })); const part = r && r[k] ? r[k].l || [] : []; rows = rows.concat(part); if (part.length < 50) break; }
+      out[k] = { n: rows.length, l: rows }; total += rows.length; });
+    try { _sbCall("bridge_audit_action", { action: "export", actor: P.actor, entity: "search", why: "تصدير نتائج البحث", data: { q: _clean(b.q, 80), kind: body.kind || "all", rows: total, costs: has("private.finance") } }); } catch (e) {}
+    return _json(out);
+  }
   return _pbRes(_sbCall("bridge_search", _srBody(b, allow, has("private.finance")))); }
 /* ===== «💹 الأرباح والخصومات» (v47): discount limits, margin check, approvals, partner consent, price & cost log ===== */
 function _dcBody(b) { const o = {}; ["product", "scope", "name", "reason", "note", "decision", "status", "id", "op_key", "corrects", "starts_at", "ends_at"].forEach(function (k) { if (b[k] != null && b[k] !== "") o[k] = _clean(b[k], k === "reason" || k === "note" ? 300 : 120); });
