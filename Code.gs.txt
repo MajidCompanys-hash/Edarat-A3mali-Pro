@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 59; // server version — every reply reports this one number
+const SRV_V = 60; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2202,7 +2202,10 @@ function _pklogin(b) { const c = _pkTake(b.ch); if (!c || c.k !== "get") return 
   if (cr.w === "c") { const a = _acGet(cr.r); if (!a) return _json({ ok: false, error: "unknown" }); const o = _acPub(a, _acNewSess(cr.r)); o.pk = 1; return _json(o); }
   const m = _mget(cr.r); if (!m || m.active === false) return _json({ ok: false, error: "unknown" }); _malLog(cr.r, "دخول بـ Face ID / البصمة"); return _json({ ok: true, m: cr.r, pk: 1 }); }
 function _pklist(b) { const who = _pkWho(b); if (!who) return _json({ ok: false, error: "session" }); const P = _props(); const me = b.me ? _pkKey(b.me) : "";
-  return _json({ ok: true, l: _pkList(who.w, who.ref).map(function (k) { let c = null; try { c = JSON.parse(P.getProperty(k) || "null"); } catch (e) {} return c ? { k: k.slice(3, 15), dev: c.dev || "", ts: c.ts, last: c.last || 0, me: me === k ? 1 : 0 } : null; }).filter(Boolean) }); }
+  const keys = _pkList(who.w, who.ref); let sl = {};
+  /* (v60) sign-ins checked in Supabase record their time there: one read, only when the list is opened */
+  if (keys.length && _sbCfg()) { try { const r = _sbCall("bridge_pk", { op: "last", keys: keys }); if (r && r.ok && r.l) sl = r.l; } catch (e) {} }
+  return _json({ ok: true, l: keys.map(function (k) { let c = null; try { c = JSON.parse(P.getProperty(k) || "null"); } catch (e) {} return c ? { k: k.slice(3, 15), dev: c.dev || "", ts: c.ts, last: Math.max(+c.last || 0, +sl[k] || 0), me: me === k ? 1 : 0 } : null; }).filter(Boolean) }); }
 function _pkdel(b) { const who = _pkWho(b); if (!who) return _json({ ok: false, error: "session" }); const P = _props(); const want = b.id ? _pkKey(b.id) : ""; const pre = _clean(b.k, 20);
   const list = _pkList(who.w, who.ref); const gone = []; const keep = list.filter(function (k) { const hit = b.all || (want && k === want) || (pre && k.slice(3, 15) === pre); if (hit) { P.deleteProperty(k); gone.push(k); } return !hit; });
   if (gone.length) { try { _pkDb({ op: "revoke", keys: gone }); } catch (x) {} }
