@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.83.1";
+const APP_VER="3.83.2";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.83.2","رابط المنصة (السوق) يعود في «روابط الشركاء» على كل الأجهزة: كان يختفي في جهاز لم تُسجَّل فيه آخر عملية نشر للمنصة بسبب المزامنة، ومعه كان رابط الانضمام يتغير فيظهر تنبيه «تغيّر الرابط الأصلي» للرابط القصير. الآن الرابط يظهر دائمًا، ورابط الانضمام والشكاوى يبقيان على عنوان المنصة كما كانا، والمزامنة تحتفظ دائمًا بآخر تاريخ نشر للمنصة والكتالوج من أي جهاز."],
  ["3.83.1","«بدء المرحلة التنفيذية» على الهاتف: إذا ضعف الاتصال يعيد البرنامج المحاولة تلقائيًا، وإن انقطع الرد يسأل الخادم هل تم الحذف فعلًا قبل أن يقول شيئًا — فلا تظهر رسالة «لم يؤكد الخادم» بلا سبب. رسالة واضحة عند انقطاع الإنترنت مع رمز الخطأ عند غيره. أسماء عربية لكل الأقسام (الرفوف، الكوبونات، المندوبون، الشركاء…)، والرفوف وشركات الشحن والكوبونات والتقارير المحفوظة تبقى افتراضيًا."],
  ["3.83.0","الدفع الإلكتروني (ثواني) مع الخادم 56: المبلغ المطلوب من الزبون في صفحة الدفع يساوي دائمًا المستحق في فاتورته — يُخصم كوبون الخصم والنقاط، والكمية بالكيلو تُحسب بدقة (1.5 كغ لا تُحسب 2 كغ، و0.25 كغ لا تُحسب 1 كغ). وعند تأكيد الدفع يُسجَّل المبلغ المدفوع فعلًا ويُقارن بالمستحق، ويصلك في إيميل الدفع «✓ مطابق» أو تنبيه إن اختلف."],
  ["3.82.0","«🔴 بدء المرحلة التنفيذية» (مع الخادم 55): زر أحمر في «إدارة البيانات» و«الإعدادات» يحذف بيانات التجربة من البرنامج وقاعدة البيانات والخادم معًا للدخول إلى السوق ببداية نظيفة — لا يعمل إلا بكلمة سر تتحقق منها قاعدة البيانات، وبعد نسخة احتياطية كاملة تُنزَّل إلى جهازك وتُحفظ في Drive، ثم كتابة «احذف». الترقيم يبدأ من 1، والأجهزة الأخرى تتبع الحذف ولا تُعيد القديم، والتراجع ممكن من ملف النسخة. ومفتاح «السماح للزبون بتحميل الفاتورة PDF» (موقوف افتراضيًا: معاينة فقط مع تنبيه لقطة الشاشة). ودائرة التحديث بأسلوب الآيفون عند السحب للتحديث."],
@@ -6960,7 +6961,7 @@ function lkList(){const L=[];if(!webOn())return L;const co=id=>(S.db.companies.f
  const ids=[...new Set([webMain()||wcfg().biz,...Object.keys(webs())].filter(Boolean))].filter(id=>id===(webMain()||wcfg().biz)||S.db.companies.some(c=>c.id===id));
  const sc=scopeCo();
  ids.filter(id=>!sc||id===sc).forEach(id=>{const u=webLinkFor(id);if(u)L.push({g:"cust",k:"cat_"+id,t:`كتالوج ${co(id)||"متجري"}`,d:"لزبائنك: يتصفحون المنتجات ويطلبون ويختارون الدفع الآن أو عند الاستلام.",u,msg:`أهلًا 👋 تسوّق من كتالوج ${co(id)||"متجرنا"} واطلب مباشرة:\n`})});
- const pf=pfCfg();const pl=pf.publishedAt?pfLink():"";
+ const pf=pfCfg();const pl=pfLink();
  if(pl)L.push({g:"cust",k:"pf",t:pf.name||"منصة الشركاء",d:"لزبائنك: متاجر الشركاء في مكان واحد، والطلب والدفع والتوصيل عن طريقك.",u:pl,msg:`تسوّق من متاجر شركائنا عبر منصتنا — الدفع والتوصيل والضمان عن طريقنا:\n`});
  const base=pl||webLinkFor(webMain()||wcfg().biz);
  if(base){L.push({g:"join",k:"join",t:"رابط الانضمام كشريك",d:"لمن يريد عرض منتجاته عندك: يفتح نموذج الانضمام مباشرة، ويصلك الطلب للموافقة.",u:base+"&join=1",msg:`يسعدنا انضمامك كشريك في منصتنا 🤝 عبّئ بياناتك ويصلك الرد على واتساب بعد المراجعة:\n`});
@@ -14401,7 +14402,13 @@ const glSv=()=>+(wcfg().sv||0);
 const glEp=d=>(d&&d.settings&&d.settings.epoch)||null;
 /* devices and Drive: newest epoch wins; records of cleared sections made before it are dropped */
 {const _m=mergeDB;mergeDB=function(a,b){const r=_m(a,b);const e=[glEp(a),glEp(b)].filter(Boolean).sort((x,y)=>(y.at||0)-(x.at||0))[0];
- if(e&&Array.isArray(e.cols)&&e.cols.length){for(const c of e.cols)if(Array.isArray(r[c]))r[c]=r[c].filter(x=>(x.u||0)>=e.at)}return r}}
+ if(e&&Array.isArray(e.cols)&&e.cols.length){for(const c of e.cols)if(Array.isArray(r[c]))r[c]=r[c].filter(x=>(x.u||0)>=e.at)}
+ /* (3.83.2) settings travel as one block (the newest wins): a device that never published the platform or the catalog must not
+    erase that it was published — the latest publish (date, count, signature) is kept from whichever device has it */
+ try{for(const k of ["pf","web"]){const A=(a.settings||{})[k]||{},B=(b.settings||{})[k]||{};const P=(+A.publishedAt||0)>=(+B.publishedAt||0)?A:B;const R=(r.settings||{})[k]||{};
+  if(+P.publishedAt>(+R.publishedAt||0)){const add={publishedAt:P.publishedAt};["pubCount","stores","sig"].forEach(f=>{if(P[f]!=null)add[f]=P[f]});if(k==="pf"&&P.on)add.on=true;if(k==="pf"&&!R.name&&P.name)add.name=P.name;
+   r.settings={...r.settings,[k]:{...R,...add}}}}}catch(x){}
+ return r}}
 const glCount=c=>(S.db[c]||[]).length;
 async function glLoad(){const g=glG();if(!webOn())return;g.busy="st";render();let j=null;try{j=await glPost({action:"golive",key:wcfg().key,step:"status"})}catch(e){}
  g.busy="";g.st=j&&j.ok?j:{err:true,e:j&&j.error};render()}
