@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.76.0";
+const APP_VER="3.78.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.78.0","الوضع الداكن أوضح (في «إدارة أعمالي» وصفحة الموظفين، ومعه موقع المتجر 3.74.0): كانت بعض الجداول والأزرار والقوائم تبقى بيضاء أو بنص باهت عند تفعيل الداكن. الآن: الجداول ونوافذ الإغلاق والحقول والقوائم المنسدلة بخلفية داكنة وحدود ظاهرة، والشارات والأزرار الملوّنة بنص مقروء، وإطار واضح للعنصر المحدد بلوحة المفاتيح. ويوجد فاحص تلقائي يصحح لون أي نص أو زر يبقى غير مقروء في الداكن فقط، ولا يغيّر شيئًا في الوضع الفاتح ولا في البيانات. يعمل مع كل الثيمات ومع «حسب الجهاز»."],
+ ["3.77.0","العمولة ونموذج الانضمام (خادم 52، المتجر 3.74.0). «إعدادات المنصة» ← «💰 العمولة الافتراضية للتجار الجدد» = 10% حسب قرارك: لكل تاجر جديد (يدوي، أو قبول تلقائي، أو تجهيز متجر)، وتظهر في صفحة الانضمام قبل التسجيل، وتُحفظ في قاعدة البيانات؛ والتجار الحاليون يبقون على نسبتهم، ورسوم التوصيل خارج العمولة. نموذج انضمام واحد: صفحة «اصنع متجرك» السابقة هي النموذج الوحيد، وأُزيل صندوق «اطلب خدمة تجهيز متجرك» المنفصل من الصفحة الرئيسية ودُمجت أسئلته في النموذج، مع قسم «هل تحتاج إلى مساعدة في إنشاء متجرك؟» وزر «أريد من FamilySouq إنشاء متجري وإدارته»: يرسل التسجيل نفسه وطلب مساعدة مرتبطًا به، دون سجل أو حساب ثانٍ. في «مسار الانضمام»: فلتر «تسجيل تاجر عادي / طلب مساعدة» وحالات المساعدة (جديد، جارٍ التواصل، جارٍ تجهيز المتجر، بانتظار مراجعة التاجر، مكتمل، ملغي)، وزر «📂 ملف المساعدة»، ويُربط ملف المساعدة بالتاجر نفسه تلقائيًا عند إنشاء متجره."],
  ["3.76.0","«مركز القيادة الذكي» — المرحلة 8: الإنجليزية لصفحات المركز (بدون تحديث للخادم أو المتجر). في أعلى كل صفحة من «التنبيهات والمهام» و«الأرباح والخصومات» و«المخزون والطلب» و«التزامن والنسخ» زر «English»: تتحول الصفحة ونوافذها ورسائلها إلى الإنجليزية من اليسار لليمين، وأسماء منتجاتك وزبائنك تبقى كما كتبتها. الزر نفسه «العربية» للرجوع، ويُحفظ اختيارك ويتزامن مع أجهزتك. بحث Ctrl+K يتبع الاختيار نفسه. وفُحص المركز كله على الهاتف والآيباد والكمبيوتر بالعربية والإنجليزية وبالوضعين الفاتح والداكن."],
  ["3.75.0","«مركز القيادة الذكي» — المرحلة 7: «🔄 التزامن والنسخ» (خادم 51). بيانات المنصة تتحدّث فورًا: البرنامج يسأل الخادم كل 15 ثانية «هل تغيّر شيء؟» (قراءة خفيفة جدًا)، ولا يجلب الطلبات أو الشركاء أو الخصومات إلا عند وجود تغيير — ومؤشر «مباشر» أعلى الشاشة. جهازان معًا: كل 45 ثانية يفحص إن حفظ جهاز آخر في Google Drive فيدمج تعديلاته (لكل سجل الأحدث، والمحذوف يبقى محذوفًا). انقطاع الإنترنت: شريط واضح، وتعديلاتك محفوظة في الجهاز، ونشر الكتالوج والمنصة ورسائل حالة الطلب للزبائن تنتظر وتُرسل وحدها عند العودة، ولا تظهر رسالة نجاح قبل تأكيد الخادم؛ وما يرفضه الخادم يظهر في التنبيهات. «🧪 اختبار استعادة النسخ»: يفتح آخر نسخة تلقائية والنسخة الأسبوعية المشفّرة ونسخة قاعدة بيانات المنصة في بيئة منفصلة ويتأكد أنها سليمة دون لمس بياناتك، ويذكّرك شهريًا."],
  ["3.74.0","«مركز القيادة الذكي» — المرحلة 6: «🤖 المساعد الذكي» (خادم 50 لـ Claude فقط). «المستشار الذكي» صار المساعد الذكي، في «مركز القيادة الذكي» بالقائمة. مهارات جديدة بالقواعد المدمجة (مجانية وفورية): ماذا يحتاج انتباهي، ماذا أطلب من كل مورد مع تجهيز أمر الشراء، توقع الطلب للشهر القادم (للكل أو لمنتج)، اقتراح خصومات للبضاعة البطيئة أو قريبة الانتهاء ضمن حدك وهامشك الأدنى مع «راجع واعتمد»، المنتجات المكررة، العمليات غير الطبيعية (بيع بأقل من التكلفة، خصومات كبيرة، إلغاء أو حذف بكثرة، مخزون بالسالب، طلبات متكررة من رقم واحد)، وتقرير عربي لليوم أو الأسبوع أو الشهر بالنسخ وواتساب. اختياريًا: Claude للأسئلة الحرة — المفتاح يُحفظ في خادمك فقط، ويُرسل ملخص أرقام دون أسماء الزبائن أو أرقامهم، مع حد يومي. المساعد للقراءة والاقتراح فقط: لا يعتمد خصمًا ولا يشتري ولا يحذف — كل اقتراح يفتح صفحته لتوافق أنت، ويُسجَّل."],
@@ -1845,7 +1847,7 @@ const CHANGES=[
  ["3.71.0","«مركز القيادة الذكي» — المرحلة 3: «الأدوار والصلاحيات» (خادم 48). في «متجري الخاص ← الموظفون» تختار لكل موظف دورًا جاهزًا: مدير الإدارة، موظف الإدارة، المحاسب، مسؤول المخزون، خدمة العملاء — فتُحدَّد صلاحياته، ويمكنك تعديلها له وحده («مخصص»). وتحت الصلاحيات جدول حيّ يبيّن ماذا يستطيع: مشاهدة، إضافة، تعديل، اعتماد، تصدير — لكل مجال. وفي صفحة الموظفين «📋 الأدوار والصلاحيات» يشرح كل دور، ومعه دورك (مدير المنصة) ودور التاجر. صلاحية جديدة «التصدير»: تنزيل نتائج البحث ملف CSV من صفحة الموظفين، وكل تصدير يُسجَّل في سجل التدقيق (من، ماذا، كم سطرًا)، ومن لا يملكها يُرفض ويُسجَّل. التكاليف والهوامش تبقى مخفية في التصدير أيضًا لمن لا يملك «المالية». الموظفون الحاليون يبقون بصلاحياتهم كما هي."],
  ["3.70.0","«مركز القيادة الذكي» — المرحلة 2: «💹 الأرباح والخصومات» (خادم 47، مع المتجر 3.72). من بطاقة أي منتج زر «💹 الربح والخصم»: السعر والتكلفة وهامش الربح وربح الوحدة وبيع وربح آخر 30 يومًا (وللشركاء عمولة المنصة)، ثم خصم بالنسبة أو بالسعر مع الهامش بعده فورًا، وتحذير إن تجاوز حدودك أو نزل الهامش أو السعر تحت التكلفة، والاعتماد في خطوة واحدة مع سبب مكتوب. حدود الخصم في قاعدة البيانات وتسري على الجميع: الموظف يطبّق حتى الحد دون اعتماد، وما فوقه ينتظر قرارك، ولا يعتمد أحد طلبه بنفسه، ولا يتجاوز أحد الحد الأقصى (وأنت فقط بتأكيد يُسجَّل باسمك). خصم منتج الشريك لا يُطبَّق إلا بعد موافقة التاجر من صفحته. الطلبات والقرارات لا تُعدَّل ولا تُحذف، والخطأ يُصحَّح بـ«تصحيح» موثّق يشير للطلب القديم. وسجل دائم لكل تغيير في السعر وسعر العرض والتكلفة: من غيّره ومتى ولماذا. وصفحة «الأرباح والخصومات» فيها: القرارات والخصومات الجارية، ومحلل الأرباح (المنتجات قليلة الهامش أو بلا تكلفة أو تحت التكلفة، والأكثر ربحًا)، وسجل الأسعار والتكلفة، وحدود الخصم. وللموظفين صلاحيتان جديدتان: «الخصومات» و«اعتماد الخصومات»."],
  ["3.69.0","«مركز القيادة الذكي» — المرحلة 1: «مركز البحث الشامل». بحث واحد من أي صفحة (Ctrl+K أو «/» أو زر 🔍 العائم في الهاتف والآيباد): بالباركود، والرمز الداخلي، واسم المنتج أو علامته، والتاجر والرف (يظهر التاجر ومنتجاته)، ورقم الطلب، والزبون واسمه أو هاتفه. فلاتر سريعة (المنتجات، الطلبات، الزبائن، التجار والرفوف)، و«عرض الكل» للنتائج الكثيرة، وزر 📷 للمسح بالكاميرا داخل البحث. قارئ الباركود الخارجي يعمل من أي صفحة: امسح فيفتح المنتج مباشرة. المنتج يفتح في بطاقته السريعة، ومنها «☆ أضف للمفضلة». المفضلة وآخر عمليات البحث تظهر عند فتح البحث، وتتزامن مع أجهزتك. وفي قاعدة البيانات بحث موحّد مرقّم الصفحات لصفحة الموظفين (خادم 46) بصلاحيتين جديدتين: «البحث الشامل» و«الطلبات والزبائن»، والتكاليف والهوامش لا تظهر إلا لمن لديه صلاحية «المالية»."],
- ["3.68.0","«🚚 رسوم التوصيل» (خادم 45، مع المتجر 3.71): لكل طلب سجل مستقل لرسوم توصيله في قاعدة البيانات بتسع حالات (غير مدفوعة، بانتظار تأكيد الدفع الإلكتروني، مدفوعة إلكترونيًا، مستحقة عند الاستلام، حصّلها المندوب، تعذّر التحصيل، قيد الاسترداد، مستردة، ملغاة). الدفع الإلكتروني لا يُعتمد إلا بعد تأكيد ثواني، والمندوب أو التاجر الذي يسلّم يرى هل يحصّل الرسوم أم لا ويؤكد استلام المبلغ المسجّل مرة واحدة مع رمز التسليم — لا يغيّر المبلغ ولا يُحصَّل مرتين. لوحة فيها المدفوع إلكترونيًا والمحصّل والمتبقي والمتأخر والمسترد، وتقارير حسب المندوب والتاجر والفترة، وتفاصيل وسجل كل طلب، وتصدير Excel وPDF، وإعدادات (طرق الدفع، من يحصّل، من يتحمّل، سياسة تغيير طريقة الدفع والاسترداد). الاسترداد وتعديل الرسوم أو طريقة الدفع لك وحدك مع سبب. والرسوم منفصلة عن قيمة المنتجات وعن عمولة 7%. و«🧠 المقترحات الذكية» (Smart Input & Suggestions): قائمة مركزية واحدة في قاعدة البيانات تظهر داخل الخانات في الموقع وصفحات الشركاء والبرنامج وصفحة الموظفين (المحافظات والولايات، التصنيفات، الوحدات، العلامات، أسباب الحذف، قوالب الأوصاف والملاحظات والرسائل…)، مع الكتابة الحرة دائمًا، و«هل تقصد…؟» لمنع التكرار، والقيم المقيدة للحالات الرسمية، والولايات حسب المحافظة. ما يكتبه كل شخص لنفسه يبقى على جهازه فقط، والقيم الجديدة المشتركة لا تظهر للجميع قبل اعتمادها، وترتيبها حسب الأكثر استخدامًا. و«🏪 الانضمام وتجهيز المتاجر» (Join FamilySouq – We Manage Your Store): في الموقع قسم «هل ترغب في البيع معنا؟ دعنا نجهز متجرك!» باستمارة بسيطة أو واتساب برقم طلب، ومتابعة آمنة برقم الطلب والهاتف. في البرنامج تُسند كل خطوة لموظف (استقبال، مراجعة وقبول، إدخال منتجات، مراجعة الصور والأسعار، النشر) والموظف يرى المسند إليه فقط. الفريق يدخل المنتجات والصور نيابة عن التاجر دون كلمة مروره، مع كشف المكرر والناقص، ثم يرسلها للتاجر برابط مراجعة خاص فيوافق أو يطلب تعديلًا أو يرفض، ولا يُنشر شيء قبل موافقته إلا بتفويض منه (صلاحيات منفصلة يلغيها متى شاء). الرسوم تُعرض عليه ولا تُطبَّق قبل موافقته، وهي منفصلة عن عمولة 7%. وكل خطوة مسجّلة باسم من نفّذها ووقتها. وأيضًا — الموظفون والصلاحيات: لنفس حسابات الموظفين (رمز ورقم سري لكل موظف، بلا كلمات مرور مشتركة) صلاحيتان جديدتان: «المحذوفات» يرى سلة المنصة ويسترجع الطلبات والصور وسجلات متجري الخاص المسموحة له، و«سجل التدقيق» يرى من فعل ماذا ومتى دون التكاليف أو الأموال أو بيانات الزبائن. الحذف النهائي واسترجاع القيم السابقة لك وحدك. وحذف جهة اتصال مورد أو مصروف أو مستند في «متجري الخاص» صار يذهب للمحذوفات ويمكن استرجاعه، وحذف موظف صار إيقافًا يحفظ اسمه على كل ما فعله."],
+ ["3.68.0","«🚚 رسوم التوصيل» (خادم 45، مع المتجر 3.71): لكل طلب سجل مستقل لرسوم توصيله في قاعدة البيانات بتسع حالات (غير مدفوعة، بانتظار تأكيد الدفع الإلكتروني، مدفوعة إلكترونيًا، مستحقة عند الاستلام، حصّلها المندوب، تعذّر التحصيل، قيد الاسترداد، مستردة، ملغاة). الدفع الإلكتروني لا يُعتمد إلا بعد تأكيد ثواني، والمندوب أو التاجر الذي يسلّم يرى هل يحصّل الرسوم أم لا ويؤكد استلام المبلغ المسجّل مرة واحدة مع رمز التسليم — لا يغيّر المبلغ ولا يُحصَّل مرتين. لوحة فيها المدفوع إلكترونيًا والمحصّل والمتبقي والمتأخر والمسترد، وتقارير حسب المندوب والتاجر والفترة، وتفاصيل وسجل كل طلب، وتصدير Excel وPDF، وإعدادات (طرق الدفع، من يحصّل، من يتحمّل، سياسة تغيير طريقة الدفع والاسترداد). الاسترداد وتعديل الرسوم أو طريقة الدفع لك وحدك مع سبب. والرسوم منفصلة عن قيمة المنتجات وعن عمولة المنصة. و«🧠 المقترحات الذكية» (Smart Input & Suggestions): قائمة مركزية واحدة في قاعدة البيانات تظهر داخل الخانات في الموقع وصفحات الشركاء والبرنامج وصفحة الموظفين (المحافظات والولايات، التصنيفات، الوحدات، العلامات، أسباب الحذف، قوالب الأوصاف والملاحظات والرسائل…)، مع الكتابة الحرة دائمًا، و«هل تقصد…؟» لمنع التكرار، والقيم المقيدة للحالات الرسمية، والولايات حسب المحافظة. ما يكتبه كل شخص لنفسه يبقى على جهازه فقط، والقيم الجديدة المشتركة لا تظهر للجميع قبل اعتمادها، وترتيبها حسب الأكثر استخدامًا. و«🏪 الانضمام وتجهيز المتاجر» (Join FamilySouq – We Manage Your Store): في الموقع قسم «هل ترغب في البيع معنا؟ دعنا نجهز متجرك!» باستمارة بسيطة أو واتساب برقم طلب، ومتابعة آمنة برقم الطلب والهاتف. في البرنامج تُسند كل خطوة لموظف (استقبال، مراجعة وقبول، إدخال منتجات، مراجعة الصور والأسعار، النشر) والموظف يرى المسند إليه فقط. الفريق يدخل المنتجات والصور نيابة عن التاجر دون كلمة مروره، مع كشف المكرر والناقص، ثم يرسلها للتاجر برابط مراجعة خاص فيوافق أو يطلب تعديلًا أو يرفض، ولا يُنشر شيء قبل موافقته إلا بتفويض منه (صلاحيات منفصلة يلغيها متى شاء). الرسوم تُعرض عليه ولا تُطبَّق قبل موافقته، وهي منفصلة عن عمولة المنصة. وكل خطوة مسجّلة باسم من نفّذها ووقتها. وأيضًا — الموظفون والصلاحيات: لنفس حسابات الموظفين (رمز ورقم سري لكل موظف، بلا كلمات مرور مشتركة) صلاحيتان جديدتان: «المحذوفات» يرى سلة المنصة ويسترجع الطلبات والصور وسجلات متجري الخاص المسموحة له، و«سجل التدقيق» يرى من فعل ماذا ومتى دون التكاليف أو الأموال أو بيانات الزبائن. الحذف النهائي واسترجاع القيم السابقة لك وحدك. وحذف جهة اتصال مورد أو مصروف أو مستند في «متجري الخاص» صار يذهب للمحذوفات ويمكن استرجاعه، وحذف موظف صار إيقافًا يحفظ اسمه على كل ما فعله."],
  ["3.67.0","«🗑️ المحذوفات والسجل» (خادم 44): كل حذف في المنصة يذهب لسلة محذوفات واحدة في قاعدة البيانات — المنتجات والشركاء والطلبات تُعلَّم «محذوفة / مؤرشفة» هناك أيضًا فتختفي من كل الواجهات لا من هذه الشاشة فقط، وتعود لمكانها عند الاسترجاع (مع فحص تعارض الباركود). الحذف النهائي لك وحدك وبتأكيدين، ويُرفض لما عليه طلبات أو مدفوعات (يبقى مؤرشفًا). والصور التي لم يعد يستخدمها أي منتج تذهب للسلة تلقائيًا عند النشر. وسجل تدقيق محمي: من غيّر ماذا ومتى (القيمة القديمة ← الجديدة) والمحاولات المرفوضة، مع «استرجاع القيمة السابقة» للمنتجات. وصور المنتجات تظهر كاملة بلا قص في كل الشاشات. وفي قاعدة البيانات: أُوقف الحذف المتسلسل للطلبات والمدفوعات والتجار، وأُصلح خطأ كان يُخفي منتجات «متجري الخاص» عند نشر الكتالوج."],
  ["3.66.0","«🛍️ إدارة متجري الخاص» (خادم 43 لموقع المتجر 3.69): متجر جديد مستقل تبيع فيه منتجات محلات وموردين من خارج المنصة دون تسجيلهم شركاء، ولا يدخله الشركاء. فيه: لوحة تحكم بما يحتاج إجراءً، وسجل موردين سري (الأرقام والأسعار المتفق عليها وبطاقات العمل وعروض الأسعار في مخزن خاص)، ومنتجات بسعر بيع وسعر شراء وهامش ربح ومورّد، ونظام «تأكيد التوفر مع المورد» برسائل واتساب جاهزة قابلة للتعديل يُسجَّل وقتها وردّها وتنبيه إن تأخر الرد، وطلبات بـ12 مرحلة (لا تؤكَّد للعميل ولا يُفتح له الدفع قبل تأكيد التوفر والسعر، ثم يؤكد العميل من صفحة طلبه)، والشراء من المورد (يُسجَّل تلقائيًا كفاتورة مورد في «لك وعليك» ويتزامن السداد)، و3 طرق توصيل، وأرباح منفصلة عن عمولات الشركاء لا تصبح نهائية إلا بعد التسليم والتحصيل وسداد المورد. وللموظفين صفحة دخول مستقلة (ps.html) برمز ورقم سري وصلاحيات منفصلة: المنتجات، الموردون، الطلبات، المالية. أسعار الشراء والموردون في قاعدة البيانات فقط، ولا تظهر للعملاء أبدًا."],
  ["3.65.0","التقييمات والتوصيات — المرحلة 5 (خادم 41 لموقع المتجر 3.67): في نافذة المنتج صفوف «🛒 يشتريه الزبائن معه» (من الطلبات الحقيقية في قاعدة البيانات — رموز المنتجات وأعدادها فقط، بلا أي بيانات زبائن)، و«🧩 منتجات مشابهة»، و«👀 شاهدتها مؤخرًا» (محفوظة في هاتف الزبون فقط). وفي الرئيسية — حين تعرض المنتجات — «⭐ الأعلى تقييمًا» و«👍 الأكثر إعجابًا» و«شاهدتها مؤخرًا». الترتيب الافتراضي للمنتجات صار يجمع المبيعات والتقييم والإعجاب والمخزون والجديد والعروض، والنافد يبقى آخرًا، و«الأكثر مبيعًا» يبقى بالمبيعات فقط. المنتج النافد فيه زر «🔔 أبلغني عند توفره» يحفظه في مفضلة الزبون ويفعّل إشعاراته، فيصله التنبيه تلقائيًا عند إعادة التوفير. التقييمات تظهر بعلامة «✓ مشترٍ موثّق». وأُصلح خلل قديم: ضغطة ♡ لم تكن تُرسل المفضلة لحساب الزبون إلا في الزيارة التالية، فكان تنبيه التوفر يتأخر."],
@@ -1962,7 +1964,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 51; // server version — every reply reports this one number
+const SRV_V = 52; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2078,6 +2080,35 @@ function _rows(sh, col, since, lim) {
   return out;
 }
 function _rate(key, max, sec) { const c = CacheService.getScriptCache(); const n = +(c.get(key) || 0); if (n >= max) return false; c.put(key, String(n + 1), sec); return true; }
+/* ===== (v52) one join form + «أريد من FamilySouq إنشاء متجري وإدارته»: the same join request (one merchant, one record),
+   plus a help request tied to it (onb_requests.join_ref; seller_ref once the store exists). ===== */
+function _applyAssist(a) {
+  const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20), ph = _ph8(phone);
+  if (!name || ph.length < 7) return _json({ ok: false, error: "contact" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("aas_" + ph, 6, 3600) || !_rate("g_aas", 120, 3600)) return _json({ ok: false, error: "rate" });
+  const h = a.assist || {}; const yn = function (v) { return v === true || v === "yes" ? true : v === false || v === "no" ? false : null; };
+  /* 1) the help request (the database keeps one open request per phone) */
+  const r = _onb({ op: "create", ref: "JN-" + _onbRnd(6), token: _onbTok(), name: name, phone8: ph, phone: phone, wa: _clean(h.wa, 30), store_name: _clean(a.brand, 80), category: _clean(a.category, 120),
+    city: _clean(a.city, 80), about: _clean(a.about, 1000), has_products: yn(h.has_products), has_photos: yn(h.has_photos), need_photo: yn(h.need_photo), need_entry: yn(h.need_entry),
+    notes: _clean([h.notes, a.link ? "حساب/رابط: " + a.link : "", a.email ? "البريد: " + a.email : ""].filter(Boolean).join("\n"), 1000), channel: "app", actor: "applicant" });
+  if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) || "net" });
+  /* 2) the join request — reused if this phone already applied in the last 90 days, so no second record or account */
+  const P = _props(); let jref = "", reuse = false, link = "";
+  try { const prev = JSON.parse(P.getProperty("PQP_" + ph) || "null"); if (prev && prev.ref && Date.now() - prev.ts < 90 * 864e5) { jref = prev.ref; reuse = true; const q = _jget("PQ_", prev.ref); if (q && q.link) link = q.link; } } catch (e) {}
+  if (!reuse) { const out = JSON.parse(_apply(Object.assign({}, a, { assist: undefined, assistRef: r.ref })).getContent()); if (!out.ok) return _json(out); jref = out.ref; link = out.link || "";
+    try { P.setProperty("PQP_" + ph, JSON.stringify({ ref: jref, ts: Date.now() })); } catch (e) {} }
+  try { const q = _jget("PQ_", jref); if (q && !q.assist) { q.assist = r.ref; _jput("PQ_", jref, q); } } catch (e) {}
+  const m = _sbCall("bridge_onb_join", { op: "mark", ref: r.ref, join_ref: jref });
+  if (!r.dup) { try { _push("o", { t: "🤝 تاجر يطلب مساعدتنا في إنشاء متجره " + r.ref, b: name + (a.brand ? " · " + _clean(a.brand, 60) : "") + " · طلب الانضمام " + jref, u: { go: "s-preq" }, tag: "onb" }); } catch (e) {} }
+  return _json({ ok: true, ref: jref, assist: r.ref, dup: !!r.dup, reused: reuse, link: link || undefined, auto: !!link, marked: !!(m && m.ok) }); }
+function _onbJoinMap(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  return _pbRes(_sbCall("bridge_onb_join", { op: "map" })); }
+/* the default commission for NEW merchants (existing merchants keep theirs) */
+function _defComm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (b.pct == null) return _pbRes(_sbCall("bridge_platform_commission", { op: "get" }));
+  const v = Math.round((+b.pct) * 100); if (!isFinite(v) || v < 0 || v > 5000) return _json({ ok: false, error: "range" });
+  return _pbRes(_sbCall("bridge_platform_commission", { op: "set", bps: String(v), actor: "owner" })); }
 function _apply(a) {
   const type = a.type === "investor" ? "investor" : a.type === "driver" ? "driver" : "merchant";
   const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
@@ -2085,7 +2116,7 @@ function _apply(a) {
   if (!_rate("ap_" + phone, 3, 3600) || !_rate("g_apply", 80, 3600)) return _json({ ok: false, error: "rate" });
   const rec = { id: Utilities.getUuid(), ts: Date.now(), type: type, biz: _clean(a.biz, 40), name: name, phone: phone, email: _clean(a.email, 80), city: _clean(a.city, 60),
     brand: _clean(a.brand, 80), opp: _clean(a.opp, 60), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar", plan: _clean(a.plan, 20), wil: _clean(a.wil, 40), route: _clean(a.route, 300), veh: _clean(a.veh, 40) };
-  let auto = null; rec.ref = _pqRef();
+  let auto = null; rec.ref = _pqRef(); if (a.assistRef) rec.assist = _clean(a.assistRef, 12);
   if (type === "merchant") { try { const c0 = _catalog(rec.biz); const aj = c0 && c0.autoJoin;
     const codeOk = !(aj && aj.code) || _ajNorm(a.code) === _ajNorm(aj.code); if (!codeOk && a.code) rec.codeBad = true;
     if (aj && aj.on && codeOk && aj.tpl && typeof aj.tpl === "object") {
@@ -2096,7 +2127,8 @@ function _apply(a) {
     } } catch (e) {} }
   _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
     .appendRow([new Date(), type === "investor" ? "مستثمر" : type === "driver" ? "مندوب" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
-  try { _jput("PQ_", rec.ref, { ph: _ph8(phone), ts: rec.ts, st: auto ? "approved" : "new", link: auto ? auto.link : "", name: name, type: type }); } catch (e) {}
+  try { _jput("PQ_", rec.ref, { ph: _ph8(phone), ts: rec.ts, st: auto ? "approved" : "new", link: auto ? auto.link : "", name: name, type: type, assist: rec.assist || "" }); } catch (e) {}
+  try { if (type === "merchant") _props().setProperty("PQP_" + _ph8(phone), JSON.stringify({ ref: rec.ref, ts: rec.ts })); } catch (e) {}
   try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
     if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : type === "driver" ? "🚗 طلب انضمام مندوب — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المنصة العائلية ← طلبات الانضمام للموافقة.", _appLink(rec.biz, "s-preq", rec.id) ? "👉 افتح الطلب مباشرة: " + _appLink(rec.biz, "s-preq", rec.id) : "" ].filter(String).join("\n")); } } catch (e) {}
   return _json(auto ? { ok: true, auto: true, link: auto.link, ref: rec.ref } : { ok: true, ref: rec.ref, codeBad: !!rec.codeBad });
@@ -4014,7 +4046,9 @@ function _doPost0(e) {
     if (b.action === "rvmod") return _rvmod(b);
     if (b.action === "dreg") return _dreg(b);
     if (b.action === "ddeliv") return _ddeliv(b);
-    if (b.action === "apply") return _apply(b.app || {});
+    if (b.action === "apply") return (b.app && b.app.assist) ? _applyAssist(b.app) : _apply(b.app || {});
+    if (b.action === "defcomm") return _defComm(b);
+    if (b.action === "onbjoin") return _onbJoinMap(b);
     if (b.action === "msub") return _msub(b);
     if (b.action === "mreg") return _mreg(b);
     if (b.action === "ireg") return _ireg(b);
@@ -6507,7 +6541,7 @@ function mkForm(m,fromReq){m=m||{};const isNew=!m.id;openForm({title:isNew?"شر
  {type:"row",items:[{k:"phone",label:"الهاتف / واتساب",req:1,val:m.phone,im:"tel"},{k:"city",label:"المدينة والعنوان",val:m.city}]},
  {k:"companyId",label:"الشركة التي تُسجَّل فيها مبيعاته",type:"select",options:coOpts(),val:m.companyId||pfCfg().co||scopeCo()||defCo()},
  {k:"model",label:"طريقة حساب حصة الشريك",type:"select",options:[["commission","عمولة: تأخذ نسبة من سعر البيع والباقي للشريك"],["price","سعر الشريك: يحدد ما يستلمه للقطعة وتضيف هامشك"]],val:m.model||"commission"},
- {type:"row",items:[{k:"rate",label:"نسبة عمولتك %",type:"number",val:m.rate??20},{k:"margin",label:"هامشك المقترح % (لسعر الشريك)",type:"number",val:m.margin??25}]},
+ {type:"row",items:[{k:"rate",label:"نسبة عمولتك %",type:"number",val:m.rate??pfDefRate()},{k:"margin",label:"هامشك المقترح % (لسعر الشريك)",type:"number",val:m.margin??25}]},
  {type:"row",items:[{k:"ship",label:"تكلفة شركة النقل",type:"select",options:Object.entries(MSHIP),val:m.ship||"me"},{k:"shipPct",label:"نسبة الشريك عند المناصفة %",type:"number",val:m.shipPct??50}]},
  {type:"row",items:[{k:"hold",label:"فترة الضمان قبل الصرف (يوم)",type:"number",val:m.hold??7},{k:"dep",label:"تأمين يُحتجز (ر.ع، اختياري)",type:"number",val:m.dep||""}]},
  {type:"row",items:[{k:"cycle",label:"دورة التسوية",type:"select",options:[["أسبوعية","أسبوعية"],["نصف شهرية","نصف شهرية"],["شهرية","شهرية"]],val:m.cycle||"شهرية"},{k:"bank",label:"طريقة الدفع للشريك",val:m.bank,ph:"تحويل — بنك مسقط"}]},
@@ -7483,7 +7517,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=51;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=52;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -12628,7 +12662,7 @@ const A={
  link:async()=>{if(!C.linkSeller)return;const ref=await C.linkSeller(U.cur.r);if(!ref)return;const j=await api("link_seller",{id:U.cur.id,seller_ref:ref});if(!j.ok)return toast(er(j));toast("رُبط ✓");open(U.cur.id)},
  import:async()=>{if(!C.importNow)return;const n=await C.importNow(api);if(n!=null)toast(n?`استُورد ونُشر ${n} منتج ✓`:"لا منتجات معتمدة للنشر الآن",4500);U.L=null;paint();load()},
  cfg:async()=>{const j=await api("settings");if(!j.ok)return toast(er(j));const c=j.cfg||{};const f=(id,lb,v)=>`<label class="psx-f"><span>${lb}</span><input id="${id}" class="psx-in" inputmode="decimal" value="${E(v??"")}"></label>`;
-  modal(`<div class="psx-mh"><h2>⚙️ رسوم خدمة تجهيز المتجر</h2><button class="psx-b sm ghost" data-o="mx">إغلاق</button></div><p class="psx-mut">تُعرض على التاجر بوضوح في رابط المراجعة، ولا تُطبَّق قبل موافقته. منفصلة عن الاشتراك وعن عمولة 7%.</p>
+  modal(`<div class="psx-mh"><h2>⚙️ رسوم خدمة تجهيز المتجر</h2><button class="psx-b sm ghost" data-o="mx">إغلاق</button></div><p class="psx-mut">تُعرض على التاجر بوضوح في رابط المراجعة، ولا تُطبَّق قبل موافقته. منفصلة عن الاشتراك وعن عمولة المنصة.</p>
    <label class="psx-chk"><input type="checkbox" id="oc_free"${c.setup_free!==false?" checked":""}> التجهيز الأولي مجاني</label>${f("oc_n","عدد المنتجات المجانية",c.free_products)}${f("oc_x","رسوم كل منتج إضافي (ر.ع)",c.extra_product_fee)}${f("oc_ph","رسوم تصوير المنتجات (ر.ع)",c.photo_fee)}${f("oc_m","باقة إدارة المنتجات الشهرية (ر.ع، 0 = لا يوجد)",c.monthly_fee)}
    <label class="psx-f"><span>الشروط</span><textarea id="oc_t" class="psx-in" rows="3">${E(c.terms||"")}</textarea></label><div class="psx-btns"><button class="psx-b pri" data-o="cfgs">حفظ</button></div>`)},
  cfgs:async()=>{const g=id=>(document.getElementById(id)||{}).value;const j=await api("settings",{set:{setup_free:document.getElementById("oc_free").checked,free_products:String(+g("oc_n")||0),extra_product_fee:String(+g("oc_x")||0),photo_fee:String(+g("oc_ph")||0),monthly_fee:String(+g("oc_m")||0),terms:g("oc_t")}});
@@ -12916,7 +12950,7 @@ try{const BNI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* ===== (3.68) «🚚 رسوم التوصيل» — Delivery Fee Management (server 45)
    One ledger row per order in the database: paid online only when the payment provider confirms it; due on delivery → the courier or the
    partner confirms receiving the amount on record, once; cancellation follows the refund policy; refunds and any change of the fee or the
-   way it is paid are the owner's, with a reason. Products, delivery fees and the 7% commission are kept apart. ===== */
+   way it is paid are the owner's, with a reason. Products, delivery fees and the platform commission are kept apart. ===== */
 const DF_SV=45;const dfOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=DF_SV;
 const DFS={unpaid:["غير مدفوعة","warn"],awaiting_online:["بانتظار تأكيد الدفع الإلكتروني","warn"],paid_online:["مدفوعة إلكترونيًا","ok"],due_on_delivery:["مستحقة عند الاستلام","warn"],
  collected:["حصّلها المندوب","ok"],failed:["تعذّر التحصيل","bad"],refund_pending:["قيد الاسترداد","warn"],refunded:["مستردة",""],cancelled:["ملغاة",""]};
@@ -12936,7 +12970,7 @@ VIEWS["s-dfee"]=function(){if(!dfOn())return`<section class="panel"><h2 style="m
   ${L.map(x=>`<tr data-act="dfOpen" data-v="${esc(x.ref)}" style="cursor:pointer"><td class="num" dir="ltr">${esc(x.ref)}</td><td>${esc(x.customer||"")}</td><td class="n num">${dfB(x.fee)}</td><td>${esc(DFM[x.mode]||x.mode)}</td><td>${dfPill(x.status)}${x.late?` <span class="pill bad">متأخرة</span>`:""}</td><td>${esc(x.courier||"—")}${x.courier_kind?`<div class="muted" style="font-size:12px">${esc(DFK[x.courier_kind]||"")}</div>`:""}</td><td style="font-size:12.5px">${dfD(x.created_at)}</td></tr>`).join("")}</table></div>`:`<p class="muted">لا رسوم توصيل في هذه الفترة.</p>`;
  const grp=(t,a,c1,c2)=>a&&a.length?`<div class="tblw"><table class="fin" style="font-size:13.5px"><tr class="h"><td>${t}</td><td class="n">الطلبات</td><td class="n">${c1[1]}</td><td class="n">${c2[1]}</td></tr>${a.map(r=>`<tr><td>${esc(r.k)}</td><td class="n num">${r.n}</td><td class="n num">${dfB(r[c1[0]])}</td><td class="n num">${dfB(r[c2[0]])}</td></tr>`).join("")}</table></div>`:"";
  return`<section class="panel"><h2 style="margin-top:0">🚚 إدارة رسوم التوصيل <span class="muted" style="font-size:13px;font-weight:400">Delivery Fee Management</span></h2>
- <p class="muted">لكل طلب سجل مستقل لرسوم توصيله. الرسوم منفصلة عن قيمة المنتجات وعن عمولة المنصة (7%)، ولا تدخل في العمولة.</p>
+ <p class="muted">لكل طلب سجل مستقل لرسوم توصيله. الرسوم منفصلة عن قيمة المنتجات وعن عمولة المنصة، ولا تدخل في العمولة.</p>
  <div class="df-ks">${card(T.paid_online,"مدفوعة إلكترونيًا","paid_online","ok")}${card(T.collected,"حصّلها المندوبون","collected","ok")}${card(T.uncollected,"غير محصّلة","","warn")}${card(T.late,`متأخرة${T.late_n?` (${T.late_n})`:""}`,"late","bad")}${card(T.refund_pending,"قيد الاسترداد","refund_pending","")}${card(T.refunded,"مستردة","refunded","")}</div>
  <div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0"><label class="df-f">من<input type="date" id="df_from" value="${esc(f.from)}"></label><label class="df-f">إلى<input type="date" id="df_to" value="${esc(f.to)}"></label>
   <select id="df_st"><option value="">كل الحالات</option>${Object.entries(DFS).map(([k,v])=>`<option value="${k}"${f.status===k?" selected":""}>${v[0]}</option>`).join("")}<option value="late"${f.status==="late"?" selected":""}>متأخرة</option></select>
@@ -12959,7 +12993,7 @@ Object.assign(ACT2,{
    <h1>تقرير رسوم التوصيل</h1><div>${esc(DF.f.from||"البداية")} — ${esc(DF.f.to||today())}${DF.f.courier?" · المندوب: "+esc(DF.f.courier):""}${DF.f.status?" · "+esc((DFS[DF.f.status]||["متأخرة"])[0]):""}</div>
    <div class="k"><div>مدفوعة إلكترونيًا: <b>${dfB(T.paid_online)}</b></div><div>حصّلها المندوبون: <b>${dfB(T.collected)}</b></div><div>غير محصّلة: <b>${dfB(T.uncollected)}</b></div><div>متأخرة: <b>${dfB(T.late)}</b></div><div>قيد الاسترداد: <b>${dfB(T.refund_pending)}</b></div><div>مستردة: <b>${dfB(T.refunded)}</b></div></div>
    <table><tr><th>الطلب</th><th>الزبون</th><th>الرسوم</th><th>طريقة الدفع</th><th>الحالة</th><th>المندوب</th><th>التحصيل</th><th>التاريخ</th></tr>${L.map(x=>`<tr><td class="n">${esc(x.ref)}</td><td>${esc(x.customer||"")}</td><td class="n">${dfB(x.fee)}</td><td>${esc(DFM[x.mode]||"")}</td><td>${esc((DFS[x.status]||[x.status])[0])}${x.late?" (متأخرة)":""}</td><td>${esc(x.courier||"")}</td><td>${dfD(x.collected_at)} ${esc(DFMT[x.method]||"")}</td><td>${dfD(x.created_at)}</td></tr>`).join("")}</table>
-   <p style="color:#6b7470;margin-top:14px">الرسوم منفصلة عن قيمة المنتجات وعن عمولة المنصة (7%). © ${new Date().getFullYear()} MAJID ALRAMIMI</p><script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()},
+   <p style="color:#6b7470;margin-top:14px">الرسوم منفصلة عن قيمة المنتجات وعن عمولة المنصة. © ${new Date().getFullYear()} MAJID ALRAMIMI</p><script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()},
  dfOpen:async ds=>{const j=await dfPost({op:"get",ref:ds.v});if(!j||!j.ok)return toast(DFE[j&&j.error]||"تعذّر الفتح");const x=j.f;const act=(a,t,c)=>`<button class="btn sm ${c||""}" data-act="dfDo" data-op="${a}" data-v="${esc(x.ref)}">${t}</button>`;
   const A=[];if(["due_on_delivery","failed"].includes(x.status))A.push(act("collect","✅ تسجيل التحصيل (شركة توصيل / يدوي)","primary"));if(["due_on_delivery","unpaid","awaiting_online"].includes(x.status))A.push(act("fail","تعذّر التحصيل"));
   if(x.status==="failed")A.push(act("reopen","إعادة فتح"));if(!["cancelled","refunded","refund_pending"].includes(x.status))A.push(act("cancel","إلغاء الرسوم (أُلغي الطلب)"));
@@ -12989,7 +13023,7 @@ Object.assign(ACT2,{
    <label>تغيير طريقة الدفع ${sel("dfc_mc",c.mode_change,[["before_assign","مسموح قبل إسناد الطلب فقط"],["owner_with_reason","بعد الإسناد: للمالك فقط مع سبب"],["never","ممنوع"]])}</label>
    <label>عند إلغاء الطلب ${sel("dfc_rf",c.refund,[["refund_if_not_delivered","تُسترد الرسوم المدفوعة إن لم يُسلَّم الطلب"],["refund_always","تُسترد دائمًا"],["no_refund","لا تُسترد"]])}</label>
    <label>تُعدّ الرسوم متأخرة بعد (ساعة) <input type="number" id="dfc_late" min="1" max="2000" value="${+c.late_hours||48}"></label>
-   <p class="muted" style="margin:0">رسوم التوصيل لا تدخل في عمولة المنصة (7%). تغيير ذلك يحتاج قرارًا صريحًا منك — اطلبه إن أردته.</p></div>
+   <p class="muted" style="margin:0">رسوم التوصيل لا تدخل في عمولة المنصة. تغيير ذلك يحتاج قرارًا صريحًا منك — اطلبه إن أردته.</p></div>
    <div class="row-end"><span class="sp"></span><button class="btn ghost" data-act="close">إلغاء</button><button class="btn primary" data-act="dfCfgSave">حفظ</button></div>`)},
  dfCfgSave:async()=>{const on=$("#dfc_on").checked,cod=$("#dfc_cod").checked;if(!on&&!cod)return toast("فعّل طريقة واحدة على الأقل");
   const set={online_on:on,cod_on:cod,methods:["cash","card","transfer"].filter(m=>$("#dfc_m_"+m).checked),collector:$("#dfc_col").value,payer:$("#dfc_pay").value,mode_change:$("#dfc_mc").value,refund:$("#dfc_rf").value,late_hours:String(+$("#dfc_late").value||48)};
@@ -13777,6 +13811,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.ai-pre{white-space:pre-wra
       shows «done» before the server confirms. 4) Restore test: opens the latest backups in a sandbox (never over your
       data), checks they read and are complete, and keeps the result; the alerts center reminds you if it is overdue. */
 const SY_SV=51;
+try{if(!LBL.pfset)LBL.pfset="الإعدادات"}catch(e){}
 const syOn=()=>typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=SY_SV;
 const SY=S._sy=S._sy||{last:null,at:0,chg:0,err:0,peek:0,rmtAt:0};
 const syCfg=()=>{const c=S.db.settings.cc=S.db.settings.cc||{};return c.sy||(c.sy={live:true})};
@@ -13849,7 +13884,7 @@ async function rtRun(){const res=[];const cur=S.db;
   else res.push({label:"النسخة الأسبوعية على Drive",skip:true,ok:true,issues:[],note:"تحتاج تسجيل الدخول إلى Google Drive (مزامنة الآن) لاختبارها."})}catch(e){res.push({label:"النسخة الأسبوعية على Drive",ok:false,issues:[e&&e.message==="pass"?"كلمة التشفير لا تفتحها":"تعذّر فتحها: "+String(e.message||e).slice(0,80)]})}
  try{if(typeof sbBak==="function"&&typeof SB!=="undefined"&&+(wcfg().sv||0)>=26&&webOn()){await sbBak("test");const t=SB.bk&&(SB.bk.result||SB.bk.test);if(t)res.push({label:"قاعدة بيانات المنصة (Supabase)",ok:t.ok!==false,issues:t.ok===false?[String(t.error||"فشل الاختبار")]:[],note:t.ok!==false?"اختبار الاستعادة في الخادم ناجح.":""})}}catch(e){}
  const ok=res.filter(r=>!r.skip).every(r=>r.ok);const c=syCfg();c.rt=[{at:Date.now(),ok,res:res.map(r=>({label:r.label,ok:r.ok,skip:!!r.skip,issues:r.issues.slice(0,6),note:r.note||"",counts:r.counts?{products:r.counts.products,sales:r.counts.sales,customers:r.counts.customers,orders:r.counts.orders}:null}))},...(c.rt||[])].slice(0,12);
- S.db.settings.u=now();await save();try{logIt(ok?"اختبار استعادة ناجح":"اختبار استعادة وجد مشكلة","settings",{id:"rt",name:"اختبار الاستعادة"})}catch(e){}return c.rt[0]}
+ S.db.settings.u=now();await save();try{logIt(ok?"اختبار استعادة ناجح":"اختبار استعادة وجد مشكلة","pfset",{id:"rt",name:"اختبار الاستعادة"})}catch(e){}return c.rt[0]}
 /* alerts center: queue, failures, restore test overdue */
 {const _al=ccAlerts;ccAlerts=function(){const A=_al.apply(this,arguments);try{const add=(id,lv,ic,t,s,n,sig)=>A.push({id,lv,cat:"system",ic,t,s,n,go:"s-ccsync",f:null,sig:String(sig)});
   const q=obx();if(q.length&&Date.now()-q[0].at>10*60e3)add("obx","warn","⏳",`${q.length} عملية تنتظر الإرسال للخادم`,q.slice(0,3).map(x=>x.t).join("، "),q.length,q.length);
@@ -13926,6 +13961,107 @@ const ccModalOurs=()=>{const s=document.querySelector("#scrim .sheet");return!!s
 {const _t=toast;toast=function(m){try{if(ccEn()&&(CCV.has(S.view)||ccModalOurs()))arguments[0]=ccT(m)}catch(e){}return _t.apply(this,arguments)}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act=ccLangT]");if(!b)return;e.preventDefault();e.stopPropagation();S.db.settings.ccLang=ccEn()?"ar":"en";S.db.settings.u=now();save();render()},true);
 document.head.insertAdjacentHTML("beforeend",`<style>.cc-lang{font-size:12px;padding:2px 10px;margin-inline-start:8px;vertical-align:middle}section.panel[dir=ltr] .al-a{justify-content:flex-end}section.panel[dir=ltr] .num{text-align:right}</style>`);
+
+/* ===== (3.77) Default commission for NEW merchants (owner's decision: 10%) + one join form with a help request =====
+   1) «إعدادات المنصة» ← «العمولة الافتراضية للتجار الجدد»: used for new merchants (manual, automatic membership and
+      store setup), shown on the join page before registering, and saved in the database (server 52). Existing merchants
+      keep their own rate — a change for them still needs their signature, as before. Delivery fees stay outside the commission.
+   2) «مسار الانضمام»: each request shows whether it is a normal registration or «طلب مساعدة» (the merchant asked FamilySouq to
+      build and manage the store), the help status, and opens the help file in one tap. A filter separates them. When the
+      merchant's store is created from that request, the help file is linked to the same merchant automatically. */
+const DC52=52;
+function pfDefRate(){const v=(S.db.settings.pf||{}).defRate;return v==null||!isFinite(+v)?10:+v}
+/* one-time: the owner chose 10% for new merchants (14-12-2026) */
+setTimeout(()=>{try{const pf=S.db.settings.pf||{};if(pf.defRate==null&&!S.db.demo){S.db.settings.pf={...pf,defRate:10,aj:{...(pf.aj||{}),rate:10}};S.db.settings.u=now();save();
+ try{logIt("العمولة الافتراضية للتجار الجدد 10% (قرار المالك)","pfset",{id:"defRate",name:"العمولة الافتراضية"})}catch(e){}}}catch(e){}},2500);
+/* the auto-membership rate field and this setting are the same number */
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.aj==="rate"){const v=Math.max(0,Math.min(50,+t.value||0));S.db.settings.pf={...(S.db.settings.pf||{}),defRate:v};S.db.settings.u=now();save();dcPush(v,true)}},true);
+/* the store reads it from the published platform catalog */
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);try{c.comm=pfDefRate()}catch(e){}return c}}
+async function dcPush(v,silent){if(!(typeof webOn==="function"&&webOn()&&+(wcfg().sv||0)>=DC52))return{ok:false,error:"server"};try{const j=await wPost({action:"defcomm",key:wcfg().key,pct:v});if(!silent&&j&&!j.ok)toast("تعذّر حفظ العمولة في قاعدة البيانات: "+(j.error||""),5000);return j||{ok:false}}catch(e){return{ok:false,error:"net"}}}
+function dcPanel(){const v=pfDefRate();const sv=+(wcfg().sv||0);return`<section class="panel" id="dcm_p"><h3 style="margin-top:0">💰 العمولة الافتراضية للتجار الجدد</h3>
+ <p class="muted" style="font-size:13px;margin:0 0 8px">تُطبَّق على كل تاجر جديد (إضافة يدوية، أو قبول تلقائي، أو تجهيز متجر)، وتظهر في صفحة الانضمام قبل التسجيل وفي اتفاقه قبل توقيعه. <b>التجار الحاليون يبقون على نسبتهم</b>، وأي تغيير لهم يحتاج توقيعهم كما هو. رسوم التوصيل منفصلة ولا تدخل في العمولة.</p>
+ <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end"><div class="fld" style="flex:0 1 180px;margin:0"><label for="dcm_v">النسبة %</label><input id="dcm_v" type="number" min="0" max="50" step="0.5" value="${v}" inputmode="decimal"></div><button class="btn primary" data-act="dcmSave">حفظ</button></div>
+ ${sv&&sv<DC52?`<p class="muted" style="font-size:12.5px">تُحفظ في البرنامج وصفحة الانضمام الآن؛ ولتُحفظ في قاعدة بيانات المنصة حدّث الخادم إلى ${DC52}.</p>`:""}</section>`}
+{const _v=VIEWS["s-psite"];VIEWS["s-psite"]=function(){const h=_v.apply(this,arguments);if(h.includes('id="dcm_p"'))return h;const i=h.indexOf("<section");return i>0?h.slice(0,i)+dcPanel()+h.slice(i):h+dcPanel()}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act=dcmSave]");if(!b)return;e.preventDefault();e.stopPropagation();const v=+$("#dcm_v").value;
+ if(!isFinite(v)||v<0||v>50)return toast("اكتب نسبة بين 0 و50");const old=pfDefRate();b.disabled=true;
+ const pf=S.db.settings.pf||{};S.db.settings.pf={...pf,defRate:v,aj:{...(pf.aj||{}),rate:v}};S.db.settings.u=now();await save();
+ const j=await dcPush(v,true);b.disabled=false;try{logIt(`العمولة الافتراضية للتجار الجدد: ${old}% ← ${v}%`,"pfset",{id:"defRate",name:"العمولة الافتراضية"})}catch(e){}
+ try{if(webOn()&&pfCfg().publishedAt)pfPublish(true)}catch(e){}
+ render();toast(j&&j.ok?`✓ العمولة الافتراضية للتجار الجدد ${v}% — حُفظت في قاعدة البيانات وستظهر في صفحة الانضمام`:j&&j.error==="server"?`حُفظت ${v}% في البرنامج وصفحة الانضمام. لحفظها في قاعدة البيانات حدّث الخادم إلى ${DC52}.`:`⚠️ حُفظت ${v}% في البرنامج، وتعذّر حفظها في قاعدة البيانات — أعد المحاولة`,5500)},true);
+/* ---- join requests: normal registration vs help request ---- */
+const JH_ST={new:["طلب مساعدة جديد",["received","review","need_info"],"warn"],contact:["جارٍ التواصل مع التاجر",["contacted","approved"],"info"],setup:["جارٍ تجهيز المتجر",["store_setup","adding_products"],"info"],
+ wait:["بانتظار مراجعة التاجر",["awaiting_merchant"],"warn"],done:["مكتمل وتم تجهيز المتجر",["store_ready","published"],"ok"],cancel:["ملغي",["rejected"],"bad"]};
+const jhBucket=s=>Object.keys(JH_ST).find(k=>JH_ST[k][1].includes(s))||"new";
+async function jhMap(force){if(!(webOn()&&+(wcfg().sv||0)>=DC52))return null;if(S._jhM&&!force&&Date.now()-S._jhM.t<120000)return S._jhM;if(S._jhL)return S._jhM;S._jhL=1;
+ try{const j=await wPost({action:"onbjoin",key:wcfg().key});if(j&&j.ok){const by={},byRef={};(j.l||[]).forEach(x=>{if(x.join_ref)by[x.join_ref]=x;byRef[x.ref]=x});S._jhM={t:Date.now(),by,byRef,l:j.l||[]};jhLink()}}catch(e){}finally{S._jhL=0}
+ if(["s-preq","s-mk","s-pjoin"].includes(S.view))render();return S._jhM}
+const jhOf=r=>{const M=S._jhM;if(!M||!r)return null;return(r.ref&&M.by[r.ref])||(r.assist&&M.byRef[r.assist])||null};
+/* the store created from the request ↔ the help file: same merchant, linked once */
+async function jhLink(){const M=S._jhM;if(!M)return;for(const x of M.l){if(x.seller_ref||!x.join_ref)continue;const q=(S.db.preqs||[]).find(r=>r.ref===x.join_ref);if(!q)continue;
+  const m=(S.db.merchants||[]).find(m=>m.appId===q.id&&!m.archived);if(!m)continue;try{const j=await onbApi("link_seller",{id:x.id,seller_ref:m.id});if(j&&j.ok){x.seller_ref=m.id;try{logIt(`ربط طلب المساعدة ${x.ref} بالتاجر ${mkName(m)}`,"pfset",{id:m.id,name:mkName(m)})}catch(e){}}}catch(e){}}}
+{const _c=reqCard;reqCard=function(r){let h=_c.apply(this,arguments);try{if(r.type==="investor"||r.type==="driver")return h;const x=jhOf(r);const help=!!(r.assist||x);
+  const tag=help?`<div class="jh-tag"><span class="pill ${x?JH_ST[jhBucket(x.status)][2]:"warn"}">🤝 طلب مساعدة${x?" · "+JH_ST[jhBucket(x.status)][0]:""}</span><span class="muted num" dir="ltr">${esc((x&&x.ref)||r.assist||"")}</span>${x&&x.seller_ref?`<span class="pill ok">🔗 ${esc(mkName(mById(x.seller_ref))||"مرتبط بالتاجر")}</span>`:""}${x?`<button class="btn sm" data-act="jhOpen" data-id="${esc(x.id)}">📂 ملف المساعدة</button>`:""}</div>`
+   :`<div class="jh-tag"><span class="pill">تسجيل تاجر عادي</span></div>`;
+  h=h.replace('<dl class="kv">',tag+'<dl class="kv">')}catch(e){}return h}}
+{const _m=mkReqs;mkReqs=function(){const f=S.f.jhF||"all";if(webOn()&&+(wcfg().sv||0)>=DC52&&!S._jhM&&!S._jhL)jhMap();
+ const all=(S.db.preqs||[]).filter(r=>r.type!=="investor"&&r.type!=="driver");const isH=r=>!!(r.assist||jhOf(r));const n={all:all.length,reg:all.filter(r=>!isH(r)).length,help:all.filter(isH).length};
+ Object.keys(JH_ST).forEach(k=>n[k]=all.filter(r=>{const x=jhOf(r);return x&&jhBucket(x.status)===k}).length);
+ const keep=r=>r.type==="investor"||r.type==="driver"?f==="all":f==="all"||(f==="reg"?!isH(r):f==="help"?isH(r):(()=>{const x=jhOf(r);return x&&jhBucket(x.status)===f})());
+ const chip=(k,l)=>`<button class="chip${f===k?" on":""}" data-act="jhF" data-v="${k}">${l} <b>${n[k]||0}</b></button>`;
+ const bar=`<div class="jh-bar"><div class="row" style="gap:6px;flex-wrap:wrap">${chip("all","الكل")}${chip("reg","تسجيل تاجر عادي")}${chip("help","🤝 طلب مساعدة")}</div>${n.help?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${Object.keys(JH_ST).map(k=>chip(k,JH_ST[k][0])).join("")}</div>`:""}</div>`;
+ const P=S.db.preqs;try{S.db.preqs=(P||[]).filter(keep);return bar+_m.apply(this,arguments)}finally{S.db.preqs=P}}}
+const jhKeep=r=>{const f=S.f.jhF||"all";if(f==="all"||r.type==="investor"||r.type==="driver")return f==="all";const x=jhOf(r);const h=!!(r.assist||x);return f==="reg"?!h:f==="help"?h:!!x&&jhBucket(x.status)===f};
+if(typeof obBoard==="function"){const _o=obBoard;obBoard=function(){const P=S.db.preqs;try{S.db.preqs=(P||[]).filter(jhKeep);return _o.apply(this,arguments)}finally{S.db.preqs=P}}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act=jhF],[data-act=jhOpen]");if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.dataset.act==="jhF"){S.f.jhF=b.dataset.v;return render()}
+ const id=b.dataset.id;go("s-onb");let n=0;const t=setInterval(()=>{n++;if(window.ONBUI&&document.querySelector("#onb_root[data-on]")){clearInterval(t);try{ONBUI.openReq(id)}catch(e){}}else if(n>40)clearInterval(t)},100)},true);
+/* refresh the help statuses with the partner data */
+{const _f=mkFetch;mkFetch=async function(){const r=await _f.apply(this,arguments);try{if(webOn()&&+(wcfg().sv||0)>=DC52)jhMap(true)}catch(e){}return r}}
+document.head.insertAdjacentHTML("beforeend",`<style>.jh-tag{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 2px}.jh-bar{margin:0 0 12px}</style>`);
+
+/* ===== 3.78.0 · dark mode: clear buttons, fields and choices ===== */
+(function(){try{const s=document.createElement("style");s.id="dg_css";s.textContent=":root[data-theme=\"dark\"]{--card:var(--surface);--panel:var(--surface);--bg2:var(--surface-2);--soft:var(--surface-2);--on-bad:#2a0d0a;--on-warm:#231505;color-scheme:dark}\n@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){--card:var(--surface);--panel:var(--surface);--bg2:var(--surface-2);--soft:var(--surface-2);--on-bad:#2a0d0a;--on-warm:#231505;color-scheme:dark}}\n:root.dg-dark :is(select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea){background-color:var(--surface-2);color:var(--ink);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}\n:root.dg-dark :is(select,input,textarea)::placeholder{color:color-mix(in srgb,var(--ink) 55%,transparent)}\n:root.dg-dark option,:root.dg-dark optgroup{background:var(--surface);color:var(--ink)}\n:root.dg-dark .co-sel option{background:var(--surface);color:var(--ink)}\n:root.dg-dark :is(.tb-bell>em,.mk-n,.mk-n.bad){color:var(--on-bad)}\n:root.dg-dark .btn.accent{color:var(--on-warm)}\n:root.dg-dark :is(.psx-tabs>button.on,.cm-tabs>button.on,.psx-chip.on,.cc-chips>button.on,.mv-c.cur .mv-n,.swz-n,.xl-tg button.on){color:var(--brand-ink)}\n:root.dg-dark .mv-n{color:var(--ink)}\n:root.dg-dark #cmdkQ{border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)!important}\n:root.dg-dark button.lnk{background-color:var(--surface-2)}\n:root.dg-dark :is(button,a,select,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--brand);outline-offset:2px}\n:root.dg-dark :is(button,.btn):disabled{opacity:.55}\n";document.head.appendChild(s)}catch(e){}})();
+/* ===== Dark-mode guard (admin 3.77 · store 3.74 · staff page) =====
+   In dark mode some screens kept colours made for the light mode (white panels, pale badges, light text on light buttons),
+   so words and buttons became hard to read. This guard checks what is on screen — text, buttons, fields and choices —
+   and, only where the contrast is too low, switches that one element to a readable colour (light text on dark, dark
+   text on light) and gives fields a visible edge. Nothing changes in the light mode, and nothing is changed in the data. */
+(function(){if(window.__dg)return;window.__dg=1;
+ const P=s=>{const m=/rgba?\(([^)]+)\)/.exec(s||"");if(!m)return null;const a=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return[a[0],a[1],a[2],a.length>3?a[3]:1]};
+ const L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+ const R=(a,b)=>{const x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ const B=(t,b)=>{const a=t[3];return[t[0]*a+b[0]*(1-a),t[1]*a+b[1]*(1-a),t[2]*a+b[2]*(1-a),1]};
+ const rootBg=()=>{let c=P(getComputedStyle(document.documentElement).backgroundColor);if(!c||c[3]===0)c=P(getComputedStyle(document.body).backgroundColor);return c&&c[3]>0?c:[255,255,255,1]};
+ let RB=[255,255,255,1];
+ const isDark=()=>{try{const cs=getComputedStyle(document.documentElement);if(/dark/.test(cs.colorScheme||"")&&!/light/.test(cs.colorScheme||""))return true;RB=rootBg();return L(RB)<.12}catch(e){return false}};
+ let cache=new WeakMap();
+ function bgOf(el){const st=[];let e=el,grad=false;while(e&&e.nodeType===1){if(cache.has(e)){const c=cache.get(e);let b=c.b;while(st.length)b=B(st.pop(),b);return{b,grad:grad||c.grad}}
+   const cs=getComputedStyle(e);if(cs.backgroundImage&&cs.backgroundImage!=="none"&&/gradient|url\(/.test(cs.backgroundImage))grad=true;const c=P(cs.backgroundColor);if(c&&c[3]>0){st.push(c);if(c[3]>=.99)break}e=e.parentElement}
+  let b=st.length&&st[st.length-1][3]>=.99?st.pop():RB;while(st.length)b=B(st.pop(),b);cache.set(el,{b,grad});return{b,grad}}
+ const LIGHT="#F1F5F3",DARK="#141816";
+ function fix(el){if(el.nodeType!==1||el.closest("svg,script,style,noscript,[data-dg-off]"))return;const tag=el.tagName;const ctl=/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag);
+  if(tag==="INPUT"&&/^(checkbox|radio|range|color|file|hidden|image)$/.test(el.type))return;
+  const own=ctl||[...el.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim());if(!own)return;
+  const r0=el.getBoundingClientRect();if(r0.width<2||r0.height<2)return;const cs=getComputedStyle(el);if(cs.visibility==="hidden"||cs.display==="none")return;
+  let fg=P(cs.color);if(!fg)return;const{b,grad}=bgOf(el);if(grad&&!ctl)return;if(fg[3]<1)fg=B(fg,b);
+  const fs=parseFloat(cs.fontSize)||14,bold=+cs.fontWeight>=600;const need=(fs>=24||(fs>=18.6&&bold))?3:4.5;
+  if(R(fg,b)<need){const c=L(b)<.3?LIGHT:DARK;el.style.setProperty("color",c,"important");el.dataset.dg="1"}
+  if(ctl&&tag!=="BUTTON"){const pb=bgOf(el.parentElement||document.body).b;const bc=P(cs.borderTopColor)||[0,0,0,0];const bw=parseFloat(cs.borderTopWidth)||0;
+   const edge=bw>0&&bc[3]>0?R(B(bc,pb),pb):1;if(edge<1.3&&R(b,pb)<1.15){el.style.setProperty("border",(bw>0?bw:1)+"px solid rgba(255,255,255,.28)","important");el.dataset.dg="1"}}}
+ let q=new Set(),t=0,all=false;
+ function run(){t=0;const dk=isDark();document.documentElement.classList.toggle("dg-dark",dk);if(!dk){q.clear();all=false;return}cache=new WeakMap();RB=rootBg();
+  const roots=all?[document.body]:[...q];q.clear();all=false;for(const r of roots){if(!r||!r.isConnected)continue;if(r.nodeType===1)fix(r);(r.querySelectorAll?r.querySelectorAll("*"):[]).forEach(fix)}}
+ const later=()=>{if(!t)t=setTimeout(()=>{(window.requestIdleCallback||setTimeout)(run,{timeout:400})},90)};
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(n=>{if(n.nodeType===1)q.add(n)});else if(m.target&&m.target.nodeType===1&&!(m.attributeName==="style"&&m.target.dataset&&m.target.dataset.dg))q.add(m.target)}if(q.size>400){q.clear();all=true}later()})
+  .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class","data-theme"]});
+ /* the mode itself changed: re-check everything (and undo our fixes in light mode) */
+ const reset=()=>{document.querySelectorAll("[data-dg]").forEach(e=>{e.style.removeProperty("color");e.style.removeProperty("border");delete e.dataset.dg});all=true;later()};
+ try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",reset)}catch(e){}
+ new MutationObserver(reset).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+ window.DG={run:()=>{all=true;run()},reset};
+ if(document.readyState!=="loading")setTimeout(()=>{all=true;later()},300);else addEventListener("DOMContentLoaded",()=>{all=true;later()});})();
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){

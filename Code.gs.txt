@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 51; // server version — every reply reports this one number
+const SRV_V = 52; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -121,6 +121,35 @@ function _rows(sh, col, since, lim) {
   return out;
 }
 function _rate(key, max, sec) { const c = CacheService.getScriptCache(); const n = +(c.get(key) || 0); if (n >= max) return false; c.put(key, String(n + 1), sec); return true; }
+/* ===== (v52) one join form + «أريد من FamilySouq إنشاء متجري وإدارته»: the same join request (one merchant, one record),
+   plus a help request tied to it (onb_requests.join_ref; seller_ref once the store exists). ===== */
+function _applyAssist(a) {
+  const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20), ph = _ph8(phone);
+  if (!name || ph.length < 7) return _json({ ok: false, error: "contact" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("aas_" + ph, 6, 3600) || !_rate("g_aas", 120, 3600)) return _json({ ok: false, error: "rate" });
+  const h = a.assist || {}; const yn = function (v) { return v === true || v === "yes" ? true : v === false || v === "no" ? false : null; };
+  /* 1) the help request (the database keeps one open request per phone) */
+  const r = _onb({ op: "create", ref: "JN-" + _onbRnd(6), token: _onbTok(), name: name, phone8: ph, phone: phone, wa: _clean(h.wa, 30), store_name: _clean(a.brand, 80), category: _clean(a.category, 120),
+    city: _clean(a.city, 80), about: _clean(a.about, 1000), has_products: yn(h.has_products), has_photos: yn(h.has_photos), need_photo: yn(h.need_photo), need_entry: yn(h.need_entry),
+    notes: _clean([h.notes, a.link ? "حساب/رابط: " + a.link : "", a.email ? "البريد: " + a.email : ""].filter(Boolean).join("\n"), 1000), channel: "app", actor: "applicant" });
+  if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) || "net" });
+  /* 2) the join request — reused if this phone already applied in the last 90 days, so no second record or account */
+  const P = _props(); let jref = "", reuse = false, link = "";
+  try { const prev = JSON.parse(P.getProperty("PQP_" + ph) || "null"); if (prev && prev.ref && Date.now() - prev.ts < 90 * 864e5) { jref = prev.ref; reuse = true; const q = _jget("PQ_", prev.ref); if (q && q.link) link = q.link; } } catch (e) {}
+  if (!reuse) { const out = JSON.parse(_apply(Object.assign({}, a, { assist: undefined, assistRef: r.ref })).getContent()); if (!out.ok) return _json(out); jref = out.ref; link = out.link || "";
+    try { P.setProperty("PQP_" + ph, JSON.stringify({ ref: jref, ts: Date.now() })); } catch (e) {} }
+  try { const q = _jget("PQ_", jref); if (q && !q.assist) { q.assist = r.ref; _jput("PQ_", jref, q); } } catch (e) {}
+  const m = _sbCall("bridge_onb_join", { op: "mark", ref: r.ref, join_ref: jref });
+  if (!r.dup) { try { _push("o", { t: "🤝 تاجر يطلب مساعدتنا في إنشاء متجره " + r.ref, b: name + (a.brand ? " · " + _clean(a.brand, 60) : "") + " · طلب الانضمام " + jref, u: { go: "s-preq" }, tag: "onb" }); } catch (e) {} }
+  return _json({ ok: true, ref: jref, assist: r.ref, dup: !!r.dup, reused: reuse, link: link || undefined, auto: !!link, marked: !!(m && m.ok) }); }
+function _onbJoinMap(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  return _pbRes(_sbCall("bridge_onb_join", { op: "map" })); }
+/* the default commission for NEW merchants (existing merchants keep theirs) */
+function _defComm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (b.pct == null) return _pbRes(_sbCall("bridge_platform_commission", { op: "get" }));
+  const v = Math.round((+b.pct) * 100); if (!isFinite(v) || v < 0 || v > 5000) return _json({ ok: false, error: "range" });
+  return _pbRes(_sbCall("bridge_platform_commission", { op: "set", bps: String(v), actor: "owner" })); }
 function _apply(a) {
   const type = a.type === "investor" ? "investor" : a.type === "driver" ? "driver" : "merchant";
   const name = _clean(a.name, 80), phone = _clean(a.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
@@ -128,7 +157,7 @@ function _apply(a) {
   if (!_rate("ap_" + phone, 3, 3600) || !_rate("g_apply", 80, 3600)) return _json({ ok: false, error: "rate" });
   const rec = { id: Utilities.getUuid(), ts: Date.now(), type: type, biz: _clean(a.biz, 40), name: name, phone: phone, email: _clean(a.email, 80), city: _clean(a.city, 60),
     brand: _clean(a.brand, 80), opp: _clean(a.opp, 60), category: _clean(a.category, 80), about: _clean(a.about, 600), link: _clean(a.link, 200), amount: Math.max(0, Math.min(1e9, +a.amount || 0)), lang: a.lang === "en" ? "en" : "ar", plan: _clean(a.plan, 20), wil: _clean(a.wil, 40), route: _clean(a.route, 300), veh: _clean(a.veh, 40) };
-  let auto = null; rec.ref = _pqRef();
+  let auto = null; rec.ref = _pqRef(); if (a.assistRef) rec.assist = _clean(a.assistRef, 12);
   if (type === "merchant") { try { const c0 = _catalog(rec.biz); const aj = c0 && c0.autoJoin;
     const codeOk = !(aj && aj.code) || _ajNorm(a.code) === _ajNorm(aj.code); if (!codeOk && a.code) rec.codeBad = true;
     if (aj && aj.on && codeOk && aj.tpl && typeof aj.tpl === "object") {
@@ -139,7 +168,8 @@ function _apply(a) {
     } } catch (e) {} }
   _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
     .appendRow([new Date(), type === "investor" ? "مستثمر" : type === "driver" ? "مندوب" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
-  try { _jput("PQ_", rec.ref, { ph: _ph8(phone), ts: rec.ts, st: auto ? "approved" : "new", link: auto ? auto.link : "", name: name, type: type }); } catch (e) {}
+  try { _jput("PQ_", rec.ref, { ph: _ph8(phone), ts: rec.ts, st: auto ? "approved" : "new", link: auto ? auto.link : "", name: name, type: type, assist: rec.assist || "" }); } catch (e) {}
+  try { if (type === "merchant") _props().setProperty("PQP_" + _ph8(phone), JSON.stringify({ ref: rec.ref, ts: rec.ts })); } catch (e) {}
   try { const cat = _catalog(rec.biz); if (cat.notify) { const to = cat.notifyTo || Session.getEffectiveUser().getEmail();
     if (to) MailApp.sendEmail(to, (type === "investor" ? "💼 طلب استثمار جديد — " : type === "driver" ? "🚗 طلب انضمام مندوب — " : "🛍️ طلب انضمام شريك — ") + name, [ "الاسم: " + name, "الهاتف: " + phone, rec.city ? "المدينة: " + rec.city : "", rec.brand ? "العلامة/النشاط: " + rec.brand : "", rec.amount ? "المبلغ المقترح: " + rec.amount + " ر.ع" : "", rec.about ? "نبذة: " + rec.about : "", "", "افتح «إدارة أعمالي» ← المنصة العائلية ← طلبات الانضمام للموافقة.", _appLink(rec.biz, "s-preq", rec.id) ? "👉 افتح الطلب مباشرة: " + _appLink(rec.biz, "s-preq", rec.id) : "" ].filter(String).join("\n")); } } catch (e) {}
   return _json(auto ? { ok: true, auto: true, link: auto.link, ref: rec.ref } : { ok: true, ref: rec.ref, codeBad: !!rec.codeBad });
@@ -2057,7 +2087,9 @@ function _doPost0(e) {
     if (b.action === "rvmod") return _rvmod(b);
     if (b.action === "dreg") return _dreg(b);
     if (b.action === "ddeliv") return _ddeliv(b);
-    if (b.action === "apply") return _apply(b.app || {});
+    if (b.action === "apply") return (b.app && b.app.assist) ? _applyAssist(b.app) : _apply(b.app || {});
+    if (b.action === "defcomm") return _defComm(b);
+    if (b.action === "onbjoin") return _onbJoinMap(b);
     if (b.action === "msub") return _msub(b);
     if (b.action === "mreg") return _mreg(b);
     if (b.action === "ireg") return _ireg(b);

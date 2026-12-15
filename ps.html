@@ -627,7 +627,7 @@ const A={
  link:async()=>{if(!C.linkSeller)return;const ref=await C.linkSeller(U.cur.r);if(!ref)return;const j=await api("link_seller",{id:U.cur.id,seller_ref:ref});if(!j.ok)return toast(er(j));toast("رُبط ✓");open(U.cur.id)},
  import:async()=>{if(!C.importNow)return;const n=await C.importNow(api);if(n!=null)toast(n?`استُورد ونُشر ${n} منتج ✓`:"لا منتجات معتمدة للنشر الآن",4500);U.L=null;paint();load()},
  cfg:async()=>{const j=await api("settings");if(!j.ok)return toast(er(j));const c=j.cfg||{};const f=(id,lb,v)=>`<label class="psx-f"><span>${lb}</span><input id="${id}" class="psx-in" inputmode="decimal" value="${E(v??"")}"></label>`;
-  modal(`<div class="psx-mh"><h2>⚙️ رسوم خدمة تجهيز المتجر</h2><button class="psx-b sm ghost" data-o="mx">إغلاق</button></div><p class="psx-mut">تُعرض على التاجر بوضوح في رابط المراجعة، ولا تُطبَّق قبل موافقته. منفصلة عن الاشتراك وعن عمولة 7%.</p>
+  modal(`<div class="psx-mh"><h2>⚙️ رسوم خدمة تجهيز المتجر</h2><button class="psx-b sm ghost" data-o="mx">إغلاق</button></div><p class="psx-mut">تُعرض على التاجر بوضوح في رابط المراجعة، ولا تُطبَّق قبل موافقته. منفصلة عن الاشتراك وعن عمولة المنصة.</p>
    <label class="psx-chk"><input type="checkbox" id="oc_free"${c.setup_free!==false?" checked":""}> التجهيز الأولي مجاني</label>${f("oc_n","عدد المنتجات المجانية",c.free_products)}${f("oc_x","رسوم كل منتج إضافي (ر.ع)",c.extra_product_fee)}${f("oc_ph","رسوم تصوير المنتجات (ر.ع)",c.photo_fee)}${f("oc_m","باقة إدارة المنتجات الشهرية (ر.ع، 0 = لا يوجد)",c.monthly_fee)}
    <label class="psx-f"><span>الشروط</span><textarea id="oc_t" class="psx-in" rows="3">${E(c.terms||"")}</textarea></label><div class="psx-btns"><button class="psx-b pri" data-o="cfgs">حفظ</button></div>`)},
  cfgs:async()=>{const g=id=>(document.getElementById(id)||{}).value;const j=await api("settings",{set:{setup_free:document.getElementById("oc_free").checked,free_products:String(+g("oc_n")||0),extra_product_fee:String(+g("oc_x")||0),photo_fee:String(+g("oc_ph")||0),monthly_fee:String(+g("oc_m")||0),terms:g("oc_t")}});
@@ -819,6 +819,46 @@ function start(me){app.innerHTML='<div id="r"></div>';
 (async()=>{const sid=st.get("sid");if(!sid||!okApi)return login();let j=null;try{j=await post({action:"ps",op:"me",ps:sid})}catch(e){}
  if(j&&j.ok)start({owner:false,perms:j.perms||[],name:j.name||""});else login(j&&j.error==="session"?"انتهت الجلسة — ادخل مرة أخرى.":"")})();
 })();
+</script>
+<style id="dg_css">:root{color-scheme:light dark}@media (prefers-color-scheme:dark){:root.dg-dark :is(select,input,textarea)::placeholder{opacity:.75}:root.dg-dark option{background:#1b1f1d;color:#e9eeeb}:root.dg-dark :is(button,a,select,input,textarea):focus-visible{outline:2px solid #5cae99;outline-offset:2px}}</style><script>/* ===== Dark-mode guard (admin 3.77 · store 3.74 · staff page) =====
+   In dark mode some screens kept colours made for the light mode (white panels, pale badges, light text on light buttons),
+   so words and buttons became hard to read. This guard checks what is on screen — text, buttons, fields and choices —
+   and, only where the contrast is too low, switches that one element to a readable colour (light text on dark, dark
+   text on light) and gives fields a visible edge. Nothing changes in the light mode, and nothing is changed in the data. */
+(function(){if(window.__dg)return;window.__dg=1;
+ const P=s=>{const m=/rgba?\(([^)]+)\)/.exec(s||"");if(!m)return null;const a=m[1].split(/[ ,/]+/).filter(Boolean).map(Number);return[a[0],a[1],a[2],a.length>3?a[3]:1]};
+ const L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+ const R=(a,b)=>{const x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ const B=(t,b)=>{const a=t[3];return[t[0]*a+b[0]*(1-a),t[1]*a+b[1]*(1-a),t[2]*a+b[2]*(1-a),1]};
+ const rootBg=()=>{let c=P(getComputedStyle(document.documentElement).backgroundColor);if(!c||c[3]===0)c=P(getComputedStyle(document.body).backgroundColor);return c&&c[3]>0?c:[255,255,255,1]};
+ let RB=[255,255,255,1];
+ const isDark=()=>{try{const cs=getComputedStyle(document.documentElement);if(/dark/.test(cs.colorScheme||"")&&!/light/.test(cs.colorScheme||""))return true;RB=rootBg();return L(RB)<.12}catch(e){return false}};
+ let cache=new WeakMap();
+ function bgOf(el){const st=[];let e=el,grad=false;while(e&&e.nodeType===1){if(cache.has(e)){const c=cache.get(e);let b=c.b;while(st.length)b=B(st.pop(),b);return{b,grad:grad||c.grad}}
+   const cs=getComputedStyle(e);if(cs.backgroundImage&&cs.backgroundImage!=="none"&&/gradient|url\(/.test(cs.backgroundImage))grad=true;const c=P(cs.backgroundColor);if(c&&c[3]>0){st.push(c);if(c[3]>=.99)break}e=e.parentElement}
+  let b=st.length&&st[st.length-1][3]>=.99?st.pop():RB;while(st.length)b=B(st.pop(),b);cache.set(el,{b,grad});return{b,grad}}
+ const LIGHT="#F1F5F3",DARK="#141816";
+ function fix(el){if(el.nodeType!==1||el.closest("svg,script,style,noscript,[data-dg-off]"))return;const tag=el.tagName;const ctl=/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag);
+  if(tag==="INPUT"&&/^(checkbox|radio|range|color|file|hidden|image)$/.test(el.type))return;
+  const own=ctl||[...el.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim());if(!own)return;
+  const r0=el.getBoundingClientRect();if(r0.width<2||r0.height<2)return;const cs=getComputedStyle(el);if(cs.visibility==="hidden"||cs.display==="none")return;
+  let fg=P(cs.color);if(!fg)return;const{b,grad}=bgOf(el);if(grad&&!ctl)return;if(fg[3]<1)fg=B(fg,b);
+  const fs=parseFloat(cs.fontSize)||14,bold=+cs.fontWeight>=600;const need=(fs>=24||(fs>=18.6&&bold))?3:4.5;
+  if(R(fg,b)<need){const c=L(b)<.3?LIGHT:DARK;el.style.setProperty("color",c,"important");el.dataset.dg="1"}
+  if(ctl&&tag!=="BUTTON"){const pb=bgOf(el.parentElement||document.body).b;const bc=P(cs.borderTopColor)||[0,0,0,0];const bw=parseFloat(cs.borderTopWidth)||0;
+   const edge=bw>0&&bc[3]>0?R(B(bc,pb),pb):1;if(edge<1.3&&R(b,pb)<1.15){el.style.setProperty("border",(bw>0?bw:1)+"px solid rgba(255,255,255,.28)","important");el.dataset.dg="1"}}}
+ let q=new Set(),t=0,all=false;
+ function run(){t=0;const dk=isDark();document.documentElement.classList.toggle("dg-dark",dk);if(!dk){q.clear();all=false;return}cache=new WeakMap();RB=rootBg();
+  const roots=all?[document.body]:[...q];q.clear();all=false;for(const r of roots){if(!r||!r.isConnected)continue;if(r.nodeType===1)fix(r);(r.querySelectorAll?r.querySelectorAll("*"):[]).forEach(fix)}}
+ const later=()=>{if(!t)t=setTimeout(()=>{(window.requestIdleCallback||setTimeout)(run,{timeout:400})},90)};
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(n=>{if(n.nodeType===1)q.add(n)});else if(m.target&&m.target.nodeType===1&&!(m.attributeName==="style"&&m.target.dataset&&m.target.dataset.dg))q.add(m.target)}if(q.size>400){q.clear();all=true}later()})
+  .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class","data-theme"]});
+ /* the mode itself changed: re-check everything (and undo our fixes in light mode) */
+ const reset=()=>{document.querySelectorAll("[data-dg]").forEach(e=>{e.style.removeProperty("color");e.style.removeProperty("border");delete e.dataset.dg});all=true;later()};
+ try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",reset)}catch(e){}
+ new MutationObserver(reset).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+ window.DG={run:()=>{all=true;run()},reset};
+ if(document.readyState!=="loading")setTimeout(()=>{all=true;later()},300);else addEventListener("DOMContentLoaded",()=>{all=true;later()});})();
 </script>
 </body>
 </html>
