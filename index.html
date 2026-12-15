@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.82.0";
+const APP_VER="3.83.1";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.83.1","«بدء المرحلة التنفيذية» على الهاتف: إذا ضعف الاتصال يعيد البرنامج المحاولة تلقائيًا، وإن انقطع الرد يسأل الخادم هل تم الحذف فعلًا قبل أن يقول شيئًا — فلا تظهر رسالة «لم يؤكد الخادم» بلا سبب. رسالة واضحة عند انقطاع الإنترنت مع رمز الخطأ عند غيره. أسماء عربية لكل الأقسام (الرفوف، الكوبونات، المندوبون، الشركاء…)، والرفوف وشركات الشحن والكوبونات والتقارير المحفوظة تبقى افتراضيًا."],
+ ["3.83.0","الدفع الإلكتروني (ثواني) مع الخادم 56: المبلغ المطلوب من الزبون في صفحة الدفع يساوي دائمًا المستحق في فاتورته — يُخصم كوبون الخصم والنقاط، والكمية بالكيلو تُحسب بدقة (1.5 كغ لا تُحسب 2 كغ، و0.25 كغ لا تُحسب 1 كغ). وعند تأكيد الدفع يُسجَّل المبلغ المدفوع فعلًا ويُقارن بالمستحق، ويصلك في إيميل الدفع «✓ مطابق» أو تنبيه إن اختلف."],
  ["3.82.0","«🔴 بدء المرحلة التنفيذية» (مع الخادم 55): زر أحمر في «إدارة البيانات» و«الإعدادات» يحذف بيانات التجربة من البرنامج وقاعدة البيانات والخادم معًا للدخول إلى السوق ببداية نظيفة — لا يعمل إلا بكلمة سر تتحقق منها قاعدة البيانات، وبعد نسخة احتياطية كاملة تُنزَّل إلى جهازك وتُحفظ في Drive، ثم كتابة «احذف». الترقيم يبدأ من 1، والأجهزة الأخرى تتبع الحذف ولا تُعيد القديم، والتراجع ممكن من ملف النسخة. ومفتاح «السماح للزبون بتحميل الفاتورة PDF» (موقوف افتراضيًا: معاينة فقط مع تنبيه لقطة الشاشة). ودائرة التحديث بأسلوب الآيفون عند السحب للتحديث."],
  ["3.81.0","«🪙 قاعدة 500 بيسة» (مع الخادم 54 والمتجر 3.77.0): كل سعر بيع وكل مبلغ مستحق بمضاعفات 500 بيسة (1.000 · 1.500 · 2.000…)، يُقرَّب لأقرب 500 والمنتصف للأعلى. تُقرَّب أسعار المنتجات (منتجاتك ومنتجات التجار و«متجري الخاص») عند الحفظ والاستيراد والنشر، ورسوم التوصيل، والإجمالي المستحق في إيصال البيع وفاتورة الطلب وطباعة الطلب والفواتير وعروض الأسعار؛ وعند الحاجة يظهر سطر «تقريب لأقرب 500 بيسة» فتبقى الأرقام متطابقة. الضريبة تبقى دقيقة كما يشترط القانون، وفواتير الموردين والتكلفة بمبلغها الفعلي. مستحق التاجر يُقرَّب مرة واحدة لكل طلب (المنتصف لصالحه) والعمولة = مبلغ الطلب − مستحقه. الأسعار الحالية قُرِّبت مرة واحدة بعد نسخة احتياطية كاملة، والقائمة وزر الإرجاع وزر الإيقاف في «الشركات والإعدادات»."],
  ["3.80.0","«🔁 تغيير إيميل المشروع» (في «الشركات والإعدادات» وفي «إدارة البيانات والنسخ»): صفحة واحدة بكل خطوات نقل البرنامج والمنصة والخادم إلى إيميل جديد، بالترتيب، في أي وقت ولأي شركة: التجهيز (نسخة كاملة ومزامنة)، الإيميل الجديد، نقل الخادم عبر معالج «نقل الخادم»، المهام التلقائية في الخادم الجديد وإيقافها في القديم، Supabase، Google Cloud لتسجيل دخول Drive، المزامنة في كل جهاز بنفس كلمة التشفير، إيميل إشعار الطلبات لكل شركة وتنبيه النشاط الغريب (بأزرار تطبيق، ولا رسالة نجاح قبل تأكيد الخادم)، GitHub وثواني، فحص نهائي يسأل الخادم باسم أي حساب يعمل وهل مهامه مفعّلة، وما بعد 30 يومًا. التقدم يُحفظ ويظهر في كل الأجهزة، وتُحفظ النقلات المنتهية في سجل."],
@@ -1968,7 +1970,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 55; // server version — every reply reports this one number
+const SRV_V = 56; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2244,20 +2246,31 @@ function _paycfg(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: 
 function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: false, error: "nopay" }); const f = _findOrder(_clean(b.number, 40)); if (!f) return _json({ ok: false, error: "order" }); const o = f.o;
   if (o.paid) return _json({ ok: false, error: "paid" }); if (o.pvWait) return _json({ ok: false, error: "pvwait" }); const ret = String(b.ret || ""); if (!/^https:\/\//.test(ret) && !/^http:\/\/localhost[:/]/.test(ret)) return _json({ ok: false, error: "ret" });
   const sep = ret.indexOf("?") >= 0 ? "&" : "?";
-  const products = (o.items || []).map(function (i) { return { name: String(i.name).slice(0, 40), quantity: Math.max(1, Math.round(i.qty)), unit_amount: Math.round(i.price * 1000) }; });
-  if (+o.fee && o.feePay !== "cod") products.push({ name: "التوصيل / Delivery", quantity: 1, unit_amount: Math.round(o.fee * 1000) });
-  if (+o.rnd > 0) products.push({ name: "تقريب لأقرب 500 بيسة / Rounding", quantity: 1, unit_amount: Math.round(o.rnd * 1000) });
+  const products = _payLines(o); if (!products) return _json({ ok: false, error: "zero" });
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session", { method: "post", contentType: "application/json", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true,
     payload: JSON.stringify({ client_reference_id: o.number, mode: "payment", products: products, success_url: ret + sep + "pay=ok&ord=" + encodeURIComponent(o.number), cancel_url: ret + sep + "pay=cancel&ord=" + encodeURIComponent(o.number), metadata: { order: o.number, biz: o.biz || "" } }) });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {}
   if (!j.success || !j.data || !j.data.session_id) return _json({ ok: false, error: "gw", msg: _clean(j.description, 200) });
   _props().setProperty("PS_" + o.number, j.data.session_id + "|" + Date.now()); _maybeGc();
   try { if (+o.fee && o.feePay !== "cod") _dfee("online_start", { ref: o.number, actor: "customer" }); } catch (x) {} return _json({ ok: true, url: _thBase(c) + "/pay/" + j.data.session_id + "?key=" + c.pub }); }
+/* (v56) what the customer pays online = the order total (after coupon, points and rounding), less the delivery fee when it is paid on
+   delivery. The gateway takes whole quantities and no negative lines, so: a kg item is one line «1.5 كغ × name» at its exact amount;
+   when there is a discount (or anything the lines cannot show) one line carries the exact amount, and the invoice keeps the details. */
+function _payDue(o) { return _r3((+o.total || 0) - ((+o.fee && o.feePay === "cod") ? +o.fee : 0)); }
+function _payLines(o) { const target = Math.round(_payDue(o) * 1000); if (!(target > 0)) return null; const L = [];
+  (o.items || []).forEach(function (i) { const q = +i.qty || 0, pr = +i.price || 0; if (q <= 0) return;
+    if (Math.abs(q - Math.round(q)) < 1e-9) L.push({ name: String(i.name).slice(0, 40), quantity: Math.round(q), unit_amount: Math.round(pr * 1000) });
+    else L.push({ name: (String(+q.toFixed(3)) + " " + String(i.unit || "") + " × " + String(i.name)).replace(/\s+/g, " ").slice(0, 40), quantity: 1, unit_amount: Math.round(q * pr * 1000) }); });
+  if (+o.fee && o.feePay !== "cod") L.push({ name: "التوصيل / Delivery", quantity: 1, unit_amount: Math.round(+o.fee * 1000) });
+  if (+o.rnd > 0) L.push({ name: "تقريب لأقرب 500 بيسة / Rounding", quantity: 1, unit_amount: Math.round(+o.rnd * 1000) });
+  const sum = L.reduce(function (a, x) { return a + x.quantity * x.unit_amount; }, 0);
+  if (L.length && sum === target && L.every(function (x) { return x.unit_amount > 0; })) return L;
+  return [{ name: ("طلب " + o.number + (+o.disc > 0 ? " — بعد الخصم" : "")).slice(0, 40), quantity: 1, unit_amount: target }]; }
 function _paychk(no) { const cc = CacheService.getScriptCache(); const hit = cc.get("pc_" + no); if (hit) { try { return JSON.parse(hit); } catch (e) {} } if (!_rate("pck_" + no, 60, 3600) || !_rate("g_pck", 600, 3600)) return { s: "unknown" }; const out = _paychk0(no); try { cc.put("pc_" + no, JSON.stringify(out), out.s === "paid" ? 21600 : 20); } catch (e) {} return out; }
 function _paychk0(no) { const c = _payCfg(); const sid = String(_props().getProperty("PS_" + no) || "").split("|")[0]; if (!c.sec || !sid) return { s: "none" };
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session/" + sid, { method: "get", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {} const st = j.data && j.data.payment_status || "unknown";
-  if (st === "paid") { try { const fo0 = _findOrder(no); if (fo0 && +fo0.o.fee > 0 && fo0.o.feePay !== "cod") { let pr0 = _dfee("online_paid", { ref: no, pay_ref: sid, key: "paid:" + no, actor: "thawani" }); if (pr0 && pr0.error === "none" && _dfEnsure(no)) _dfee("online_paid", { ref: no, pay_ref: sid, key: "paid:" + no, actor: "thawani" }); } } catch (x) {} const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const f = _findOrder(no); if (f && !f.o.paid) { f.o.paid = true; f.o.paidAt = Date.now(); f.o.payRef = sid; _sheet().getRange(f.row, 15).setValue(JSON.stringify(f.o)); _mailOwner(f.o.biz, "💳 تم الدفع إلكترونيًا — طلب " + no + " — " + (+f.o.total || 0).toFixed(3), ["الطلب: " + no, "الزبون: " + (f.o.shop || f.o.name || "") + " (" + (f.o.phone || "") + ")", "المبلغ: " + (+f.o.total || 0).toFixed(3), "مرجع الدفع: " + sid, "", "المبلغ يصل لحسابك في ثواني. جهّز الطلب للشحن."]); } } finally { lock.releaseLock(); } }
+  if (st === "paid") { try { const fo0 = _findOrder(no); if (fo0 && +fo0.o.fee > 0 && fo0.o.feePay !== "cod") { let pr0 = _dfee("online_paid", { ref: no, pay_ref: sid, key: "paid:" + no, actor: "thawani" }); if (pr0 && pr0.error === "none" && _dfEnsure(no)) _dfee("online_paid", { ref: no, pay_ref: sid, key: "paid:" + no, actor: "thawani" }); } } catch (x) {} const lock = LockService.getScriptLock(); lock.waitLock(20000); try { const f = _findOrder(no); if (f && !f.o.paid) { f.o.paid = true; f.o.paidAt = Date.now(); f.o.payRef = sid; const pAmt = j.data && j.data.total_amount != null ? _r3(+j.data.total_amount / 1000) : null; const pDue = _payDue(f.o); if (pAmt != null) { f.o.payAmt = pAmt; if (Math.abs(pAmt - pDue) > 0.0005) f.o.payDiff = _r3(pAmt - pDue); } _sheet().getRange(f.row, 15).setValue(JSON.stringify(f.o)); _mailOwner(f.o.biz, "💳 تم الدفع إلكترونيًا — طلب " + no + " — " + (+f.o.total || 0).toFixed(3), ["الطلب: " + no, "الزبون: " + (f.o.shop || f.o.name || "") + " (" + (f.o.phone || "") + ")", "المبلغ: " + (+f.o.total || 0).toFixed(3), "المدفوع إلكترونيًا: " + (pAmt != null ? pAmt.toFixed(3) : "—") + (f.o.payDiff ? " ⚠️ يختلف عن المستحق " + pDue.toFixed(3) + " — راجع الطلب" : " ✓ مطابق للمستحق"), "مرجع الدفع: " + sid, "", "المبلغ يصل لحسابك في ثواني. جهّز الطلب للشحن."]); } } finally { lock.releaseLock(); } }
   return { s: st, total: j.data ? (+j.data.total_amount || 0) / 1000 : 0 }; }
 function _paystat(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const out = {}; String(p.nos || "").split(",").slice(0, 15).forEach(function (n) { n = _clean(n, 40); if (n) out[n] = _paychk(n); }); return _json({ ok: true, st: out }); }
 /* ---------- توقيع اتفاق المستثمر من بوابته ---------- */
@@ -7608,7 +7621,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=55;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=56;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -14369,10 +14382,20 @@ Object.assign(ACT2,{r5Undo:()=>r5Undo(),
    • kept: companies, settings and links (server, Drive, Supabase, payments), and the sections you choose to keep;
    • numbering restarts by itself (invoice, sale, order and product numbers are counted from what exists);
    • «↩️ التراجع» puts the backup back (app, database and server). */
-const GL_DEF_KEEP=["docs","folders","files","accounts","bills","budgets"];
+const GL_DEF_KEEP=["docs","folders","files","accounts","bills","budgets","shelves","carriers","coupons","reports"];
+/* names for the sections added by later versions (they showed as English keys) */
+const GL_LBL={docs:"المستندات",employees:"الموظفون",tx:"الحركات المالية",bills:"الالتزامات الشهرية",projects:"المشاريع",folders:"المجلدات",files:"الملفات",parties:"العملاء والموردون",invoices:"الفواتير وعروض الأسعار",payables:"فواتير الموردين",accounts:"الحسابات البنكية والنقدية",budgets:"الميزانيات",payruns:"كشوف الرواتب",leaves:"الإجازات",advances:"السلف",log:"سجل التعديلات",products:"المنتجات",customers:"الزبائن",sales:"المبيعات",deals:"فرص البيع",orders:"طلبات الكتالوج",purchases:"أوامر الشراء",counts:"الجرد",returns:"المرتجعات",visits:"زيارات المحلات",receipts:"سندات القبض",merchants:"الشركاء (التجار)",investors:"المستثمرون",mpay:"مدفوعات الشركاء",ipay:"مدفوعات المستثمرين",mintake:"طلبات انضمام الشركاء",shipments:"الشحنات",carriers:"شركات الشحن",preqs:"طلبات الشراكة",msubs:"منتجات مقترحة من الشركاء",opps:"الفرص",complaints:"الشكاوى",vcodes:"رموز التحقق",coupons:"الكوبونات",drivers:"المندوبون",mdocs:"مستندات الشركاء",mpayreq:"طلبات صرف الشركاء",cctasks:"المهام",reports:"التقارير المحفوظة",shelves:"الرفوف",trash:"سلة المحذوفات"};
+const glLbl=c=>GL_LBL[c]||LBL[c]||c;
 const glCols=()=>COLL.filter(c=>c!=="companies");
 const GL_ERR={nopw:"لم تُعيَّن كلمة سر بعد — عيّنها في الخطوة 1.",bad:"كلمة السر غير صحيحة.",locked:"أُقفلت العملية 30 دقيقة بعد 5 محاولات خاطئة — لم يُحذف شيء.",backup:"لا توجد نسخة احتياطية صالحة (أقدم من 30 دقيقة أو لم تُؤخذ) — خذ نسخة جديدة أولًا.",word:"اكتب كلمة «احذف» بالضبط.",rate:"محاولات كثيرة — انتظر 10 دقائق.",auth:"مفتاح الخادم غير صحيح.",db:"تعذّر الوصول لقاعدة البيانات — لم يُحذف شيء. أعد المحاولة.",short:"كلمة السر 8 أحرف على الأقل.",busy:"الخادم مشغول — أعد المحاولة بعد دقيقة.",file:"ملف النسخة غير صالح أو غير موجود في Drive.",step:"إصدار الخادم قديم."};
-const glErr=e=>GL_ERR[e]||"لم يؤكد الخادم العملية — لم يُحذف شيء.";
+GL_ERR.net="لا يوجد اتصال بالإنترنت أو انقطع أثناء الإرسال — لم يُحذف شيء. تأكد من الاتصال (يُفضَّل Wi-Fi) ثم اضغط الزر مرة أخرى؛ النسخة الاحتياطية ما زالت صالحة 30 دقيقة.";
+GL_ERR.zero="لا يوجد ما يُدفع.";
+const glErr=e=>GL_ERR[e]||("لم يؤكد الخادم العملية — لم يُحذف شيء."+(e?" (رمز: "+String(e).slice(0,40)+")":""));
+/* (3.83.1) a weak phone connection: try up to 3 times; a lost reply is checked with the server before anything is said */
+async function glPost(body,tries){let last=null;for(let k=0;k<(tries||3);k++){if(k)await new Promise(r=>setTimeout(r,1500*k));
+  try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),90000);const w=wcfg();
+   const r=await fetch(w.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ctl.signal});clearTimeout(tm);
+   const t=await r.text();try{return JSON.parse(t)}catch(e){return{ok:false,error:"srv"+r.status}}}catch(e){last={ok:false,error:"net"}}}return last||{ok:false,error:"net"}}
 const glG=()=>S._gl||(S._gl={st:null,bk:null,keep:new Set(GL_DEF_KEEP),res:null,busy:""});
 const glSv=()=>+(wcfg().sv||0);
 const glEp=d=>(d&&d.settings&&d.settings.epoch)||null;
@@ -14380,7 +14403,7 @@ const glEp=d=>(d&&d.settings&&d.settings.epoch)||null;
 {const _m=mergeDB;mergeDB=function(a,b){const r=_m(a,b);const e=[glEp(a),glEp(b)].filter(Boolean).sort((x,y)=>(y.at||0)-(x.at||0))[0];
  if(e&&Array.isArray(e.cols)&&e.cols.length){for(const c of e.cols)if(Array.isArray(r[c]))r[c]=r[c].filter(x=>(x.u||0)>=e.at)}return r}}
 const glCount=c=>(S.db[c]||[]).length;
-async function glLoad(){const g=glG();if(!webOn())return;g.busy="st";render();let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"status"})}catch(e){}
+async function glLoad(){const g=glG();if(!webOn())return;g.busy="st";render();let j=null;try{j=await glPost({action:"golive",key:wcfg().key,step:"status"})}catch(e){}
  g.busy="";g.st=j&&j.ok?j:{err:true,e:j&&j.error};render()}
 function glDbSum(st){const c=(st&&st.db&&st.db.counts)||{};const n=Object.values(c).reduce((a,b)=>a+(+b||0),0);
  const L={orders:"طلبات",products:"منتجات",sellers:"تجار",customers:"زبائن",order_items:"بنود طلبات",media_files:"ملفات وصور",seller_orders:"طلبات التجار",inventory:"مخزون",product_identifiers:"أرقام منتجات"};
@@ -14409,7 +14432,7 @@ VIEWS.golive=function(){const g=glG(),st=g.st,sv=glSv();const on=webOn();
    <button class="btn primary" data-act="glBackup"${g.busy?" disabled":""}>${g.busy==="bk"?"⏳ جارٍ أخذ النسخة…":"💾 تحقق وخذ النسخة الاحتياطية الكاملة"}</button>
    ${g.bk?`<div class="mv-st ok" style="margin-top:8px">✅ النسخة جاهزة: <b>${esc(g.bk.name)}</b> — نُزِّلت إلى هذا الجهاز وحُفظت في Drive. صالحة حتى ${esc(new Date(g.bk.at+30*60000).toLocaleTimeString("ar-OM",{hour:"2-digit",minute:"2-digit"}))}.</div>`:""}`:""}
  </div></section>`;
- const rows=glCols().map(c=>{const del=!g.keep.has(c);return`<label class="gl-ck${del?" del":""}"><input type="checkbox" class="gl-cb" data-v="${c}"${del?" checked":""}> <span>${esc(LBL[c]||c)}</span> <small class="num">${glCount(c)}</small></label>`}).join("");
+ const rows=glCols().map(c=>{const del=!g.keep.has(c);return`<label class="gl-ck${del?" del":""}"><input type="checkbox" class="gl-cb" data-v="${c}"${del?" checked":""}> <span>${esc(glLbl(c))}</span> <small class="num">${glCount(c)}</small></label>`}).join("");
  const s2=`<section class="panel mv-c${g.bk?" cur":""}"><div class="mv-h"><span class="mv-n">2</span><b>🧹 ما يُحذف من هذا البرنامج</b></div><div class="mv-b">
   <p class="muted" style="font-size:13px">المؤشَّر بالأحمر يُحذف. المستندات الرسمية والمجلدات والحسابات البنكية والالتزامات الشهرية والميزانيات تبقى افتراضيًا — أشّر عليها إن كانت تجريبية. الشركات والإعدادات تبقى دائمًا.</p>
   <div class="gl-grid">${rows}</div></div></section>`;
@@ -14441,13 +14464,13 @@ Object.assign(ACT2,{
  glLoad:()=>glLoad(),
  glAgain:()=>{const g=glG();g.res=null;g.bk=null;g.st=null;go("golive");glLoad()},
  glSetPw:async(ds,el)=>{const a=($("#gl_n1")||{}).value||"",b=($("#gl_n2")||{}).value||"";if(a.length<8)return toast(GL_ERR.short);if(a!==b)return toast("الكلمتان غير متطابقتين");
-  el.disabled=true;let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"setpw",pw:a,by:devName()})}catch(e){}el.disabled=false;
+  el.disabled=true;let j=null;try{j=await glPost({action:"golive",key:wcfg().key,step:"setpw",pw:a,by:devName()},1)}catch(e){}el.disabled=false;
   if(!j||!j.ok)return toast("❌ "+glErr(j&&j.error),5000);toast("✅ عُيّنت كلمة السر — تحقق منها الخادم وقاعدة البيانات");await glLoad()},
  glChgPw:async(ds,el)=>{const o=($("#gl_o")||{}).value||"",n=($("#gl_c1")||{}).value||"";if(n.length<8)return toast(GL_ERR.short);
-  el.disabled=true;let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"setpw",pw:n,old:o,by:devName()})}catch(e){}el.disabled=false;
+  el.disabled=true;let j=null;try{j=await glPost({action:"golive",key:wcfg().key,step:"setpw",pw:n,old:o,by:devName()},1)}catch(e){}el.disabled=false;
   if(!j||!j.ok)return toast("❌ "+glErr(j&&j.error),5000);toast("✅ تغيّرت كلمة السر");await glLoad()},
  glBackup:async()=>{const g=glG();const pw=($("#gl_pw")||{}).value||"";if(!pw)return toast("اكتب كلمة السر");g.pw=pw;g.busy="bk";render();
-  let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"backup",pw,by:devName()})}catch(e){}
+  let j=null;try{j=await glPost({action:"golive",key:wcfg().key,step:"backup",pw,by:devName()})}catch(e){}
   if(!j||!j.ok){g.busy="";g.pw="";render();return toast("❌ "+glErr(j&&j.error),6000)}
   try{await autoSnap(true)}catch(e){}
   try{const out=await glFileOut(j);dl(new Blob([JSON.stringify(out)],{type:"application/json"}),j.name||("نسخة-ما-قبل-بدء-المرحلة-"+today()+".json"))}
@@ -14455,15 +14478,18 @@ Object.assign(ACT2,{
   g.bk={token:j.token,fid:j.fid,name:j.name,at:Date.now()};g.busy="";render();toast("✅ النسخة الاحتياطية جاهزة ومحفوظة في جهازك وفي Drive",4500)},
  glRun:async()=>{const g=glG();if(!g.bk||Date.now()-g.bk.at>30*60000){g.bk=null;render();return toast(GL_ERR.backup,5000)}
   const w=String(($("#gl_word")||{}).value||"").trim();if(w!=="احذف")return toast(GL_ERR.word);
+  if(!navigator.onLine)return toast("❌ "+GL_ERR.net,7000);
   const cols=glCols().filter(c=>!g.keep.has(c));g.busy="run";render();
-  let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"run",pw:g.pw,token:g.bk.token,word:w,by:devName()})}catch(e){}
-  if(!j||!j.ok){g.busy="";render();return toast("❌ "+glErr(j&&j.error),6000)}
+  let j=null;try{j=await glPost({action:"golive",key:wcfg().key,step:"run",pw:g.pw,token:g.bk.token,word:w,by:devName()},2)}catch(e){}
+  if(!j||!j.ok){const e0=j&&j.error;let st=null;try{st=await glPost({action:"golive",key:wcfg().key,step:"status"},3)}catch(e){}
+   const L=st&&st.ok&&st.last;if(L&&L.kind==="reset"&&+L.at>=g.bk.at-60000)j={ok:true,db:L.db?{deleted:L.db}:null,srv:{n:L.srv||0,archive:L.archive||""},fid:L.fid};
+   else{g.busy="";render();return toast("❌ "+glErr(e0),8000)}}
   const n=glWipeLocal(cols,devName());await save();try{if(S.sync&&S.sync.connected)await syncNow(true)}catch(e){}
   const pub=await glRepublish();g.res={kind:"run",db:j.db,srv:j.srv,sb:!!j.db,local:n,cols:cols.length,pub,name:g.bk.name};g.pw="";g.bk=null;g.busy="";S.f&&(S.f.sProd="");render()},
  glUndo:async()=>{const g=glG();const f=($("#gl_uf")||{}).files;const pw=($("#gl_upw")||{}).value||"";if(!f||!f[0])return toast("اختر ملف النسخة");if(!pw)return toast("اكتب كلمة السر");
   let src=null;try{src=JSON.parse(await f[0].text())}catch(e){}if(!src||src.kind!=="golive-backup"||!src.db||!src.golive)return toast("هذا ليس ملف نسخة «بدء المرحلة التنفيذية»");
   if(!confirm("إرجاع بيانات التجربة من هذه النسخة إلى البرنامج وقاعدة البيانات والخادم؟"))return;g.busy="undo";render();
-  let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"restore",pw,fid:src.golive.fid,by:devName()})}catch(e){}
+  let j=null;try{j=await glPost({action:"golive",key:wcfg().key,step:"restore",pw,fid:src.golive.fid,by:devName()})}catch(e){}
   if(!j||!j.ok){g.busy="";render();return toast("❌ "+glErr(j&&j.error),6000)}
   await autoSnap(true);const t=now();const inc=normalizeDB(JSON.parse(JSON.stringify(src.db)));let n=0;
   for(const c of glCols()){const ids=new Set((S.db[c]||[]).map(x=>x.id));for(const r of inc[c]||[])if(!ids.has(r.id)){(S.db[c]=S.db[c]||[]).push({...r,u:t});delete S.db.del[r.id];n++}}
