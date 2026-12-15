@@ -1965,7 +1965,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 52; // server version — every reply reports this one number
+const SRV_V = 53; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2801,7 +2801,7 @@ function _psMerge(cat) {
   const add = x.products.filter(function (p) { return !have[p.id]; }).map(function (p) {
     const im = p.imgs || []; const q = { id: p.id, name: p.name, nameEn: p.name_en || "", cat: p.cat || "", unit: p.unit || "", price: +p.price || 0, img: im[0] || "", m: PS_ID, out: !!p.out, pop: 0,
       av: { s: p.avail && p.avail.state, ar: p.avail && p.avail.ar, en: p.avail && p.avail.en, lead: p.avail && p.avail.lead || 0 } };
-    if (im.length > 1) q.gal = im.slice(0, 12); if (+p.was > +p.price) q.was = +p.was; if (p.desc) q.desc = p.desc; return q; });
+    if (im.length > 1) q.gal = im.slice(0, 12); if (+p.was > +p.price) q.was = +p.was; if (p.desc) q.desc = p.desc; if (p.no) q.no = String(p.no).slice(0, 16); return q; });
   o.products = cat.products.concat(add);
   const st = x.store; o.stores = (cat.stores || []).filter(function (s) { return s.id !== PS_ID; }).concat([{ id: PS_ID, name: st.name, nameEn: st.name_en || "", about: st.about || "", logo: st.logo || "", cover: st.cover || "",
     accent: st.accent || "", n: add.length, priv: 1, pol: st.return_policy || "", ret: st.return_policy || "" }]);
@@ -2970,7 +2970,10 @@ function _sgOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g
   if (SG_MGR.indexOf(sub) < 0 && sub !== "field") return _json({ ok: false, error: "op" });
   return _json(_sgDo(sub, b, base)); }
 /* ===== «مركز البحث الشامل» (v46): one paged search over products, sellers/stores, orders and customers ===== */
-function _srBody(b, allow, costs) { return { q: _clean(b.q, 80), kind: _clean(b.kind, 20), page: Math.max(0, Math.min(200, +b.page || 0)), size: Math.max(1, Math.min(50, +b.size || 20)), allow: allow, costs: !!costs }; }
+/* (v53) «رقم المنتج» FSQ-000125 is the platform code FS-PRD-000125 written short: «FSQ-000125», «fsq125», «FSQ 125» → FS-PRD-000125
+   before any search or lookup, so the owner, the staff and the scanner find the product by the number a customer reads out. */
+function _fsq(q) { const m = /^\s*fsq[\s\-_]*0*(\d{1,9})\s*$/i.exec(String(q || "")); if (!m) return q; let d = m[1]; while (d.length < 6) d = "0" + d; return "FS-PRD-" + d; }
+function _srBody(b, allow, costs) { return { q: _fsq(_clean(b.q, 80)), kind: _clean(b.kind, 20), page: Math.max(0, Math.min(200, +b.page || 0)), size: Math.max(1, Math.min(50, +b.size || 20)), allow: allow, costs: !!costs }; }
 function _srOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_srdeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "search", entity: "search", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
   return _pbRes(_sbCall("bridge_search", _srBody(b, ["products", "sellers", "orders", "customers"], true))); }
@@ -3753,7 +3756,7 @@ function _pbRes(r) { return _json(r && r.ok !== undefined ? r : { ok: false, err
 function _pcodes(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true, codes: {} });
   return _pbRes(_sbCall("bridge_product_codes", { seller: _clean(p.seller, 40) })); }
 function _plookup(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
-  return _pbRes(_sbCall("bridge_product_lookup", { code: _clean(p.code, 64), seller: _clean(p.seller, 40), scan: p.scan === "1", by: "owner" })); }
+  return _pbRes(_sbCall("bridge_product_lookup", { code: _fsq(_clean(p.code, 64)), seller: _clean(p.seller, 40), scan: p.scan === "1", by: "owner" })); }
 function _pdups(p) { if (!_pbOwner(p)) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true, l: [] });
   return _pbRes(_sbCall("bridge_dup_list", { status: _clean(p.status, 16) || "pending", seller: _clean(p.seller, 40) })); }
 /* (v37) تقارير المنتجات — المرحلة 6: read-only. The owner sees every seller (or one); a partner only their own store, and a staff
