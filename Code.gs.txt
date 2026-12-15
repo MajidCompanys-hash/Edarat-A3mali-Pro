@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 54; // server version — every reply reports this one number
+const SRV_V = 55; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2023,6 +2023,82 @@ function _sigBump(kind) { try { const c = CacheService.getScriptCache(); const r
   const t = Date.now(); s[kind] = t; s.at = t; const v = JSON.stringify(s); c.put("SIG", v, 21600); if (!s.pt || t - s.pt > 60000) { s.pt = t; _props().setProperty("SIG", JSON.stringify(s)); c.put("SIG", JSON.stringify(s), 21600); } } catch (e) {} }
 function _sigGet(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let s = {}; try { s = JSON.parse(CacheService.getScriptCache().get("SIG") || _props().getProperty("SIG") || "{}"); } catch (e) {}
   delete s.pt; return _json({ ok: true, s: s, now: Date.now() }); }
+/* ===== (v55) «بدء المرحلة التنفيذية» — go-live reset, owner only, password + backup + the word «احذف»
+   • the password is checked by the database (bcrypt) when Supabase is linked, otherwise here (salted hash);
+   • «backup» makes one file in Drive with the database rows and this server's records, and returns it to the app to download;
+   • «run» works only with that backup's token (30 minutes) and «احذف»; the database wipes first, then this server;
+   • kept: settings, payment and Supabase keys, catalog files, security, push keys; the order sheet is renamed as an archive;
+   • «restore» puts the Drive backup back (database and server). ===== */
+const GL_J = ["A_", "D_", "I_", "LK_", "M_", "PQ_", "PR_", "Q_", "R_"];
+const GL_P = ["C_", "CX_", "CT_", "CU_", "CS_", "AR_", "DC_", "DD_", "PS_", "PQP_", "MI_", "MA_", "MAT_", "MAB_", "MAU_", "MC_", "MM_", "MD_", "MR_", "MPW_", "MAL_", "MLG_", "IA_", "EC_", "ECL_", "QO_", "QOP_", "QRT_", "CK_", "CQR_", "FX_", "PSK_", "st_"];
+const GL_X = ["ACREQ", "MRQ", "ECU", "SIG", "MLIST", "ILIST"];
+function _glIsProp(k) { if (GL_X.indexOf(k) >= 0) return true; if (k.indexOf("PT_") === 0 && k !== "PT_o") return true;
+  for (let i = 0; i < GL_P.length; i++) if (k.indexOf(GL_P[i]) === 0) return true; return false; }
+function _glIsJMeta(k) { for (let i = 0; i < GL_J.length; i++) if (k.indexOf("F" + GL_J[i]) === 0 || k.indexOf(GL_J[i]) === 0) return true; return false; }
+function _glSrvCounts() { const all = _props().getKeys(); let p = 0; all.forEach(function (k) { if (_glIsProp(k)) p++; });
+  const j = {}; GL_J.forEach(function (x) { j[x] = _jlist(x).length; }); return { props: p, j: j }; }
+function _glHash(pw, salt) { let h = salt + "|" + pw; for (let i = 0; i < 3000; i++) h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + pw, Utilities.Charset.UTF_8)); return h; }
+function _glPwLocal(pw) { const P = _props(); const v = String(P.getProperty("GL_PW") || ""); if (!v) return "nopw";
+  const lk = +P.getProperty("GL_LOCK") || 0; if (lk > Date.now()) return "locked"; const a = v.split("|");
+  if (_glHash(String(pw || ""), a[0]) === a[1]) { P.deleteProperty("GL_FAIL"); return "ok"; }
+  const f = (+P.getProperty("GL_FAIL") || 0) + 1; P.setProperty("GL_FAIL", String(f)); if (f >= 5) { P.setProperty("GL_LOCK", String(Date.now() + 30 * 60000)); P.deleteProperty("GL_FAIL"); } return "bad"; }
+function _glFolder() { return _sbFolder("GL_BKF", "إدارة أعمالي — نسخ ما قبل بدء المرحلة التنفيذية (لا تحذفه)"); }
+function _glSrvExport() { const P = _props(); const all = P.getProperties(); const props = {};
+  Object.keys(all).forEach(function (k) { if (_glIsProp(k)) props[k] = all[k]; });
+  const j = {}; GL_J.forEach(function (x) { j[x] = {}; _jlist(x).forEach(function (t) { try { const v = _jget(x, t); if (v != null) j[x][t] = v; } catch (e) {} }); });
+  return { props: props, j: j, ss: P.getProperty("SS") || "" }; }
+function _glSrvWipe() { const P = _props(); let n = 0;
+  try { _sbFlush(200); } catch (e) {}
+  GL_J.forEach(function (x) { _jlist(x).forEach(function (t) { try { _jdel(x, t); n++; } catch (e) {} }); });
+  P.getKeys().forEach(function (k) { if (_glIsProp(k)) { P.deleteProperty(k); n++; } });
+  let arch = ""; const ssId = P.getProperty("SS");
+  if (ssId) { try { const ss = SpreadsheetApp.openById(ssId); ss.rename(ss.getName() + " — أرشيف قبل بدء المرحلة التنفيذية " + Utilities.formatDate(new Date(), "Asia/Muscat", "yyyy-MM-dd")); arch = ss.getUrl(); } catch (e) {} P.deleteProperty("SS"); P.deleteProperty("SB_QP"); }
+  try { const c = CacheService.getScriptCache(); c.removeAll(["LKX", "LKAGG", "RVAGG", "SIG", "PSCAT", "QV_all"]); _catDrop(""); } catch (e) {}
+  return { n: n, archive: arch }; }
+function _golive(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const step = String(b.step || "status"); const sb = !!_sbCfg(); const P = _props(); const by = _clean(b.by, 60) || "owner";
+  if (step !== "status" && !_rate("glv", 12, 600)) return _json({ ok: false, error: "rate" });
+  if (step === "status") { let db = null; if (sb) { db = _sbCall("bridge_golive_status", {}); if (!db || db.ok === false) return _json({ ok: false, error: "db" }); }
+    let last = null; try { last = JSON.parse(P.getProperty("GL_LAST") || "null"); } catch (e) {}
+    return _json({ ok: true, sb: sb, pw: sb ? !!db.pw : !!P.getProperty("GL_PW"), locked: sb ? !!db.locked : (+P.getProperty("GL_LOCK") || 0) > Date.now(), db: db, srv: _glSrvCounts(), last: last }); }
+  if (step === "setpw") { const pw = String(b.pw || ""); if (pw.length < 8) return _json({ ok: false, error: "short" });
+    if (sb) { const r = _sbCall("bridge_golive_setpw", { pw: pw, old: String(b.old || ""), by: by }); if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) || "db" }); }
+    else { if (P.getProperty("GL_PW")) { const c = _glPwLocal(b.old); if (c !== "ok") return _json({ ok: false, error: c }); } }
+    const salt = Utilities.getUuid(); P.setProperty("GL_PW", salt + "|" + _glHash(pw, salt)); return _json({ ok: true }); }
+  const chk = sb ? "" : _glPwLocal(b.pw); if (!sb && chk !== "ok") return _json({ ok: false, error: chk });
+  if (step === "backup") {
+    let db = null; if (sb) { db = _sbCall("bridge_golive_export", { pw: String(b.pw || "") }); if (!db || !db.ok) return _json({ ok: false, error: (db && db.error) || "db" }); }
+    const tok = sb ? db.token : Utilities.getUuid().replace(/-/g, "");
+    const out = { app: "idarat-a3mali-golive", at: new Date().toISOString(), srvV: SRV_V, db: db ? { counts: db.counts, codes: db.codes, data: db.data } : null, srv: _glSrvExport() };
+    const s = JSON.stringify(out); const name = "نسخة-ما-قبل-بدء-المرحلة-التنفيذية-" + Utilities.formatDate(new Date(), "Asia/Muscat", "yyyy-MM-dd-HHmm") + ".json";
+    const f = _glFolder().createFile(name, s, MimeType.PLAIN_TEXT);
+    P.setProperty("GL_TOK", tok + "|" + Date.now() + "|" + f.getId());
+    return _json({ ok: true, token: tok, fid: f.getId(), url: f.getUrl(), name: name, size: s.length, counts: db ? db.counts : null, srv: _glSrvCounts(), backup: out }); }
+  if (step === "run") {
+    if (String(b.word || "") !== "احذف") return _json({ ok: false, error: "word" });
+    const t = String(P.getProperty("GL_TOK") || "").split("|"); if (!t[0] || t[0] !== String(b.token || "") || Date.now() - (+t[1] || 0) > 30 * 60000) return _json({ ok: false, error: "backup" });
+    try { DriveApp.getFileById(t[2]).getSize(); } catch (e) { return _json({ ok: false, error: "backup" }); }
+    const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return _json({ ok: false, error: "busy" });
+    try {
+      let db = null; if (sb) { db = _sbCall("bridge_golive_reset", { pw: String(b.pw || ""), token: String(b.token || ""), word: "احذف", by: by }); if (!db || !db.ok) return _json({ ok: false, error: (db && db.error) || "db" }); }
+      const w = _glSrvWipe(); P.deleteProperty("GL_TOK");
+      const last = { at: Date.now(), by: by, kind: "reset", fid: t[2], db: db ? db.deleted : null, srv: w.n, archive: w.archive }; P.setProperty("GL_LAST", JSON.stringify(last));
+      return _json({ ok: true, db: db ? { deleted: db.deleted, left: db.left } : null, srv: w, fid: t[2], left: _glSrvCounts() });
+    } finally { lock.releaseLock(); } }
+  if (step === "restore") {
+    let src = null; try { src = JSON.parse(DriveApp.getFileById(_clean(b.fid, 80)).getBlob().getDataAsString()); } catch (e) { return _json({ ok: false, error: "file" }); }
+    if (!src || src.app !== "idarat-a3mali-golive") return _json({ ok: false, error: "file" });
+    if (sb && !src.db) { const c2 = _glPwLocal(b.pw); if (c2 !== "ok") return _json({ ok: false, error: c2 }); }
+    let db = null; if (sb && src.db) { db = _sbCall("bridge_golive_restore", { pw: String(b.pw || ""), data: src.db.data || {}, codes: src.db.codes || [], by: by }); if (!db || !db.ok) return _json({ ok: false, error: (db && db.error) || "db" }); }
+    let n = 0; const sv = src.srv || {};
+    Object.keys(sv.props || {}).forEach(function (k) { if (_glIsProp(k) && !P.getProperty(k)) { P.setProperty(k, sv.props[k]); n++; } });
+    Object.keys(sv.j || {}).forEach(function (x) { if (GL_J.indexOf(x) < 0) return; Object.keys(sv.j[x]).forEach(function (t) { if (_jget(x, t) == null) { _jput(x, t, sv.j[x][t]); n++; } }); });
+    if (sv.ss && !P.getProperty("SS")) P.setProperty("SS", sv.ss);
+    P.setProperty("GL_LAST", JSON.stringify({ at: Date.now(), by: by, kind: "restore", fid: _clean(b.fid, 80), srv: n }));
+    return _json({ ok: true, db: db ? db.added : null, srv: n }); }
+  return _json({ ok: false, error: "step" });
+}
 function doPost(e) { const out = _doPost0(e);
   try { const b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); if (b && b.key !== OWNER_KEY) {
       let k = SIG_KIND[b.action] || (/^och/.test(String(b.action || "")) && b.action !== "och" ? "q" : "");
@@ -2107,6 +2183,7 @@ function _doPost0(e) {
     if (b.action === "sbcf") return _sbCf(b);
     if (b.action === "sbmm") return _sbMm(b);
     if (b.action === "sbbak") return _sbBak(b);
+    if (b.action === "golive") return _golive(b);
     if (b.action === "cmpupd") return _cmpupd(b);
     if (b.action === "sbset") return _sbSet(b);
     if (b.action === "sbstat") return _sbStat(b);

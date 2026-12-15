@@ -502,7 +502,7 @@ function render(){const v=S.view;document.documentElement.classList.toggle("sale
   <select class="co-sel" id="coSel" aria-label="الشركة أو المشروع"><option value="all">كل الشركات والمشاريع</option>${S.db.companies.length?`<optgroup label="الشركات">${S.db.companies.map(c=>`<option value="${c.id}"${S.local.co===c.id?" selected":""}>${esc(c.name)}</option>`).join("")}</optgroup>`:""}${S.db.projects.length?`<optgroup label="المشاريع">${S.db.projects.map(p=>`<option value="p:${p.id}"${S.local.co==="p:"+p.id?" selected":""}>${esc(p.name)}</option>`).join("")}</optgroup>`:""}</select>
   <button class="sync" data-act="syncBtn" title="حالة الاتصال بـ Google Drive"><span class="dot ${S.syncState==="on"?"on":S.syncState==="busy"?"busy":S.syncState==="err"?"err":""}"></span><span class="st">${SYNC_TXT[S.syncState]||""}</span></button>
   ${isS(v)?"":`<button class="hbtn" data-act="toSales" aria-label="الانتقال إلى المبيعات" title="المبيعات">${I.cart}</button>`}<button class="hbtn" data-act="help" aria-label="شرح هذه الصفحة">${I.help}</button></div></header>
-  <div class="ptr" id="ptr" aria-hidden="true">${I.refresh}<span>اسحب للتحديث</span></div>
+  <div class="ptr" id="ptr" aria-hidden="true">${IOS_SP}<span>اسحب للتحديث</span></div>
   <div class="shell"><nav class="rail">${(isS(v)?SRAIL:RAIL).map(([k,l,i])=>`<button data-go="${k}" class="${v===k?"on":""}">${i}${l}</button>`).join("")}</nav><main id="main" class="${S.anim?"anim-"+S.anim:""}">${tipBar(v)}${focusBar()}${(VIEWS[v]||VIEWS.home)()}</main></div>
   <nav class="nav">${(isS(v)?SNAV:NAV).map(([k,l,i])=>`<button data-go="${k}" class="${baseTab(v)===k?"on":""}">${i}${l}</button>`).join("")}</nav>`;
   S.anim="";afterRender()}
@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.81.0";
+const APP_VER="3.82.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.82.0","«🔴 بدء المرحلة التنفيذية» (مع الخادم 55): زر أحمر في «إدارة البيانات» و«الإعدادات» يحذف بيانات التجربة من البرنامج وقاعدة البيانات والخادم معًا للدخول إلى السوق ببداية نظيفة — لا يعمل إلا بكلمة سر تتحقق منها قاعدة البيانات، وبعد نسخة احتياطية كاملة تُنزَّل إلى جهازك وتُحفظ في Drive، ثم كتابة «احذف». الترقيم يبدأ من 1، والأجهزة الأخرى تتبع الحذف ولا تُعيد القديم، والتراجع ممكن من ملف النسخة. ومفتاح «السماح للزبون بتحميل الفاتورة PDF» (موقوف افتراضيًا: معاينة فقط مع تنبيه لقطة الشاشة). ودائرة التحديث بأسلوب الآيفون عند السحب للتحديث."],
  ["3.81.0","«🪙 قاعدة 500 بيسة» (مع الخادم 54 والمتجر 3.77.0): كل سعر بيع وكل مبلغ مستحق بمضاعفات 500 بيسة (1.000 · 1.500 · 2.000…)، يُقرَّب لأقرب 500 والمنتصف للأعلى. تُقرَّب أسعار المنتجات (منتجاتك ومنتجات التجار و«متجري الخاص») عند الحفظ والاستيراد والنشر، ورسوم التوصيل، والإجمالي المستحق في إيصال البيع وفاتورة الطلب وطباعة الطلب والفواتير وعروض الأسعار؛ وعند الحاجة يظهر سطر «تقريب لأقرب 500 بيسة» فتبقى الأرقام متطابقة. الضريبة تبقى دقيقة كما يشترط القانون، وفواتير الموردين والتكلفة بمبلغها الفعلي. مستحق التاجر يُقرَّب مرة واحدة لكل طلب (المنتصف لصالحه) والعمولة = مبلغ الطلب − مستحقه. الأسعار الحالية قُرِّبت مرة واحدة بعد نسخة احتياطية كاملة، والقائمة وزر الإرجاع وزر الإيقاف في «الشركات والإعدادات»."],
  ["3.80.0","«🔁 تغيير إيميل المشروع» (في «الشركات والإعدادات» وفي «إدارة البيانات والنسخ»): صفحة واحدة بكل خطوات نقل البرنامج والمنصة والخادم إلى إيميل جديد، بالترتيب، في أي وقت ولأي شركة: التجهيز (نسخة كاملة ومزامنة)، الإيميل الجديد، نقل الخادم عبر معالج «نقل الخادم»، المهام التلقائية في الخادم الجديد وإيقافها في القديم، Supabase، Google Cloud لتسجيل دخول Drive، المزامنة في كل جهاز بنفس كلمة التشفير، إيميل إشعار الطلبات لكل شركة وتنبيه النشاط الغريب (بأزرار تطبيق، ولا رسالة نجاح قبل تأكيد الخادم)، GitHub وثواني، فحص نهائي يسأل الخادم باسم أي حساب يعمل وهل مهامه مفعّلة، وما بعد 30 يومًا. التقدم يُحفظ ويظهر في كل الأجهزة، وتُحفظ النقلات المنتهية في سجل."],
  ["3.79.0","«رقم المنتج» (مع الخادم 53 والمتجر 3.76.0): لكل منتج رقم قصير ثابت مثل FSQ-000125 — هو رمزه الداخلي في قاعدة البيانات (FS-PRD-000125)، يُعطى مرة واحدة عند إنشاء المنتج، لا يتكرر، ولا يتغير بتعديل الاسم أو السعر أو الصورة أو الوصف. يظهر نصًا صغيرًا (بلا صورة باركود): في نافذة المنتج مع زر 📋 للنسخ، وفي قائمة المنتجات، ونتيجة المسح، وتقارير المنتجات، وتفاصيل الطلب، وكل الفواتير والمطبوعات (إيصال البيع، فاتورة الطلب المبدئية والنهائية، طباعة الطلب A4 و80mm، قائمة التجهيز، أمر الشراء)، وفي بحث الموظفين. كل سطر بيع أو طلب يحتفظ برقمه، فتبقى الفواتير السابقة صحيحة حتى لو أُوقف المنتج أو أُرشف. البحث: اكتب FSQ-000125 أو fsq125 أو 000125 في المنتجات أو Ctrl+K أو 📷 فيفتح المنتج. الزبون يرى الرقم في صفحة المنتج بالمتجر ويستطيع نسخه وإرساله لك."],
@@ -1967,7 +1968,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 54; // server version — every reply reports this one number
+const SRV_V = 55; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -3985,6 +3986,82 @@ function _sigBump(kind) { try { const c = CacheService.getScriptCache(); const r
   const t = Date.now(); s[kind] = t; s.at = t; const v = JSON.stringify(s); c.put("SIG", v, 21600); if (!s.pt || t - s.pt > 60000) { s.pt = t; _props().setProperty("SIG", JSON.stringify(s)); c.put("SIG", JSON.stringify(s), 21600); } } catch (e) {} }
 function _sigGet(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); let s = {}; try { s = JSON.parse(CacheService.getScriptCache().get("SIG") || _props().getProperty("SIG") || "{}"); } catch (e) {}
   delete s.pt; return _json({ ok: true, s: s, now: Date.now() }); }
+/* ===== (v55) «بدء المرحلة التنفيذية» — go-live reset, owner only, password + backup + the word «احذف»
+   • the password is checked by the database (bcrypt) when Supabase is linked, otherwise here (salted hash);
+   • «backup» makes one file in Drive with the database rows and this server's records, and returns it to the app to download;
+   • «run» works only with that backup's token (30 minutes) and «احذف»; the database wipes first, then this server;
+   • kept: settings, payment and Supabase keys, catalog files, security, push keys; the order sheet is renamed as an archive;
+   • «restore» puts the Drive backup back (database and server). ===== */
+const GL_J = ["A_", "D_", "I_", "LK_", "M_", "PQ_", "PR_", "Q_", "R_"];
+const GL_P = ["C_", "CX_", "CT_", "CU_", "CS_", "AR_", "DC_", "DD_", "PS_", "PQP_", "MI_", "MA_", "MAT_", "MAB_", "MAU_", "MC_", "MM_", "MD_", "MR_", "MPW_", "MAL_", "MLG_", "IA_", "EC_", "ECL_", "QO_", "QOP_", "QRT_", "CK_", "CQR_", "FX_", "PSK_", "st_"];
+const GL_X = ["ACREQ", "MRQ", "ECU", "SIG", "MLIST", "ILIST"];
+function _glIsProp(k) { if (GL_X.indexOf(k) >= 0) return true; if (k.indexOf("PT_") === 0 && k !== "PT_o") return true;
+  for (let i = 0; i < GL_P.length; i++) if (k.indexOf(GL_P[i]) === 0) return true; return false; }
+function _glIsJMeta(k) { for (let i = 0; i < GL_J.length; i++) if (k.indexOf("F" + GL_J[i]) === 0 || k.indexOf(GL_J[i]) === 0) return true; return false; }
+function _glSrvCounts() { const all = _props().getKeys(); let p = 0; all.forEach(function (k) { if (_glIsProp(k)) p++; });
+  const j = {}; GL_J.forEach(function (x) { j[x] = _jlist(x).length; }); return { props: p, j: j }; }
+function _glHash(pw, salt) { let h = salt + "|" + pw; for (let i = 0; i < 3000; i++) h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + pw, Utilities.Charset.UTF_8)); return h; }
+function _glPwLocal(pw) { const P = _props(); const v = String(P.getProperty("GL_PW") || ""); if (!v) return "nopw";
+  const lk = +P.getProperty("GL_LOCK") || 0; if (lk > Date.now()) return "locked"; const a = v.split("|");
+  if (_glHash(String(pw || ""), a[0]) === a[1]) { P.deleteProperty("GL_FAIL"); return "ok"; }
+  const f = (+P.getProperty("GL_FAIL") || 0) + 1; P.setProperty("GL_FAIL", String(f)); if (f >= 5) { P.setProperty("GL_LOCK", String(Date.now() + 30 * 60000)); P.deleteProperty("GL_FAIL"); } return "bad"; }
+function _glFolder() { return _sbFolder("GL_BKF", "إدارة أعمالي — نسخ ما قبل بدء المرحلة التنفيذية (لا تحذفه)"); }
+function _glSrvExport() { const P = _props(); const all = P.getProperties(); const props = {};
+  Object.keys(all).forEach(function (k) { if (_glIsProp(k)) props[k] = all[k]; });
+  const j = {}; GL_J.forEach(function (x) { j[x] = {}; _jlist(x).forEach(function (t) { try { const v = _jget(x, t); if (v != null) j[x][t] = v; } catch (e) {} }); });
+  return { props: props, j: j, ss: P.getProperty("SS") || "" }; }
+function _glSrvWipe() { const P = _props(); let n = 0;
+  try { _sbFlush(200); } catch (e) {}
+  GL_J.forEach(function (x) { _jlist(x).forEach(function (t) { try { _jdel(x, t); n++; } catch (e) {} }); });
+  P.getKeys().forEach(function (k) { if (_glIsProp(k)) { P.deleteProperty(k); n++; } });
+  let arch = ""; const ssId = P.getProperty("SS");
+  if (ssId) { try { const ss = SpreadsheetApp.openById(ssId); ss.rename(ss.getName() + " — أرشيف قبل بدء المرحلة التنفيذية " + Utilities.formatDate(new Date(), "Asia/Muscat", "yyyy-MM-dd")); arch = ss.getUrl(); } catch (e) {} P.deleteProperty("SS"); P.deleteProperty("SB_QP"); }
+  try { const c = CacheService.getScriptCache(); c.removeAll(["LKX", "LKAGG", "RVAGG", "SIG", "PSCAT", "QV_all"]); _catDrop(""); } catch (e) {}
+  return { n: n, archive: arch }; }
+function _golive(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  const step = String(b.step || "status"); const sb = !!_sbCfg(); const P = _props(); const by = _clean(b.by, 60) || "owner";
+  if (step !== "status" && !_rate("glv", 12, 600)) return _json({ ok: false, error: "rate" });
+  if (step === "status") { let db = null; if (sb) { db = _sbCall("bridge_golive_status", {}); if (!db || db.ok === false) return _json({ ok: false, error: "db" }); }
+    let last = null; try { last = JSON.parse(P.getProperty("GL_LAST") || "null"); } catch (e) {}
+    return _json({ ok: true, sb: sb, pw: sb ? !!db.pw : !!P.getProperty("GL_PW"), locked: sb ? !!db.locked : (+P.getProperty("GL_LOCK") || 0) > Date.now(), db: db, srv: _glSrvCounts(), last: last }); }
+  if (step === "setpw") { const pw = String(b.pw || ""); if (pw.length < 8) return _json({ ok: false, error: "short" });
+    if (sb) { const r = _sbCall("bridge_golive_setpw", { pw: pw, old: String(b.old || ""), by: by }); if (!r || !r.ok) return _json({ ok: false, error: (r && r.error) || "db" }); }
+    else { if (P.getProperty("GL_PW")) { const c = _glPwLocal(b.old); if (c !== "ok") return _json({ ok: false, error: c }); } }
+    const salt = Utilities.getUuid(); P.setProperty("GL_PW", salt + "|" + _glHash(pw, salt)); return _json({ ok: true }); }
+  const chk = sb ? "" : _glPwLocal(b.pw); if (!sb && chk !== "ok") return _json({ ok: false, error: chk });
+  if (step === "backup") {
+    let db = null; if (sb) { db = _sbCall("bridge_golive_export", { pw: String(b.pw || "") }); if (!db || !db.ok) return _json({ ok: false, error: (db && db.error) || "db" }); }
+    const tok = sb ? db.token : Utilities.getUuid().replace(/-/g, "");
+    const out = { app: "idarat-a3mali-golive", at: new Date().toISOString(), srvV: SRV_V, db: db ? { counts: db.counts, codes: db.codes, data: db.data } : null, srv: _glSrvExport() };
+    const s = JSON.stringify(out); const name = "نسخة-ما-قبل-بدء-المرحلة-التنفيذية-" + Utilities.formatDate(new Date(), "Asia/Muscat", "yyyy-MM-dd-HHmm") + ".json";
+    const f = _glFolder().createFile(name, s, MimeType.PLAIN_TEXT);
+    P.setProperty("GL_TOK", tok + "|" + Date.now() + "|" + f.getId());
+    return _json({ ok: true, token: tok, fid: f.getId(), url: f.getUrl(), name: name, size: s.length, counts: db ? db.counts : null, srv: _glSrvCounts(), backup: out }); }
+  if (step === "run") {
+    if (String(b.word || "") !== "احذف") return _json({ ok: false, error: "word" });
+    const t = String(P.getProperty("GL_TOK") || "").split("|"); if (!t[0] || t[0] !== String(b.token || "") || Date.now() - (+t[1] || 0) > 30 * 60000) return _json({ ok: false, error: "backup" });
+    try { DriveApp.getFileById(t[2]).getSize(); } catch (e) { return _json({ ok: false, error: "backup" }); }
+    const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return _json({ ok: false, error: "busy" });
+    try {
+      let db = null; if (sb) { db = _sbCall("bridge_golive_reset", { pw: String(b.pw || ""), token: String(b.token || ""), word: "احذف", by: by }); if (!db || !db.ok) return _json({ ok: false, error: (db && db.error) || "db" }); }
+      const w = _glSrvWipe(); P.deleteProperty("GL_TOK");
+      const last = { at: Date.now(), by: by, kind: "reset", fid: t[2], db: db ? db.deleted : null, srv: w.n, archive: w.archive }; P.setProperty("GL_LAST", JSON.stringify(last));
+      return _json({ ok: true, db: db ? { deleted: db.deleted, left: db.left } : null, srv: w, fid: t[2], left: _glSrvCounts() });
+    } finally { lock.releaseLock(); } }
+  if (step === "restore") {
+    let src = null; try { src = JSON.parse(DriveApp.getFileById(_clean(b.fid, 80)).getBlob().getDataAsString()); } catch (e) { return _json({ ok: false, error: "file" }); }
+    if (!src || src.app !== "idarat-a3mali-golive") return _json({ ok: false, error: "file" });
+    if (sb && !src.db) { const c2 = _glPwLocal(b.pw); if (c2 !== "ok") return _json({ ok: false, error: c2 }); }
+    let db = null; if (sb && src.db) { db = _sbCall("bridge_golive_restore", { pw: String(b.pw || ""), data: src.db.data || {}, codes: src.db.codes || [], by: by }); if (!db || !db.ok) return _json({ ok: false, error: (db && db.error) || "db" }); }
+    let n = 0; const sv = src.srv || {};
+    Object.keys(sv.props || {}).forEach(function (k) { if (_glIsProp(k) && !P.getProperty(k)) { P.setProperty(k, sv.props[k]); n++; } });
+    Object.keys(sv.j || {}).forEach(function (x) { if (GL_J.indexOf(x) < 0) return; Object.keys(sv.j[x]).forEach(function (t) { if (_jget(x, t) == null) { _jput(x, t, sv.j[x][t]); n++; } }); });
+    if (sv.ss && !P.getProperty("SS")) P.setProperty("SS", sv.ss);
+    P.setProperty("GL_LAST", JSON.stringify({ at: Date.now(), by: by, kind: "restore", fid: _clean(b.fid, 80), srv: n }));
+    return _json({ ok: true, db: db ? db.added : null, srv: n }); }
+  return _json({ ok: false, error: "step" });
+}
 function doPost(e) { const out = _doPost0(e);
   try { const b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); if (b && b.key !== OWNER_KEY) {
       let k = SIG_KIND[b.action] || (/^och/.test(String(b.action || "")) && b.action !== "och" ? "q" : "");
@@ -4069,6 +4146,7 @@ function _doPost0(e) {
     if (b.action === "sbcf") return _sbCf(b);
     if (b.action === "sbmm") return _sbMm(b);
     if (b.action === "sbbak") return _sbBak(b);
+    if (b.action === "golive") return _golive(b);
     if (b.action === "cmpupd") return _cmpupd(b);
     if (b.action === "sbset") return _sbSet(b);
     if (b.action === "sbstat") return _sbStat(b);
@@ -7530,7 +7608,7 @@ const fillNames=r=>{if(r&&Array.isArray(r.items))r.items.forEach(i=>{if(i&&!i.na
 {const _u=upsert;upsert=function(coll,rec){if(coll==="sales"||coll==="returns"||coll==="purchases")fillNames(rec);return _u.apply(this,arguments)}}
 setTimeout(()=>{try{let n=0;["sales","returns","purchases"].forEach(c=>(S.db[c]||[]).forEach(r=>{if(r&&Array.isArray(r.items)&&r.items.some(i=>i&&!i.name)){fillNames(r);n++}}));if(n)save()}catch(e){}},1500);
 /* server code panel — always available in «الخادم والتخزين» */
-const SRV_LATEST=54;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
+const SRV_LATEST=55;const codeURL=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"Code.gs.txt";
 function srvCodePanel(v){const cur=+(v||wcfg().sv||0);const need=cur<SRV_LATEST;
  return`<section class="panel bk-code"><h2>📜 كود الخادم (Google Apps Script)</h2>
  <div class="row" style="gap:12px;flex-wrap:wrap"><div><span class="muted" style="font-size:12.5px">الإصدار على خادمك</span><div><b class="num">${cur||"—"}</b></div></div><div><span class="muted" style="font-size:12.5px">أحدث إصدار</span><div><b class="num">${SRV_LATEST}</b></div></div><span class="pill ${need?"warn":"ok"}">${need?"يحتاج تحديث":"محدَّث ✓"}</span></div>
@@ -14278,6 +14356,167 @@ function r5Panel(){const on=r5On();const lg=(S.db.settings||{}).r500log;const L=
 {const _p=VIEWS.prefs;if(_p)VIEWS.prefs=function(){const h=_p.apply(this,arguments);const i=h.indexOf('<section');return i<0?h+r5Panel():h.slice(0,i)+r5Panel()+h.slice(i)}}
 Object.assign(ACT2,{r5Undo:()=>r5Undo(),
  r5Tg:async()=>{const on=r5On();if(on&&!confirm("إيقاف قاعدة 500 بيسة؟ الأسعار الحالية تبقى كما هي، والمبالغ الجديدة تُحسب بدقة البيسة."))return;S.db.settings={...S.db.settings,r500:!on,u:now()};await save();try{logIt((on?"إيقاف":"تفعيل")+" قاعدة 500 بيسة","pfset",{id:"r500",name:"الأسعار"})}catch(e){}if(!on){const n=r5Sweep();if(n){await save();try{if(webOn())pubCatalogSoon()}catch(e){}try{if(pfCfg().publishedAt)pfAuto()}catch(e){}}}toast(on?"أُوقفت القاعدة":"فُعّلت القاعدة");render()}});
+
+/* ===== (3.82.0) «🔴 بدء المرحلة التنفيذية» — clear the trial data once, to enter the market with a clean start =====
+   Protection is in the database and the server, not in the button:
+   • a password (set once) is checked by the database (bcrypt); 5 wrong tries lock it for 30 minutes;
+   • nothing can be wiped without a full backup made in the last 30 minutes (its token comes from the database), and the
+     backup file is downloaded to this device and kept in Google Drive by the server;
+   • the word «احذف» must be typed; the database refuses TRUNCATE everywhere else;
+   • order of work: database → server → this app; success is shown only after the server confirms;
+   • other devices and Google Drive cannot bring the old records back: an «epoch» goes with the settings, and records of the
+     cleared sections older than it are dropped when devices merge;
+   • kept: companies, settings and links (server, Drive, Supabase, payments), and the sections you choose to keep;
+   • numbering restarts by itself (invoice, sale, order and product numbers are counted from what exists);
+   • «↩️ التراجع» puts the backup back (app, database and server). */
+const GL_DEF_KEEP=["docs","folders","files","accounts","bills","budgets"];
+const glCols=()=>COLL.filter(c=>c!=="companies");
+const GL_ERR={nopw:"لم تُعيَّن كلمة سر بعد — عيّنها في الخطوة 1.",bad:"كلمة السر غير صحيحة.",locked:"أُقفلت العملية 30 دقيقة بعد 5 محاولات خاطئة — لم يُحذف شيء.",backup:"لا توجد نسخة احتياطية صالحة (أقدم من 30 دقيقة أو لم تُؤخذ) — خذ نسخة جديدة أولًا.",word:"اكتب كلمة «احذف» بالضبط.",rate:"محاولات كثيرة — انتظر 10 دقائق.",auth:"مفتاح الخادم غير صحيح.",db:"تعذّر الوصول لقاعدة البيانات — لم يُحذف شيء. أعد المحاولة.",short:"كلمة السر 8 أحرف على الأقل.",busy:"الخادم مشغول — أعد المحاولة بعد دقيقة.",file:"ملف النسخة غير صالح أو غير موجود في Drive.",step:"إصدار الخادم قديم."};
+const glErr=e=>GL_ERR[e]||"لم يؤكد الخادم العملية — لم يُحذف شيء.";
+const glG=()=>S._gl||(S._gl={st:null,bk:null,keep:new Set(GL_DEF_KEEP),res:null,busy:""});
+const glSv=()=>+(wcfg().sv||0);
+const glEp=d=>(d&&d.settings&&d.settings.epoch)||null;
+/* devices and Drive: newest epoch wins; records of cleared sections made before it are dropped */
+{const _m=mergeDB;mergeDB=function(a,b){const r=_m(a,b);const e=[glEp(a),glEp(b)].filter(Boolean).sort((x,y)=>(y.at||0)-(x.at||0))[0];
+ if(e&&Array.isArray(e.cols)&&e.cols.length){for(const c of e.cols)if(Array.isArray(r[c]))r[c]=r[c].filter(x=>(x.u||0)>=e.at)}return r}}
+const glCount=c=>(S.db[c]||[]).length;
+async function glLoad(){const g=glG();if(!webOn())return;g.busy="st";render();let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"status"})}catch(e){}
+ g.busy="";g.st=j&&j.ok?j:{err:true,e:j&&j.error};render()}
+function glDbSum(st){const c=(st&&st.db&&st.db.counts)||{};const n=Object.values(c).reduce((a,b)=>a+(+b||0),0);
+ const L={orders:"طلبات",products:"منتجات",sellers:"تجار",customers:"زبائن",order_items:"بنود طلبات",media_files:"ملفات وصور",seller_orders:"طلبات التجار",inventory:"مخزون",product_identifiers:"أرقام منتجات"};
+ return{n,txt:Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`${L[k]||k} <b class="num">${v}</b>`).join(" · ")}}
+VIEWS.golive=function(){const g=glG(),st=g.st,sv=glSv();const on=webOn();
+ const head=sHead("🔴 بدء المرحلة التنفيذية","مسح بيانات التجربة مرة واحدة للدخول إلى السوق ببداية نظيفة — محمي بكلمة سر ونسخة احتياطية إلزامية.",`<button class="btn ghost sm" data-go="data">رجوع</button>`);
+ if(g.res)return head+glResult(g.res);
+ const warn=`<section class="panel gl-warn"><b>⚠️ اقرأ قبل البدء</b><ul class="steps">
+  <li>يُحذف: كل ما تختاره في الخطوة 2 — في هذا الجهاز، وفي <b>قاعدة البيانات</b> (الطلبات والتجار ومنتجاتهم والزبائن والمدفوعات والسجلات المؤقتة)، وفي <b>الخادم</b> (الشركاء والمستثمرون والشكاوى وحسابات الزبائن والعدادات).</li>
+  <li>يبقى: الشركات، والإعدادات، وربط الخادم وGoogle Drive وSupabase والدفع، والتصنيفات والباقات وأدوار الموظفين وسجل التدقيق.</li>
+  <li>الترقيم يبدأ من 1: الفواتير والمبيعات والطلبات وأرقام المنتجات FSQ-000001.</li>
+  <li>أجهزتك الأخرى تتبع الحذف تلقائيًا عند المزامنة، ولا تُعيد البيانات القديمة.</li>
+  <li>التراجع ممكن من ملف النسخة الاحتياطية (أسفل الصفحة).</li></ul></section>`;
+ if(!on)return head+warn+`<section class="panel"><p>هذه العملية تحتاج الخادم مربوطًا، لأن كلمة السر تتحقق منها قاعدة البيانات والخادم. اربط الخادم أولًا من «الكتالوج الإلكتروني».</p></section>`;
+ if(sv&&sv<55)return head+warn+`<section class="panel"><p>⚠️ الخادم المربوط إصداره <b class="num">${sv}</b>. هذه العملية تحتاج الخادم <b class="num">55</b> — انسخ كود الخادم الجديد من «الكتالوج الإلكتروني ← تحديث الخادم» ثم ارجع هنا.</p></section>`;
+ const stx=!st?`<p class="muted">${g.busy==="st"?"⏳ جارٍ سؤال الخادم وقاعدة البيانات…":"—"}</p>`:st.err?`<div class="mv-st warn">${esc(glErr(st.e))} <button class="btn sm" data-act="glLoad">أعد المحاولة</button></div>`:
+  (()=>{const d=glDbSum(st);const s=st.srv||{};const jn=Object.values(s.j||{}).reduce((a,b)=>a+b,0);
+   return`<div class="mv-g"><div>🗄️ قاعدة البيانات<small>${st.sb?(d.n?`${d.n} سجل: ${d.txt}`:"لا توجد بيانات تجربة"):"غير مربوطة"}</small></div><div>🖥️ الخادم<small><span class="num">${(s.props||0)+jn}</span> سجل (شركاء، شكاوى، حسابات زبائن، عدادات…)</small></div>
+   <div>🔐 كلمة السر<small>${st.pw?"معيّنة ✓":"لم تُعيَّن بعد"}${st.locked?" — 🔒 مقفلة مؤقتًا":""}</small></div><div>🕓 آخر عملية<small>${st.last?`${st.last.kind==="restore"?"تراجع":"بدء المرحلة"} — ${esc(new Date(st.last.at).toLocaleString("ar-OM"))}`:"لا يوجد"}</small></div></div>`})();
+ const pwSet=st&&!st.err&&st.pw;
+ const s1=`<section class="panel mv-c cur"><div class="mv-h"><span class="mv-n">${g.bk?"✓":1}</span><b>🔐 كلمة السر والنسخة الاحتياطية</b></div><div class="mv-b">
+  ${!st||st.err?"":pwSet?`<div class="fld"><label for="gl_pw">كلمة سر بدء المرحلة التنفيذية</label><input id="gl_pw" type="password" autocomplete="current-password" dir="ltr"></div>`:
+  `<p>عيّن كلمة سر خاصة بهذه العملية (8 أحرف على الأقل). احفظها في مكان آمن — لا تُرسل لأحد ولا تُحفظ في البرنامج.</p><div class="two"><div class="fld"><label for="gl_n1">كلمة السر الجديدة</label><input id="gl_n1" type="password" autocomplete="new-password" dir="ltr"></div><div class="fld"><label for="gl_n2">أعد كتابتها</label><input id="gl_n2" type="password" autocomplete="new-password" dir="ltr"></div></div>
+   <button class="btn primary" data-act="glSetPw">🔐 تعيين كلمة السر</button>`}
+  ${pwSet?`<p class="muted" style="font-size:13px">يتحقق الخادم وقاعدة البيانات من كلمة السر، ثم تُؤخذ نسخة كاملة (البرنامج + قاعدة البيانات + الخادم) وتُنزَّل إلى هذا الجهاز وتُحفظ في Google Drive. صالحة 30 دقيقة.</p>
+   <button class="btn primary" data-act="glBackup"${g.busy?" disabled":""}>${g.busy==="bk"?"⏳ جارٍ أخذ النسخة…":"💾 تحقق وخذ النسخة الاحتياطية الكاملة"}</button>
+   ${g.bk?`<div class="mv-st ok" style="margin-top:8px">✅ النسخة جاهزة: <b>${esc(g.bk.name)}</b> — نُزِّلت إلى هذا الجهاز وحُفظت في Drive. صالحة حتى ${esc(new Date(g.bk.at+30*60000).toLocaleTimeString("ar-OM",{hour:"2-digit",minute:"2-digit"}))}.</div>`:""}`:""}
+ </div></section>`;
+ const rows=glCols().map(c=>{const del=!g.keep.has(c);return`<label class="gl-ck${del?" del":""}"><input type="checkbox" class="gl-cb" data-v="${c}"${del?" checked":""}> <span>${esc(LBL[c]||c)}</span> <small class="num">${glCount(c)}</small></label>`}).join("");
+ const s2=`<section class="panel mv-c${g.bk?" cur":""}"><div class="mv-h"><span class="mv-n">2</span><b>🧹 ما يُحذف من هذا البرنامج</b></div><div class="mv-b">
+  <p class="muted" style="font-size:13px">المؤشَّر بالأحمر يُحذف. المستندات الرسمية والمجلدات والحسابات البنكية والالتزامات الشهرية والميزانيات تبقى افتراضيًا — أشّر عليها إن كانت تجريبية. الشركات والإعدادات تبقى دائمًا.</p>
+  <div class="gl-grid">${rows}</div></div></section>`;
+ const s3=`<section class="panel mv-c gl-go${g.bk?" cur":""}"><div class="mv-h"><span class="mv-n">3</span><b>🔴 التأكيد النهائي</b></div><div class="mv-b">
+  <div class="fld"><label for="gl_word">اكتب كلمة <b>احذف</b> للتأكيد</label><input id="gl_word" autocomplete="off" placeholder="احذف"${g.bk?"":" disabled"}></div>
+  <button class="btn gl-red" data-act="glRun"${g.bk&&!g.busy?"":" disabled"}>${g.busy==="run"?"⏳ جارٍ الحذف — لا تغلق الصفحة…":"🔴 بدء المرحلة التنفيذية وحذف بيانات التجربة"}</button>
+  ${g.bk?"":`<p class="muted" style="font-size:12.5px;margin:6px 0 0">يُفعَّل بعد أخذ النسخة الاحتياطية في الخطوة 1.</p>`}</div></section>`;
+ const undo=`<details class="panel"><summary style="cursor:pointer;font-weight:600">↩️ التراجع — إرجاع البيانات من نسخة ما قبل بدء المرحلة</summary>
+  <p class="muted" style="font-size:13px">اختر ملف النسخة الذي نُزِّل عند بدء المرحلة، واكتب كلمة السر. تُرجع بيانات البرنامج وقاعدة البيانات والخادم، دون حذف ما سُجّل بعدها.</p>
+  <div class="two"><div class="fld"><label for="gl_uf">ملف النسخة (.json)</label><input id="gl_uf" type="file" accept=".json,application/json"></div><div class="fld"><label for="gl_upw">كلمة السر</label><input id="gl_upw" type="password" dir="ltr" autocomplete="current-password"></div></div>
+  <button class="btn" data-act="glUndo"${g.busy?" disabled":""}>${g.busy==="undo"?"⏳ جارٍ الإرجاع…":"↩️ إرجاع البيانات"}</button></details>`;
+ const chg=pwSet?`<details class="panel"><summary style="cursor:pointer;font-weight:600">🔑 تغيير كلمة السر</summary><div class="two" style="margin-top:8px"><div class="fld"><label for="gl_o">كلمة السر الحالية</label><input id="gl_o" type="password" dir="ltr"></div><div class="fld"><label for="gl_c1">الجديدة (8 أحرف على الأقل)</label><input id="gl_c1" type="password" dir="ltr" autocomplete="new-password"></div></div><button class="btn" data-act="glChgPw">حفظ كلمة السر الجديدة</button>
+  <p class="muted" style="font-size:12.5px">نسيتها؟ لا يمكن استرجاعها من البرنامج — تُعاد من لوحة Supabase بواسطة صاحب الحساب فقط.</p></details>`:"";
+ return head+warn+`<section class="panel"><div class="row" style="align-items:center"><b>الحالة الآن</b><span class="sp"></span><button class="btn sm ghost" data-act="glLoad">🔄 تحديث</button></div>${stx}</section>`+s1+s2+s3+undo+chg};
+function glResult(r){const d=r.db&&r.db.deleted?Object.values(r.db.deleted).reduce((a,b)=>a+(+b||0),0):0;
+ return`<section class="panel gl-done"><h2 style="margin-top:0">${r.kind==="undo"?"↩️ رجعت البيانات":"✅ بدأت المرحلة التنفيذية"}</h2><ul class="steps">
+  ${r.kind==="undo"?`<li>أُرجع إلى قاعدة البيانات: <b class="num">${r.dbn||0}</b> سجل، وإلى الخادم: <b class="num">${r.srv||0}</b>.</li><li>رجعت بيانات هذا البرنامج من الملف، وستصل لأجهزتك الأخرى بالمزامنة.</li>`:
+  `<li>قاعدة البيانات: حُذف <b class="num">${d}</b> سجل${r.sb?"":" (غير مربوطة)"}.</li><li>الخادم: حُذف <b class="num">${(r.srv&&r.srv.n)||0}</b> سجل، وأصبح جدول الطلبات القديم أرشيفًا${r.srv&&r.srv.archive?` (<a href="${esc(r.srv.archive)}" target="_blank" rel="noopener">فتح الأرشيف</a>)`:""}.</li>
+   <li>هذا البرنامج: حُذف <b class="num">${r.local}</b> سجل من ${r.cols} قسمًا، وبقيت الشركات والإعدادات.</li><li>الترقيم يبدأ من 1. ${r.pub?"✅ أُعيد نشر الكتالوج بلا منتجات تجربة.":"⚠️ أعد نشر الكتالوج من «الكتالوج الإلكتروني»."}</li>
+   <li>📁 النسخة الاحتياطية محفوظة في جهازك وفي Drive: <b>${esc(r.name||"")}</b> — احتفظ بها.</li>`}</ul>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-go="home">ابدأ العمل</button><button class="btn ghost" data-act="glAgain">إغلاق</button></div></section>`}
+function glWipeLocal(cols,by){const at=now();let n=0;for(const c of cols){n+=(S.db[c]||[]).length;S.db[c]=[]}
+ S.db.settings={...S.db.settings,epoch:{id:uid(),at,cols:[...cols],by},golive:{at,by,n},u:now()};S.pcodes={};try{kvSet("pcodes",{})}catch(e){}
+ try{logIt("بدء المرحلة التنفيذية — حُذفت بيانات التجربة ("+n+" سجل) بعد نسخة احتياطية","pfset",{id:"golive",name:"البيانات"})}catch(e){}return n}
+async function glRepublish(){let ok=false;try{ok=await publishCatalog(true)}catch(e){}try{if(typeof pfCfg==="function"&&pfCfg().publishedAt)await pfPublish(true)}catch(e){}return ok!==false}
+async function glFileOut(srv){const files={};try{for(const k of await fileKeys()){const b=await fileGet(k);if(b)files[k]={t:b.type,d:b64(await b.arrayBuffer())}}}catch(e){}
+ return{app:"idarat-a3mali",kind:"golive-backup",at:new Date().toISOString(),ver:APP_VER,db:S.db,files,golive:{fid:srv.fid,url:srv.url,name:srv.name,server:srv.backup}}}
+Object.assign(ACT2,{
+ glLoad:()=>glLoad(),
+ glAgain:()=>{const g=glG();g.res=null;g.bk=null;g.st=null;go("golive");glLoad()},
+ glSetPw:async(ds,el)=>{const a=($("#gl_n1")||{}).value||"",b=($("#gl_n2")||{}).value||"";if(a.length<8)return toast(GL_ERR.short);if(a!==b)return toast("الكلمتان غير متطابقتين");
+  el.disabled=true;let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"setpw",pw:a,by:devName()})}catch(e){}el.disabled=false;
+  if(!j||!j.ok)return toast("❌ "+glErr(j&&j.error),5000);toast("✅ عُيّنت كلمة السر — تحقق منها الخادم وقاعدة البيانات");await glLoad()},
+ glChgPw:async(ds,el)=>{const o=($("#gl_o")||{}).value||"",n=($("#gl_c1")||{}).value||"";if(n.length<8)return toast(GL_ERR.short);
+  el.disabled=true;let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"setpw",pw:n,old:o,by:devName()})}catch(e){}el.disabled=false;
+  if(!j||!j.ok)return toast("❌ "+glErr(j&&j.error),5000);toast("✅ تغيّرت كلمة السر");await glLoad()},
+ glBackup:async()=>{const g=glG();const pw=($("#gl_pw")||{}).value||"";if(!pw)return toast("اكتب كلمة السر");g.pw=pw;g.busy="bk";render();
+  let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"backup",pw,by:devName()})}catch(e){}
+  if(!j||!j.ok){g.busy="";g.pw="";render();return toast("❌ "+glErr(j&&j.error),6000)}
+  try{await autoSnap(true)}catch(e){}
+  try{const out=await glFileOut(j);dl(new Blob([JSON.stringify(out)],{type:"application/json"}),j.name||("نسخة-ما-قبل-بدء-المرحلة-"+today()+".json"))}
+  catch(e){g.busy="";g.pw="";render();return toast("❌ تعذّر تنزيل النسخة إلى هذا الجهاز — لم يُحذف شيء. أعد المحاولة.",6000)}
+  g.bk={token:j.token,fid:j.fid,name:j.name,at:Date.now()};g.busy="";render();toast("✅ النسخة الاحتياطية جاهزة ومحفوظة في جهازك وفي Drive",4500)},
+ glRun:async()=>{const g=glG();if(!g.bk||Date.now()-g.bk.at>30*60000){g.bk=null;render();return toast(GL_ERR.backup,5000)}
+  const w=String(($("#gl_word")||{}).value||"").trim();if(w!=="احذف")return toast(GL_ERR.word);
+  const cols=glCols().filter(c=>!g.keep.has(c));g.busy="run";render();
+  let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"run",pw:g.pw,token:g.bk.token,word:w,by:devName()})}catch(e){}
+  if(!j||!j.ok){g.busy="";render();return toast("❌ "+glErr(j&&j.error),6000)}
+  const n=glWipeLocal(cols,devName());await save();try{if(S.sync&&S.sync.connected)await syncNow(true)}catch(e){}
+  const pub=await glRepublish();g.res={kind:"run",db:j.db,srv:j.srv,sb:!!j.db,local:n,cols:cols.length,pub,name:g.bk.name};g.pw="";g.bk=null;g.busy="";S.f&&(S.f.sProd="");render()},
+ glUndo:async()=>{const g=glG();const f=($("#gl_uf")||{}).files;const pw=($("#gl_upw")||{}).value||"";if(!f||!f[0])return toast("اختر ملف النسخة");if(!pw)return toast("اكتب كلمة السر");
+  let src=null;try{src=JSON.parse(await f[0].text())}catch(e){}if(!src||src.kind!=="golive-backup"||!src.db||!src.golive)return toast("هذا ليس ملف نسخة «بدء المرحلة التنفيذية»");
+  if(!confirm("إرجاع بيانات التجربة من هذه النسخة إلى البرنامج وقاعدة البيانات والخادم؟"))return;g.busy="undo";render();
+  let j=null;try{j=await wPost({action:"golive",key:wcfg().key,step:"restore",pw,fid:src.golive.fid,by:devName()})}catch(e){}
+  if(!j||!j.ok){g.busy="";render();return toast("❌ "+glErr(j&&j.error),6000)}
+  await autoSnap(true);const t=now();const inc=normalizeDB(JSON.parse(JSON.stringify(src.db)));let n=0;
+  for(const c of glCols()){const ids=new Set((S.db[c]||[]).map(x=>x.id));for(const r of inc[c]||[])if(!ids.has(r.id)){(S.db[c]=S.db[c]||[]).push({...r,u:t});delete S.db.del[r.id];n++}}
+  for(const[k,v]of Object.entries(src.files||{}))try{await filePut(k,new Blob([unb64(v.d)],{type:v.t}))}catch(e){}
+  S.db.settings={...S.db.settings,epoch:{id:uid(),at:t,cols:[],undo:true},u:now()};try{logIt("تراجع عن بدء المرحلة التنفيذية — أُرجعت "+n+" سجل","pfset",{id:"golive",name:"البيانات"})}catch(e){}
+  await save();try{if(S.sync&&S.sync.connected)await syncNow(true)}catch(e){}await glRepublish();
+  const dbn=j.db?Object.values(j.db).reduce((a,b)=>a+(+b||0),0):0;g.res={kind:"undo",dbn,srv:j.srv};g.busy="";render()}});
+{const _g=go;go=function(v){const r=_g.apply(this,arguments);if(v==="golive"&&!glG().st&&!glG().busy)setTimeout(glLoad,30);return r}}
+/* the red entry: «إدارة البيانات والنسخ» and «الشركات والإعدادات» */
+const glEntry=()=>`<section class="panel gl-zone"><h2 style="margin-top:0">🔴 منطقة الخطر</h2><p class="muted" style="margin:0 0 10px;font-size:13.5px">للدخول إلى السوق ببداية نظيفة: يحذف بيانات التجربة من البرنامج وقاعدة البيانات والخادم معًا. محمي بكلمة سر ونسخة احتياطية إلزامية وكتابة «احذف».</p>
+ <button class="btn gl-red" data-go="golive">🔴 بدء المرحلة التنفيذية</button>${(S.db.settings.golive&&S.db.settings.golive.at)?` <small class="muted">آخر بدء: ${esc(new Date(S.db.settings.golive.at).toLocaleDateString("ar-OM"))}</small>`:""}</section>`;
+{const _d=VIEWS.data;if(_d)VIEWS.data=function(){return _d.apply(this,arguments)+glEntry()}}
+{const _p=VIEWS.prefs;if(_p)VIEWS.prefs=function(){const h=_p.apply(this,arguments);const i=h.lastIndexOf('<div class="verline">');return i<0?h+glEntry():h.slice(0,i)+glEntry()+h.slice(i)}}
+
+/* ===== (3.82.0) «🧾 فاتورة الزبون في المتجر»: the customer sees the invoice and is asked to take a screenshot; the PDF download
+   button is off until the owner turns it on here (published with the catalog). ===== */
+const invPdfOn=()=>!!wcfg().invPdf;
+{const _c=buildCatalog;buildCatalog=async function(){const c=await _c.apply(this,arguments);try{if(c)c.invPdf=invPdfOn()}catch(e){}return c}}
+{const _b=pfBuild;pfBuild=async function(){const c=await _b.apply(this,arguments);try{if(c)c.invPdf=invPdfOn()}catch(e){}return c}}
+function invPdfPanel(){const on=invPdfOn();return`<section class="panel" id="ivpp"><h2 style="margin-top:0">🧾 فاتورة الزبون في المتجر</h2>
+ <p class="muted" style="margin:0 0 8px;font-size:13.5px">بعد الطلب يرى الزبون الفاتورة مباشرة، ويُنبَّه لأخذ لقطة شاشة لحفظها.</p>
+ <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="ivpp_cb"${on?" checked":""}${webOn()?"":" disabled"}> <span><b>السماح للزبون بتحميل الفاتورة PDF</b><br><small class="muted">${on?"مفعّل: يظهر زر «📥 تحميل الفاتورة PDF».":"موقوف: معاينة فقط مع تنبيه لقطة الشاشة."}</small></span></label></section>`}
+{const _p=VIEWS.prefs;if(_p)VIEWS.prefs=function(){const h=_p.apply(this,arguments);const i=h.indexOf('<section class="panel gl-zone"');return i<0?h+invPdfPanel():h.slice(0,i)+invPdfPanel()+h.slice(i)}}
+const invPdfTg=async(el)=>{const v=!!el.checked;el.disabled=true;const w=S.db.settings.web||{};const prev=!!w.invPdf;S.db.settings={...S.db.settings,web:{...w,invPdf:v},u:now()};await save();
+ let ok=false;try{ok=await publishCatalog(true)}catch(e){}try{if(typeof pfCfg==="function"&&pfCfg().publishedAt)await pfPublish(true)}catch(e){}
+ if(ok===false){S.db.settings={...S.db.settings,web:{...(S.db.settings.web||{}),invPdf:prev},u:now()};await save();el.disabled=false;render();return toast("❌ تعذّر نشر الكتالوج — لم يتغير شيء عند الزبائن. أعد المحاولة.",5000)}
+ try{logIt((v?"تفعيل":"إيقاف")+" تحميل الفاتورة PDF للزبائن","pfset",{id:"invpdf",name:"المتجر"})}catch(e){}el.disabled=false;render();toast(v?"✅ فُعّل تحميل الفاتورة PDF ونُشر للزبائن":"✅ أُوقف تحميل PDF — معاينة فقط")};
+
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.matches)return;
+ if(t.matches("input.gl-cb")){const g=glG();if(t.checked)g.keep.delete(t.dataset.v);else g.keep.add(t.dataset.v);const l=t.closest("label");if(l)l.classList.toggle("del",t.checked)}
+ else if(t.id==="ivpp_cb")invPdfTg(t)});
+/* ===== (3.82.0) iPhone-style refresh indicator: 12 ticks that appear as you pull, then turn in steps while it refreshes ===== */
+const IOS_SP='<i class="ios-sp" aria-hidden="true">'+Array.from({length:12},(_,k)=>`<b style="--k:${k}"></b>`).join("")+'</i>';
+ptrShow=function(d,label,spin){const p=$("#ptr");if(!p)return;p.style.setProperty("--p",Math.max(0,Math.min(1,d/70)).toFixed(3));p.style.transform=`translate(-50%,${Math.min(d,90)-70}px)`;p.style.opacity=Math.min(1,d/40);
+ p.classList.toggle("spin",!!spin);p.classList.toggle("ready",!spin&&d>=70);const s=p.querySelector("span");if(s)s.textContent=label||""};
+document.head.insertAdjacentHTML("beforeend",`<style>
+.gl-zone{border:1.5px solid color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 5%,var(--surface))}
+.btn.gl-red{background:#c62828;border-color:#c62828;color:#fff;font-weight:700}.btn.gl-red:hover{background:#a51f1f}.btn.gl-red:disabled{opacity:.45;cursor:not-allowed}
+.gl-warn{border-color:color-mix(in srgb,var(--bad) 40%,transparent)}.gl-go.cur{border-color:#c62828}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.gl-ck{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}.gl-ck small{margin-inline-start:auto;color:var(--muted)}
+.gl-ck.del{border-color:color-mix(in srgb,#c62828 55%,transparent);background:color-mix(in srgb,#c62828 7%,transparent);color:#b71c1c}
+.gl-done{border-color:var(--ok)}
+.ptr{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;width:46px;height:46px;justify-content:center}
+.ptr>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ios-sp{position:relative;display:block;width:30px;height:30px;color:#8e8e93;box-sizing:content-box;padding:8px;border-radius:50%;background:rgba(250,250,252,.92);box-shadow:0 2px 10px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ios-sp b{position:absolute;left:calc(50% - 1.5px);top:8px;width:3px;height:8.5px;border-radius:2px;background:currentColor;transform-origin:1.5px 15px;transform:rotate(calc(var(--k)*-30deg));
+ opacity:calc(clamp(0,var(--p,1)*12 - var(--k),1)*(1 - var(--k)*.065))}
+.ptr.ready .ios-sp b,.ptr.spin .ios-sp b{opacity:calc(1 - var(--k)*.065)}
+.ptr.spin .ios-sp{animation:iosSp 1s steps(12) infinite}@keyframes iosSp{to{transform:rotate(360deg)}}
+html[data-theme=dark] .ios-sp{color:#c7c7cc;background:rgba(44,44,46,.92)}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .ios-sp{color:#c7c7cc;background:rgba(44,44,46,.92)}}
+@media (prefers-reduced-motion:reduce){.ptr.spin .ios-sp{animation-duration:2s}}
+</style>`);
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
