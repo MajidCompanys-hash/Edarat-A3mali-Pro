@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 57; // server version — every reply reports this one number
+const SRV_V = 59; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -404,6 +404,7 @@ function _dstat(p) {
 function _pubCat(c) {
   if (!c) return c; const o = JSON.parse(JSON.stringify(c));
   ["notifyTo", "key", "co", "payKey", "sec", "owner", "email", "coupons", "appUrl"].forEach(function (k) { delete o[k]; });
+  try { const su = String(_props().getProperty("SUPABASE_URL") || "").replace(/\/+$/, ""); if (/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(su) && _props().getProperty("PK_EDGE") !== "off") o.pkEdge = su + "/functions/v1/passkey"; } catch (e) {}
   if (o.coupons0) delete o.coupons0;
   (o.products || []).forEach(function (p) { delete p.sku; delete p.bc; delete p.vars; });
   _mmApply(o);
@@ -438,7 +439,7 @@ function _coupon(p) {
 }
 /* accounts: phone + PIN; session tokens; saved addresses; points; order list */
 function _acGet(ph) { return _jget("A_", ph); }
-function _acSess(s) { const v = _props().getProperty("CS_" + _clean(s, 40)); if (!v) return null; const a = v.split("|"); if (+a[1] < _now()) return null; return a[0]; }
+function _acSess(s) { if (String(s || "").indexOf("pk2.") === 0) return _pk2Sess(String(s)); const v = _props().getProperty("CS_" + _clean(s, 40)); if (!v) return null; const a = v.split("|"); if (+a[1] < _now()) return null; return a[0]; }
 function _acNewSess(ph) { const t = Utilities.getUuid().replace(/-/g, "").slice(0, 32); _props().setProperty("CS_" + t, ph + "|" + (_now() + 180 * 864e5)); return t; }
 function _acPub(a, sess) { return { ok: true, s: sess, name: a.name || "", phone: a.phone, email: a.email || "", fav: a.fav || [], addr: a.addr || [], pts: +a.pts || 0, orders: (a.orders || []).slice(0, 40), since: a.ts }; }
 function _acreg(b) {
@@ -462,7 +463,8 @@ function _acsave(b) {
   if (b.email !== undefined) { const em = _lgN(b.email); a.email = em.indexOf("@") > 0 ? em : ""; }
   _jput("A_", ph, a); return _json(_acPub(a, b.s));
 }
-function _acout(b) { const t = _clean(b.s, 40); if (t) _props().deleteProperty("CS_" + t); return _json({ ok: true }); }
+function _acout(b) { if (String(b.s || "").indexOf("pk2.") === 0) { const ph = _pk2Sess(String(b.s)); if (ph) { try { const pl = JSON.parse(_pkStr(_pkB64u(String(b.s).split(".")[1]))); _props().setProperty("CSX_" + _pkEnc(_pkSha(_pkU8(Utilities.newBlob(String(b.s)).getBytes()))).slice(0, 24), String(pl.exp || 0)); } catch (e) {} } return _json({ ok: true }); }
+  const t = _clean(b.s, 40); if (t) _props().deleteProperty("CS_" + t); return _json({ ok: true }); }
 /* forgotten PIN: the owner's app sends a one-time code by WhatsApp (free, the owner presses send) */
 function _acforgot(b) {
   const ph = _ph8(b.phone); if (!_rate("af_" + ph, 3, 3600)) return _json({ ok: false, error: "rate" }); const a = _acGet(ph); if (!a) return _json({ ok: true });
@@ -1404,7 +1406,7 @@ function _sbMark(ok, d) { try { const P = _props(); if (ok) P.setProperty("SB_OK
 function _sbQSheet() { return _shN("مزامنة Supabase", ["الوقت", "الدالة", "المرجع", "json", "الحالة", "المحاولات"]); }
 /* orders, complaints and their status are written to the queue only (the customer never waits for Supabase);
    the queue is sent when the app checks for orders, from «الحالة», or every 5 minutes with sbInstallTrigger */
-const SB_LATER = { bridge_order: 1, bridge_ticket: 1, bridge_ticket_status: 1, bridge_dfee: 1 };
+const SB_LATER = { bridge_order: 1, bridge_ticket: 1, bridge_ticket_status: 1, bridge_dfee: 1, bridge_pk: 1 };
 function _sbEnq(fn, body, ref) { try { const s = JSON.stringify(body); if (s.length < 45000) _sbQSheet().appendRow([new Date(), fn, String(ref || "").slice(0, 60), s, "", 0]); } catch (e) {} }
 /* owner actions (catalog, merchants) are sent at once; if that fails they join the queue */
 function _sbQ(fn, body, ref) { if (!_sbCfg()) return; if (SB_LATER[fn]) { _sbEnq(fn, body, ref); return; } let r = null; try { r = _sbCall(fn, body); } catch (e) { r = { ok: false }; }
@@ -2148,6 +2150,13 @@ function _pkDer(u8) { if (u8[0] !== 0x30) return null; let i = 2; if (u8[1] & 0x
 function _pkVerify(spki, msg, der) { const Q = _pkSpki(spki); const rs = _pkDer(der); if (!Q || !rs) return false; const r = rs[0], sg = rs[1];
   if (r <= PK_0N || r >= PK_N || sg <= PK_0N || sg >= PK_N) return false; const e = _pkBig(_pkSha(msg)); const w = _pkPow(sg, PK_N - PK_2N, PK_N);
   const R = _pkAff(_pkMul2(e * w % PK_N, PK_G, r * w % PK_N, Q)); return !!R && _pkMod(R[0], PK_N) === r; }
+function _pkDerAt(u8, i) { const t = u8[i]; let l = u8[i + 1], h = 2; if (l & 0x80) { const k = l & 0x7f; l = 0; for (let j = 0; j < k; j++) l = l * 256 + u8[i + 2 + j]; h = 2 + k; } return { t: t, s: i + h, e: i + h + l }; }
+function _pkRsa(u8) { try { let a = _pkDerAt(u8, 0); if (a.t !== 0x30) return null; const alg = _pkDerAt(u8, a.s); if (u8.slice(alg.s, alg.e).join(",").indexOf([6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 1].join(",")) < 0) return null;
+  const bs = _pkDerAt(u8, alg.e); if (bs.t !== 3) return null; const sq = _pkDerAt(u8, bs.s + 1); if (sq.t !== 0x30) return null; const n = _pkDerAt(u8, sq.s); const e = _pkDerAt(u8, n.e); if (n.t !== 2 || e.t !== 2) return null;
+  let nb = u8.slice(n.s, n.e); while (nb.length && nb[0] === 0) nb = nb.slice(1); if (nb.length < 256) return null; return { n: _pkBig(nb), e: _pkBig(u8.slice(e.s, e.e)), k: nb.length }; } catch (x) { return null; } }
+function _pkVerifyRsa(spki, msg, sigU8) { const K = _pkRsa(spki); if (!K || sigU8.length !== K.k) return false; const sg = _pkBig(sigU8); if (sg >= K.n) return false;
+  let m = _pkPow(sg, K.e, K.n).toString(16); while (m.length < K.k * 2) m = "0" + m; const di = "3031300d060960864801650304020105000420" + _pkSha(msg).map(function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+  let ps = ""; for (let i = 0; i < K.k - 3 - di.length / 2; i++) ps += "ff"; return m === "0001" + ps + "00" + di; }
 function _pkHost(origin) { const o = String(origin || ""); if (/^http:\/\/localhost(:\d+)?(\/|$)/.test(o)) return "localhost"; const m = /^https:\/\/([^\/:?#]+)/.exec(o); return m ? m[1].toLowerCase() : ""; }
 function _pkWho(b) { const w = b.who === "m" ? "m" : "c"; if (w === "c") { const ph = _acSess(b.s); return ph && _acGet(ph) ? { w: w, ref: ph } : null; }
   const t = _clean(b.m, 40); const m = t && _mget(t); return m && m.active !== false ? { w: w, ref: t } : null; }
@@ -2155,37 +2164,63 @@ function _pkList(w, ref) { try { return JSON.parse(_props().getProperty("PKL_" +
 function _pkKey(cid) { return "PK_" + _pkEnc(_pkSha(_pkB64u(cid))).slice(0, 32); }
 function _pkbeg(b) { if (!_rate("g_pkb", 900, 3600)) return _json({ ok: false, error: "rate" }); const reg = b.kind === "reg"; let who = null;
   if (reg) { who = _pkWho(b); if (!who) return _json({ ok: false, error: "session" }); }
+  if (!reg) { const sc = _pkSecret(); if (sc) return _json({ ok: true, ch: _pkChMake(b.who === "m" ? "m" : "c") }); }
   const ch = _pkEnc(_pkU8(Utilities.newBlob(Utilities.getUuid() + Utilities.getUuid() + _now()).getBytes()).slice(0, 32).concat(_pkSha(_pkU8(Utilities.newBlob(Utilities.getUuid()).getBytes()))));
   CacheService.getScriptCache().put("PKC_" + ch, JSON.stringify({ k: reg ? "reg" : "get", w: who ? who.w : (b.who === "m" ? "m" : "c"), r: who ? who.ref : "" }), 300);
   const out = { ok: true, ch: ch }; if (reg) { const a = who.w === "c" ? _acGet(who.ref) : _mget(who.ref); out.uid = _pkEnc(_pkSha(_pkU8(Utilities.newBlob(who.w + ":" + who.ref).getBytes())));
     out.name = who.w === "c" ? who.ref : (_mpwGet(who.ref) || {}).l || (a && (a.brand || a.name)) || "partner"; out.display = (a && (a.brand || a.name)) || out.name; out.have = _pkList(who.w, who.ref).length; } return _json(out); }
-function _pkTake(ch) { const c = CacheService.getScriptCache(); const k = "PKC_" + _clean(ch, 120); const v = c.get(k); if (!v) return null; c.remove(k); try { return JSON.parse(v); } catch (e) { return null; } }
+function _pkDb(body) { let r = null; try { r = _sbCall("bridge_pk", body); } catch (e) {} if (!r || r.ok === false) { try { _sbQ("bridge_pk", body, "pk"); } catch (e) {} } }
+function _pkRefHash(w, ref) { return _pkEnc(_pkSha(_pkU8(Utilities.newBlob(w + ":" + ref).getBytes()))); }
+function _pkFromDb(key) { if (!_sbCfg()) return null; let r = null; try { r = _sbCall("bridge_pk", { op: "get", key: key }); } catch (e) {} if (!r || !r.ok) return null;
+  let ref = ""; if (r.who === "c") ref = _ph8(r.phone); else if (r.seller_id) ref = _props().getProperty("MI_" + r.seller_id) || "";
+  if (!ref || _pkRefHash(r.who, ref) !== r.ref_hash) return null; const cr = { w: r.who, r: ref, pk: r.pk, alg: +r.alg || -7, rp: r.rp, n: +r.n || 0, ts: +r.ts || _now(), dev: r.dev || "", last: 0 };
+  const P = _props(); P.setProperty(key, JSON.stringify(cr)); const L = _pkList(cr.w, ref); if (L.indexOf(key) < 0) { L.push(key); P.setProperty("PKL_" + cr.w + "_" + ref, JSON.stringify(L)); } return cr; }
+/* sign out on every device: all sessions of this account end (passkeys stay, so the person signs in again with one touch) */
+function _acoutall(b) { const ph = _acSess(b.s); if (!ph) return _json({ ok: false, error: "session" }); const P = _props(); let n = 0;
+  P.getKeys().forEach(function (k) { if (k.indexOf("CS_") === 0 && String(P.getProperty(k) || "").split("|")[0] === ph) { P.deleteProperty(k); n++; } }); P.setProperty("SE_" + ph, String(_now())); return _json({ ok: true, n: n }); }
+function _pkTake(ch) { const c = CacheService.getScriptCache(); const k = "PKC_" + _clean(ch, 120); const v = c.get(k); if (!v) { const w = _pkChOk(ch); if (!w) return null; const u = "PKU_" + _clean(ch, 120); if (c.get(u)) return null; c.put(u, "1", 400); return { k: "get", w: w, r: "" }; } c.remove(k); try { return JSON.parse(v); } catch (e) { return null; } }
 function _pkCheck(cdjU8, adU8, type, ch) { let cd = null; try { cd = JSON.parse(_pkStr(cdjU8)); } catch (e) {} if (!cd || cd.type !== type || cd.challenge !== ch) return { err: "challenge" };
   const host = _pkHost(cd.origin); if (!host) return { err: "origin" }; if (adU8.length < 37) return { err: "data" };
   if (_pkEnc(adU8.slice(0, 32)) !== _pkEnc(_pkSha(_pkU8(Utilities.newBlob(host).getBytes())))) return { err: "origin" };
   const fl = adU8[32]; if (!(fl & 1) || !(fl & 4)) return { err: "verify" }; return { host: host, cnt: ((adU8[33] << 24) >>> 0) + (adU8[34] << 16) + (adU8[35] << 8) + adU8[36] }; }
 function _pkreg(b) { const who = _pkWho(b); if (!who) return _json({ ok: false, error: "session" }); const c = _pkTake(b.ch); if (!c || c.k !== "reg" || c.w !== who.w || c.r !== who.ref) return _json({ ok: false, error: "challenge" });
-  if (+b.alg !== -7) return _json({ ok: false, error: "alg" }); let cdj, ad, spki, cid; try { cdj = _pkB64u(b.cdj); ad = _pkB64u(b.ad); spki = _pkB64u(b.pk); cid = _pkB64u(b.id); } catch (e) { return _json({ ok: false, error: "data" }); }
+  const alg = +b.alg === -257 ? -257 : +b.alg === -7 ? -7 : 0; if (!alg) return _json({ ok: false, error: "alg" }); let cdj, ad, spki, cid; try { cdj = _pkB64u(b.cdj); ad = _pkB64u(b.ad); spki = _pkB64u(b.pk); cid = _pkB64u(b.id); } catch (e) { return _json({ ok: false, error: "data" }); }
   const v = _pkCheck(cdj, ad, "webauthn.create", b.ch); if (v.err) return _json({ ok: false, error: v.err }); if (!(ad[32] & 64)) return _json({ ok: false, error: "data" });
-  const L = (ad[53] << 8) + ad[54]; if (_pkEnc(ad.slice(55, 55 + L)) !== _pkEnc(cid)) return _json({ ok: false, error: "data" }); if (!_pkSpki(spki)) return _json({ ok: false, error: "alg" });
+  const L = (ad[53] << 8) + ad[54]; if (_pkEnc(ad.slice(55, 55 + L)) !== _pkEnc(cid)) return _json({ ok: false, error: "data" }); if (alg === -7 ? !_pkSpki(spki) : !_pkRsa(spki)) return _json({ ok: false, error: "alg" });
   const P = _props(); const key = _pkKey(b.id); const list = _pkList(who.w, who.ref).filter(function (k) { return k !== key && P.getProperty(k); });
   if (list.length >= 10) { P.deleteProperty(list.shift()); }
-  P.setProperty(key, JSON.stringify({ w: who.w, r: who.ref, pk: _pkEnc(spki), rp: v.host, n: v.cnt, ts: _now(), dev: _clean(b.dev, 60), last: 0 })); list.push(key);
+  P.setProperty(key, JSON.stringify({ w: who.w, r: who.ref, pk: _pkEnc(spki), alg: alg, rp: v.host, n: v.cnt, ts: _now(), dev: _clean(b.dev, 60), last: 0 })); list.push(key);
+  try { const mm = who.w === "m" ? (_mget(who.ref) || {}) : null; _pkDb({ op: "save", key: key, who: who.w, ref_hash: _pkRefHash(who.w, who.ref), phone: who.w === "c" ? who.ref : "", seller_id: mm ? (mm.mid || "") : "", pk: _pkEnc(spki), alg: alg, rp: v.host, n: v.cnt, dev: _clean(b.dev, 60) }); } catch (x) {}
   P.setProperty("PKL_" + who.w + "_" + who.ref, JSON.stringify(list)); if (who.w === "m") _malLog(who.ref, "تفعيل الدخول بـ Face ID / البصمة"); return _json({ ok: true, n: list.length }); }
 function _pklogin(b) { const c = _pkTake(b.ch); if (!c || c.k !== "get") return _json({ ok: false, error: "challenge" }); const P = _props(); const key = _pkKey(b.id); let cr = null;
-  try { cr = JSON.parse(P.getProperty(key) || "null"); } catch (e) {} if (!cr) return _json({ ok: false, error: "unknown" }); if (!_rate("pkl_" + key, 20, 3600)) return _json({ ok: false, error: "rate" });
+  try { cr = JSON.parse(P.getProperty(key) || "null"); } catch (e) {} if (!cr) cr = _pkFromDb(key); if (!cr) return _json({ ok: false, error: "unknown" }); if (!_rate("pkl_" + key, 20, 3600)) return _json({ ok: false, error: "rate" });
   if ((b.who === "m" ? "m" : "c") !== cr.w) return _json({ ok: false, error: "unknown" });
   let cdj, ad, sig; try { cdj = _pkB64u(b.cdj); ad = _pkB64u(b.ad); sig = _pkB64u(b.sig); } catch (e) { return _json({ ok: false, error: "data" }); }
   const v = _pkCheck(cdj, ad, "webauthn.get", b.ch); if (v.err) return _json({ ok: false, error: v.err }); if (v.host !== cr.rp) return _json({ ok: false, error: "origin" });
-  if (!_pkVerify(_pkB64u(cr.pk), ad.concat(_pkSha(cdj)), sig)) { _secBad(cr.w === "m" ? "mpin" : "cpin", "Face ID"); return _json({ ok: false, error: "verify" }); }
+  const msg = ad.concat(_pkSha(cdj)); if (!((+cr.alg || -7) === -257 ? _pkVerifyRsa(_pkB64u(cr.pk), msg, sig) : _pkVerify(_pkB64u(cr.pk), msg, sig))) { _secBad(cr.w === "m" ? "mpin" : "cpin", "Face ID"); return _json({ ok: false, error: "verify" }); }
   if (v.cnt && cr.n && v.cnt <= cr.n) return _json({ ok: false, error: "clone" }); cr.n = v.cnt; cr.last = _now(); P.setProperty(key, JSON.stringify(cr));
   if (cr.w === "c") { const a = _acGet(cr.r); if (!a) return _json({ ok: false, error: "unknown" }); const o = _acPub(a, _acNewSess(cr.r)); o.pk = 1; return _json(o); }
   const m = _mget(cr.r); if (!m || m.active === false) return _json({ ok: false, error: "unknown" }); _malLog(cr.r, "دخول بـ Face ID / البصمة"); return _json({ ok: true, m: cr.r, pk: 1 }); }
-function _pklist(b) { const who = _pkWho(b); if (!who) return _json({ ok: false, error: "session" }); const P = _props();
-  return _json({ ok: true, l: _pkList(who.w, who.ref).map(function (k) { let c = null; try { c = JSON.parse(P.getProperty(k) || "null"); } catch (e) {} return c ? { k: k.slice(3, 15), dev: c.dev || "", ts: c.ts, last: c.last || 0 } : null; }).filter(Boolean) }); }
+function _pklist(b) { const who = _pkWho(b); if (!who) return _json({ ok: false, error: "session" }); const P = _props(); const me = b.me ? _pkKey(b.me) : "";
+  return _json({ ok: true, l: _pkList(who.w, who.ref).map(function (k) { let c = null; try { c = JSON.parse(P.getProperty(k) || "null"); } catch (e) {} return c ? { k: k.slice(3, 15), dev: c.dev || "", ts: c.ts, last: c.last || 0, me: me === k ? 1 : 0 } : null; }).filter(Boolean) }); }
 function _pkdel(b) { const who = _pkWho(b); if (!who) return _json({ ok: false, error: "session" }); const P = _props(); const want = b.id ? _pkKey(b.id) : ""; const pre = _clean(b.k, 20);
-  const list = _pkList(who.w, who.ref); const keep = list.filter(function (k) { const hit = b.all || (want && k === want) || (pre && k.slice(3, 15) === pre); if (hit) P.deleteProperty(k); return !hit; });
+  const list = _pkList(who.w, who.ref); const gone = []; const keep = list.filter(function (k) { const hit = b.all || (want && k === want) || (pre && k.slice(3, 15) === pre); if (hit) { P.deleteProperty(k); gone.push(k); } return !hit; });
+  if (gone.length) { try { _pkDb({ op: "revoke", keys: gone }); } catch (x) {} }
   P.setProperty("PKL_" + who.w + "_" + who.ref, JSON.stringify(keep)); return _json({ ok: true, n: keep.length }); }
+/* ===== (v59) the fast path: the Supabase Edge Function «passkey» checks Face ID sign-ins for customers and signs the session.
+   Both sides share one secret (kept in the database, read once here). Challenges: 8 bytes time + 16 random + who + 16 bytes HMAC.
+   Sessions «pk2.<data>.<HMAC>»: 180 days; ended by «تسجيل الخروج» (this session) or «من كل الأجهزة» (all sessions before that moment). ===== */
+function _pkSecret() { const P = _props(); let s = P.getProperty("PK_SECRET"); if (s) return s; if (!_sbCfg()) return "";
+  let r = null; try { r = _sbCall("bridge_pk_secret", {}); } catch (e) {} if (r && r.secret) { P.setProperty("PK_SECRET", r.secret); return r.secret; } return ""; }
+function _pkMac(u8) { const sc = _pkSecret(); if (!sc) return null; return _pkU8(Utilities.computeHmacSha256Signature(u8.map(function (b) { return b > 127 ? b - 256 : b; }), _pkU8(Utilities.newBlob(sc).getBytes()).map(function (b) { return b > 127 ? b - 256 : b; }))); }
+function _pkChMake(w) { const t = _now(); const head = []; let x = t; for (let i = 7; i >= 0; i--) { head[i] = x % 256; x = Math.floor(x / 256); }
+  const rnd = _pkSha(_pkU8(Utilities.newBlob(Utilities.getUuid() + t).getBytes())).slice(0, 16); const h = head.concat(rnd, [w === "m" ? 2 : 1]); return _pkEnc(h.concat(_pkMac(h).slice(0, 16))); }
+function _pkChOk(ch) { let u; try { u = _pkB64u(ch); } catch (e) { return ""; } if (u.length !== 41) return ""; const head = u.slice(0, 25); const m = _pkMac(head); if (!m) return "";
+  let d = 0; for (let i = 0; i < 16; i++) d |= m[i] ^ u[25 + i]; if (d) return ""; let t = 0; for (let i = 0; i < 8; i++) t = t * 256 + head[i];
+  if (_now() - t > 300000 || t > _now() + 60000) return ""; return head[24] === 2 ? "m" : head[24] === 1 ? "c" : ""; }
+function _pk2Sess(s) { const a = s.split("."); if (a.length !== 3) return null; const m = _pkMac(_pkU8(Utilities.newBlob("pk2." + a[1]).getBytes())); if (!m || _pkEnc(m) !== a[2]) return null;
+  let pl = null; try { pl = JSON.parse(_pkStr(_pkB64u(a[1]))); } catch (e) { return null; } if (!pl || pl.w !== "c" || +pl.exp < _now()) return null; const ph = _ph8(pl.p); if (ph.length < 8) return null;
+  const P = _props(); if (+P.getProperty("SE_" + ph) > +pl.iat) return null; if (P.getProperty("CSX_" + _pkEnc(_pkSha(_pkU8(Utilities.newBlob(s).getBytes()))).slice(0, 24))) return null; return ph; }
 function doPost(e) { const out = _doPost0(e);
   try { const b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); if (b && b.key !== OWNER_KEY) {
       let k = SIG_KIND[b.action] || (/^och/.test(String(b.action || "")) && b.action !== "och" ? "q" : "");
@@ -2255,6 +2290,7 @@ function _doPost0(e) {
     if (b.action === "pklogin") return _pklogin(b);
     if (b.action === "pklist") return _pklist(b);
     if (b.action === "pkdel") return _pkdel(b);
+    if (b.action === "acoutall") return _acoutall(b);
     if (b.action === "acsave") return _acsave(b);
     if (b.action === "acout") return _acout(b);
     if (b.action === "acforgot") return _acforgot2(b);
