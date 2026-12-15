@@ -2116,23 +2116,24 @@ function _golive(b) {
    • every sign-in: a one-time challenge (5 minutes), the address, «user present + verified», the signature (checked here),
      and a counter that refuses a copied key;
    • phone + PIN stays as it was for devices without Face ID / fingerprint. ===== */
+const PK_0N = BigInt(0), PK_1N = BigInt(1), PK_2N = BigInt(2), PK_3N = BigInt(3), PK_4N = BigInt(4), PK_8N = BigInt(8);
 const PK_P = BigInt("0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff");
 const PK_N = BigInt("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551");
 const PK_B = BigInt("0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b");
 const PK_G = [BigInt("0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"), BigInt("0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"), BigInt(1)];
-function _pkMod(x, m) { const r = x % m; return r < 0n ? r + m : r; }
-function _pkPow(b, e, m) { let r = 1n; b = _pkMod(b, m); while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
-function _pkDbl(P) { if (!P || P[1] === 0n) return null; const p = PK_P, X = P[0], Y = P[1], Z = P[2];
-  const d = Z * Z % p, g = Y * Y % p, be = X * g % p, al = 3n * _pkMod(X - d, p) % p * ((X + d) % p) % p;
-  const X3 = _pkMod(al * al - 8n * be, p); const Z3 = _pkMod((Y + Z) * (Y + Z) - g - d, p); const Y3 = _pkMod(al * _pkMod(4n * be - X3, p) - 8n * g % p * g, p); return [X3, Y3, Z3]; }
+function _pkMod(x, m) { const r = x % m; return r < PK_0N ? r + m : r; }
+function _pkPow(b, e, m) { let r = PK_1N; b = _pkMod(b, m); while (e > PK_0N) { if (e & PK_1N) r = r * b % m; b = b * b % m; e >>= PK_1N; } return r; }
+function _pkDbl(P) { if (!P || P[1] === PK_0N) return null; const p = PK_P, X = P[0], Y = P[1], Z = P[2];
+  const d = Z * Z % p, g = Y * Y % p, be = X * g % p, al = PK_3N * _pkMod(X - d, p) % p * ((X + d) % p) % p;
+  const X3 = _pkMod(al * al - PK_8N * be, p); const Z3 = _pkMod((Y + Z) * (Y + Z) - g - d, p); const Y3 = _pkMod(al * _pkMod(PK_4N * be - X3, p) - PK_8N * g % p * g, p); return [X3, Y3, Z3]; }
 function _pkAdd(A, B) { if (!A) return B; if (!B) return A; const p = PK_P;
   const z1 = A[2] * A[2] % p, z2 = B[2] * B[2] % p, u1 = A[0] * z2 % p, u2 = B[0] * z1 % p, s1 = A[1] * B[2] % p * z2 % p, s2 = B[1] * A[2] % p * z1 % p;
-  const h = _pkMod(u2 - u1, p), r = _pkMod(s2 - s1, p); if (h === 0n) return r === 0n ? _pkDbl(A) : null;
-  const hh = h * h % p, hhh = h * hh % p, v = u1 * hh % p; const X3 = _pkMod(r * r - hhh - 2n * v, p); const Y3 = _pkMod(r * _pkMod(v - X3, p) - s1 * hhh, p); return [X3, Y3, A[2] * B[2] % p * h % p]; }
-function _pkAff(P) { if (!P) return null; const zi = _pkPow(P[2], PK_P - 2n, PK_P); const z2 = zi * zi % PK_P; return [P[0] * z2 % PK_P, P[1] * z2 % PK_P * zi % PK_P]; }
+  const h = _pkMod(u2 - u1, p), r = _pkMod(s2 - s1, p); if (h === PK_0N) return r === PK_0N ? _pkDbl(A) : null;
+  const hh = h * h % p, hhh = h * hh % p, v = u1 * hh % p; const X3 = _pkMod(r * r - hhh - PK_2N * v, p); const Y3 = _pkMod(r * _pkMod(v - X3, p) - s1 * hhh, p); return [X3, Y3, A[2] * B[2] % p * h % p]; }
+function _pkAff(P) { if (!P) return null; const zi = _pkPow(P[2], PK_P - PK_2N, PK_P); const z2 = zi * zi % PK_P; return [P[0] * z2 % PK_P, P[1] * z2 % PK_P * zi % PK_P]; }
 function _pkMul2(u1, G, u2, Q) { const GQ = _pkAdd(G, Q); let R = null; const L = Math.max(u1.toString(2).length, u2.toString(2).length);
-  for (let i = L - 1; i >= 0; i--) { R = _pkDbl(R); const a = (u1 >> BigInt(i)) & 1n, b = (u2 >> BigInt(i)) & 1n; if (a && b) R = _pkAdd(R, GQ); else if (a) R = _pkAdd(R, G); else if (b) R = _pkAdd(R, Q); } return R; }
-function _pkBig(u8) { let h = ""; for (let i = 0; i < u8.length; i++) h += (u8[i] < 16 ? "0" : "") + u8[i].toString(16); return h ? BigInt("0x" + h) : 0n; }
+  for (let i = L - 1; i >= 0; i--) { R = _pkDbl(R); const a = (u1 >> BigInt(i)) & PK_1N, b = (u2 >> BigInt(i)) & PK_1N; if (a && b) R = _pkAdd(R, GQ); else if (a) R = _pkAdd(R, G); else if (b) R = _pkAdd(R, Q); } return R; }
+function _pkBig(u8) { let h = ""; for (let i = 0; i < u8.length; i++) h += (u8[i] < 16 ? "0" : "") + u8[i].toString(16); return h ? BigInt("0x" + h) : PK_0N; }
 function _pkU8(bytes) { const o = new Array(bytes.length); for (let i = 0; i < bytes.length; i++) o[i] = bytes[i] & 255; return o; }
 function _pkB64u(str) { let x = String(str || "").replace(/-/g, "+").replace(/_/g, "/"); while (x.length % 4) x += "="; return _pkU8(Utilities.base64Decode(x)); }
 function _pkEnc(u8) { return Utilities.base64EncodeWebSafe(u8.map(function (b) { return b > 127 ? b - 256 : b; })).replace(/=+$/, ""); }
@@ -2141,11 +2142,11 @@ function _pkStr(u8) { return Utilities.newBlob(u8.map(function (b) { return b > 
 function _pkSpki(u8) { // P-256 public key from SubjectPublicKeyInfo (91 bytes) → point, checked on the curve
   if (!u8 || u8.length !== 91 || u8[26] !== 4) return null; const oid = [6, 8, 42, 134, 72, 206, 61, 3, 1, 7]; const s = u8.join(","); if (s.indexOf(oid.join(",")) < 0) return null;
   const x = _pkBig(u8.slice(27, 59)), y = _pkBig(u8.slice(59, 91)); if (x >= PK_P || y >= PK_P) return null;
-  if (_pkMod(y * y - (x * x % PK_P * x - 3n * x + PK_B), PK_P) !== 0n) return null; return [x, y, 1n]; }
+  if (_pkMod(y * y - (x * x % PK_P * x - PK_3N * x + PK_B), PK_P) !== PK_0N) return null; return [x, y, PK_1N]; }
 function _pkDer(u8) { if (u8[0] !== 0x30) return null; let i = 2; if (u8[1] & 0x80) i = 2 + (u8[1] & 0x7f); const rd = function () { if (u8[i] !== 2) return null; const l = u8[i + 1]; const v = u8.slice(i + 2, i + 2 + l); i += 2 + l; return _pkBig(v); };
   const r = rd(), sg = rd(); if (r == null || sg == null) return null; return [r, sg]; }
 function _pkVerify(spki, msg, der) { const Q = _pkSpki(spki); const rs = _pkDer(der); if (!Q || !rs) return false; const r = rs[0], sg = rs[1];
-  if (r <= 0n || r >= PK_N || sg <= 0n || sg >= PK_N) return false; const e = _pkBig(_pkSha(msg)); const w = _pkPow(sg, PK_N - 2n, PK_N);
+  if (r <= PK_0N || r >= PK_N || sg <= PK_0N || sg >= PK_N) return false; const e = _pkBig(_pkSha(msg)); const w = _pkPow(sg, PK_N - PK_2N, PK_N);
   const R = _pkAff(_pkMul2(e * w % PK_N, PK_G, r * w % PK_N, Q)); return !!R && _pkMod(R[0], PK_N) === r; }
 function _pkHost(origin) { const o = String(origin || ""); if (/^http:\/\/localhost(:\d+)?(\/|$)/.test(o)) return "localhost"; const m = /^https:\/\/([^\/:?#]+)/.exec(o); return m ? m[1].toLowerCase() : ""; }
 function _pkWho(b) { const w = b.who === "m" ? "m" : "c"; if (w === "c") { const ph = _acSess(b.s); return ph && _acGet(ph) ? { w: w, ref: ph } : null; }
