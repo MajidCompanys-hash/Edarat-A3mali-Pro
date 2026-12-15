@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.83.2";
+const APP_VER="3.84.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.84.0","«🔑 الربط وكلمات السر» في أعلى «الشركات والإعدادات» و«إدارة البيانات والنسخ»: كل ما يربط البرنامج في صفحة واحدة — Google Drive (معرّف العميل، كلمة التشفير، العنوان المسموح)، الخادم (الرابط، المفتاح، الإصدار، حساب Google الذي يعمل به)، Supabase، روابط المواقع والمنصة والكتالوج، وثواني. نسخ لكل قيمة، وكلمات السر مخفية حتى تطلب إظهارها. «🖨 طباعة» ورقة سرية فيها كل شيء مع أسطر فارغة لما لا يحفظه البرنامج، وخطوات ربط Google Drive. «💾 ملف الربط» مقفل بكلمة حماية تختارها، و«📥 استيراده» على جهاز جديد يضبط كل شيء ويستعيد البيانات بخطوة واحدة. «نسيت كلمة التشفير؟»: اقرأها من جهاز آخر ما زال يزامن، أو ابدأ نسخة سحابية جديدة بكلمة جديدة (القديمة تبقى في Drive باسم آخر)."],
  ["3.83.2","رابط المنصة (السوق) يعود في «روابط الشركاء» على كل الأجهزة: كان يختفي في جهاز لم تُسجَّل فيه آخر عملية نشر للمنصة بسبب المزامنة، ومعه كان رابط الانضمام يتغير فيظهر تنبيه «تغيّر الرابط الأصلي» للرابط القصير. الآن الرابط يظهر دائمًا، ورابط الانضمام والشكاوى يبقيان على عنوان المنصة كما كانا، والمزامنة تحتفظ دائمًا بآخر تاريخ نشر للمنصة والكتالوج من أي جهاز."],
  ["3.83.1","«بدء المرحلة التنفيذية» على الهاتف: إذا ضعف الاتصال يعيد البرنامج المحاولة تلقائيًا، وإن انقطع الرد يسأل الخادم هل تم الحذف فعلًا قبل أن يقول شيئًا — فلا تظهر رسالة «لم يؤكد الخادم» بلا سبب. رسالة واضحة عند انقطاع الإنترنت مع رمز الخطأ عند غيره. أسماء عربية لكل الأقسام (الرفوف، الكوبونات، المندوبون، الشركاء…)، والرفوف وشركات الشحن والكوبونات والتقارير المحفوظة تبقى افتراضيًا."],
  ["3.83.0","الدفع الإلكتروني (ثواني) مع الخادم 56: المبلغ المطلوب من الزبون في صفحة الدفع يساوي دائمًا المستحق في فاتورته — يُخصم كوبون الخصم والنقاط، والكمية بالكيلو تُحسب بدقة (1.5 كغ لا تُحسب 2 كغ، و0.25 كغ لا تُحسب 1 كغ). وعند تأكيد الدفع يُسجَّل المبلغ المدفوع فعلًا ويُقارن بالمستحق، ويصلك في إيميل الدفع «✓ مطابق» أو تنبيه إن اختلف."],
@@ -14549,6 +14550,135 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .ptr.spin .ios-sp{animation:iosSp 1s steps(12) infinite}@keyframes iosSp{to{transform:rotate(360deg)}}
 html[data-theme=dark] .ios-sp{color:#c7c7cc;background:rgba(44,44,46,.92)}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .ios-sp{color:#c7c7cc;background:rgba(44,44,46,.92)}}
 @media (prefers-reduced-motion:reduce){.ptr.spin .ios-sp{animation-duration:2s}}
+</style>`);
+
+/* ===== (3.84.0) «🔑 الربط وكلمات السر» — one page with every connection the app uses, for a fresh install =====
+   • Google Drive (client ID, encryption word, the allowed address), the Google server (address, key, version, its account),
+     Supabase (project address; its secret key stays in the server), the sites (admin, store, platform, catalog), payments;
+   • each value: copy, and secrets hidden until you ask; «🖨 طباعة» makes a sheet to keep (with blank lines for what the app
+     never stores: Google/Supabase/Thawani sign-ins and the «بدء المرحلة التنفيذية» password);
+   • «💾 ملف الربط»: the connections in one file, locked with a password you choose; on a new device «📥 استيراد ملف الربط»
+     fills everything and syncs from Google Drive in one step;
+   • lost encryption word: read it on any device that still syncs, or start a new cloud copy with a new word (the old copy is
+     kept in Drive under another name, never deleted). */
+async function kyClip(t){try{await navigator.clipboard.writeText(t);toast("📋 نُسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("📋 نُسخ")}catch(x){toast("تعذّر النسخ")}a.remove()}}
+const KY={mv:null,sb:null,show:false,busy:""};
+const kyMask=v=>v?"•".repeat(Math.min(14,Math.max(8,String(v).length))):"";
+function kyRow(k,label,val,o={}){const has=!!val;const shown=!o.secret||KY.show;
+ return`<div class="ky-r"><div class="ky-l"><b>${label}</b>${o.hint?`<small>${o.hint}</small>`:""}</div><div class="ky-v"${o.ltr===false?"":` dir="ltr"`}>${has?esc(shown?val:kyMask(val)):`<span class="muted" dir="rtl">${o.empty||"غير مضبوط"}</span>`}</div>
+ <div class="ky-a">${has?`<button class="btn sm" data-act="kyCopy" data-k="${k}">📋 نسخ</button>`:""}${o.btn||""}</div></div>`}
+function kyVals(){const w=wcfg();const sy=S.sync||{};const sb=KY.sb||{};const mv=KY.mv||{};
+ const admin=location.origin+location.pathname.replace(/[^/]*$/,"");
+ return{cid:sy.clientId||"",pass:sy.pass||"",origin:location.origin,url:w.url||"",key:w.key||"",sv:w.sv?String(w.sv):"",owner:mv.owner||"",
+  sburl:sb.url||"",admin,site:(typeof siteBase==="function"&&siteBase())||"",pf:(typeof pfLink==="function"&&pfLink())||"",cat:(typeof webLink==="function"&&webLink())||""}}
+async function kyLoad(){if(!webOn())return;KY.busy="ld";render();try{const w=wcfg();KY.mv=await mvGet(w.url,{action:"mvstat",key:w.key})}catch(e){KY.mv={err:1}}
+ try{KY.sb=await wPost({action:"sbstat",key:wcfg().key})}catch(e){KY.sb={err:1}}KY.busy="";if(S.view==="keys")render()}
+VIEWS.keys=function(){const v=kyVals();const sy=S.sync||{};
+ const head=sHead("🔑 الربط وكلمات السر","كل ما يربط البرنامج بـ Google Drive والخادم وقاعدة البيانات والمواقع — في مكان واحد. اطبعه واحفظه، أو نزّله «ملف ربط» لتثبيت البرنامج على أي جهاز بخطوة واحدة.",
+  `<button class="btn" data-act="kyPrint">🖨 طباعة</button><button class="btn ghost" data-act="kyShow">${KY.show?"🙈 إخفاء كلمات السر":"👁 إظهار كلمات السر"}</button>`);
+ const tools=`<section class="panel ky-tools"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><b style="flex:1;min-width:200px">📦 ملف الربط</b>
+  <button class="btn primary" data-act="kyExport">💾 تنزيل ملف الربط</button><button class="btn" data-act="kyImportOpen">📥 استيراد ملف الربط</button><button class="btn ghost" data-act="kyCopyAll">📋 نسخ الكل</button></div>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">الملف مقفل بكلمة حماية تختارها أنت. على جهاز جديد: ثبّت البرنامج ← «🔑 الربط وكلمات السر» ← «📥 استيراد ملف الربط» ← كلمة الحماية ← سجّل الدخول بحساب Google — وتعود كل بياناتك.</p></section>`;
+ const drive=`<section class="panel"><h2 style="margin-top:0">☁️ Google Drive (المزامنة بين الأجهزة)</h2>
+  ${kyRow("cid","معرّف العميل (OAuth Client ID)",v.cid,{hint:"من Google Cloud ← Credentials"})}
+  ${kyRow("pass","كلمة التشفير",v.pass,{secret:true,hint:"نفسها على كل الأجهزة — بدونها لا تُفتح النسخة في Drive"})}
+  ${kyRow("origin","العنوان المسموح (Authorized JavaScript origins)",v.origin,{hint:"يُضاف في Google Cloud عند إنشاء المعرّف"})}
+  <div class="ky-st">${sy.connected?`✅ متصل — آخر مزامنة: ${sy.lastSync?esc(new Date(sy.lastSync).toLocaleString("ar-OM")):"—"}`:"⚠️ هذا الجهاز غير متصل بـ Drive"}${S.syncState==="err"?` · <b style="color:var(--bad)">تعذّرت آخر مزامنة</b>`:""}</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-go="prefs">⚙️ إعداد الربط</button><a class="btn sm ghost" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud ↗</a><button class="btn sm ghost" data-act="kyLost">نسيت كلمة التشفير؟</button></div>
+  <details class="ky-how"><summary>خطوات ربط Google Drive من البداية</summary>${KY_STEPS}</details></section>`;
+ const srv=`<section class="panel"><h2 style="margin-top:0">🖥️ الخادم (Google Apps Script)</h2>
+  ${kyRow("url","رابط الخادم",v.url,{hint:"ينتهي بـ /exec — من Deploy ← Manage deployments"})}
+  ${kyRow("key","مفتاح الخادم",v.key,{secret:true,hint:"موجود داخل كود الخادم (OWNER_KEY) — لا تشاركه"})}
+  ${kyRow("sv","إصدار الخادم",v.sv,{ltr:false})}
+  ${kyRow("owner","حساب Google الذي يعمل به الخادم",v.owner,{empty:KY.busy==="ld"?"⏳ جارٍ السؤال…":"اضغط «اسأل الخادم»"})}
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" data-act="kyAsk">🔎 اسأل الخادم</button><a class="btn sm ghost" href="https://script.google.com/home" target="_blank" rel="noopener">Apps Script ↗</a></div></section>`;
+ const db=`<section class="panel"><h2 style="margin-top:0">🗄️ قاعدة البيانات (Supabase)</h2>
+  ${kyRow("sburl","رابط المشروع",v.sburl,{empty:KY.sb&&KY.sb.on===false?"غير مربوطة":KY.busy==="ld"?"⏳":"اضغط «اسأل الخادم»"})}
+  ${kyRow("sbkey","المفتاح السري (service_role)","",{empty:"محفوظ في الخادم فقط ولا يظهر هنا — من Supabase ← Project Settings ← API Keys"})}
+  ${kyRow("glpw","كلمة سر «بدء المرحلة التنفيذية»","",{empty:"لا تُحفظ في البرنامج — اكتبها بيدك في الورقة المطبوعة"})}
+  <a class="btn sm ghost" href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener" style="margin-top:8px">Supabase ↗</a></section>`;
+ const sites=`<section class="panel"><h2 style="margin-top:0">🌐 المواقع (GitHub Pages)</h2>
+  ${kyRow("admin","رابط «إدارة أعمالي»",v.admin,{hint:"افتحه من أي جهاز لتثبيت البرنامج"})}
+  ${kyRow("site","موقع «المتجر والمنصة التسويقية»",v.site,{empty:"لم يُضبط — من «الكتالوج الإلكتروني»"})}
+  ${kyRow("pf","رابط المنصة (السوق)",v.pf)}${kyRow("cat","رابط الكتالوج",v.cat)}
+  <a class="btn sm ghost" href="https://github.com" target="_blank" rel="noopener" style="margin-top:8px">GitHub ↗</a></section>`;
+ const pay=`<section class="panel"><h2 style="margin-top:0">💳 الدفع الإلكتروني (ثواني)</h2>
+  ${kyRow("paykey","مفاتيح ثواني","",{empty:"محفوظة في الخادم فقط — من بوابة ثواني للأعمال ← المطورين"})}<a class="btn sm ghost" href="https://thawani.om/business-portal" target="_blank" rel="noopener" style="margin-top:8px">ثواني ↗</a></section>`;
+ return head+tools+drive+srv+db+sites+pay};
+const KY_STEPS=`<ol class="steps">
+ <li>ادخل <b dir="ltr">console.cloud.google.com</b> بحساب Google الخاص بالمشروع، وأنشئ مشروعًا (أو اختر الموجود).</li>
+ <li>«APIs &amp; Services ← Library» ← ابحث عن <b>Google Drive API</b> ← Enable.</li>
+ <li>«OAuth consent screen» ← External ← اسم التطبيق وإيميلك ← وفي «Test users» أضف إيميلك (وإيميل كل من يستخدم البرنامج).</li>
+ <li>«Credentials ← Create credentials ← OAuth client ID» ← النوع <b>Web application</b>.</li>
+ <li>في «Authorized JavaScript origins» أضف العنوان المسموح الظاهر في هذه الصفحة بالضبط (بدون / في آخره).</li>
+ <li>Create ← انسخ <b>Client ID</b> (ينتهي بـ apps.googleusercontent.com).</li>
+ <li>في البرنامج: «الشركات والإعدادات ← المزامنة مع Google Drive» ← الصق المعرّف ← اكتب كلمة التشفير ← «ربط Google Drive» ← سجّل الدخول ← اسمح.</li>
+ <li>على كل جهاز آخر: نفس المعرّف ونفس كلمة التشفير — أو استورد «ملف الربط».</li>
+ <li>اطبع هذه الصفحة واحفظها في مكان آمن، ونزّل «ملف الربط».</li></ol>`;
+/* the encrypted «ملف الربط» */
+async function kyEnc(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await deriveKey(pw,salt);
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(JSON.stringify(obj))));return{app:"idarat-a3mali",kind:"connect",v:1,at:new Date().toISOString(),s:b64(salt.buffer),i:b64(iv.buffer),c:b64(ct.buffer)}}
+async function kyDec(f,pw){const k=await deriveKey(pw,new Uint8Array(unb64(f.s)));const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(unb64(f.i))},k,new Uint8Array(unb64(f.c)));return JSON.parse(new TextDecoder().decode(pt))}
+function kyText(){const v=kyVals();return[`إدارة أعمالي — الربط وكلمات السر (${today()})`,"","☁️ Google Drive",`معرّف العميل: ${v.cid||"—"}`,`كلمة التشفير: ${v.pass||"—"}`,`العنوان المسموح: ${v.origin}`,"",
+ "🖥️ الخادم",`رابط الخادم: ${v.url||"—"}`,`مفتاح الخادم: ${v.key||"—"}`,`الإصدار: ${v.sv||"—"}`,`حساب Google للخادم: ${v.owner||"—"}`,"","🗄️ Supabase",`رابط المشروع: ${v.sburl||"—"}`,"",
+ "🌐 المواقع",`إدارة أعمالي: ${v.admin}`,`المتجر والمنصة: ${v.site||"—"}`,`المنصة: ${v.pf||"—"}`,`الكتالوج: ${v.cat||"—"}`].join("\n")}
+Object.assign(ACT2,{
+ kyShow:()=>{if(!KY.show&&!confirm("إظهار كلمات السر على الشاشة؟ تأكد أن لا أحد يرى شاشتك."))return;KY.show=!KY.show;render()},
+ kyCopy:ds=>{const v=kyVals()[ds.k];if(v)kyClip(v)},
+ kyCopyAll:()=>{if(!confirm("نسخ كل الروابط وكلمات السر؟ الصقها في مكان آمن فقط."))return;kyClip(kyText())},
+ kyAsk:()=>kyLoad(),
+ kyPrint:async()=>{if(!confirm("تُطبع الورقة وفيها كلمات السر ظاهرة. احفظها في مكان آمن. متابعة؟"))return;if(!KY.mv&&webOn())await kyLoad();const v=kyVals();
+  const r=(l,x,o)=>`<tr><td class="kl">${l}</td><td class="kv"${o?"":` dir="ltr"`}>${x?esc(x):"&nbsp;"}</td></tr>`;const blank=l=>`<tr><td class="kl">${l}</td><td class="kv bl">&nbsp;</td></tr>`;
+  mkPrint("الربط وكلمات السر",`<style>.kt{width:100%;border-collapse:collapse;margin:0 0 5mm}.kt td{border:1px solid #bbb;padding:2.2mm 3mm;font-size:11.5px;vertical-align:top}.kl{width:38%;font-weight:700;background:#f4f4f4}.kv{word-break:break-all;font-family:monospace}.kv.bl{height:7mm}h3{margin:4mm 0 2mm;font-size:14px}.ky-s{font-size:11px;line-height:1.7}.warn{border:1.5px solid #b42318;color:#b42318;border-radius:8px;padding:2mm 3mm;font-size:11.5px;margin-bottom:4mm}</style>
+   <div class="warn">🔐 ورقة سرية: فيها مفاتيح برنامجك. لا تصوّرها ولا ترسلها لأحد. احفظها مع مستندات الشركة.</div>
+   <h3>☁️ Google Drive</h3><table class="kt">${r("معرّف العميل (Client ID)",v.cid)}${r("كلمة التشفير",v.pass)}${r("العنوان المسموح",v.origin)}${blank("حساب Google (الإيميل)")}${blank("كلمة سر حساب Google")}</table>
+   <h3>🖥️ الخادم (Google Apps Script)</h3><table class="kt">${r("رابط الخادم",v.url)}${r("مفتاح الخادم (OWNER_KEY)",v.key)}${r("الإصدار",v.sv,1)}${r("حساب Google للخادم",v.owner)}</table>
+   <h3>🗄️ Supabase</h3><table class="kt">${r("رابط المشروع",v.sburl)}${blank("إيميل حساب Supabase")}${blank("كلمة سر حساب Supabase")}${blank("كلمة سر «بدء المرحلة التنفيذية»")}</table>
+   <h3>🌐 المواقع</h3><table class="kt">${r("إدارة أعمالي",v.admin)}${r("المتجر والمنصة",v.site)}${r("المنصة (السوق)",v.pf)}${r("الكتالوج",v.cat)}${blank("حساب GitHub")}</table>
+   <h3>💳 ثواني</h3><table class="kt">${blank("إيميل/رقم حساب ثواني للأعمال")}${blank("كلمة السر")}</table>
+   <h3>خطوات ربط Google Drive</h3><div class="ky-s">${KY_STEPS}</div>`)},
+ kyExport:async()=>{const p1=prompt("اختر كلمة حماية لملف الربط (6 أحرف على الأقل) — ستحتاجها عند الاستيراد:");if(p1==null)return;if(p1.length<6)return toast("كلمة الحماية 6 أحرف على الأقل");
+  const p2=prompt("أعد كتابة كلمة الحماية:");if(p2!==p1)return toast("الكلمتان غير متطابقتين — لم يُنزَّل شيء");const w=wcfg();
+  const data={sync:{clientId:(S.sync||{}).clientId||"",pass:(S.sync||{}).pass||""},web:{url:w.url||"",key:w.key||"",biz:w.biz||"",sv:w.sv||0},site:(S.db.settings.site||{}).url||"",ver:APP_VER,at:Date.now()};
+  try{const f=await kyEnc(data,p1);dl(new Blob([JSON.stringify(f)],{type:"application/json"}),`ملف-الربط-ادارة-اعمالي-${today()}.json`);toast("✅ نُزِّل ملف الربط — احفظه، واكتب كلمة الحماية في الورقة المطبوعة",5000);try{logIt("تنزيل ملف الربط","pfset",{id:"keys",name:"الربط"})}catch(e){}}catch(e){toast("تعذّر إنشاء الملف")}},
+ kyImportOpen:()=>modal(`<h2>📥 استيراد ملف الربط</h2><p class="muted" style="font-size:13.5px">يضبط ربط Google Drive والخادم في هذا الجهاز، ثم يزامن ويعيد كل بياناتك من Drive.</p>
+  <div class="form"><div class="fld"><label for="ky_f">الملف (ملف-الربط-…json)</label><input id="ky_f" type="file" accept=".json,application/json"></div><div class="fld"><label for="ky_p">كلمة حماية الملف</label><input id="ky_p" type="password" dir="ltr" autocomplete="off"></div></div>
+  <div class="row-end"><button class="btn ghost" data-act="close">إلغاء</button><span class="sp"></span><button class="btn primary" data-act="kyImport">استيراد ومزامنة</button></div>`),
+ kyImport:async(ds,el)=>{const f=($("#ky_f")||{}).files;const pw=($("#ky_p")||{}).value||"";if(!f||!f[0])return toast("اختر ملف الربط");if(!pw)return toast("اكتب كلمة الحماية");
+  let j=null;try{j=JSON.parse(await f[0].text())}catch(e){}if(!j||j.kind!=="connect")return toast("هذا ليس ملف ربط من «إدارة أعمالي»");
+  let d=null;try{d=await kyDec(j,pw)}catch(e){return toast("كلمة الحماية غير صحيحة")}
+  S.sync={...S.sync,clientId:d.sync.clientId||S.sync.clientId,pass:d.sync.pass||S.sync.pass};await saveLocal();
+  if(d.web&&d.web.url){S.db.settings={...S.db.settings,web:{...wcfg(),url:d.web.url,key:d.web.key,biz:d.web.biz||wcfg().biz,sv:d.web.sv||wcfg().sv}};if(d.site)S.db.settings.site={...(S.db.settings.site||{}),url:d.site}}
+  await save();closeModal();toast("✅ ضُبط الربط — سجّل الدخول بحساب Google لاستعادة بياناتك",5000);try{await syncNow(false)}catch(e){}render()},
+ kyLost:()=>modal(`<h2>نسيت كلمة التشفير؟</h2><ol class="steps">
+  <li><b>إن كان عندك جهاز آخر ما زال يزامن</b> (الهاتف أو الآيباد أو الماك): افتح فيه «🔑 الربط وكلمات السر» ← «👁 إظهار كلمات السر» — ستجدها هناك. اطبع الصفحة.</li>
+  <li><b>إن لم يبق أي جهاز يعرفها:</b> ابدأ نسخة سحابية جديدة بكلمة جديدة من <b>الجهاز الذي فيه أحدث بياناتك</b>. النسخة القديمة لا تُحذف — تبقى في Drive باسم آخر، وإن وجدت الكلمة القديمة لاحقًا يمكن فتحها.</li>
+  <li>بعدها: على كل جهاز آخر اكتب الكلمة الجديدة (أو استورد «ملف الربط» الجديد).</li></ol>
+  <div class="form"><div class="two"><div class="fld"><label for="ky_n1">كلمة التشفير الجديدة (8 أحرف على الأقل)</label><input id="ky_n1" type="text" class="pwmask" dir="ltr" autocomplete="off"></div><div class="fld"><label for="ky_n2">أعد كتابتها</label><input id="ky_n2" type="text" class="pwmask" dir="ltr" autocomplete="off"></div></div></div>
+  <div class="row-end"><button class="btn ghost" data-act="close">إلغاء</button><span class="sp"></span><button class="btn danger" data-act="kyNewCloud">🔁 بدء نسخة سحابية جديدة بهذه الكلمة</button></div>`),
+ kyNewCloud:async(ds,el)=>{const a=($("#ky_n1")||{}).value||"",b=($("#ky_n2")||{}).value||"";if(a.length<8)return toast("8 أحرف على الأقل");if(a!==b)return toast("الكلمتان غير متطابقتين");
+  if(!S.sync.clientId){closeModal();go("prefs");return toast("أدخل معرّف العميل أولًا")}
+  if(!confirm("سيُرفع ما في هذا الجهاز كنسخة سحابية جديدة بالكلمة الجديدة، وتُحفظ النسخة القديمة في Drive باسم آخر. تأكد أن هذا الجهاز فيه أحدث بياناتك. متابعة؟"))return;
+  el.disabled=true;try{await autoSnap(true)}catch(e){}
+  try{await getToken(true);const f=await findFile(wsMain());if(f){const nm=wsMain().replace(/\.enc$/,"")+"-قديم-"+today()+"-"+Date.now()+".enc";
+    await gfetch(`https://www.googleapis.com/drive/v3/files/${f.id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:nm})})}
+   S.sync={...S.sync,pass:a,synced:[]};await saveLocal();S.syncState="";await syncNow(false);
+   if(S.syncState==="on"){closeModal();toast("✅ بدأت نسخة سحابية جديدة — اكتب الكلمة الجديدة على أجهزتك الأخرى، واطبع صفحة «الربط وكلمات السر»",6000);try{logIt("بدء نسخة سحابية جديدة بكلمة تشفير جديدة","pfset",{id:"keys",name:"الربط"})}catch(e){}}
+   else{el.disabled=false;toast("لم تكتمل المزامنة — تحقق من الاتصال ثم أعد المحاولة",5000)}}
+  catch(e){el.disabled=false;toast("تعذّر: "+String(e.message||e).slice(0,80),5000)}}});
+{const _g=go;go=function(v){const r=_g.apply(this,arguments);if(v==="keys"&&!KY.mv&&!KY.busy&&webOn())setTimeout(kyLoad,30);if(v!=="keys")KY.show=false;return r}}
+/* entries: top of «الشركات والإعدادات», «إدارة البيانات والنسخ», and the Drive panel (import + lost word) */
+const kyCard=()=>`<section class="panel ky-entry"><div class="list"><button class="item" data-go="keys"><span class="ico">🔑</span><span class="main"><span class="t">الربط وكلمات السر</span><div class="s">كل الروابط والمفاتيح في مكان واحد — طباعة، وملف ربط لتثبيت البرنامج على جهاز جديد بخطوة واحدة</div></span></button></div></section>`;
+{const _p=VIEWS.prefs;if(_p)VIEWS.prefs=function(){let h=_p.apply(this,arguments);const i=h.indexOf('<section');h=i<0?h+kyCard():h.slice(0,i)+kyCard()+h.slice(i);
+ return h.replace('<details style="margin-top:10px;font-size:13.5px"><summary style="cursor:pointer;font-weight:600">طريقة الحصول على معرّف العميل',`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" data-act="kyImportOpen">📥 استيراد ملف الربط</button><button type="button" class="btn sm ghost" data-act="kyLost">نسيت كلمة التشفير؟</button><button type="button" class="btn sm ghost" data-go="keys">🔑 كل الروابط وكلمات السر</button></div><details style="margin-top:10px;font-size:13.5px"><summary style="cursor:pointer;font-weight:600">طريقة الحصول على معرّف العميل`)}}
+{const _d=VIEWS.data;if(_d)VIEWS.data=function(){const h=_d.apply(this,arguments);const i=h.indexOf('<section');return i<0?h+kyCard():h.slice(0,i)+kyCard()+h.slice(i)}}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.ky-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ky-r:last-of-type{border-bottom:0}
+.ky-l b{display:block;font-size:14px}.ky-l small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.ky-v{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all;background:var(--surface-2,var(--bg));border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:34px;text-align:left}
+.ky-v .muted{font-family:inherit;font-size:12.5px}.ky-a{display:flex;gap:6px}.ky-st{margin-top:8px;font-size:13px}.ky-how{margin-top:10px;font-size:13.5px}.ky-how summary{cursor:pointer;font-weight:600}
+.ky-entry .item .ico{font-size:20px}
+@media (max-width:640px){.ky-r{grid-template-columns:1fr}.ky-a{justify-content:flex-start}}
 </style>`);
 
 /* ========== events ========== */
