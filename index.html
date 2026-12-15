@@ -681,7 +681,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو Face ID للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.79.0";
+const APP_VER="3.80.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1837,6 +1837,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.80.0","«🔁 تغيير إيميل المشروع» (في «الشركات والإعدادات» وفي «إدارة البيانات والنسخ»): صفحة واحدة بكل خطوات نقل البرنامج والمنصة والخادم إلى إيميل جديد، بالترتيب، في أي وقت ولأي شركة: التجهيز (نسخة كاملة ومزامنة)، الإيميل الجديد، نقل الخادم عبر معالج «نقل الخادم»، المهام التلقائية في الخادم الجديد وإيقافها في القديم، Supabase، Google Cloud لتسجيل دخول Drive، المزامنة في كل جهاز بنفس كلمة التشفير، إيميل إشعار الطلبات لكل شركة وتنبيه النشاط الغريب (بأزرار تطبيق، ولا رسالة نجاح قبل تأكيد الخادم)، GitHub وثواني، فحص نهائي يسأل الخادم باسم أي حساب يعمل وهل مهامه مفعّلة، وما بعد 30 يومًا. التقدم يُحفظ ويظهر في كل الأجهزة، وتُحفظ النقلات المنتهية في سجل."],
  ["3.79.0","«رقم المنتج» (مع الخادم 53 والمتجر 3.76.0): لكل منتج رقم قصير ثابت مثل FSQ-000125 — هو رمزه الداخلي في قاعدة البيانات (FS-PRD-000125)، يُعطى مرة واحدة عند إنشاء المنتج، لا يتكرر، ولا يتغير بتعديل الاسم أو السعر أو الصورة أو الوصف. يظهر نصًا صغيرًا (بلا صورة باركود): في نافذة المنتج مع زر 📋 للنسخ، وفي قائمة المنتجات، ونتيجة المسح، وتقارير المنتجات، وتفاصيل الطلب، وكل الفواتير والمطبوعات (إيصال البيع، فاتورة الطلب المبدئية والنهائية، طباعة الطلب A4 و80mm، قائمة التجهيز، أمر الشراء)، وفي بحث الموظفين. كل سطر بيع أو طلب يحتفظ برقمه، فتبقى الفواتير السابقة صحيحة حتى لو أُوقف المنتج أو أُرشف. البحث: اكتب FSQ-000125 أو fsq125 أو 000125 في المنتجات أو Ctrl+K أو 📷 فيفتح المنتج. الزبون يرى الرقم في صفحة المنتج بالمتجر ويستطيع نسخه وإرساله لك."],
  ["3.78.0","الوضع الداكن أوضح (في «إدارة أعمالي» وصفحة الموظفين، ومعه موقع المتجر 3.74.0): كانت بعض الجداول والأزرار والقوائم تبقى بيضاء أو بنص باهت عند تفعيل الداكن. الآن: الجداول ونوافذ الإغلاق والحقول والقوائم المنسدلة بخلفية داكنة وحدود ظاهرة، والشارات والأزرار الملوّنة بنص مقروء، وإطار واضح للعنصر المحدد بلوحة المفاتيح. ويوجد فاحص تلقائي يصحح لون أي نص أو زر يبقى غير مقروء في الداكن فقط، ولا يغيّر شيئًا في الوضع الفاتح ولا في البيانات. يعمل مع كل الثيمات ومع «حسب الجهاز»."],
  ["3.77.0","العمولة ونموذج الانضمام (خادم 52، المتجر 3.74.0). «إعدادات المنصة» ← «💰 العمولة الافتراضية للتجار الجدد» = 10% حسب قرارك: لكل تاجر جديد (يدوي، أو قبول تلقائي، أو تجهيز متجر)، وتظهر في صفحة الانضمام قبل التسجيل، وتُحفظ في قاعدة البيانات؛ والتجار الحاليون يبقون على نسبتهم، ورسوم التوصيل خارج العمولة. نموذج انضمام واحد: صفحة «اصنع متجرك» السابقة هي النموذج الوحيد، وأُزيل صندوق «اطلب خدمة تجهيز متجرك» المنفصل من الصفحة الرئيسية ودُمجت أسئلته في النموذج، مع قسم «هل تحتاج إلى مساعدة في إنشاء متجرك؟» وزر «أريد من FamilySouq إنشاء متجري وإدارته»: يرسل التسجيل نفسه وطلب مساعدة مرتبطًا به، دون سجل أو حساب ثانٍ. في «مسار الانضمام»: فلتر «تسجيل تاجر عادي / طلب مساعدة» وحالات المساعدة (جديد، جارٍ التواصل، جارٍ تجهيز المتجر، بانتظار مراجعة التاجر، مكتمل، ملغي)، وزر «📂 ملف المساعدة»، ويُربط ملف المساعدة بالتاجر نفسه تلقائيًا عند إنشاء متجره."],
@@ -14108,6 +14109,111 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .pno-b:hover{background:color-mix(in srgb,var(--brand) 13%,transparent)}.pno-b:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .pno-b.in{min-height:24px;padding:1px 8px;font-size:11.5px}
 </style>`);
+
+/* ===== (3.80.0) «🔁 تغيير إيميل المشروع» — one page with every step to move the project to a new e-mail, at any time =====
+   Gathers in one ordered checklist everything that uses the e-mail: the server (through the existing «نقل الخادم» wizard),
+   the server's automatic tasks (sync + daily backups) in the new and the old account, Supabase, Google Cloud (Drive sign-in),
+   Google Drive sync on each device, the notification e-mails of every company, GitHub and Thawani, a final check, and what
+   to do 30 days later. Progress is saved with the settings (all devices see it); finished moves are kept in a short history
+   and the page starts fresh for the next move. Nothing is changed in the background: each in-app step is a button you press,
+   and success is only shown after the server confirms. */
+const EMV_STEPS=[["prep","التجهيز قبل البدء","🧰"],["mail","الإيميل الجديد","✉️"],["srv","نقل الخادم إلى الإيميل الجديد","🚚"],["trig","المهام التلقائية في الخادم","⏰"],["sb","قاعدة البيانات Supabase","🗄️"],["gc","Google Cloud (تسجيل دخول Drive)","🔑"],["drive","مزامنة Google Drive في كل جهاز","☁️"],["notif","إيميلات الإشعارات لكل شركة","🔔"],["ext","GitHub وثواني","🌐"],["verify","الفحص النهائي","🔎"],["after","بعد 30 يومًا","📅"]];
+const emvS=()=>({mail:"",done:{},open:"",hist:[],...((S.db.settings||{}).emv||{})});
+const emvSet=async p=>{S.db.settings={...S.db.settings,emv:{...emvS(),...p},u:now()};await save()};
+const emvOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(m||"").trim());
+function emvAuto(k){const s=emvS();try{if(k==="mail")return emvOk(s.mail);if(k==="srv"){const m=mvS();return!!m.switched}if(k==="verify")return!!(s.chk&&s.chk.ok)}catch(e){}return false}
+const emvDone=k=>!!emvS().done[k]||emvAuto(k);
+function emvCopyBtn(v,t){return`<button type="button" class="btn sm" data-act="emvCopy" data-v="${esc(v)}">📋 ${esc(t||v)}</button>`}
+function emvNotifRows(){const nm=emvS().mail.trim();const w=S.db.settings.web||{};
+ return(S.db.companies||[]).map(c=>{const cfg=webCfgOf(c.id)||{};const cur=String(cfg.notifyTo||"").trim();const pub=!!(cfg.publishedAt||(w.biz===c.id&&w.publishedAt));
+  return`<tr><td><b>${esc(c.name||"")}</b>${w.biz===c.id?` <span class="pill">الكتالوج الحالي</span>`:""}${pub?"":` <small class="muted">(لم يُنشر كتالوجها)</small>`}</td><td dir="ltr" style="text-align:right">${cur?esc(cur):`<span class="muted" dir="rtl">فارغ = إيميل حساب الخادم</span>`}</td>
+  <td><div class="row" style="gap:6px;flex-wrap:wrap">${nm&&cur!==nm?`<button class="btn sm" data-act="emvNotif" data-co="${esc(c.id)}" data-v="new">استخدم ${esc(nm)}</button>`:""}${cur?`<button class="btn sm ghost" data-act="emvNotif" data-co="${esc(c.id)}" data-v="">اجعله يتبع حساب الخادم</button>`:""}${!cur||cur===nm?`<span class="muted" style="font-size:12px">✓ مضبوط</span>`:""}</div></td></tr>`}).join("")}
+function emvCard(i,body){const[k,t,ic]=EMV_STEPS[i];const s=emvS();const d=emvDone(k);const open=s.open===k||(!s.open&&EMV_STEPS.findIndex(x=>!emvDone(x[0]))===i);
+ return`<section class="panel mv-c${open?" cur":""}${d?" done":""}" id="emv_${k}"><div class="mv-h"><span class="mv-n">${d?"✓":i+1}</span><b>${ic} ${t}</b><span class="sp"></span>${open?"":`<button class="btn sm ghost" data-act="emvOpen" data-v="${k}">${d?"مراجعة":"فتح"}</button>`}</div>
+ ${open?`<div class="mv-b">${body}<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${emvAuto(k)?`<span class="pill ok">✓ تحقق البرنامج من هذه الخطوة</span>`:`<button class="btn ${d?"ghost":"primary"}" data-act="emvDone" data-v="${k}">${d?"↩︎ لم تكتمل بعد":"✓ أنجزتها — التالي"}</button>`}</div></div>`:""}</section>`}
+VIEWS["s-email"]=function(){const s=emvS(),m=mvS(),w=wcfg();const nm=s.mail.trim();const sec=(typeof secCfg==="function")?secCfg():{alertTo:""};
+ const n=EMV_STEPS.filter(x=>emvDone(x[0])).length;
+ const head=sHead("🔁 تغيير إيميل المشروع","كل خطوة لنقل «إدارة أعمالي» والمنصة والخادم إلى إيميل جديد خاص بالمشروع — بالترتيب، وفي أي وقت.",`<button class="btn ghost sm" data-act="emvReset">ابدأ نقلًا جديدًا</button>`);
+ const intro=`<section class="panel mv-i"><div class="row" style="gap:10px;align-items:center"><b>التقدم: ${n} من ${EMV_STEPS.length}</b><div class="mv-pr" style="flex:1"><i style="width:${Math.round(n*100/EMV_STEPS.length)}%"></i></div></div>
+  <p class="muted" style="font-size:12.5px;margin:8px 0 0">⏱️ حوالي ساعة، والأفضل من الحاسب. يُحفظ تقدمك ويظهر في كل أجهزتك. لا تحذف الإيميل القديم أثناء النقل ولا بعده بـ30 يومًا على الأقل.</p>
+  <div class="mv-g" style="margin-top:8px"><div>📍 الخادم يعمل الآن باسم<small dir="ltr">${esc((s.chk&&s.chk.owner)||m.oldOwner||"— اضغط «افحص الآن» في الخطوة 10")}</small></div><div>🎯 الإيميل الجديد<small dir="ltr">${nm?esc(nm):"— الخطوة 2"}</small></div></div></section>`;
+ const C=[];
+ C.push(emvCard(0,`<ol class="steps"><li>اختر وقتًا هادئًا بلا طلبات كثيرة.</li><li>خذ نسخة احتياطية كاملة الآن: <button class="btn sm" data-act="rcSnapNow">💾 نسخة كاملة الآن</button></li>
+  <li>زامن هذا الجهاز مع Google Drive: <button class="btn sm" data-act="emvSync">☁️ مزامنة الآن</button>${S.sync&&S.sync.connected?"":` <small class="muted">(هذا الجهاز غير متصل بـ Drive)</small>`}</li>
+  <li><b>اكتب «كلمة التشفير» الخاصة بالمزامنة على ورقة</b> — ستحتاجها كما هي بالضبط في الخطوة 7.</li><li>لا تحذف الإيميل القديم ولا تغيّر كلمة مروره أثناء النقل.</li></ol>`));
+ C.push(emvCard(1,`<p>أنشئ الإيميل الجديد أولًا إن لم يكن جاهزًا (Gmail شخصي، وفعّل فيه التحقق بخطوتين وربطه برقم هاتفك). ثم اكتبه هنا — يُستخدم في الخطوات التالية فقط، ولا يُرسل لأي جهة.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><input id="emv_in" dir="ltr" type="email" value="${esc(nm)}" placeholder="project@gmail.com" style="flex:1;min-width:220px"><button class="btn primary" data-act="emvMail">حفظ</button></div>`));
+ C.push(emvCard(2,`<p>الخادم هو الأهم: يرسل إيميلات الطلبات والتنبيهات، ويحفظ بيانات المنصة، ويشغّل المهام التلقائية. لنقله استخدم معالج «نقل الخادم إلى حساب Google جديد»: ينشئ الخادم في الإيميل الجديد، ينسخ كل البيانات ويتحقق من تطابق الأعداد، ثم يحوّل المنصة، ويبقى الخادم القديم يحوّل الروابط القديمة للجديد.</p>
+  <div class="mv-st ${m.switched?"ok":"warn"}">${m.switched?`✅ المنصة تعمل على الخادم الجديد${m.newOwner?` (${esc(m.newOwner)})`:""}`:`⏳ المعالج عند الخطوة ${m.step||1} من 8`}</div>
+  ${m.switched&&nm&&m.newOwner&&m.newOwner.toLowerCase()!==nm.toLowerCase()?`<div class="mv-st warn">⚠️ الخادم الجديد على ${esc(m.newOwner)} وليس على ${esc(nm)}.</div>`:""}
+  <ol class="steps"><li>في المعالج، الخطوة 3: أنشئ الخادم وأنت داخل بالإيميل <b dir="ltr">${nm?esc(nm):"الجديد"}</b>.</li><li>الخطوة 4: عند النشر يجب أن يظهر في <b dir="ltr">(Execute as)</b> الإيميل الجديد.</li><li>الخطوة 7: «حوّل المنصة للخادم الجديد». ثم ارجع إلى هنا.</li></ol>
+  <button class="btn primary" data-go="s-move">🚚 ${m.step>1&&!m.switched?"متابعة":"فتح"} معالج نقل الخادم</button>`));
+ C.push(emvCard(3,`<p>المزامنة كل 5 دقائق مع قاعدة البيانات، والنسخ اليومية والأسبوعية، تعمل بمهام مجدولة مرتبطة بالحساب الذي أنشأها — فلا تنتقل وحدها.</p>
+  <ol class="steps"><li><b>في الإيميل الجديد:</b> افتح مشروع الخادم في <b dir="ltr">script.google.com</b> ← من القائمة أعلى المحرر اختر الدالة ${emvCopyBtn("sbInstallTrigger")} ← <b dir="ltr">(Run)</b> ← وافق على الأذونات <b dir="ltr">(Advanced ← Go to … ← Allow)</b>.</li>
+  <li><b>في الإيميل القديم:</b> افتح مشروع الخادم القديم ← ⏰ <b dir="ltr">(Triggers)</b> من القائمة الجانبية ← احذف المهام: <span dir="ltr">sbSyncNow · sbBackupNow · sbFilesBackupNow · sbRestoreTestNow</span>. وإلا تتكرر المزامنة والنسخ من الخادمين.</li></ol>
+  <button class="btn" data-act="emvTrig">🔎 هل المهام مفعّلة في الخادم الحالي؟</button> ${s.trig?`<span class="pill ${s.trig.ok?"ok":"warn"}">${s.trig.ok?"✅ مفعّلة":"⚠️ غير مفعّلة — شغّل sbInstallTrigger"}</span>`:""}`));
+ C.push(emvCard(4,`<ol class="steps"><li>ادخل <b dir="ltr">supabase.com/dashboard</b> بالإيميل القديم.</li><li>المؤسسة <b dir="ltr">(Organization)</b> ← <b dir="ltr">(Team)</b> ← <b dir="ltr">(Invite)</b> ← اكتب ${nm?`<b dir="ltr">${esc(nm)}</b>`:"الإيميل الجديد"} ← الدور <b dir="ltr">Owner</b>.</li><li>افتح الإيميل الجديد واقبل الدعوة.</li><li>أبقِ الإيميل القديم عضوًا الآن؛ تزيله في الخطوة 11.</li></ol>
+  <p class="muted" style="font-size:12.5px">لا يتغير أي مفتاح، ولا تحتاج تعديل شيء في البرنامج.</p>`));
+ C.push(emvCard(5,`<p>«معرّف العميل (OAuth Client ID)» في إعدادات المزامنة مصدره مشروع في Google Cloud على الإيميل القديم.</p>
+  <ol class="steps"><li>ادخل <b dir="ltr">console.cloud.google.com</b> بالإيميل القديم واختر المشروع الذي فيه المعرّف.</li><li><b dir="ltr">(IAM & Admin)</b> ← <b dir="ltr">(IAM)</b> ← <b dir="ltr">(Grant access)</b> ← الإيميل الجديد بدور <b dir="ltr">Owner</b>.</li>
+  <li><b dir="ltr">(APIs & Services)</b> ← <b dir="ltr">(OAuth consent screen)</b>: إن كانت الحالة <b dir="ltr">Testing</b> أضف الإيميل الجديد في <b dir="ltr">(Test users)</b> — بدونها يظهر «Access blocked» عند ربط Drive.</li></ol>`));
+ C.push(emvCard(6,`<p>بياناتك محفوظة مشفّرة في Drive الحساب الذي تربطه. بعد الربط بالإيميل الجديد يكون Drive فارغًا، فيرفع البرنامج بياناتك ومرفقاتك إليه.</p>
+  <ol class="steps"><li>ابدأ <b>بالجهاز الذي فيه أكمل البيانات</b>.</li><li>«الشركات والإعدادات» ← «المزامنة مع Google Drive» ← افصل ← اتصل واختر ${nm?`<b dir="ltr">${esc(nm)}</b>`:"الإيميل الجديد"}.</li><li><b>اكتب نفس كلمة التشفير القديمة بالضبط.</b></li><li>انتظر «تمت المزامنة»، ثم كرر في كل جهاز آخر وتأكد أن بياناتك ظهرت فيه.</li></ol>
+  <div class="mv-st ${S.sync&&S.sync.connected?"ok":"warn"}">هذا الجهاز: ${S.sync&&S.sync.connected?"متصل بـ Google Drive":"غير متصل"}</div>
+  <button class="btn" data-go="prefs">☁️ فتح إعدادات المزامنة</button>
+  <p class="muted" style="font-size:12.5px">النسخ القديمة تبقى في Drive الإيميل القديم ولا يمكن نقلها — ولهذا لا تحذف الحساب القديم.</p>`));
+ C.push(emvCard(7,`<p>إيميلات الطلبات تذهب لإيميل كل شركة إن كُتب، وإن كان <b>فارغًا</b> فتذهب لإيميل حساب الخادم — أي الجديد تلقائيًا بعد النقل.</p>
+  <div class="tblw"><table class="fin"><tr class="h"><td>الشركة</td><td>إيميل إشعار الطلبات</td><td></td></tr>${emvNotifRows()}</table></div>
+  <div style="margin-top:10px"><b>🚨 تنبيه النشاط الغريب</b> (للمنصة كلها): <span dir="ltr">${sec.alertTo?esc(sec.alertTo):`<span dir="rtl" class="muted">فارغ = إيميل حساب الخادم</span>`}</span>
+   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${nm&&sec.alertTo!==nm?`<button class="btn sm" data-act="emvSec" data-v="new">استخدم ${esc(nm)}</button>`:""}${sec.alertTo?`<button class="btn sm ghost" data-act="emvSec" data-v="">اجعله يتبع حساب الخادم</button>`:""}</div></div>
+  <p class="muted" style="font-size:12.5px">الكتالوج الحالي يُعاد نشره فورًا. الشركات الأخرى يُحفظ لها الإيميل ويُرسل مع نشر كتالوجها القادم.</p>`));
+ C.push(emvCard(8,`<ol class="steps"><li><b>GitHub</b> (استضافة المتجر): <b dir="ltr">github.com/settings/emails</b> ← أضف الإيميل الجديد ← أكّده ← اجعله <b dir="ltr">Primary</b>. الحساب والمستودعات والروابط ومفتاح النشر في البرنامج تبقى كما هي.</li>
+  <li><b>ثواني</b> (الدفع الإلكتروني): غيّر إيميل حساب التاجر من لوحتهم أو عبر دعمهم. مفاتيح الدفع لا تتغير.</li><li>أي خدمة أخرى سجّلتها بالإيميل القديم للمشروع (الدومين، واتساب للأعمال…): غيّر إيميلها من إعداداتها.</li></ol>`));
+ C.push(emvCard(9,`<p>يسأل البرنامج الخادم الحالي: باسم أي حساب يعمل، وهل مهامه التلقائية مفعّلة، وما إصداره.</p>
+  <button class="btn primary" data-act="emvCheck">🔎 افحص الآن</button>
+  ${s.chk?`<div class="mv-st ${s.chk.ok?"ok":"warn"}" style="margin-top:8px">${esc(s.chk.msg)}</div>`:""}
+  <ol class="steps" style="margin-top:10px"><li>أرسل طلبًا تجريبيًا من المتجر، وتأكد أنه وصل في البرنامج، ووصل إيميله إلى ${nm?`<b dir="ltr">${esc(nm)}</b>`:"الإيميل الجديد"}.</li><li>غيّر شيئًا صغيرًا في جهاز وتأكد أنه ظهر في جهاز آخر (المزامنة).</li></ol>`));
+ C.push(emvCard(10,`<ol class="steps"><li>بعد 30 يومًا من عمل كل شيء بشكل سليم: أزل الإيميل القديم من Supabase ومن Google Cloud.</li><li><b>لا تحذف مشروع الخادم القديم</b> — هو من يحوّل الروابط القديمة والـQR المطبوعة للخادم الجديد.</li><li><b>لا تحذف حساب الإيميل القديم</b> — فيه النسخ القديمة المشفّرة وسجل الطلبات القديم.</li></ol>
+  <button class="btn" data-act="emvFinish">🏁 إنهاء وحفظ في السجل</button>`));
+ const hist=(s.hist||[]).length?`<section class="panel"><h3 style="margin-top:0">سجل تغييرات الإيميل</h3><div class="list">${s.hist.slice().reverse().map(h=>`<div class="item"><span class="main"><span class="t" dir="ltr" style="text-align:right">${esc(h.from||"—")} ← ${esc(h.to||"—")}</span><div class="s">${new Date(h.at).toLocaleDateString("ar-OM")}</div></span></div>`).join("")}</div></section>`:"";
+ const warn=`<section class="panel" style="border-color:var(--warn)"><b>⚠️ أربعة أشياء لا تفعلها</b><ul class="steps"><li>لا تستبدل كود الخادم الحالي بمشروع جديد بنفسك — استخدم المعالج في الخطوة 3.</li><li>لا تضغط <b dir="ltr">(New deployment)</b> عند تحديث خادم موجود — استخدم <b dir="ltr">(Manage deployments ← ✏️ ← New version)</b>.</li><li>لا تغيّر كلمة التشفير.</li><li>لا تحذف الإيميل القديم أو خادمه.</li></ul></section>`;
+ return head+intro+C.join("")+warn+hist};
+async function emvCheck(btn){if(!webOn())return toast("لا يوجد خادم مربوط");if(btn){btn.disabled=true;btn.textContent="⏳ جارٍ الفحص…"}
+ const w=wcfg();const nm=emvS().mail.trim().toLowerCase();let st=null,bk=null;
+ try{st=await mvGet(w.url,{action:"mvstat",key:w.key})}catch(e){}try{bk=await wPost({action:"sbbak",key:w.key,what:""})}catch(e){}
+ let chk;if(!st||!st.ok)chk={ok:false,msg:"تعذّر الوصول للخادم الحالي — تحقق من الاتصال ثم أعد الفحص."};
+ else{const ow=String(st.owner||"");const own=!nm||ow.toLowerCase()===nm;const auto=!!(bk&&bk.ok&&bk.auto);const v=+st.v||0;
+  chk={ok:own&&auto&&v>=SRV_LATEST,owner:ow,msg:[own?`✅ الخادم يعمل باسم ${ow||"—"}`:`⚠️ الخادم ما زال يعمل باسم ${ow||"؟"} — لم يُنقل إلى ${nm} (الخطوة 3).`,auto?"✅ المهام التلقائية مفعّلة":"⚠️ المهام التلقائية غير مفعّلة في هذا الخادم (الخطوة 4).",v>=SRV_LATEST?`✅ الإصدار ${v}`:`⚠️ الخادم على الإصدار ${v} — الأحدث ${SRV_LATEST}`].join(" · ")}}
+ await emvSet({chk:{...chk,at:Date.now()}});render()}
+Object.assign(ACT2,{
+ emvOpen:async ds=>{await emvSet({open:ds.v});render();setTimeout(()=>{const x=document.getElementById("emv_"+ds.v);if(x)x.scrollIntoView({behavior:"smooth",block:"start"})},60)},
+ emvDone:async ds=>{const s=emvS();const d={...s.done};if(d[ds.v])delete d[ds.v];else d[ds.v]=Date.now();const nx=EMV_STEPS.find(x=>!(d[x[0]]||emvAuto(x[0])));await emvSet({done:d,open:nx?nx[0]:""});render()},
+ emvMail:async()=>{const v=String(($("#emv_in")||{}).value||"").trim();if(!emvOk(v))return toast("اكتب إيميلًا صحيحًا");const s=emvS();
+  let old=s.old||"";if(!old){try{const st=await mvGet(wcfg().url,{action:"mvstat",key:wcfg().key});old=(st&&st.owner)||""}catch(e){}}
+  await emvSet({mail:v,old,started:s.started||Date.now(),open:""});toast("حُفظ الإيميل الجديد");render()},
+ emvCopy:async ds=>{try{await navigator.clipboard.writeText(ds.v);toast("نُسخ: "+ds.v)}catch(e){toast(ds.v)}},
+ emvSync:async()=>{if(!(S.sync&&S.sync.connected))return go("prefs");try{await syncNow(false);toast(S.syncState==="ok"?"✅ تمت المزامنة":"انتهت المزامنة — تحقق من حالتها في «الشركات والإعدادات»")}catch(e){toast("تعذّرت المزامنة")}},
+ emvTrig:async(ds,el)=>{if(!webOn())return toast("لا يوجد خادم مربوط");if(el)el.disabled=true;let j=null;try{j=await wPost({action:"sbbak",key:wcfg().key,what:""})}catch(e){}if(el)el.disabled=false;
+  if(!j||!j.ok)return toast("تعذّر سؤال الخادم — أعد المحاولة");await emvSet({trig:{ok:!!j.auto,at:Date.now()}});render()},
+ emvCheck:(ds,el)=>emvCheck(el),
+ emvNotif:async ds=>{const nm=emvS().mail.trim();const v=ds.v==="new"?nm:"";const co=ds.co;const w=S.db.settings.web||{};
+  if(w.biz===co){S.db.settings={...S.db.settings,web:{...w,notifyTo:v},u:now()};await save();let ok=false;try{ok=await publishCatalog(true)}catch(e){}
+   try{if(typeof pfCfg==="function"&&pfCfg().publishedAt&&(pfCfg().co||"")===co)await pfPublish(true)}catch(e){}
+   toast(ok===false?"⚠️ حُفظ في البرنامج، لكن تعذّر نشر الكتالوج — أعد النشر من «الكتالوج الإلكتروني»":"✅ حُفظ"+(ok?" ونُشر الكتالوج":""))}
+  else{const ws={...(S.db.settings.webs||{})};ws[co]={...(ws[co]||{}),notifyTo:v};S.db.settings={...S.db.settings,webs:ws,u:now()};await save();toast("✅ حُفظ — يُرسل مع نشر كتالوج هذه الشركة القادم")}
+  try{logIt("إيميل إشعار الطلبات: "+(v||"حساب الخادم"),"pfset",{id:"emv",name:(S.db.companies.find(c=>c.id===co)||{}).name||""})}catch(e){}render()},
+ emvSec:async ds=>{const nm=emvS().mail.trim();const v=ds.v==="new"?nm:"";const k=secCfg();let ok=false;
+  try{const j=await wPost({action:"seccfg",key:wcfg().key,via:k.via,alert:k.alert,alertTo:v});ok=!!(j&&j.ok)}catch(e){}
+  if(!ok)return toast("❌ لم يؤكد الخادم الحفظ — لم يتغير شيء. أعد المحاولة.");secSet({...k,alertTo:v});await save();try{logIt("إيميل تنبيه النشاط الغريب: "+(v||"حساب الخادم"),"pfset",{id:"emv",name:"الأمان"})}catch(e){}toast("✅ حُفظ في الخادم");render()},
+ emvReset:async()=>{if(!confirm("بدء نقل جديد؟ يُمسح تقدم هذه الصفحة (سجل النقلات السابقة يبقى)."))return;const s=emvS();await emvSet({mail:"",old:"",done:{},open:"",chk:null,trig:null,started:0,hist:s.hist||[]});render()},
+ emvFinish:async()=>{const s=emvS();if(!confirm("إنهاء هذا النقل وحفظه في السجل؟"))return;const h=[...(s.hist||[]),{from:s.old||(mvS().oldOwner)||"",to:s.mail||(mvS().newOwner)||"",at:Date.now()}].slice(-20);
+  await emvSet({hist:h,mail:"",old:"",done:{},open:"",chk:null,trig:null,started:0});try{logIt("تغيير إيميل المشروع إلى "+(h[h.length-1].to||""),"pfset",{id:"emv",name:"الإيميل"})}catch(e){}toast("✅ حُفظ في السجل");render()}});
+/* entry points: «الشركات والإعدادات», «إدارة البيانات والنسخ» (next to the server wizard), and the server wizard itself */
+{const _p=VIEWS.prefs;if(_p)VIEWS.prefs=function(){const h=_p.apply(this,arguments);const s=emvS();const n=EMV_STEPS.filter(x=>emvDone(x[0])).length;
+ const card=`<section class="panel"><div class="list"><button class="item" data-go="s-email"><span class="ico">🔁</span><span class="main"><span class="t">تغيير إيميل المشروع</span><div class="s">${s.mail?`جارٍ النقل إلى ${esc(s.mail)} — ${n} من ${EMV_STEPS.length}`:"الخطوات كاملة لنقل البرنامج والمنصة والخادم إلى إيميل جديد، في أي وقت"}</div></span></button></div></section>`;
+ const i=h.indexOf('<section');return i<0?h+card:h.slice(0,i)+card+h.slice(i)}}
+{const _d=VIEWS.data;if(_d)VIEWS.data=function(){const h=_d.apply(this,arguments);return h.replace(/(<button class="btn" data-go="s-move">)/,`<button class="btn ghost" data-go="s-email">🔁 تغيير إيميل المشروع (كل الخطوات)</button> $1`)}}
+{const _m=VIEWS["s-move"];if(_m)VIEWS["s-move"]=function(){const h=_m.apply(this,arguments);return h.replace('<section class="panel mv-i">',`<section class="panel" style="padding:10px 14px"><span class="muted" style="font-size:13px">هذا المعالج جزء من <button class="btn sm ghost" data-go="s-email">🔁 تغيير إيميل المشروع</button> — هناك باقي الخطوات (المهام التلقائية، Supabase، Drive، الإشعارات…).</span></section><section class="panel mv-i">`)}}
 
 /* ========== events ========== */
 function act(a,ds,el){switch(a){
