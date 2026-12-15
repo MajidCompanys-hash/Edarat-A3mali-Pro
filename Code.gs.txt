@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 53; // server version — every reply reports this one number
+const SRV_V = 54; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -283,6 +283,7 @@ function _paystart(b) { const c = _payCfg(); if (!c.sec) return _json({ ok: fals
   const sep = ret.indexOf("?") >= 0 ? "&" : "?";
   const products = (o.items || []).map(function (i) { return { name: String(i.name).slice(0, 40), quantity: Math.max(1, Math.round(i.qty)), unit_amount: Math.round(i.price * 1000) }; });
   if (+o.fee && o.feePay !== "cod") products.push({ name: "التوصيل / Delivery", quantity: 1, unit_amount: Math.round(o.fee * 1000) });
+  if (+o.rnd > 0) products.push({ name: "تقريب لأقرب 500 بيسة / Rounding", quantity: 1, unit_amount: Math.round(o.rnd * 1000) });
   const r = UrlFetchApp.fetch(_thBase(c) + "/api/v1/checkout/session", { method: "post", contentType: "application/json", headers: { "thawani-api-key": c.sec }, muteHttpExceptions: true,
     payload: JSON.stringify({ client_reference_id: o.number, mode: "payment", products: products, success_url: ret + sep + "pay=ok&ord=" + encodeURIComponent(o.number), cancel_url: ret + sep + "pay=cancel&ord=" + encodeURIComponent(o.number), metadata: { order: o.number, biz: o.biz || "" } }) });
   let j = {}; try { j = JSON.parse(r.getContentText() || "{}"); } catch (e) {}
@@ -473,7 +474,7 @@ function _acreset(b) {
 /* discounts on an order: coupon + points; applied inside _order */
 function _pre(o, cat, items, sub, byId) {
   const r = { disc: 0, code: "", pts: 0, ptsDisc: 0, ph: "" }; const L = cat.loyalty || {};
-  const c = _cpFind(cat, o.coupon); if (c) { r.disc = _cpDisc(c, items, byId); if (r.disc > 0) r.code = String(c.code).toUpperCase(); }
+  const c = _cpFind(cat, o.coupon); if (c) { r.disc = _cpDisc(c, items, byId); if (r.disc > 0 && _r5On(cat)) r.disc = Math.min(_r5(r.disc), sub); if (r.disc > 0) r.code = String(c.code).toUpperCase(); }
   const ph = o.acct ? _acSess(o.acct) : null; if (ph) r.ph = ph;
   if (ph && L.on && +o.pts > 0) { const a = _acGet(ph) || {}; const per = +L.per || 100; const use = Math.min(Math.floor(+o.pts), +a.pts || 0); const room = Math.max(0, sub - r.disc);
     let d = _r3(Math.floor(use / per)); d = Math.min(d, Math.floor(room)); if (d > 0) { r.pts = d * per; r.ptsDisc = d; } }
@@ -1012,6 +1013,11 @@ function _sgOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g
 /* ===== «مركز البحث الشامل» (v46): one paged search over products, sellers/stores, orders and customers ===== */
 /* (v53) «رقم المنتج» FSQ-000125 is the platform code FS-PRD-000125 written short: «FSQ-000125», «fsq125», «FSQ 125» → FS-PRD-000125
    before any search or lookup, so the owner, the staff and the scanner find the product by the number a customer reads out. */
+/* (v54) «قاعدة 500 بيسة»: the total due on every order, the delivery fee and the coupon discount in 500-baisa steps
+   (nearest 0.500, a half goes up). VAT is not computed here; item prices already come rounded from the published catalog.
+   A catalog published with r500:false (the owner turned the rule off) keeps exact baisa. */
+function _r5(n) { const b = Math.round((+n || 0) * 1000); const s = b < 0 ? -1 : 1; return s * Math.floor((Math.abs(b) + 250) / 500) * 500 / 1000; }
+function _r5On(cat) { return !cat || cat.r500 !== false; }
 function _fsq(q) { const m = /^\s*fsq[\s\-_]*0*(\d{1,9})\s*$/i.exec(String(q || "")); if (!m) return q; let d = m[1]; while (d.length < 6) d = "0" + d; return "FS-PRD-" + d; }
 function _srBody(b, allow, costs) { return { q: _fsq(_clean(b.q, 80)), kind: _clean(b.kind, 20), page: Math.max(0, Math.min(200, +b.page || 0)), size: Math.max(1, Math.min(50, +b.size || 20)), allow: allow, costs: !!costs }; }
 function _srOwner(b) { if (b.key !== OWNER_KEY) { try { if (_sbCfg() && _rate("g_srdeny", 60, 3600)) _sbCall("bridge_audit_denied", { actor: "unknown", action: "search", entity: "search", why: "wrong owner key" }); } catch (e) {} return _json({ ok: false, error: "auth" }); }
@@ -2177,7 +2183,7 @@ function _order(o) {
     if (cat.areas && cat.areas.length) {
       const a = cat.areas.filter(function (x) { return x.name === area; })[0];
       if (!a && cat.areasOnly) return _json({ ok: false, error: "area" });
-      if (a) { fee = +a.fee || 0; if (+a.freeOver && sub >= +a.freeOver) fee = 0; }
+      if (a) { fee = +a.fee || 0; if (+a.freeOver && sub >= +a.freeOver) fee = 0; if (fee && _r5On(cat)) fee = _r5(fee); }
     }
     const _pr = _pre(o, cat, items, sub, byId);
     const pays = cat.pay && cat.pay.length ? cat.pay : ["cash"];
@@ -2188,6 +2194,7 @@ function _order(o) {
     const ord = { id: Utilities.getUuid(), number: "ORD-" + day + "-" + ("00" + cnt).slice(-3), ts: now.getTime(), biz: cat.biz || "",
       shop: _clean(o.shop, 80), name: name, phone: phone, area: area, address: _clean(o.address, 200), notes: _clean(o.notes, 500), pay: pay,
       items: items, skipped: skipped, subtotal: sub, fee: _r3(fee), disc: _r3(_pr.disc + _pr.ptsDisc), coupon: _pr.code, ptsUsed: _pr.pts, acct: _pr.ph ? 1 : 0, total: _r3(Math.max(0, sub - _pr.disc - _pr.ptsDisc) + fee), lang: o.lang === "en" ? "en" : "ar", feePay: o.feePay === "cod" ? "cod" : o.feePay === "now" ? "now" : "" };
+    if (_r5On(cat)) { const raw = ord.total; ord.total = _r5(raw); const rd = _r3(ord.total - raw); if (rd) ord.rnd = rd; }
     if (pvItems.length) { ord.pv = pvItems.length; ord.pvWait = 1; }
     _ordDirect(o, ord, cat, byId);
     if (!ord.dcode) { ord.dcode = String(Math.floor(1000 + Math.random() * 9000)); pr.setProperty("DC_" + ord.number, ord.dcode + "||" + ord.ts); }
@@ -2201,7 +2208,7 @@ function _order(o) {
       let pr0 = null; try { pr0 = _sbCall("bridge_ps_order_new", pvb); } catch (x) {} if (!pr0 || pr0.ok === false) { try { _sbEnq("bridge_ps_order_new", pvb, ord.number); } catch (x) {} }
       try { _push("o", { t: "🛍️ طلب من متجري الخاص " + ord.number, b: "بانتظار تأكيد التوفر — " + pvItems.length + " صنف · " + (ord.name || "زبون"), u: { go: "s-ps" }, tag: "pv_" + ord.number }); } catch (x) {} }
     if (_sp) ord.sp = _spMake(ord, _sp);
-    const res = JSON.stringify({ ok: true, pv: ord.pv || 0, sp: ord.sp || null, disc: ord.disc || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
+    const res = JSON.stringify({ ok: true, pv: ord.pv || 0, sp: ord.sp || null, disc: ord.disc || 0, rnd: ord.rnd || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
     if (cid) cache.put("cid_" + cid, res, 21600);
     try { _statBump(ord.biz, "o", ord.total); } catch (x) {}
     if (cat.notify) _notify(cat, ord);
