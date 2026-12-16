@@ -2413,7 +2413,7 @@ function _order(o) {
       const piece = it.mode === "piece" && +p.piecePrice > 0;
       const vv = _clean(it.v, 60);
       if (vv && Array.isArray(p.vout) && p.vout.indexOf(vv) >= 0) { skipped.push(_clean(p.name + " — " + vv, 80)); return; }
-      items.push({ v: vv, id: p.id, name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
+      items.push({ v: vv, id: p.id, no: String(p.no || "").slice(0, 16), name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
     });
     if (!items.length) return _json({ ok: false, error: "items", skipped: skipped });
     const pvItems = items.filter(function (i) { const p = byId[i.id]; return p && p.m === PS_ID; }); // «متجري الخاص»: waits for the owner to confirm availability and price
@@ -2442,7 +2442,7 @@ function _order(o) {
     _post(ord, _pr, cat);
     try { if (+ord.fee > 0) _sbQ("bridge_dfee", { op: "ensure", ref: ord.number, fee: ord.fee, mode: _dfMode(ord), customer: ord.shop || ord.name, area: ord.area, merchant: ord.mid || "", actor: "customer" }, ord.number); } catch (x) {}
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
-      items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
+      items.map(function (i) { return (i.no ? "[" + i.no + "] " : "") + i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
     try { _sbQ("bridge_order", ord, ord.number); } catch (x) {}
     if (ord.pv) { const pvb = { order_ref: ord.number, name: ord.name, phone: ord.phone, notes: ord.notes, address: { area: ord.area, text: ord.address, shop: ord.shop },
         items: pvItems.map(function (i) { return { id: i.id, qty: i.qty, name: i.name }; }) };
