@@ -4532,7 +4532,7 @@ function setOst(o,st,extra){Object.assign(o,extra||{});o.status=st;o.hist=[...(o
 function orderToSale(o,method){const co=o.biz&&S.db.companies.some(c=>c.id===o.biz)?o.biz:wcfg().biz||defCo();
  let cust=S.db.customers.find(c=>c.phone&&normPh(c.phone)===normPh(o.phone))||custByName(o.shop||o.name);
  if(!cust)cust=upsert("customers",{id:uid(),name:o.shop||o.name,phone:o.phone,city:o.area||"",type:defCustType(co),companyId:co,created:today(),note:o.shop?"المستلم: "+o.name:""});
- const items=o.items.map(i=>{const p=prodById(i.id);const f=+i.f||1;return{productId:p?p.id:"",name:i.name+(i.mode==="piece"?" ("+(i.unit||"حبة")+")":""),qty:i.qty,price:+i.price,cost:p?r3((p.track==="bundle"?bundleCost(p):(+p.cost||0))*f):0,f}});
+ const items=o.items.map(i=>{const p=prodById(i.id);const f=+i.f||1;return{no:itNo(i),productId:p?p.id:"",name:i.name+(i.mode==="piece"?" ("+(i.unit||"حبة")+")":""),qty:i.qty,price:+i.price,cost:p?r3((p.track==="bundle"?bundleCost(p):(+p.cost||0))*f):0,f}});
  if(+o.fee)items.push({productId:"",name:"رسوم التوصيل",qty:1,price:+o.fee,cost:0});
  const sale={id:uid(),number:nextSaleNo(co),companyId:co,customerId:cust.id,customerName:cust.name,phone:o.phone,date:today(),time:new Date().toTimeString().slice(0,5),items,discount:0,vatRate:vatR(),vatInc:sset().vatInc!==false,method,channel:"الكتالوج الإلكتروني",salesperson:o.driver||"",note:"طلب كتالوج "+o.number,dueDate:method==="credit"?addDays(30):"",payments:[],webOrder:o.id};
  if(method!=="credit")addSalePayment(sale,saleTot(sale).total,method,today());const lows=[];sale.items.forEach(it=>lows.push(...stockMove(it,-1)));upsert("sales",sale);return{sale,lows}}
@@ -15767,5 +15767,50 @@ function applyTheme(){if(S.local.theme)document.documentElement.dataset.theme=S.
   if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 </script>
 
+
+<script>
+/* (3.95) مصدر الطلب: متجري الخاص / متاجر الشركاء / المنصة — وفرز بضاعة «متجري الخاص» حسب المحل (للمالك فقط) */
+(()=>{try{
+ let refs={},at=0,busy=false;try{refs=JSON.parse(localStorage.getItem("psRefs")||"{}")}catch(e){}
+ const h=v=>esc(String(v==null?"":v));
+ const badge=(txt,bg)=>`<span style="display:inline-block;margin:2px 0 0 4px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${bg}">${txt}</span>`;
+ const mids=o=>[...new Set((o.items||[]).map(i=>{const p=prodById(i.id);return p&&p.merchantId}).filter(Boolean))];
+ const badges=o=>{const m=mids(o);let s=refs[o.number]?badge("🛍️ متجري الخاص","#7a3fa0"):"";
+  s+=m.map(id=>badge("🤝 شريك: "+h(mById(id)?mkName(mById(id)):""),"#b06a10")).join("");return s||badge("🏬 المنصة","#3d6b5e")};
+ async function loadRefs(force){if(busy||(!force&&Date.now()-at<120000))return;busy=true;
+  try{const j=await psApi("orders",{stage:"",q:""});if(j&&j.ok){(j.l||[]).forEach(x=>{if(x.order_ref)refs[x.order_ref]=x.id});at=Date.now();try{localStorage.setItem("psRefs",JSON.stringify(refs))}catch(e){}document.querySelectorAll(".src-b").forEach(e=>e.remove());paint()}}catch(e){}finally{busy=false}}
+ function paint(){const L=document.querySelectorAll('button.item[data-act="openOrder"]');if(!L.length)return;
+  L.forEach(b=>{if(b.querySelector(".src-b"))return;const o=S.db.orders.find(x=>x.id===b.dataset.id);const m=b.querySelector(".main");if(o&&m)m.insertAdjacentHTML("beforeend",`<span class="src-b" style="display:block">${badges(o)}</span>`)});loadRefs()}
+ let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(paint,200)}).observe(document.body,{childList:true,subtree:true});
+ async function sortBox(o,box){const id=refs[o.number];if(!id){box.remove();return}
+  const [r,s]=await Promise.all([psApi("order",{id}),psApi("suppliers",{})]);
+  if(!r||!r.ok){box.textContent="تعذّر جلب محلات «متجري الخاص». أعد فتح الطلب.";return}
+  const sup={};((s&&s.l)||[]).forEach(x=>sup[x.id]=x);const g={};
+  (r.order.items||[]).forEach(x=>{const k=x.supplier_id||"";(g[k]=g[k]||{s:{...(x.supplier||{}),...(sup[k]||{})},l:[]}).l.push(x)});
+  box.innerHTML="<b>🧺 فرز بضاعة «متجري الخاص» حسب المحل (يظهر لك فقط)</b>"+Object.values(g).map(v=>{
+   let ph=String(v.s.whatsapp||v.s.phone||"").replace(/\D/g,"");if(ph.length===8)ph="968"+ph;
+   const msg="السلام عليكم، نرجو تجهيز:\n"+v.l.map(x=>"• "+x.name+" × "+x.qty).join("\n");
+   return `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #b9a3c9"><b>🏪 ${h(v.s.shop_name||"لم يُحدَّد المحل — أضفه في المنتج")}</b><ul style="margin:4px 0;padding-inline-start:18px">${v.l.map(x=>`<li>${h(x.name)} × ${+x.qty}</li>`).join("")}</ul>${ph?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}">واتساب المحل</a>`:""}</div>`}).join("")}
+ const _o=openOrder;openOrder=function(id){const r=_o.apply(this,arguments);
+  setTimeout(async()=>{const o=S.db.orders.find(x=>x.id===id);if(!o)return;const w=[...document.querySelectorAll(".tblw")].filter(e=>e.querySelector("table.fin")).pop();if(!w)return;
+   await loadRefs(!refs[o.number]);const d=document.createElement("div");d.innerHTML=badges(o);const box=document.createElement("div");box.style.cssText="margin:8px 0;padding:10px;border:1px solid #b9a3c9;border-radius:12px";box.textContent="جارٍ جلب المحلات…";
+   w.before(d,box);sortBox(o,box)},60);return r};
+}catch(e){console.error(e)}})();
+</script>
+
+<script>
+/* (3.96) رقم المنتج في فواتير طلبات المنصة والقديمة: من الكتالوج المنشور بالمعرّف، ثم بالاسم إن كان فريدًا */
+(()=>{try{
+ let M={id:{},nm:{}};try{M=JSON.parse(localStorage.getItem("pnoMap"))||M}catch(e){}
+ const key=s=>String(s||"").split(" — ")[0].replace(/\s+/g," ").trim().toLowerCase();
+ const _n=itNo;itNo=function(it){let n="";try{n=_n(it)}catch(e){}if(n||!it)return n;
+  return M.id[it.id]||M.id[it.productId]||M.nm[key(it.name||it.desc)]||""};
+ async function load(){try{const j=await wGet({action:"catalog"});const L=j&&j.catalog&&j.catalog.products;if(!L)return;
+  const id={},nm={};L.forEach(p=>{if(!p.no)return;id[p.id]=p.no;const k=key(p.name);nm[k]=k in nm&&nm[k]!==p.no?"":p.no});
+  M={id,nm};try{localStorage.setItem("pnoMap",JSON.stringify(M))}catch(e){}}catch(e){}
+  try{await pbLoadCodes(true)}catch(e){}}
+ setTimeout(load,4000);setInterval(load,600000);
+}catch(e){console.error(e)}})();
+</script>
 </body>
 </html>
