@@ -30,6 +30,546 @@ html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),sel
    One module for both: inside «إدارة أعمالي» (owner key, every permission) and on the staff page (code + PIN, their own permissions).
    Everything comes from the database through the server; purchase prices, margins and suppliers only reach those allowed to see them
    (the database removes them otherwise). Nothing secret is kept in this file or in the browser's storage. */
+/* (3.91) «الخيارات الذكية» — product types, ready attributes and option lists from the database (bridge_pattr).
+   Shared by the owner page and the staff page; see FSAttrs.mount below. */
+/* FamilySouq — Smart Product Attributes (الخيارات الذكية والتفاصيل الجاهزة)
+ * Drop-in for the product form in «إدارة أعمالي». No libraries. RTL. Light / dark (follows html[data-theme] or the device).
+ *
+ *   const f = FSAttrs.mount(document.getElementById('box'), {
+ *     api: p => callServer('pattr', p),      // → bridge_pattr through the Apps Script server (required)
+ *     ai:  p => callServer('productAi', p),  // → edge function product-ai (optional; hides AI buttons when absent)
+ *     value: product,                        // when editing: {name, description, price, cost, qty_known, brand, attrs}
+ *     basics: true,                          // show name + description inside the component
+ *     onChange: v => {}
+ *   });
+ *   f.getValue()  → {name, description, category, unit, price, cost, qty_known, brand, attrs:{_type, material, color:[…] …}}
+ *   f.validate()  → {ok, missing:[labels]}
+ *   f.commit()    → call after a successful save: counts option use + remembers values for «مثل آخر منتج»
+ */
+(function () {
+  'use strict';
+  const CSS = `
+.fsa{--e:#0F6B4F;--e2:#E4F1EB;--g:#B8913A;--g2:#F6EEDB;--bg:#FBF8F1;--s:#FFFFFF;--t:#1E2A24;--m:#69746D;--b:#E6DFCF;--r:#B3261E;--sh:0 1px 2px rgba(30,42,36,.06),0 4px 14px rgba(30,42,36,.05);
+  color:var(--t);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;direction:rtl;text-align:right;-webkit-text-size-adjust:100%}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .fsa{--e:#43B88E;--e2:#17352A;--g:#D9B865;--g2:#2E2817;--bg:#121A16;--s:#18231E;--t:#ECE8DF;--m:#9AA59E;--b:#2B3A32;--r:#F2847C;--sh:none}}
+html[data-theme=dark] .fsa{--e:#43B88E;--e2:#17352A;--g:#D9B865;--g2:#2E2817;--bg:#121A16;--s:#18231E;--t:#ECE8DF;--m:#9AA59E;--b:#2B3A32;--r:#F2847C;--sh:none}
+.fsa *,.fsa *::before,.fsa *::after{box-sizing:border-box}
+.fsa button,.fsa input,.fsa textarea{font:inherit;color:inherit}
+.fsa .card{background:var(--s);border:1px solid var(--b);border-radius:14px;box-shadow:var(--sh);padding:14px;margin:0 0 12px;min-width:0}
+.fsa .hd{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 0 10px;min-width:0}
+.fsa .hd h3{margin:0;font-size:15px;font-weight:700}
+.fsa .hd .sub{color:var(--m);font-size:12.5px}
+.fsa .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fsa .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--b);background:var(--s);cursor:pointer;white-space:nowrap;font-size:14px;touch-action:manipulation}
+.fsa .btn:hover{border-color:var(--e)}
+.fsa .btn.pri{background:var(--e);border-color:var(--e);color:#fff}
+.fsa .btn.gold{background:var(--g2);border-color:var(--g);color:var(--t)}
+.fsa .btn.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:9px}
+.fsa .btn[disabled]{opacity:.55;cursor:default}
+.fsa .link{background:none;border:0;color:var(--e);cursor:pointer;padding:4px 2px;font-size:13px;min-height:32px}
+.fsa input.in,.fsa textarea.in{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--b);border-radius:10px;background:var(--bg);outline:0;min-width:0}
+.fsa input.in:focus,.fsa textarea.in:focus{border-color:var(--e);box-shadow:0 0 0 3px color-mix(in srgb,var(--e) 18%,transparent)}
+.fsa textarea.in{min-height:92px;resize:vertical}
+.fsa .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin:10px 0}
+.fsa .tabs::-webkit-scrollbar{display:none}
+.fsa .tab{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--b);background:var(--bg);cursor:pointer;font-size:13.5px}
+.fsa .tab.on{background:var(--e);border-color:var(--e);color:#fff}
+.fsa .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.fsa .type{min-height:44px;padding:6px 10px;border-radius:11px;border:1px solid var(--b);background:var(--bg);cursor:pointer;font-size:14px;line-height:1.3;text-align:center}
+.fsa .type:hover{border-color:var(--e)}
+.fsa .type small{display:block;color:var(--m);font-size:11.5px}
+.fsa .picked{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fsa .crumb{font-weight:700}
+.fsa .crumb span{color:var(--m);font-weight:400}
+.fsa .ai{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fsa .thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--b);flex:0 0 auto}
+.fsa .note{font-size:13px;color:var(--m)}
+.fsa .note.warn{color:var(--g)}
+.fsa .note.err{color:var(--r)}
+.fsa .grid{display:grid;grid-template-columns:1fr;gap:12px 14px}
+@media (min-width:640px){.fsa .grid{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){.fsa .grid{grid-template-columns:1fr 1fr 1fr}}
+.fsa .f{min-width:0;position:relative}
+.fsa .f.wide{grid-column:1/-1}
+.fsa .lb{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;margin:0 0 6px;min-height:20px}
+.fsa .lb .req{color:var(--r)}
+.fsa .tag{font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:var(--g2);color:var(--g);border:1px solid color-mix(in srgb,var(--g) 40%,transparent)}
+.fsa .tag.ai{background:var(--e2);color:var(--e);border-color:color-mix(in srgb,var(--e) 35%,transparent)}
+.fsa .chips{display:flex;flex-wrap:wrap;gap:6px}
+.fsa .chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--b);background:var(--bg);cursor:pointer;font-size:13.5px;max-width:100%;touch-action:manipulation}
+.fsa .chip.on{background:var(--e2);border-color:var(--e);color:var(--e);font-weight:600}
+.fsa .chip .sw{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:0 0 auto}
+.fsa .chip .sw.multi{background:conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935)}
+.fsa .chip.add{border-style:dashed;color:var(--m)}
+.fsa .combo{position:relative}
+.fsa .dd{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:40;background:var(--s);border:1px solid var(--b);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);max-height:min(300px,50vh);overflow:auto;padding:4px;overscroll-behavior:contain}
+.fsa .opt{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:9px;background:none;cursor:pointer;text-align:right}
+.fsa .opt:hover,.fsa .opt.hl{background:var(--e2)}
+.fsa .opt .x{margin-inline-start:auto;display:flex;gap:2px}
+.fsa .opt .x button{width:30px;height:30px;border-radius:8px;border:0;background:none;cursor:pointer;color:var(--m)}
+.fsa .opt .x button:hover{background:var(--bg);color:var(--t)}
+.fsa .opt.new{color:var(--e);font-weight:600}
+.fsa .opt.muted{color:var(--m);cursor:default}
+.fsa .num{display:flex;align-items:stretch}
+.fsa .num .in{border-start-end-radius:0;border-end-end-radius:0}
+.fsa .num .u{display:flex;align-items:center;padding:0 10px;border:1px solid var(--b);border-inline-start:0;border-radius:10px 0 0 10px;background:var(--s);color:var(--m);font-size:13px;white-space:nowrap}
+.fsa .sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.fsa .sec>summary::-webkit-details-marker{display:none}
+.fsa .sec>summary h3{margin:0;font-size:15px}
+.fsa .sec>summary .cnt{color:var(--m);font-size:12.5px}
+.fsa .sec>summary::after{content:"⌄";color:var(--m);transition:transform .2s}
+.fsa .sec:not([open])>summary::after{transform:rotate(90deg)}
+.fsa .sec[open]>summary{margin-bottom:12px}
+.fsa .bad .in,.fsa .bad .chips{outline:2px solid color-mix(in srgb,var(--r) 55%,transparent);outline-offset:2px;border-radius:10px}
+.fsa .modal{position:fixed;inset:0;z-index:10050;background:rgba(10,16,13,.45);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.fsa .modal{align-items:center}}
+.fsa .sheet{background:var(--s);color:var(--t);width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+@media (min-width:700px){.fsa .sheet{border-radius:18px}}
+.fsa .sheet h4{margin:0 0 10px;font-size:16px}
+.fsa .list .it{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--b);min-width:0}
+.fsa .list .it .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fsa .muted{color:var(--m)}
+.fsa .toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;z-index:10060;background:#1E2A24;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.fsa .spin{width:16px;height:16px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:fsaspin .8s linear infinite}
+@keyframes fsaspin{to{transform:rotate(360deg)}}
+:root .psx .fsa,:root .fsa.emb{--s:var(--pc,var(--surface,#fff));--t:var(--pk,var(--ink,#1E2A24));--b:var(--pl,var(--line,#E6DFCF));--m:var(--pm,var(--muted,#69746D));--e:var(--pb,var(--brand,#0F6B4F));--e2:color-mix(in srgb,var(--e) 13%,var(--s));--bg:color-mix(in srgb,var(--t) 4%,var(--s));--sh:none}
+.fsa.emb .card{border-radius:14px;padding:12px;margin:0 0 10px}
+.fsa.emb .hd h3,.fsa.emb .sec>summary h3{font-size:14.5px}
+.fsa .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+`;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = s => String(s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/^ال|\sال/g, ' ').replace(/\s+/g, ' ').trim();
+  const arr = v => Array.isArray(v) ? v : (v == null || v === '' ? [] : [v]);
+  const empty = v => v == null || v === '' || (Array.isArray(v) && !v.length);
+  const joinAr = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join('، ') + ' و' + a[a.length - 1];
+  const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
+  const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  let cssDone = false;
+
+  function mount(root, opt) {
+    if (!cssDone) { const st = document.createElement('style'); st.id = 'fsa-css'; st.textContent = CSS; document.head.appendChild(st); cssDone = true; }
+    opt = Object.assign({ basics: true, skip: [] }, opt || {});
+    root.classList.add('fsa');
+    let layer = document.getElementById('fsa-layer'); if (!layer) { layer = document.createElement('div'); layer.id = 'fsa-layer'; layer.className = 'fsa'; document.body.appendChild(layer); }
+    if (opt.embed) root.classList.add('emb');
+    const S = { closed: new Set(opt.embed ? ['تفاصيل إضافية'] : []), schema: LS.get('fsa_schema', null), type: null, grp: null, q: '', vals: {}, src: {}, name: '', desc: '', used: new Set(), img: null, aiBusy: false, aiMsg: '', aiNote: '', open: null, nameTouched: false, descTouched: false };
+
+    // ---------- schema helpers ----------
+    const T = k => S.schema && S.schema.types.find(t => t.key === k);
+    const kids = k => S.schema.types.filter(t => t.parent === k && t.active !== false).sort((a, b) => a.sort - b.sort);
+    const chain = k => { const o = []; let t = T(k); while (t && o.length < 10) { o.push(t); t = T(t.parent); } return o; };
+    const rootOf = k => { const c = chain(k); return c[c.length - 1]; };
+    const inherit = (k, prop) => { for (const t of chain(k)) if (t[prop]) return t[prop]; return null; };
+    function attrsFor(k) {
+      const m = new Map();
+      for (const t of chain(k).reverse()) for (const l of S.schema.links.filter(x => x.t === t.key)) { if (l.hide) m.delete(l.a); else m.set(l.a, Object.assign({}, m.get(l.a) || {}, Object.fromEntries(Object.entries(l).filter(([, v]) => v != null)))); }
+      return S.schema.attrs.filter(a => a.active !== false && m.has(a.key) && (a.target !== 'cost' || S.schema.can_cost) && opt.skip.indexOf(a.key) < 0)
+        .map(a => Object.assign({}, a, { label: m.get(a.key).label || a.label, req: !!m.get(a.key).req, def: m.get(a.key).def, sort: m.get(a.key).sort != null ? m.get(a.key).sort : a.sort }))
+        .sort((a, b) => a.sort - b.sort);
+    }
+    function optsFor(a) {
+      const all = (S.schema.options[a.field] || []);
+      if (!S.type) return all;
+      const ch = chain(S.type).map(t => t.key);
+      return all.filter(o => !o.s || o.s.some(x => ch.includes(x)));
+    }
+    const fieldMeta = a => (S.schema.fields || {})[a.field] || { n: true };
+    function defaultsFor(k) { const d = {}; for (const t of chain(k).reverse()) Object.assign(d, t.defaults || {}); for (const a of attrsFor(k)) if (a.def != null) d[a.key] = a.def; return d; }
+
+    // ---------- load ----------
+    async function load() {
+      if (S.schema) render();
+      else root.innerHTML = '<div class="card"><div class="row muted"><span class="spin"></span> جاري تحميل الخيارات…</div></div>';
+      try {
+        const r = await opt.api({ op: 'schema' });
+        if (r && r.ok) { S.schema = r; LS.set('fsa_schema', r); }
+        else if (!S.schema) throw new Error((r && r.error) || 'schema');
+      } catch (e) { if (!S.schema) { if (opt.embed) { root.innerHTML = ''; root.hidden = true; } else root.innerHTML = '<div class="card note err">تعذّر تحميل الخيارات. تحقق من الاتصال ثم أعد فتح الصفحة.</div>'; return; } }
+      if (opt.value) setValue(opt.value, true);
+      render(); if (opt.onReady) try { opt.onReady(); } catch (_) {}
+    }
+
+    // ---------- values ----------
+    function pickType(k, keepVals) {
+      S.type = k; S.grp = rootOf(k).key; S.open = null;
+      const allowed = new Set(attrsFor(k).map(a => a.key));
+      if (!keepVals) {
+        for (const key of Object.keys(S.vals)) if (!allowed.has(key) || S.src[key] === 'def') { delete S.vals[key]; delete S.src[key]; }
+        const d = defaultsFor(k);
+        for (const [key, v] of Object.entries(d)) if (allowed.has(key) && empty(S.vals[key]) && !empty(v)) { S.vals[key] = v; S.src[key] = 'def'; }
+      }
+      if (!S.nameTouched) S.name = '';
+      render(); change();
+    }
+    function setVal(key, v, src) { if (empty(v)) { delete S.vals[key]; delete S.src[key]; } else { S.vals[key] = v; S.src[key] = src || 'user'; } change(); }
+    function change() { if (opt.onChange) try { opt.onChange(getValue()); } catch (_) {} }
+
+    function fill(tpl, withType) {
+      if (!tpl) return '';
+      const t = T(S.type);
+      return tpl.replace(/\{(\w+)\}/g, (_, k) => k === 'type' ? (withType ? (t.one || t.label) : '') : (k in S.vals ? (Array.isArray(S.vals[k]) ? joinAr(S.vals[k]) : String(S.vals[k])) : '\u0000'));
+    }
+    function autoName() {
+      const tpl = inherit(S.type, 'name_tpl') || '{type} {material}';
+      return fill(tpl, true).replace(/\u0000/g, '').replace(/\s+/g, ' ').trim();
+    }
+    function autoDesc() {
+      const tpl = inherit(S.type, 'desc_tpl'); if (!tpl) return '';
+      const segs = tpl.split('|').map(s => {
+        if (/\{season\}/.test(s) && S.vals.season === 'جميع المواسم') return 'مناسب لجميع المواسم';
+        if (/\{pattern\}/.test(s) && S.vals.pattern === 'سادة') return 'سادة';
+        if (/\{embroidery\}/.test(s) && arr(S.vals.embroidery).every(x => x === 'بدون تطريز')) return '';
+        const f = fill(s, true); return f.includes('\u0000') ? '' : f.trim();
+      }).filter(Boolean);
+      return segs.length ? segs.join('، ') + '.' : '';
+    }
+
+    function getValue() {
+      const t = T(S.type), out = { attrs: {} };
+      if (opt.basics) { out.name = S.name.trim() || (S.type ? autoName() : ''); out.description = S.desc.trim(); }
+      if (t) {
+        out.attrs._type = t.key; out.category = t.label;
+        out.unit = rootOf(t.key).grp === 'fabric' && S.vals.sale_unit === 'بالقطعة' ? 'قطعة' : (t.unit || 'حبة');
+      }
+      for (const a of S.type ? attrsFor(S.type) : []) {
+        const v = S.vals[a.key]; if (empty(v)) continue;
+        if (a.target === 'price') out.price = String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        else if (a.target === 'cost') out.cost = String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        else if (a.target === 'qty') out.qty_known = String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        else if (a.target === 'brand') out.brand = String(v);
+        else out.attrs[a.key] = a.input === 'number' ? Number(String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) || v : v;
+      }
+      return out;
+    }
+    function setValue(p, silent) {
+      p = p || {}; const at = p.attrs || {};
+      S.vals = {}; S.src = {};
+      for (const [k, v] of Object.entries(at)) if (k !== '_type') S.vals[k] = v;
+      if (p.price != null && p.price !== '') S.vals.price = String(p.price);
+      if (p.cost != null && p.cost !== '') S.vals.cost = String(p.cost);
+      if (p.qty_known != null && p.qty_known !== '') S.vals.qty = String(p.qty_known);
+      if (p.brand) S.vals.brand = p.brand;
+      S.name = p.name || ''; S.desc = p.description || ''; S.nameTouched = !!p.name; S.descTouched = !!p.description;
+      if (at._type && T(at._type)) { S.type = at._type; S.grp = rootOf(at._type).key; }
+      if (!silent) { render(); change(); }
+    }
+    function validate() {
+      const miss = [];
+      if (!S.type && !opt.typeOptional) miss.push('نوع المنتج');
+      if (opt.basics && !(S.name.trim() || (S.type && autoName()))) miss.push('اسم المنتج');
+      if (S.type) for (const a of attrsFor(S.type)) if (a.req && empty(S.vals[a.key])) miss.push(a.label);
+      root.querySelectorAll('.f').forEach(el => el.classList.toggle('bad', miss.includes(el.dataset.label)));
+      return { ok: !miss.length, missing: miss };
+    }
+    async function commit() {
+      const ids = [];
+      for (const a of S.type ? attrsFor(S.type) : []) for (const v of arr(S.vals[a.key])) { const o = (S.schema.options[a.field] || []).find(o => o.v === v); if (o) ids.push(o.id); }
+      if (S.type) { const mem = LS.get('fsa_last', {}); const keep = {}; for (const [k, v] of Object.entries(S.vals)) if (!['price', 'cost', 'qty', 'fabric_length', 'weight'].includes(k)) keep[k] = v; mem[S.type] = keep; LS.set('fsa_last', mem); }
+      if (ids.length) try { await opt.api({ op: 'use', ids }); } catch (_) {}
+    }
+
+    // ---------- option add / edit / delete ----------
+    function toast(msg) { if (opt.toast) return opt.toast(msg, 3200); const t = h(`<div class="toast" role="status">${esc(msg)}</div>`); layer.appendChild(t); setTimeout(() => t.remove(), 3200); }
+    async function addOption(a, value, save) {
+      value = String(value || '').trim(); if (!value) return;
+      if (save) {
+        try {
+          const scope = (a.key === 'cut' || a.key === 'length') && S.type ? [S.type] : null;
+          const r = await opt.api({ op: 'opt_add', field: a.field, value, scope });
+          if (r && r.ok && r.exists) { const ex = (r.similar || []).find(x => x.same); value = ex ? ex.v : value; toast('هذا الخيار موجود في القائمة: ' + value); }
+          else if (r && r.ok) {
+            if (r.status === 'approved') { (S.schema.options[a.field] = S.schema.options[a.field] || []).push({ id: r.id, v: value, s: scope, u: 0 }); LS.set('fsa_schema', S.schema); toast('تم حفظ «' + value + '» في قائمة ' + a.label); }
+            else toast('أُرسل «' + value + '» للإدارة للموافقة، واستُخدم لهذا المنتج');
+          } else toast('لم يُحفظ في القائمة، لكنه استُخدم لهذا المنتج');
+        } catch (_) { toast('لم يُحفظ في القائمة (لا يوجد اتصال)، لكنه استُخدم لهذا المنتج'); }
+      }
+      if (a.input === 'multi') { const cur = arr(S.vals[a.key]); if (!cur.includes(value)) setVal(a.key, cur.concat(value)); }
+      else setVal(a.key, value);
+      S.open = null; render();
+    }
+    function sheet(html, onMount) {
+      const m = h(`<div class="modal" role="dialog" aria-modal="true"><div class="sheet">${html}</div></div>`);
+      m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.remove(); });
+      layer.appendChild(m); if (onMount) onMount(m); const f = m.querySelector('input,textarea,button'); if (f) setTimeout(() => f.focus(), 30); return m;
+    }
+    function editOption(a, o) {
+      const ch = S.schema.types.filter(t => !t.parent);
+      sheet(`<h4>تعديل خيار في «${esc(a.label)}»</h4>
+        <label class="lb">النص</label><input class="in" name="v" value="${esc(o.v)}">
+        ${a.key === 'color' ? `<label class="lb" style="margin-top:10px">رمز اللون (للعرض)</label><input class="in" name="h" dir="ltr" value="${esc(o.h || '')}" placeholder="#000000">` : ''}
+        <label class="lb" style="margin-top:10px"><input type="checkbox" name="only" ${o.s ? 'checked' : ''}> يظهر فقط لـ «${esc(T(S.type) ? T(S.type).label : '')}»${o.s ? ` <span class="muted">(حالياً: ${esc(o.s.map(k => T(k) ? T(k).label : k).join('، '))})</span>` : ''}</label>
+        <div class="row" style="margin-top:14px"><button class="btn pri" data-save>حفظ</button><button class="btn" data-close>إلغاء</button></div>`, m => {
+        m.querySelector('[data-save]').onclick = async () => {
+          const v = m.querySelector('[name=v]').value.trim(); if (!v) return;
+          const set = { value: v }; const hx = m.querySelector('[name=h]'); if (hx) set.hint = hx.value.trim();
+          const only = m.querySelector('[name=only]').checked; set.scope = only ? (o.s && !o.s.includes(S.type) ? o.s.concat(S.type) : (o.s || [S.type])) : null;
+          const r = await opt.api({ op: 'opt_save', id: o.id, set }).catch(() => null);
+          if (r && r.ok) { const old = o.v; o.v = v; if (set.hint != null) o.h = set.hint; o.s = set.scope; LS.set('fsa_schema', S.schema);
+            for (const [k, val] of Object.entries(S.vals)) { if (val === old) S.vals[k] = v; else if (Array.isArray(val)) S.vals[k] = val.map(x => x === old ? v : x); }
+            m.remove(); render(); toast('تم التعديل'); }
+          else toast(r && r.error === 'duplicate' ? 'يوجد خيار بنفس الاسم' : 'تعذّر التعديل');
+        };
+      });
+    }
+    function deleteOption(a, o) {
+      sheet(`<h4>حذف «${esc(o.v)}» من قائمة ${esc(a.label)}؟</h4><p class="muted" style="margin:0 0 12px">يُنقل إلى سلة المحذوفات ويمكن استرجاعه. المنتجات المحفوظة لا تتغير.</p>
+        <div class="row"><button class="btn pri" data-del style="background:var(--r);border-color:var(--r)">حذف</button><button class="btn" data-close>إلغاء</button></div>`, m => {
+        m.querySelector('[data-del]').onclick = async () => {
+          const r = await opt.api({ op: 'opt_delete', id: o.id }).catch(() => null);
+          if (r && r.ok) { S.schema.options[a.field] = S.schema.options[a.field].filter(x => x.id !== o.id); LS.set('fsa_schema', S.schema); m.remove(); render(); toast('تم الحذف'); }
+          else toast('تعذّر الحذف');
+        };
+      });
+    }
+
+    // ---------- management (owner / manager) ----------
+    function manage() {
+      const t = T(S.type);
+      const m = sheet(`<h4>⚙ إدارة الخيارات والتصنيفات</h4>
+        <div class="tabs" role="tablist"><button class="tab on" data-p="pend">بانتظار الموافقة</button><button class="tab" data-p="type">نوع جديد</button>${t ? '<button class="tab" data-p="attr">خاصية جديدة</button><button class="tab" data-p="req">خصائص هذا النوع</button>' : ''}</div>
+        <div data-body></div><div class="row" style="margin-top:14px"><button class="btn" data-close>إغلاق</button></div>`);
+      const body = m.querySelector('[data-body]');
+      const show = async p => {
+        m.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+        if (p === 'pend') {
+          body.innerHTML = '<div class="muted row"><span class="spin"></span> تحميل…</div>';
+          const r = await opt.api({ op: 'opt_pending' }).catch(() => null);
+          const l = (r && r.l) || [];
+          body.innerHTML = l.length ? `<div class="list">${l.map(i => `<div class="it" data-id="${i.id}"><span class="v"><b>${esc(i.v)}</b> <span class="muted">— ${esc((S.schema.fields[i.field] || {}).l || i.field)} · ${esc(i.proposed_by || '')}</span></span><button class="btn sm pri" data-ok>موافقة</button><button class="btn sm" data-no>رفض</button></div>`).join('')}</div>` : '<p class="muted">لا توجد اقتراحات جديدة من الموظفين.</p>';
+          body.querySelectorAll('.it').forEach(el => {
+            const i = l.find(x => x.id === el.dataset.id);
+            el.querySelector('[data-ok]').onclick = async () => { const r = await opt.api({ op: 'opt_decide', id: i.id, decision: 'approve' }).catch(() => null); if (r && r.ok) { (S.schema.options[i.field] = S.schema.options[i.field] || []).push({ id: i.id, v: i.v, u: 0 }); LS.set('fsa_schema', S.schema); el.remove(); render(); } };
+            el.querySelector('[data-no]').onclick = async () => { const r = await opt.api({ op: 'opt_decide', id: i.id, decision: 'reject' }).catch(() => null); if (r && r.ok) el.remove(); };
+          });
+        } else if (p === 'type') {
+          const roots = S.schema.types.filter(x => !x.parent);
+          body.innerHTML = `<p class="muted" style="margin-top:0">يرث النوع الجديد خصائص التصنيف الرئيسي تلقائياً.</p>
+            <label class="lb">التصنيف الرئيسي</label><div class="chips" data-par>${roots.map(r => `<button class="chip ${r.key === (S.grp || roots[0].key) ? 'on' : ''}" data-k="${r.key}">${esc(r.label)}</button>`).join('')}<button class="chip" data-k="">تصنيف رئيسي جديد</button></div>
+            <label class="lb" style="margin-top:10px">الاسم (جمع) — مثال: القفاطين</label><input class="in" name="l">
+            <label class="lb" style="margin-top:10px">الاسم (مفرد) — مثال: قفطان</label><input class="in" name="o">
+            <div class="row" style="margin-top:12px"><button class="btn pri" data-go>إضافة النوع</button></div>`;
+          let par = S.grp || roots[0].key;
+          body.querySelectorAll('[data-par] .chip').forEach(c => c.onclick = () => { par = c.dataset.k; body.querySelectorAll('[data-par] .chip').forEach(x => x.classList.toggle('on', x === c)); });
+          body.querySelector('[data-go]').onclick = async () => {
+            const l = body.querySelector('[name=l]').value.trim(), o = body.querySelector('[name=o]').value.trim(); if (!l) return;
+            const r = await opt.api({ op: 'type_save', set: { label: l, one: o || l, parent: par || null } }).catch(() => null);
+            if (r && r.ok) { await reload(); m.remove(); toast('تمت إضافة «' + l + '»'); } else toast('تعذّرت الإضافة');
+          };
+        } else if (p === 'attr') {
+          body.innerHTML = `<p class="muted" style="margin-top:0">تُضاف إلى «${esc(t.label)}». لإضافتها لكل ${esc(rootOf(t.key).label)} اختر ذلك أدناه.</p>
+            <label class="lb">اسم الخاصية — مثال: نوع البطانة</label><input class="in" name="l">
+            <label class="lb" style="margin-top:10px">طريقة الإدخال</label><div class="chips" data-in>${[['select', 'اختيار واحد من قائمة'], ['multi', 'اختيار متعدد'], ['text', 'نص حر'], ['number', 'رقم']].map(([k, v], i) => `<button class="chip ${i ? '' : 'on'}" data-k="${k}">${v}</button>`).join('')}</div>
+            <label class="lb" style="margin-top:10px">خيارات جاهزة (اختياري، كل خيار في سطر)</label><textarea class="in" name="ops"></textarea>
+            <label class="lb" style="margin-top:10px"><input type="checkbox" name="all"> لكل ${esc(rootOf(t.key).label)}</label>
+            <div class="row" style="margin-top:12px"><button class="btn pri" data-go>إضافة الخاصية</button></div>`;
+          let inp = 'select';
+          body.querySelectorAll('[data-in] .chip').forEach(c => c.onclick = () => { inp = c.dataset.k; body.querySelectorAll('[data-in] .chip').forEach(x => x.classList.toggle('on', x === c)); });
+          body.querySelector('[data-go]').onclick = async () => {
+            const l = body.querySelector('[name=l]').value.trim(); if (!l) return;
+            const r = await opt.api({ op: 'attr_save', set: { label: l, input: inp, section: 'تفاصيل إضافية' } }).catch(() => null);
+            if (!r || !r.ok) return toast('تعذّرت الإضافة');
+            const target = body.querySelector('[name=all]').checked ? rootOf(t.key).key : t.key;
+            await opt.api({ op: 'link_save', type: target, attr: r.key, set: {} }).catch(() => null);
+            if (r.field) for (const v of body.querySelector('[name=ops]').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 80)) await opt.api({ op: 'opt_add', field: r.field, value: v }).catch(() => null);
+            await reload(); m.remove(); toast('تمت إضافة «' + l + '»');
+          };
+        } else if (p === 'req') {
+          const list = attrsFor(t.key);
+          body.innerHTML = `<p class="muted" style="margin-top:0">لـ «${esc(t.label)}»: حدّد الإلزامي، أو أخفِ ما لا يلزم.</p><div class="list">${list.map(a => `<div class="it" data-a="${a.key}"><span class="v">${esc(a.label)}</span><label class="row" style="gap:4px;font-size:13px"><input type="checkbox" data-r ${a.req ? 'checked' : ''}> إلزامي</label><button class="btn sm" data-h>إخفاء</button></div>`).join('')}</div>`;
+          body.querySelectorAll('.it').forEach(el => {
+            const a = el.dataset.a;
+            el.querySelector('[data-r]').onchange = async e => { await opt.api({ op: 'link_save', type: t.key, attr: a, set: { req: e.target.checked } }).catch(() => null); await reload(); };
+            el.querySelector('[data-h]').onclick = async () => { await opt.api({ op: 'link_save', type: t.key, attr: a, set: { hide: true } }).catch(() => null); el.remove(); await reload(); };
+          });
+        }
+      };
+      m.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.p));
+      show('pend');
+    }
+    async function reload() { const r = await opt.api({ op: 'schema' }).catch(() => null); if (r && r.ok) { S.schema = r; LS.set('fsa_schema', r); render(); } }
+
+    // ---------- AI ----------
+    function shrink(file) {
+      return new Promise((res, rej) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => { const k = Math.min(1, 1024 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82)); };
+        img.onerror = rej; img.src = url;
+      });
+    }
+    async function analyze(file) {
+      if (!opt.ai || S.aiBusy) return;
+      S.aiBusy = true; S.aiMsg = 'جاري تحليل الصورة…'; S.aiNote = '';
+      try { S.img = await shrink(file); } catch (_) { S.aiBusy = false; S.aiMsg = 'تعذّرت قراءة الصورة'; return render(); }
+      render();
+      try {
+        const r = await opt.ai({ op: 'analyze', image: S.img.split(',')[1], media_type: 'image/jpeg', type: S.type || undefined });
+        if (!r || !r.ok) throw r || {};
+        if (r.type && r.type !== S.type && T(r.type)) pickType(r.type);
+        const allowed = new Set(attrsFor(S.type).map(a => a.key)); let n = 0;
+        for (const [k, v] of Object.entries(r.values || {})) if (allowed.has(k) && (empty(S.vals[k]) || S.src[k] !== 'user')) { S.vals[k] = v; S.src[k] = 'ai'; n++; }
+        if (r.name && !S.nameTouched) S.name = r.name;
+        if (r.description && !S.descTouched) S.desc = r.description;
+        S.aiMsg = `✨ تم اقتراح ${n} من التفاصيل${r.confidence ? ' (ثقة ' + Math.round(r.confidence * 100) + '٪)' : ''} — راجعها قبل الحفظ`;
+        S.aiNote = r.notes || '';
+      } catch (e) { S.aiMsg = e && e.error === 'no_key' ? 'التحليل الذكي غير مفعّل بعد (يحتاج مفتاح الذكاء الاصطناعي في Supabase)' : 'تعذّر التحليل الآن — يمكنك التعبئة يدوياً'; }
+      S.aiBusy = false; render(); change();
+    }
+    async function aiDescribe(btn) {
+      if (!opt.ai || !S.type) return;
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+      const v = getValue(); const vals = Object.assign({}, v.attrs); delete vals._type; if (v.brand) vals.brand = v.brand;
+      try { const r = await opt.ai({ op: 'describe', type: S.type, values: vals, name: S.name }); if (r && r.ok) { if (r.description) { S.desc = r.description; S.descTouched = true; } if (r.name && !S.nameTouched) S.name = r.name; } else throw 0; }
+      catch (_) { S.desc = autoDesc(); toast('استُخدم الوصف التلقائي بدل الذكاء الاصطناعي'); }
+      render(); change();
+    }
+
+    // ---------- render ----------
+    function render() {
+      if (!S.schema) return;
+      const keepFocus = document.activeElement && root.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
+      const roots = S.schema.types.filter(t => !t.parent && t.active !== false).sort((a, b) => a.sort - b.sort);
+      if (!S.grp) S.grp = roots[0] && roots[0].key;
+      const t = T(S.type);
+      let html = '';
+      // type picker
+      if (!t) {
+        const q = norm(S.q);
+        const pool = q ? S.schema.types.filter(x => x.parent && x.active !== false && (norm(x.label).includes(q) || norm(x.one).includes(q))) : kids(S.grp);
+        html += `<section class="card"><div class="hd"><h3>نوع المنتج</h3>${S.schema.mgr ? '<button class="link" data-act="manage">⚙ إدارة</button>' : ''}</div>
+          <input class="in" type="search" data-focus="q" data-act="q" placeholder="ابحث: عباية، شيفون، شال…" value="${esc(S.q)}" autocomplete="off">
+          ${q ? '' : `<div class="tabs">${roots.map(r => `<button class="tab ${r.key === S.grp ? 'on' : ''}" data-grp="${r.key}">${r.icon ? r.icon + ' ' : ''}${esc(r.label)}</button>`).join('')}</div>`}
+          <div class="types" style="${q ? 'margin-top:10px' : ''}">${pool.map(x => `<button class="type" data-type="${x.key}">${esc(x.label)}${q ? `<small>${esc(rootOf(x.key).label)}</small>` : ''}</button>`).join('') || '<span class="muted">لا يوجد نوع بهذا الاسم.</span>'}</div>
+          ${opt.ai ? aiBlock() : ''}</section>`;
+        root.innerHTML = html; bind(); restore(keepFocus); return;
+      }
+      const last = (LS.get('fsa_last', {}) || {})[S.type];
+      html += `<section class="card"><div class="picked"><span class="crumb">${esc(t.label)} <span>· ${esc(rootOf(t.key).label)}</span></span>
+        <button class="btn sm" data-act="change">تغيير النوع</button>${last ? '<button class="btn sm gold" data-act="last">↺ مثل آخر منتج</button>' : ''}
+        <span style="flex:1"></span>${S.schema.mgr ? '<button class="link" data-act="manage">⚙ إدارة</button>' : ''}</div>
+        ${opt.ai ? aiBlock() : ''}</section>`;
+      if (opt.basics) {
+        html += `<section class="card"><div class="grid">
+          <div class="f wide" data-label="اسم المنتج"><div class="lb">اسم المنتج <span class="req">*</span><span style="flex:1"></span><button class="link" data-act="autoname">✨ اقترح اسماً</button></div>
+            <input class="in" data-focus="name" data-act="name" value="${esc(S.name)}" placeholder="${esc(autoName() || 'اسم المنتج')}"></div>
+          <div class="f wide"><div class="lb">الوصف التسويقي<span style="flex:1"></span><button class="link" data-act="autodesc">✨ وصف تلقائي</button>${opt.ai ? '<button class="link" data-act="aidesc">✨ بالذكاء الاصطناعي</button>' : ''}</div>
+            <textarea class="in" data-focus="desc" data-act="desc" placeholder="اختر التفاصيل ثم اضغط «وصف تلقائي»">${esc(S.desc)}</textarea></div>
+        </div></section>`;
+      }
+      const list = attrsFor(S.type), secs = [];
+      for (const a of list) { let s = secs.find(x => x.n === a.section); if (!s) secs.push(s = { n: a.section, l: [] }); s.l.push(a); }
+      for (const s of secs) {
+        const filled = s.l.filter(a => !empty(S.vals[a.key])).length;
+        html += `<details class="card sec" data-sec="${esc(s.n)}"${S.closed.has(s.n) ? '' : ' open'}><summary><h3>${esc(s.n)}</h3><span class="cnt">${filled}/${s.l.length}</span></summary><div class="grid">${s.l.map(field).join('')}</div></details>`;
+      }
+      root.innerHTML = html; bind(); restore(keepFocus);
+    }
+    function aiBlock() {
+      return `<div class="ai" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--b)">
+        ${S.img ? `<img class="thumb" src="${S.img}" alt="">` : ''}
+        <label class="btn gold" ${S.aiBusy ? 'aria-disabled="true"' : ''}>${S.aiBusy ? '<span class="spin"></span>' : '📷'} ${S.img ? 'صورة أخرى' : 'حلّل صورة المنتج'}<input class="sr" type="file" accept="image/*" data-act="photo" ${S.aiBusy ? 'disabled' : ''}></label>
+        <div style="flex:1;min-width:180px"><div class="note ${/تعذ|غير مفعّل/.test(S.aiMsg) ? 'err' : ''}">${esc(S.aiMsg || 'صوّر المنتج ليقترح النوع والخامة واللون والنقشة والوصف')}</div>${S.aiNote ? `<div class="note warn">${esc(S.aiNote)}</div>` : ''}</div></div>`;
+    }
+    function badge(a) { const s = S.src[a.key]; return s === 'def' ? '<span class="tag">مقترح</span>' : s === 'ai' ? '<span class="tag ai">✨ من الصورة</span>' : ''; }
+    function field(a) {
+      const v = S.vals[a.key], lab = `<div class="lb">${esc(a.label)}${a.req ? ' <span class="req">*</span>' : ''} ${badge(a)}</div>`;
+      const wide = a.input === 'multi' || a.input === 'textarea' || a.key === 'cut';
+      let inner = '';
+      if (a.input === 'number') {
+        inner = `<div class="num"><input class="in" inputmode="decimal" data-focus="${a.key}" data-num="${a.key}" value="${esc(v == null ? '' : v)}" placeholder="${esc(a.ph || '')}">${a.unit ? `<span class="u">${esc(a.unit)}</span>` : ''}</div>`;
+        if (a.target === 'cost') inner += '<div class="note" style="margin-top:4px">🔒 سري — لا يظهر للعملاء</div>';
+        if (a.target === 'price' && S.vals.cost && v) { const p = +String(v).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), c = +String(S.vals.cost).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); if (p > 0 && c >= 0) inner += `<div class="note" style="margin-top:4px">الربح: ${(p - c).toFixed(3)} ر.ع (${Math.round((p - c) / p * 100)}٪)</div>`; }
+      } else if (a.input === 'text' || a.input === 'textarea') {
+        inner = a.input === 'text' ? `<input class="in" data-focus="${a.key}" data-txt="${a.key}" value="${esc(v || '')}" placeholder="${esc(a.ph || '')}">` : `<textarea class="in" data-focus="${a.key}" data-txt="${a.key}">${esc(v || '')}</textarea>`;
+      } else {
+        const ops = optsFor(a), sel = arr(v);
+        const chipMode = a.input === 'multi' || ops.length <= 8;
+        if (chipMode) {
+          const shown = ops.map(o => o.v); for (const x of sel) if (!shown.includes(x)) shown.push(x);
+          inner = `<div class="chips">${shown.map(x => { const o = ops.find(o => o.v === x); const sw = a.key === 'color' && o && o.h ? (o.h === 'multi' ? '<span class="sw multi"></span>' : `<span class="sw" style="background:${esc(o.h)}"></span>`) : '';
+            return `<button type="button" class="chip ${sel.includes(x) ? 'on' : ''}" data-chip="${a.key}" data-v="${esc(x)}" aria-pressed="${sel.includes(x)}">${sw}${esc(x)}</button>`; }).join('')}
+            <button type="button" class="chip add" data-open="${a.key}">＋ ${S.open === a.key ? 'إغلاق' : 'أخرى / بحث'}</button></div>`;
+          if (S.open === a.key) inner += `<div class="combo" style="margin-top:8px">${comboInput(a)}${dropdown(a)}</div>`;
+        } else {
+          inner = `<div class="combo">${comboInput(a, sel[0])}${S.open === a.key ? dropdown(a) : ''}</div>`;
+        }
+      }
+      return `<div class="f ${wide ? 'wide' : ''}" data-label="${esc(a.label)}" data-k="${a.key}">${lab}${inner}</div>`;
+    }
+    function comboInput(a, cur) {
+      return `<input class="in" data-focus="c_${a.key}" data-combo="${a.key}" value="${esc(S.open === a.key ? (S.cq || '') : (cur || ''))}" placeholder="${esc(cur || a.ph || 'اختر أو اكتب…')}" autocomplete="off" role="combobox" aria-expanded="${S.open === a.key}">`;
+    }
+    function dropdown(a) {
+      const q = norm(S.cq), ops = optsFor(a), meta = fieldMeta(a), sel = arr(S.vals[a.key]);
+      const hits = ops.filter(o => !q || norm(o.v).includes(q)).sort((x, y) => (norm(y.v).startsWith(q) - norm(x.v).startsWith(q)) || (y.u || 0) - (x.u || 0)).slice(0, 60);
+      const exact = q && ops.some(o => norm(o.v) === q);
+      let html = `<div class="dd" role="listbox">`;
+      html += hits.map(o => `<div class="opt ${sel.includes(o.v) ? 'hl' : ''}" role="option" data-pick="${a.key}" data-v="${esc(o.v)}">${a.key === 'color' && o.h ? (o.h === 'multi' ? '<span class="sw multi" style="width:16px;height:16px;border-radius:50%"></span>' : `<span style="width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.18);background:${esc(o.h)}"></span>`) : ''}<span>${esc(o.v)}</span>
+        ${S.schema.mgr ? `<span class="x"><button type="button" title="تعديل" data-edit="${a.key}" data-id="${o.id}">✎</button><button type="button" title="حذف" data-delo="${a.key}" data-id="${o.id}">🗑</button></span>` : ''}</div>`).join('');
+      if (!hits.length && !q) html += '<div class="opt muted">لا توجد خيارات بعد — اكتب لإضافة خيار</div>';
+      if (q && !exact) {
+        html += `<button type="button" class="opt new" data-use="${a.key}">استخدام «${esc(S.cq)}» لهذا المنتج فقط</button>`;
+        if (meta.n !== false) html += `<button type="button" class="opt new" data-save="${a.key}">＋ إضافة «${esc(S.cq)}» إلى القائمة وحفظها${S.schema.mgr ? '' : ' (تُرسل للموافقة)'}</button>`;
+      }
+      return html + '</div>';
+    }
+    function restore(k) { if (!k) return; const el = root.querySelector(`[data-focus="${k}"]`); if (el) { el.focus(); try { const n = el.value.length; el.setSelectionRange(n, n); } catch (_) {} } }
+
+    function bind() {
+      const A = (sel, ev, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
+      A('details[data-sec]', 'toggle', e => { const n = e.target.dataset.sec; if (e.target.open) S.closed.delete(n); else S.closed.add(n); });
+      A('[data-grp]', 'click', e => { S.grp = e.currentTarget.dataset.grp; render(); });
+      A('[data-type]', 'click', e => { S.q = ''; pickType(e.currentTarget.dataset.type); });
+      A('[data-act=q]', 'input', e => { S.q = e.target.value; render(); });
+      A('[data-act=change]', 'click', () => { S.type = null; render(); });
+      A('[data-act=manage]', 'click', manage);
+      A('[data-act=last]', 'click', () => { const l = (LS.get('fsa_last', {}) || {})[S.type] || {}; for (const [k, v] of Object.entries(l)) { S.vals[k] = v; S.src[k] = 'user'; } render(); change(); toast('تم نسخ تفاصيل آخر منتج من نفس النوع — عدّل ما يلزم'); });
+      A('[data-act=name]', 'input', e => { S.name = e.target.value; S.nameTouched = !!S.name; change(); });
+      A('[data-act=desc]', 'input', e => { S.desc = e.target.value; S.descTouched = !!S.desc; change(); });
+      A('[data-act=autoname]', 'click', () => { S.name = autoName(); S.nameTouched = true; render(); change(); });
+      A('[data-act=autodesc]', 'click', () => { const d = autoDesc(); if (!d) return toast('اختر بعض التفاصيل أولاً'); S.desc = d; S.descTouched = true; render(); change(); });
+      A('[data-act=aidesc]', 'click', e => aiDescribe(e.currentTarget));
+      A('[data-act=photo]', 'change', e => { const f = e.target.files && e.target.files[0]; if (f) analyze(f); });
+      A('[data-num]', 'input', e => { const k = e.target.dataset.num; const val = e.target.value.trim(); if (val) { S.vals[k] = val; S.src[k] = 'user'; } else { delete S.vals[k]; delete S.src[k]; } change();
+        if (k === 'price' || k === 'cost') { const fresh = h(`<div>${field(attrsFor(S.type).find(a => a.key === 'price'))}</div>`).querySelector('.f'); const box = root.querySelector('[data-k=price]'); if (box && fresh) { box.querySelectorAll('.note').forEach(n => n.remove()); fresh.querySelectorAll('.note').forEach(n => box.appendChild(n)); } } });
+      A('[data-txt]', 'input', e => { setVal(e.target.dataset.txt, e.target.value.trim()); });
+      A('[data-chip]', 'click', e => {
+        const k = e.currentTarget.dataset.chip, x = e.currentTarget.dataset.v, a = attrsFor(S.type).find(a => a.key === k);
+        if (a.input === 'multi') { const cur = arr(S.vals[k]); setVal(k, cur.includes(x) ? cur.filter(y => y !== x) : cur.concat(x)); }
+        else setVal(k, S.vals[k] === x ? null : x);
+        render();
+      });
+      A('[data-open]', 'click', e => { const k = e.currentTarget.dataset.open; S.open = S.open === k ? null : k; S.cq = ''; render(); restore('c_' + k); });
+      A('[data-combo]', 'focus', e => { const k = e.target.dataset.combo; if (S.open !== k) { S.open = k; S.cq = ''; render(); restore('c_' + k); } });
+      A('[data-combo]', 'input', e => { S.cq = e.target.value; render(); });
+      A('[data-combo]', 'keydown', e => {
+        const k = e.target.dataset.combo, a = attrsFor(S.type).find(a => a.key === k);
+        if (e.key === 'Escape') { S.open = null; render(); }
+        if (e.key === 'Enter') { e.preventDefault(); const first = root.querySelector('.dd [data-pick]'); if (first && norm(S.cq) && norm(first.dataset.v).startsWith(norm(S.cq))) pick(a, first.dataset.v); else if (S.cq.trim()) addOption(a, S.cq, false); }
+      });
+      A('[data-pick]', 'mousedown', e => e.preventDefault());
+      A('[data-pick]', 'click', e => { if (e.target.closest('.x')) return; const k = e.currentTarget.dataset.pick; pick(attrsFor(S.type).find(a => a.key === k), e.currentTarget.dataset.v); });
+      A('[data-use]', 'click', e => addOption(attrsFor(S.type).find(a => a.key === e.currentTarget.dataset.use), S.cq, false));
+      A('[data-save]', 'click', e => addOption(attrsFor(S.type).find(a => a.key === e.currentTarget.dataset.save), S.cq, true));
+      A('[data-edit]', 'click', e => { e.stopPropagation(); const a = attrsFor(S.type).find(a => a.key === e.currentTarget.dataset.edit); editOption(a, S.schema.options[a.field].find(o => o.id === e.currentTarget.dataset.id)); });
+      A('[data-delo]', 'click', e => { e.stopPropagation(); const a = attrsFor(S.type).find(a => a.key === e.currentTarget.dataset.delo); deleteOption(a, S.schema.options[a.field].find(o => o.id === e.currentTarget.dataset.id)); });
+    }
+    function pick(a, v) {
+      if (a.input === 'multi') { const cur = arr(S.vals[a.key]); setVal(a.key, cur.includes(v) ? cur.filter(y => y !== v) : cur.concat(v)); S.cq = ''; }
+      else { setVal(a.key, v); S.open = null; }
+      render();
+    }
+    if (!mount._doc) { mount._doc = true; document.addEventListener('click', e => { document.querySelectorAll('.fsa').forEach(r => { if (r._fsa && r._fsa.isOpen() && !e.target.closest('.combo,[data-open],.dd')) r._fsa.close(); }); }); }
+
+    const api = { suggestName: () => S.type ? autoName() : '', suggestDesc: () => S.type ? autoDesc() : '',
+      type: () => { const t = T(S.type); return t ? { key: t.key, label: t.label, one: t.one, unit: t.unit, root: rootOf(t.key).label } : null; },
+      getValue, setValue: v => setValue(v), validate, commit, reload, reset: () => { S.type = null; S.vals = {}; S.src = {}; S.name = ''; S.desc = ''; S.img = null; S.aiMsg = ''; S.aiNote = ''; S.nameTouched = S.descTouched = false; render(); },
+      isOpen: () => !!S.open, close: () => { S.open = null; render(); } };
+    root._fsa = api; load();
+    return api;
+  }
+  window.FSAttrs = { mount };
+})();
+
 (function(){
 "use strict";
 const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -206,9 +746,9 @@ async function prodForm(id){let p={};if(id){const j=await api("product",{id});if
  if(!U.sups&&can("private.suppliers")){const j=await api("suppliers",{});if(j.ok)U.sups=j.l}const sc=can("private.suppliers");const ed=can("private.products");
  U._p={id:p.id||"",imgs:(p.images||[]).slice()};
  modal(`<div class="psx-mh"><h2>${p.id?"تعديل المنتج":"منتج جديد"}</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>${p.code?`<p class="psx-mut">الرمز ${E(p.code)}${p.internal_code?" · الباركود الداخلي "+E(p.internal_code):""}</p>`:""}${PNO(p.internal_code)?`<p style="margin:2px 0 8px">${PNOB(p.internal_code)}</p>`:""}
- <fieldset ${ed?"":"disabled"} class="psx-fs">${fld("psx_pn","اسم المنتج",p.name)}<div class="psx-2">${fld("psx_pp","سعر البيع (ر.ع)",p.price,"","n")}${fld("psx_pw","السعر قبل الخصم (اختياري)",p.compare_at,"","n")}</div>
+ <fieldset ${ed?"":"disabled"} class="psx-fs"><div id="psx_smart"></div>${fld("psx_pn","اسم المنتج",p.name)}<div class="psx-2">${fld("psx_pp","سعر البيع (ر.ع)",p.price,"","n")}${fld("psx_pw","السعر قبل الخصم (اختياري)",p.compare_at,"","n")}</div>
  <div class="psx-2">${fld("psx_pu","الوحدة",p.unit||"حبة")}${fld("psx_pc","التصنيف",p.category)}</div>
- <label class="psx-f"><span>الوصف (يراه العميل)</span><textarea id="psx_pd" rows="3">${E(p.description||"")}</textarea></label>
+ <label class="psx-f"><span>الوصف (يراه العميل)</span><textarea id="psx_pd" rows="3">${E(p.description||"")}</textarea></label><div class="psx-btns" id="psx_sgb" hidden><button type="button" class="psx-b ghost sm" id="psx_sgn">✨ اقترح اسمًا من التفاصيل</button><button type="button" class="psx-b ghost sm" id="psx_sgd">✨ وصف تلقائي</button></div>
  <div class="psx-imgs" id="psx_pimgs"></div><div class="psx-btns"><button class="psx-b sm" data-p="pImg">📷 إضافة صورة</button><input type="file" id="psx_pfile" accept="image/*" hidden></div>
  <div class="psx-2"><label class="psx-f"><span>التوفر</span><select id="psx_pa">${Object.entries(AV).map(([k,v])=>`<option value="${k}"${(p.availability||"needs_confirm")===k?" selected":""}>${v[0]}</option>`).join("")}</select></label>${fld("psx_pl","مدة التوفير للعميل (أيام)",p.lead_days??(U.set&&U.set.default_lead_days)??2,"","n")}</div>
  <div class="psx-2">${fld("psx_pq","الكمية المعروفة لدى المورد (اختياري)",p.qty_known)}${fld("psx_pb","باركود المصنع (اختياري)",p.barcode)}</div>
@@ -217,9 +757,21 @@ async function prodForm(id){let p={};if(id){const j=await api("product",{id});if
   <div class="psx-2">${fld("psx_pdc","تكلفة التوصيل علينا للقطعة",p.delivery_cost,"0","n")}<div class="psx-f"><span>الربح</span><b id="psx_pm">—</b></div></div><label class="psx-f"><span>ملاحظة داخلية</span><textarea id="psx_pin" rows="2">${E(p.internal_note||"")}</textarea></label>
   ${(p.suppliers||[]).length?`<div class="psx-mut">الموردون لهذا المنتج: ${p.suppliers.map(s=>`${E(s.shop_name)} (${s.cost!=null?N(s.cost):"—"}${s.last_confirmed_at?" · آخر تأكيد "+D(s.last_confirmed_at):""})`).join("، ")}</div>`:""}</div>`:p.cost!=null?`<div class="psx-secret">التكلفة ${MO(p.cost)} · الربح ${N(p.margin)}${p.margin_pct!=null?" ("+p.margin_pct+"%)":""}</div>`:""}
  <div class="psx-acts">${ed?`<button class="psx-b pri" data-p="prodSave">حفظ</button>`:""}${p.id&&sc?`<button class="psx-b" data-p="inqNew" data-pid="${p.id}" data-sid="${p.supplier_id||""}" data-q="1" data-n="${E(p.name)}">📨 تأكيد التوفر مع المورد</button>`:""}</div>`,true);
- pImgs();const mg=()=>{const e=document.getElementById("psx_pm");if(!e)return;const pr=+val("psx_pp")||0,c=+val("psx_pcost"),d=+val("psx_pdc")||0;if(!val("psx_pcost")){e.textContent="—";return}const m=pr-c-d;e.textContent=N(m)+" ر.ع"+(pr>0?" ("+(100*m/pr).toFixed(1)+"%)":"");e.className=m<0?"psx-bad":""};
+ pImgs();smartMount(p);const mg=()=>{const e=document.getElementById("psx_pm");if(!e)return;const pr=+val("psx_pp")||0,c=+val("psx_pcost"),d=+val("psx_pdc")||0;if(!val("psx_pcost")){e.textContent="—";return}const m=pr-c-d;e.textContent=N(m)+" ر.ع"+(pr>0?" ("+(100*m/pr).toFixed(1)+"%)":"");e.className=m<0?"psx-bad":""};
  ["psx_pp","psx_pcost","psx_pdc"].forEach(i=>{const e=document.getElementById(i);if(e)e.addEventListener("input",mg)});mg();
  const f=document.getElementById("psx_pfile");if(f)f.addEventListener("change",()=>{const x=f.files&&f.files[0];f.value="";if(x)upImg(x,u=>{U._p.imgs.push(u);pImgs()})})}
+/* (3.91) the smart attributes inside the product form: the form keeps its own price, purchase price and quantity fields */
+const smartApi=x=>{const b=Object.assign({},x,{sub:x.op});delete b.op;return api("pattr",b)};
+function smartMount(p){U._smart=null;const el=document.getElementById("psx_smart");if(!el||!window.FSAttrs||!can("private.products"))return;
+ const auto={cat:!p.category,unit:!p.unit||p.unit==="حبة"};let askD=0;
+ const sync=()=>{const S=U._smart;if(!S)return;const t=S.type();if(!t)return;const v=S.getValue();const c=document.getElementById("psx_pc"),u=document.getElementById("psx_pu"),n=document.getElementById("psx_pn");
+  if(auto.cat&&c)c.value=t.label;if(auto.unit&&u)u.value=v.unit||t.unit||"حبة";if(n)n.placeholder=S.suggestName()||""};
+ U._smart=FSAttrs.mount(el,{embed:true,basics:false,typeOptional:true,skip:["price","cost","qty"],api:smartApi,toast,value:{attrs:p.attrs||{},brand:p.brand||""},onChange:sync,onReady:()=>{const g=document.getElementById("psx_sgb");if(g)g.hidden=false}});
+ [["psx_pc","cat"],["psx_pu","unit"]].forEach(([i,k])=>{const e=document.getElementById(i);if(e)e.addEventListener("input",()=>{auto[k]=false})});
+ const bn=document.getElementById("psx_sgn"),bd=document.getElementById("psx_sgd");
+ if(bn)bn.onclick=()=>{const v=U._smart&&U._smart.suggestName();if(!v)return toast("اختر نوع المنتج وبعض التفاصيل أولًا");document.getElementById("psx_pn").value=v};
+ if(bd)bd.onclick=()=>{const v=U._smart&&U._smart.suggestDesc();if(!v)return toast("اختر نوع المنتج وبعض التفاصيل أولًا");const d=document.getElementById("psx_pd");
+  if(d.value.trim()&&d.value.trim()!==v&&!askD){askD=1;return toast("اضغط مرة أخرى لاستبدال الوصف الحالي",3500)}askD=0;d.value=v}}
 function pImgs(){const w=document.getElementById("psx_pimgs");if(!w)return;w.innerHTML=U._p.imgs.map((u,i)=>`<span><img src="${E(u)}" alt=""><button data-p="pImgDel" data-i="${i}" aria-label="حذف">×</button></span>`).join("")||`<span class="psx-mut">لا صور بعد</span>`}
 function shrink(file,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(cv.toDataURL("image/jpeg",q||.84))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 async function upImg(file,done,max){toast("جارٍ رفع الصورة…",8000);let d;try{d=await shrink(file,max||1400)}catch(e){return toast("اختر صورة")}const j=await api("pimg",{data:d});if(!j.ok)return toast(er(j));toast("تمت إضافة الصورة ✓");done(j.url)}
@@ -227,7 +779,7 @@ async function upImg(file,done,max){toast("جارٍ رفع الصورة…",8000
    one card per photo (or all photos for one product), «تطبيق على الكل» for the shared words and numbers, then «نشر الكل».
    Nothing is reported as added before the server says so; a card that was added leaves the list, so a retry never adds it twice. */
 const BKP={list:[],all:{},mode:"each",busy:0,msg:""};
-function bkpOpen(){if(!can("private.products"))return toast(ERR.perm);BKP.list=[];BKP.no=0;BKP.all={status:"active",availability:"supplier_has",unit:"حبة"};BKP.mode="each";BKP.msg="";BKP.busy=0;
+function bkpOpen(){if(!can("private.products"))return toast(ERR.perm);BKP.list=[];BKP.no=0;BKP.all={status:"active",availability:"supplier_has",unit:"حبة"};BKP.mode="each";BKP.msg="";BKP.busy=0;BKP.smart=null;BKP.smartEl=null;
  if(!U.sups&&can("private.suppliers"))api("suppliers",{}).then(j=>{if(j.ok){U.sups=j.l;bkpDraw()}});modal(`<div id="bkp_w"></div>`,true);bkpDraw()}
 function bkpCards(){return BKP.mode==="one"&&BKP.list.length?[{...BKP.list[0],imgs:BKP.list.map(x=>x)}]:BKP.list.map(x=>({...x,imgs:[x]}))}
 function bkpDraw(){const w=document.getElementById("bkp_w");if(!w)return;const n=BKP.list.length;const A=BKP.all;const sc=can("private.suppliers");
@@ -241,7 +793,7 @@ function bkpDraw(){const w=document.getElementById("bkp_w");if(!w)return;const n
  <p class="psx-mut" style="margin:0 0 8px">اختر صور منتجاتك كلها مرة واحدة، اكتب الكلام والسعر مرة واحدة في «تطبيق على الكل»، ثم انشرها كلها. يمكنك تعديل أي بطاقة وحدها.</p>
  <div class="psx-btns"><button class="psx-b pri" data-p="bkpPick" ${BKP.busy?"disabled":""}>📷 اختر صورًا كثيرة</button>${n?`<button class="psx-b ghost sm" data-p="bkpPick" ${BKP.busy?"disabled":""}>＋ صور أخرى</button>`:""}<input type="file" id="bkp_in" accept="image/*" multiple hidden></div>
  ${n>1?`<div class="bkp-mode"><button class="${BKP.mode==="each"?"on":""}" data-p="bkpMode" data-v="each">كل صورة منتج مستقل (${n})</button><button class="${BKP.mode==="one"?"on":""}" data-p="bkpMode" data-v="one">كل الصور لمنتج واحد</button></div>`:""}
- ${n?`<section class="bkp-all"><b>تطبيق على الكل</b>
+ ${n?`<section class="bkp-all"><b>تطبيق على الكل</b><div id="bkp_smart_slot"></div>
   <div class="psx-2"><label class="psx-f"><span>الاسم للكل</span><input class="psx-in" data-bka="name" value="${E(A.name||"")}" placeholder="مثال: عباية مطرزة"></label><label class="psx-f bkp-chk"><input type="checkbox" data-bka="num" ${A.num?"checked":""}><span>ترقيم تلقائي (1، 2، 3…)</span></label></div>
   <div class="psx-2"><label class="psx-f"><span>سعر البيع (ر.ع)</span><input class="psx-in" data-bka="price" inputmode="decimal" dir="ltr" value="${E(A.price||"")}"></label><label class="psx-f"><span>السعر قبل الخصم (اختياري)</span><input class="psx-in" data-bka="compare_at" inputmode="decimal" dir="ltr" value="${E(A.compare_at||"")}"></label></div>
   <div class="psx-2"><label class="psx-f"><span>الوحدة</span><input class="psx-in" data-bka="unit" value="${E(A.unit||"")}"></label><label class="psx-f"><span>التصنيف</span><input class="psx-in" data-bka="category" value="${E(A.category||"")}"></label></div>
@@ -252,10 +804,15 @@ function bkpDraw(){const w=document.getElementById("bkp_w");if(!w)return;const n
  </section>`:""}
  ${BKP.msg?`<div class="bkp-msg">${BKP.msg}</div>`:""}
  <div class="bkp-g">${bkpCards().map(card).join("")||`<label class="bkp-empty" data-p="bkpPick">📷<b>اختر صورًا كثيرة</b><small>من المعرض أو الكاميرا — حتى 40 صورة</small></label>`}</div>
- ${n?`<div class="psx-btns bkp-go"><span class="psx-mut">${BKP.mode==="one"?"منتج واحد بـ "+n+" صور":n+" منتج"}</span><span style="flex:1"></span><button class="psx-b pri" data-p="bkpGo" ${BKP.busy?"disabled":""}>${BKP.busy?"جارٍ النشر… "+BKP.busy:"نشر الكل"}</button></div>`:""}`}
+ ${n?`<div class="psx-btns bkp-go"><span class="psx-mut">${BKP.mode==="one"?"منتج واحد بـ "+n+" صور":n+" منتج"}</span><span style="flex:1"></span><button class="psx-b pri" data-p="bkpGo" ${BKP.busy?"disabled":""}>${BKP.busy?"جارٍ النشر… "+BKP.busy:"نشر الكل"}</button></div>`:""}`;bkpSmart()}
+function bkpSmart(){const slot=document.getElementById("bkp_smart_slot");if(!slot||!window.FSAttrs||!can("private.products"))return;
+ if(!BKP.smartEl){BKP.smartEl=document.createElement("div");BKP.smart=FSAttrs.mount(BKP.smartEl,{embed:true,basics:false,typeOptional:true,skip:["price","cost","qty"],api:smartApi,toast})}
+ slot.appendChild(BKP.smartEl);if(!slot.nextElementSibling||!slot.nextElementSibling.classList.contains("bkp-hint"))slot.insertAdjacentHTML("afterend",`<p class="psx-mut bkp-hint" style="margin:0 0 6px;font-size:12.5px">اختر نوع المنتج وتفاصيله مرة واحدة لكل الصور. إن تركت الاسم أو الوصف فارغًا يُكتبان تلقائيًا من التفاصيل.</p>`)}
 function bkpVal(c,i){const A=BKP.all,L=BKP.list[i]||{};const pick=(k)=>(L[k]!==undefined&&String(L[k]).trim()!=="")?String(L[k]).trim():(A[k]||"");
  let name=pick("name");if(!String(L.name||"").trim()&&A.name)name=A.name+(BKP.mode==="each"&&A.num?" "+(L.no||i+1):"");
  const set={name,price:R5(pick("price")),compare_at:R5(A.compare_at||"")||null,unit:A.unit||"حبة",category:pick("category"),description:pick("description"),availability:A.availability||"supplier_has",status:A.status||"active"};
+ if(BKP.smart){const sv=BKP.smart.getValue();if(sv.attrs&&sv.attrs._type){set.attrs=sv.attrs;if(sv.brand)set.brand=sv.brand;if(!set.category)set.category=sv.category||"";if(!A.unit||A.unit==="حبة")set.unit=sv.unit||set.unit;
+  if(!set.name){const sn=BKP.smart.suggestName();if(sn)set.name=sn+(BKP.mode==="each"&&BKP.list.length>1?" "+(L.no||i+1):"")}if(!set.description)set.description=BKP.smart.suggestDesc()}}
  if(can("private.suppliers")){if(A.supplier_id)set.supplier_id=A.supplier_id;if(A.cost)set.cost=A.cost}return set}
 async function bkpGo(){if(BKP.busy)return;const cards=bkpCards();let bad=0;
  cards.forEach((c,i)=>{const s=bkpVal(c,i);const L=BKP.list[BKP.mode==="one"?0:i];L.err="";if(!s.name||s.name.length<2){L.err=ERR.name;bad++}else if(!(+s.price>0)){L.err=ERR.price;bad++}});
@@ -266,7 +823,7 @@ async function bkpGo(){if(BKP.busy)return;const cards=bkpCards();let bad=0;
    const set=bkpVal(c,BKP.mode==="one"?0:i);set.images=urls;const j=await api("product",{id:"",set});if(!j.ok)throw new Error(er(j));
    ok++;if(BKP.mode==="one"){BKP.list=[]}else{c.imgs[0].done=1}}
   catch(e){fail++;const t=BKP.list.find(x=>x===c.imgs[0])||L;if(t)t.err=String(e.message||e)}}
- BKP.list=BKP.list.filter(x=>!x.done);BKP.busy=0;U.at_prods=0;U.at_dash=0;load("prods",true);
+ if(ok&&BKP.smart)BKP.smart.commit();BKP.list=BKP.list.filter(x=>!x.done);BKP.busy=0;U.at_prods=0;U.at_dash=0;load("prods",true);
  BKP.msg=fail?`أُضيف ${ok} ${ok===1?"منتج":"منتجات"} ✓ — تعذّر ${fail}، وهي باقية هنا بسبب الخطأ تحت كل بطاقة. صحّحها واضغط «نشر الكل» مرة أخرى.`:`✓ أُضيف ${ok} ${ok===1?"منتج":"منتجات"}${(BKP.all.status||"active")==="active"?" وهي معروضة للعملاء.":" كمسودات."}`;
  if(!fail&&!BKP.list.length){toast(BKP.msg,4000);close();return}bkpDraw()}
 async function bkpAdd(files){const room=40-BKP.list.length;const L=[...files].filter(f=>/^image\//.test(f.type)).slice(0,Math.max(0,room));
@@ -289,8 +846,9 @@ if(!document.getElementById("bkp_css"))document.head.insertAdjacentHTML("beforee
 
 async function prodSave(){const x=U._p;const set={name:val("psx_pn"),price:R5(val("psx_pp")),compare_at:R5(val("psx_pw"))||null,unit:val("psx_pu"),category:val("psx_pc"),description:val("psx_pd"),images:x.imgs,availability:val("psx_pa"),lead_days:val("psx_pl"),qty_known:val("psx_pq"),barcode:val("psx_pb")||"",status:val("psx_ps")};
  if(document.getElementById("psx_pcost")){set.cost=val("psx_pcost")||null;set.supplier_id=val("psx_psup");set.delivery_cost=val("psx_pdc")||"0";set.internal_note=val("psx_pin")}
+ if(U._smart){const sv=U._smart.getValue();if(sv.attrs&&sv.attrs._type){const ck=U._smart.validate();if(!ck.ok)return toast("أكمل: "+ck.missing.join("، "));set.attrs=sv.attrs;set.brand=sv.brand||"";if(!set.name)set.name=U._smart.suggestName()}}
  if(!set.name||set.name.length<2)return toast(ERR.name);if(!(+set.price>0))return toast(ERR.price);
- const j=await api("product",{id:x.id,set});if(!j.ok)return toast(er(j));toast(j.new?"أُضيف المنتج ✓":"حُفظ ✓");close();U.at_prods=0;U.at_dash=0;load("prods",true)}
+ const j=await api("product",{id:x.id,set});if(!j.ok)return toast(er(j));if(U._smart)U._smart.commit();toast(j.new?"أُضيف المنتج ✓":"حُفظ ✓");close();U.at_prods=0;U.at_dash=0;load("prods",true)}
 /* ---------- 4) suppliers ---------- */
 function vSups(){load("sups");const L=U.sups;const f=U.f.sup;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fSup" data-v="${v}">${t}</button>`;
  return`<section class="psx-sec"><p class="psx-mut">🔒 سجل سري: لا يظهر للعملاء ولا للشركاء، ولا لموظف بلا صلاحية «الموردون».</p><div class="psx-chips">${ch("","الكل")}${ch("active","نشط")}${ch("paused","موقوف مؤقتًا")}${ch("blocked","محظور")}</div>

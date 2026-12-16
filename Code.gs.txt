@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 60; // server version — every reply reports this one number
+const SRV_V = 61; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -781,6 +781,7 @@ function _psApi(b) {
   if (op === "bin" || op === "hist") return _psBin(op, b, P);
   if (op === "onb") return _onbStaff(b, P, w);
   if (op === "sugg") return _sgStaff(b, P);
+  if (op === "pattr") return _paStaff(b, P);
   if (op === "srch") return _srStaff(b, P);
   if (op === "disc") return _dcStaff(b, P);
   const fn = PS_OPS[op]; if (!fn) return _json({ ok: false, error: "op" });
@@ -1008,6 +1009,21 @@ function _sgUse(b) { if (!_rate("g_sguse", 3000, 3600)) return _json({ ok: false
 function _sgMerchant(b) { const tk = _clean(b.m, 40); const m = _mget(tk); if (!m || m.active === false) return _json({ ok: false, error: "token" }); if (!_rate("sgm_" + tk, 60, 3600)) return _json({ ok: false, error: "rate" });
   return _json(_sg({ op: "propose", aud: "merchant", field: _clean(b.field, 40), value: _clean(b.value, 1500), parent: _clean(b.parent, 80), actor: "merchant:" + _clean(m.name || m.mid || "", 60) })); }
 const SG_MGR = ["admin", "items", "check", "save", "decide", "delete"];
+/* (v61) «الخيارات الذكية»: product types, their ready attributes and option lists (bridge_pattr).
+   Anyone allowed to manage the boutique's products may read them and propose a new option (it waits for approval);
+   the owner, or staff with «sugg.manage», save options at once and manage types and attributes. */
+const PA_SUB = ["schema", "use", "opt_add", "opt_save", "opt_delete", "opt_pending", "opt_decide", "type_save", "type_delete", "attr_save", "link_save", "link_delete"];
+function _paStaff(b, P) { const sub = String(b.sub || "schema"); if (PA_SUB.indexOf(sub) < 0) return _json({ ok: false, error: "op" });
+  if (!P.owner && P.perms.indexOf("private.products") < 0) return _json({ ok: false, error: "perm" });
+  if (!_rate("pa_" + (P.owner ? "o" : _clean(P.actor, 60)), 900, 3600)) return _json({ ok: false, error: "rate" });
+  const body = { op: sub, owner: !!P.owner, manage: !!P.owner || P.perms.indexOf("sugg.manage") >= 0, perms: P.perms, actor: P.actor };
+  ["id", "field", "value", "decision", "note", "key", "type", "attr"].forEach(function (k) { if (b[k] != null) body[k] = _clean(b[k], 300); });
+  if (Array.isArray(b.ids)) body.ids = b.ids.slice(0, 50).map(function (x) { return _clean(x, 40); });
+  if (Array.isArray(b.scope)) body.scope = b.scope.slice(0, 20).map(function (x) { return _clean(x, 40); });
+  if (b.set && typeof b.set === "object") body.set = b.set;
+  const r = _sbCall("bridge_pattr", body) || { ok: false, error: "net" };
+  if (r.ok && sub !== "schema" && sub !== "use" && sub !== "opt_pending") _sgDrop();
+  return _json(r); }
 function _sgStaff(b, P) { const sub = String(b.sub || "pack"); const mgr = P.owner || P.perms.indexOf("sugg.manage") >= 0;
   const base = { aud: P.owner ? "admin" : "staff", actor: P.actor, manage: mgr, owner: !!P.owner };
   if (sub === "pack") return _json(_sg(Object.assign({ op: "pack" }, base)));
