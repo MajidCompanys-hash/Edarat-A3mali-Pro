@@ -701,7 +701,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.93.0";
+const APP_VER="3.94.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1863,6 +1863,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.94.0","الخادم 64: كل محاولة طلب من الزبائن تُسجَّل في قاعدة البيانات مع نتيجتها (وصل برقمه، أو رُفض وسببه، أو خطأ في الخادم، أو تعذّر الإرسال من صفحة الزبون) — لتتأكد أن كل الطلبات تصلك. مع «المتجر والمنصة التسويقية» 3.85.0."],
  ["3.93.0","«إدارة متجري الخاص» (الخادم 63): نسخة مصغّرة 480 بكسل لكل صورة منتج تُصنع على الجهاز وتُرفع معها (حتى بلا إنترنت عبر الانتظار). بطاقات المتجر وقوائمه تحمّل النسخة الصغيرة، وصفحة المنتج والتكبير تفتح الصورة الكاملة (مع «المتجر والمنصة التسويقية» 3.83.0). والخيارات الذكية تُحدَّث من الخادم مرة كل 10 دقائق فقط."],
  ["3.92.0","«إدارة متجري الخاص» (الخادم 62): الحفظ الفوري على الجهاز والمزامنة في الخلفية — الموردون وجهات الاتصال والمنتجات (منتج واحد أو عدة منتجات دفعة واحدة) والمصروفات تُحفظ على الجهاز فورًا وتُرسل تلقائيًا، حتى بلا إنترنت أو بعد إغلاق التطبيق، دون تكرار. مؤشر صغير أعلى الصفحة: حُفظ على الجهاز، جارٍ المزامنة، تمت المزامنة، بانتظار المزامنة. تعديل الجهازين يُدمج خانة بخانة. تنبيه قبل إضافة مورد مكرر. تأكيد الطلبات والمدفوعات يبقى عند الاتصال."],
  ["3.91.0","«الخيارات الذكية» في «إدارة متجري الخاص» (الخادم 61): عند إضافة منتج أو عدة منتجات اختر نوع المنتج (الملابس النسائية، الأقمشة، التراثية والخليجية، الإكسسوارات) فتظهر تفاصيله الجاهزة — الخامة، الألوان، المقاسات، القصّة، التطريز، النقشة، الموسم، العناية، بلد المنشأ، العلامة التجارية، وللأقمشة العرض والأمتار والسماكة والملمس وطريقة البيع. بحث داخل الخيارات، كتابة يدوية، وحفظ الخيار الجديد في القائمة (خيار الموظف ينتظر موافقتك)، وتعديل وحذف الخيارات وإضافة أنواع وخصائص جديدة من «⚙ إدارة». اقتراح الاسم والوصف والتصنيف والوحدة تلقائيًا، و«مثل آخر منتج»."],
@@ -2007,7 +2008,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 63; // server version — every reply reports this one number
+const SRV_V = 64; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -4363,7 +4364,8 @@ function _doPost0(e) {
     if (b.action === "mcset") return _mcset(b);
     if (b.action === "prate") return _prate(b);
     if (b.action === "mddel") return _mddel(b);
-    if (b.action === "order") return _order(b.order || {});
+    if (b.action === "order") return _ordWrap(b.order || {});
+    if (b.action === "ordfail") return _ordFail(b);
     if (b.action === "ps") return _psApi(b);
     if (b.action === "bin") return _bin(b);
     if (b.action === "dfee") return _dfeeOwner(b);
@@ -4387,6 +4389,15 @@ function _doPost0(e) {
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
 }
 
+/* (v64) every order attempt leaves a trace in the database («order_diag»): accepted orders with their number,
+   refusals with the reason, server faults with the error, and what the customer's page reports when it could not send. */
+function _odiag(stage, error, ref, detail) { try { if (_sbCfg()) _sbCall("bridge_order_diag", { stage: stage, error: String(error || "").slice(0, 300), ref: String(ref || "").slice(0, 80), detail: detail || {} }); } catch (e) {} }
+function _ordWrap(o) {
+  const info = { items: (o.items || []).length, pay: _clean(o.pay, 20), biz: _clean(o.biz, 40), ful: _clean(o.ful, 20) };
+  try { const out = _order(o); try { const j = JSON.parse(out.getContent()); if (j.ok) _odiag("ok", "", j.number, { pv: j.pv || 0, total: j.total, cid: _clean(o.cid, 60) }); else _odiag("reject", j.error, o.cid, info); } catch (e) {} return out; }
+  catch (err) { _odiag("server", (err && err.stack) || err, o.cid, info); return _json({ ok: false, error: "server" }); } }
+function _ordFail(b) { if (!_rate("g_ordfail", 600, 3600)) return _json({ ok: true });
+  _odiag("page:" + _clean(b.stage, 30), _clean(b.error, 200), _clean(b.cid, 60), { n: +b.n || 0, ua: _clean(b.ua, 120) }); return _json({ ok: true }); }
 function _order(o) {
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {

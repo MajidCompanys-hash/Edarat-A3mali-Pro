@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 63; // server version — every reply reports this one number
+const SRV_V = 64; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2361,7 +2361,8 @@ function _doPost0(e) {
     if (b.action === "mcset") return _mcset(b);
     if (b.action === "prate") return _prate(b);
     if (b.action === "mddel") return _mddel(b);
-    if (b.action === "order") return _order(b.order || {});
+    if (b.action === "order") return _ordWrap(b.order || {});
+    if (b.action === "ordfail") return _ordFail(b);
     if (b.action === "ps") return _psApi(b);
     if (b.action === "bin") return _bin(b);
     if (b.action === "dfee") return _dfeeOwner(b);
@@ -2385,6 +2386,15 @@ function _doPost0(e) {
   } catch (err) { try { console.error(err); } catch (e) {} return _json({ ok: false, error: "server" }); }
 }
 
+/* (v64) every order attempt leaves a trace in the database («order_diag»): accepted orders with their number,
+   refusals with the reason, server faults with the error, and what the customer's page reports when it could not send. */
+function _odiag(stage, error, ref, detail) { try { if (_sbCfg()) _sbCall("bridge_order_diag", { stage: stage, error: String(error || "").slice(0, 300), ref: String(ref || "").slice(0, 80), detail: detail || {} }); } catch (e) {} }
+function _ordWrap(o) {
+  const info = { items: (o.items || []).length, pay: _clean(o.pay, 20), biz: _clean(o.biz, 40), ful: _clean(o.ful, 20) };
+  try { const out = _order(o); try { const j = JSON.parse(out.getContent()); if (j.ok) _odiag("ok", "", j.number, { pv: j.pv || 0, total: j.total, cid: _clean(o.cid, 60) }); else _odiag("reject", j.error, o.cid, info); } catch (e) {} return out; }
+  catch (err) { _odiag("server", (err && err.stack) || err, o.cid, info); return _json({ ok: false, error: "server" }); } }
+function _ordFail(b) { if (!_rate("g_ordfail", 600, 3600)) return _json({ ok: true });
+  _odiag("page:" + _clean(b.stage, 30), _clean(b.error, 200), _clean(b.cid, 60), { n: +b.n || 0, ua: _clean(b.ua, 120) }); return _json({ ok: true }); }
 function _order(o) {
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
