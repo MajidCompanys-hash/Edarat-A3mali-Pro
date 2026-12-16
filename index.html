@@ -13880,7 +13880,7 @@ async function psPaySync(p){if(!p||!p.id||!S.db||!Array.isArray(S.db.payables))r
  return{ref:pay.id,paid:payTot(pay).paid}}
 VIEWS["s-ps"]=function(){if(!psOn())return`<section class="panel"><h2 style="margin-top:0">🛍️ إدارة متجري الخاص</h2><p class="muted">تحتاج خادم الطلبات ${PS_SV} أو أحدث مع ربط قاعدة البيانات (Supabase). حدّث الخادم من «الخادم والربط» (الملف مرفق مع هذا الإصدار)، ثم ارجع هنا.</p></section>`;
  setTimeout(()=>{const el=document.getElementById("psx_root");if(el&&!el.dataset.on){el.dataset.on=1;PSUI.mount(el,{api:psApi,me:{owner:true,perms:PS_ALL,name:""},toast,staffLink:psStaffLink,paySync:psPaySync,payPaid:psPaySync})}},0);
- return`<div id="psx_root"></div>`};
+ setTimeout(psMore,60);return`<div id="psx_root"></div><div id="psx_more"></div>`};
 /* in the menu next to «رسائل الزبائن», with the count of things waiting */
 try{const PSI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M10 13l1.5 1.5L14.5 11"/></svg>';
  if(!PRAIL.some(x=>x[0]==="s-ps")){const v=["s-ps","متجري الخاص",PSI];const i=PRAIL.findIndex(x=>x[0]==="s-chat");PRAIL.splice(i>=0?i+1:PRAIL.length,0,v);if(typeof SRAIL!=="undefined"&&!SRAIL.some(x=>x[0]==="s-ps"))SRAIL.push(v);PSET.add("s-ps")}
@@ -15811,6 +15811,21 @@ function applyTheme(){if(S.local.theme)document.documentElement.dataset.theme=S.
   try{await pbLoadCodes(true)}catch(e){}}
  setTimeout(load,4000);setInterval(load,600000);
 }catch(e){console.error(e)}})();
+</script>
+
+<script>
+/* (3.97) المتاجر الخاصة الإضافية: خانة قابلة للطي لكل متجر، بنفس صفحة «متجري الخاص» */
+window.PS_PERMS=PS_ALL;
+async function psMore(){const box=document.getElementById("psx_more");if(!box||box.dataset.on)return;box.dataset.on=1;
+ const j=await psApi("stores",{});if(!j||!j.ok){box.innerHTML='<p class="muted">لإضافة متاجر جديدة حدّث ملف الخادم Code.gs ثم أعد فتح الصفحة.</p>';return}
+ const add=s=>{const d=document.createElement("details");d.style.cssText="margin:10px 0;border:1px solid #b9a3c9;border-radius:12px;padding:8px";
+  d.innerHTML=`<summary style="cursor:pointer;font-weight:700;padding:6px">🛍️ ${esc(s.name)}</summary>`;
+  d.ontoggle=()=>{if(d.open&&!d.querySelector("iframe")){const f=document.createElement("iframe");f.src="ps.html?sn="+(+s.id);f.title=s.name;f.style.cssText="width:100%;height:80vh;border:0";d.appendChild(f)}};box.appendChild(d)};
+ const b=document.createElement("button");b.className="btn";b.textContent="➕ إنشاء متجر جديد";box.appendChild(b);
+ (j.l||[]).filter(s=>s.id>1).forEach(add);
+ b.onclick=async()=>{const n=(prompt("اسم المتجر الجديد")||"").trim();if(!n)return;b.disabled=true;
+  const r=await psApi("stores",{name:n});b.disabled=false;
+  if(r&&r.ok&&r.id)add({id:r.id,name:n});else alert(r&&r.error==="exists"?"يوجد متجر بهذا الاسم.":"تعذّر إنشاء المتجر، حاول مرة أخرى.")}}
 </script>
 </body>
 </html>

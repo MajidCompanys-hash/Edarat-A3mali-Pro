@@ -758,6 +758,8 @@ function _psApi(b) {
   if (op === "out") { if (_psSid(b.ps)) CacheService.getScriptCache().remove("PSS_" + b.ps); return _json({ ok: true }); }
   const w = _psWho(b); if (w.err) return _json({ ok: false, error: w.err });
   const P = w.p;
+  _PSN = P.owner ? (parseInt(b.sn, 10) || 0) : 0;
+  if (op === "stores") return _json(P.owner ? _sbCall("bridge_ps_stores", { owner: true, name: _clean(b.name, 60) }) : { ok: false, error: "perm" });
   if (op === "me") return _json({ ok: true, owner: P.owner, perms: P.perms, name: P.owner ? "" : _clean(w.s.n, 60) });
   if (op === "staff") { // the owner manages staff accounts
     if (!P.owner) return _json({ ok: false, error: "perm" });
@@ -1417,7 +1419,8 @@ function _mvGate(a) { const to = _props().getProperty("MOVED_TO"); if (!to) retu
    إذا تعذّر الإرسال يُحفظ في ورقة «مزامنة Supabase» ويُعاد تلقائيًا مع الإرسال التالي. */
 function _sbCfg() { const P = _props(); const u = String(P.getProperty("SUPABASE_URL") || "").replace(/\/+$/, ""); const k = String(P.getProperty("SUPABASE_SERVICE") || "");
   return (/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u) && k.length > 30) ? { u: u, k: k } : null; }
-function _sbCall(fn, body, cfg) { const c = cfg || _sbCfg(); if (!c) return { ok: false, off: true };
+var _PSN = 0; /* رقم المتجر الخاص المطلوب (للمالك فقط) */
+function _sbCall(fn, body, cfg) { if (_PSN && /^bridge_ps_/.test(fn)) body = Object.assign({}, body, { ps: _PSN }); const c = cfg || _sbCfg(); if (!c) return { ok: false, off: true };
   try { const r = UrlFetchApp.fetch(c.u + "/rest/v1/rpc/" + fn, { method: "post", contentType: "application/json", headers: _sbHdr(c.k), payload: JSON.stringify({ p: body }), muteHttpExceptions: true });
     const code = r.getResponseCode(); const t = String(r.getContentText() || ""); let j = null; try { j = JSON.parse(t); } catch (e) {}
     if (code >= 200 && code < 300) { if (!cfg) _sbMark(true, fn); return j && typeof j === "object" ? j : { ok: true }; }

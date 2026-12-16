@@ -633,7 +633,7 @@ function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,in
    • money and order-state actions (confirming orders, payments, supplier bills) stay online-only, as before. */
 const OB={db:null,q:[],busy:0,msg:"",last:0,ready:null,map:{},t:0};
 const obUid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20)};
-const obName=()=>{const m=(C&&C.me)||{};return"fs-outbox-"+(m.owner?"owner":"staff-"+String(m.name||"x").replace(/[^\w؀-ۿ]/g,"").slice(0,30))};
+const obName=()=>{const m=(C&&C.me)||{};return(new URLSearchParams(location.search).get("sn")?"s"+new URLSearchParams(location.search).get("sn")+"-":"")+"fs-outbox-"+(m.owner?"owner":"staff-"+String(m.name||"x").replace(/[^\w؀-ۿ]/g,"").slice(0,30))};
 function obOpen(){if(OB.ready)return OB.ready;OB.ready=new Promise(res=>{let done=0;const fin=()=>{if(!done){done=1;res()}};setTimeout(fin,3000);
  try{const r=indexedDB.open(obName(),1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("q"))d.createObjectStore("q",{keyPath:"op"});if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv")};
   r.onsuccess=()=>{OB.db=r.result;try{const t=OB.db.transaction(["q","kv"]);const a=t.objectStore("q").getAll();const m=t.objectStore("kv").get("map");
@@ -1552,6 +1552,10 @@ function start(me){st.set("me",JSON.stringify(me||{}));app.innerHTML='<div id="r
  try{SMART.init({aud:"staff",canPropose:true,load:()=>post({action:"ps",ps:st.get("sid"),op:"sugg",sub:"pack"}),use:()=>{},
   propose:(field,value,parent)=>post({action:"ps",ps:st.get("sid"),op:"sugg",sub:"propose",field,value,parent}),
   map:[["#op_c","category"],["#op_u","unit"],["#op_d","product_desc"],["#onb_note","staff_note"]]})}catch(e){}}
+const SN=+Q.get("sn");if(SN){ /* خانة متجر داخل برنامج الإدارة */
+ if(window.parent!==window&&typeof window.parent.psApi==="function"){app.innerHTML='<div id="r"></div>';PSUI.reset();
+  PSUI.mount(document.getElementById("r"),{api:(op,b)=>window.parent.psApi(op,{...(b||{}),sn:SN}),me:{owner:true,perms:window.parent.PS_PERMS||[],name:""}})}
+ else app.textContent="افتح هذا المتجر من برنامج الإدارة.";return}
 (async()=>{const sid=st.get("sid");if(!sid||!okApi)return login();let j=null;try{j=await post({action:"ps",op:"me",ps:sid})}catch(e){}
  if(j&&j.ok)start({owner:false,perms:j.perms||[],name:j.name||""});else if(!j){let m=null;try{m=JSON.parse(st.get("me")||"null")}catch(e){}if(m&&m.name!==undefined)start(m);else login("تعذّر الاتصال — ادخل عند عودة الاتصال.")}else login(j.error==="session"?"انتهت الجلسة — ادخل مرة أخرى.":"")})();
 })();
