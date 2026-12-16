@@ -701,7 +701,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="3.92.0";
+const APP_VER="3.93.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1863,6 +1863,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["3.93.0","«إدارة متجري الخاص» (الخادم 63): نسخة مصغّرة 480 بكسل لكل صورة منتج تُصنع على الجهاز وتُرفع معها (حتى بلا إنترنت عبر الانتظار). بطاقات المتجر وقوائمه تحمّل النسخة الصغيرة، وصفحة المنتج والتكبير تفتح الصورة الكاملة (مع «المتجر والمنصة التسويقية» 3.83.0). والخيارات الذكية تُحدَّث من الخادم مرة كل 10 دقائق فقط."],
  ["3.92.0","«إدارة متجري الخاص» (الخادم 62): الحفظ الفوري على الجهاز والمزامنة في الخلفية — الموردون وجهات الاتصال والمنتجات (منتج واحد أو عدة منتجات دفعة واحدة) والمصروفات تُحفظ على الجهاز فورًا وتُرسل تلقائيًا، حتى بلا إنترنت أو بعد إغلاق التطبيق، دون تكرار. مؤشر صغير أعلى الصفحة: حُفظ على الجهاز، جارٍ المزامنة، تمت المزامنة، بانتظار المزامنة. تعديل الجهازين يُدمج خانة بخانة. تنبيه قبل إضافة مورد مكرر. تأكيد الطلبات والمدفوعات يبقى عند الاتصال."],
  ["3.91.0","«الخيارات الذكية» في «إدارة متجري الخاص» (الخادم 61): عند إضافة منتج أو عدة منتجات اختر نوع المنتج (الملابس النسائية، الأقمشة، التراثية والخليجية، الإكسسوارات) فتظهر تفاصيله الجاهزة — الخامة، الألوان، المقاسات، القصّة، التطريز، النقشة، الموسم، العناية، بلد المنشأ، العلامة التجارية، وللأقمشة العرض والأمتار والسماكة والملمس وطريقة البيع. بحث داخل الخيارات، كتابة يدوية، وحفظ الخيار الجديد في القائمة (خيار الموظف ينتظر موافقتك)، وتعديل وحذف الخيارات وإضافة أنواع وخصائص جديدة من «⚙ إدارة». اقتراح الاسم والوصف والتصنيف والوحدة تلقائيًا، و«مثل آخر منتج»."],
  ["3.90.0","«إدارة متجري الخاص»: زر «⚡ عدة منتجات دفعة واحدة» بنفس طريقة الشركاء — اختر صورًا كثيرة مرة واحدة، كل صورة منتج مستقل أو كل الصور لمنتج واحد، و«تطبيق على الكل» للاسم (مع ترقيم تلقائي) والسعر والوحدة والتصنيف والوصف والتوفر والحالة، والمورد وسعر الشراء لمن يملك الصلاحية، ثم «نشر الكل». لا يُعلن عن إضافة منتج قبل تأكيد الخادم، والبطاقة التي أُضيفت تخرج من القائمة فلا تُضاف مرتين. ورسائل الخطأ تظهر بالعربية بدل النص التقني. (أُصلح في قاعدة البيانات: سجل «متجري الخاص» حُذف مع بيانات التجربة عند «بدء المرحلة التنفيذية» فأُعيد، ولن يحذفه المسح مستقبلًا.)"],
@@ -2006,7 +2007,7 @@ const CODE_GS=String.raw`/**
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 62; // server version — every reply reports this one number
+const SRV_V = 63; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -2843,7 +2844,11 @@ function _psImg(b, P) { if (!P.owner && P.perms.indexOf("private.products") < 0)
   const x = m[1] === "jpeg" ? "jpg" : m[1]; const path = "ps/" + _sbHex(d) + "." + x;
   const r = _sbStorage("post", "object/product-public/" + path, { contentType: "image/" + m[1], payload: bytes, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } });
   if (!r || r.getResponseCode() >= 300) return _json({ ok: false, error: "upload" });
-  return _json({ ok: true, url: _sbCfg().u + "/storage/v1/object/public/product-public/" + path }); }
+  /* (v63) the 480-pixel copy made on the device: same name + «_t.jpg», for store cards and lists */
+  let th = false; const t = String(b.thumb || "");
+  if (/^data:image\/jpeg;base64,/.test(t)) { const tb = Utilities.base64Decode(t.slice(t.indexOf(",") + 1));
+    if (tb.length <= 409600) { const tr = _sbStorage("post", "object/product-public/" + path.replace(/\.(jpg|png|webp)$/, "_t.jpg"), { contentType: "image/jpeg", payload: tb, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } }); th = !!tr && tr.getResponseCode() < 300; } }
+  return _json({ ok: true, url: _sbCfg().u + "/storage/v1/object/public/product-public/" + path, thumb: th }); }
 /* the boutique for customers: public fields only, remembered 5 minutes, dropped at once when the owner edits a product */
 function _psDrop() { try { CacheService.getScriptCache().remove("PSCAT"); } catch (e) {} }
 function _psCat() { if (!_sbCfg()) return null; const c = CacheService.getScriptCache(); const h = c.get("PSCAT"); if (h) { try { return JSON.parse(h); } catch (e) {} }
@@ -2855,9 +2860,12 @@ function _psMerge(cat) {
   const o = {}; Object.keys(cat).forEach(function (k) { o[k] = cat[k]; });
   const have = {}; cat.products.forEach(function (p) { have[p.id] = 1; });
   const add = x.products.filter(function (p) { return !have[p.id]; }).map(function (p) {
-    const im = p.imgs || []; const q = { id: p.id, name: p.name, nameEn: p.name_en || "", cat: p.cat || "", unit: p.unit || "", price: +p.price || 0, img: im[0] || "", m: PS_ID, out: !!p.out, pop: 0,
+    /* (v63) a photo stored with «#t» has a small copy: cards get the small copies, the product page the full photos («big») */
+    const im0 = p.imgs || []; const im = im0.map(function (u) { return String(u).replace(/#t$/, ""); });
+    const tn = im0.map(function (u) { return /#t$/.test(u) ? String(u).replace(/#t$/, "").replace(/\.(jpg|png|webp)$/, "_t.jpg") : String(u); });
+    const q = { id: p.id, name: p.name, nameEn: p.name_en || "", cat: p.cat || "", unit: p.unit || "", price: +p.price || 0, img: tn[0] || "", m: PS_ID, out: !!p.out, pop: 0,
       av: { s: p.avail && p.avail.state, ar: p.avail && p.avail.ar, en: p.avail && p.avail.en, lead: p.avail && p.avail.lead || 0 } };
-    if (im.length > 1) q.gal = im.slice(0, 12); if (+p.was > +p.price) q.was = +p.was; if (p.desc) q.desc = p.desc; if (p.no) q.no = String(p.no).slice(0, 16); return q; });
+    if (tn.length > 1) q.gal = tn.slice(1, 12); if (im0.some(function (u) { return /#t$/.test(u); })) q.big = im.slice(0, 12); if (+p.was > +p.price) q.was = +p.was; if (p.desc) q.desc = p.desc; if (p.no) q.no = String(p.no).slice(0, 16); return q; });
   o.products = cat.products.concat(add);
   const st = x.store; o.stores = (cat.stores || []).filter(function (s) { return s.id !== PS_ID; }).concat([{ id: PS_ID, name: st.name, nameEn: st.name_en || "", about: st.about || "", logo: st.logo || "", cover: st.cover || "",
     accent: st.accent || "", n: add.length, priv: 1, pol: st.return_policy || "", ret: st.return_policy || "" }]);
@@ -12491,11 +12499,13 @@ html[data-theme=dark] .fsa{--e:#43B88E;--e2:#17352A;--g:#D9B865;--g2:#2E2817;--b
 
     // ---------- load ----------
     async function load() {
+      // options change rarely: a copy younger than 10 minutes is used as it is, with no server call
+      if (S.schema && Date.now() - (+LS.get('fsa_schema_at', 0) || 0) < 600000 && Array.isArray(S.schema.types)) { if (opt.value) setValue(opt.value, true); render(); if (opt.onReady) try { opt.onReady(); } catch (_) {} return; }
       if (S.schema) render();
       else root.innerHTML = '<div class="card"><div class="row muted"><span class="spin"></span> جاري تحميل الخيارات…</div></div>';
       try {
         const r = await opt.api({ op: 'schema' });
-        if (r && r.ok && Array.isArray(r.types) && Array.isArray(r.attrs)) { S.schema = r; LS.set('fsa_schema', r); }
+        if (r && r.ok && Array.isArray(r.types) && Array.isArray(r.attrs)) { S.schema = r; LS.set('fsa_schema', r); LS.set('fsa_schema_at', Date.now()); }
         else if (!S.schema) throw new Error((r && r.error) || 'schema');
       } catch (e) { if (!S.schema) { if (opt.embed) { root.innerHTML = ''; root.hidden = true; } else root.innerHTML = '<div class="card note err">تعذّر تحميل الخيارات. تحقق من الاتصال ثم أعد فتح الصفحة.</div>'; return; } }
       if (opt.value) setValue(opt.value, true);
@@ -12699,7 +12709,7 @@ html[data-theme=dark] .fsa{--e:#43B88E;--e2:#17352A;--g:#D9B865;--g2:#2E2817;--b
       m.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.p));
       show('pend');
     }
-    async function reload() { const r = await opt.api({ op: 'schema' }).catch(() => null); if (r && r.ok) { S.schema = r; LS.set('fsa_schema', r); render(); } }
+    async function reload() { const r = await opt.api({ op: 'schema' }).catch(() => null); if (r && r.ok && Array.isArray(r.types)) { S.schema = r; LS.set('fsa_schema', r); LS.set('fsa_schema_at', Date.now()); render(); } }
 
     // ---------- AI ----------
     function shrink(file) {
@@ -12967,7 +12977,7 @@ const OB_RETRY=/^(net|rate|session|busy|supplier_wait|off|upload|auth)$/;
 async function obRun(){if(OB.busy||!C)return;await obOpen();if(!OB.q.length){obPill();return}if(navigator.onLine===false){obPill();return}
  OB.busy=1;obPill();let more=0;
  try{for(const it of OB.q.slice()){if(it.err||it.next>Date.now()){if(!it.err)more=1;continue}it.sending=1;
-   try{if(Array.isArray(it.set.images))for(let i=0;i<it.set.images.length;i++){const u=it.set.images[i];if(/^data:/.test(u)){const j=await api("pimg",{data:u});if(!j.ok)throw{e:j};it.set.images[i]=j.url;await obPut(it)}}
+   try{if(Array.isArray(it.set.images))for(let i=0;i<it.set.images.length;i++){const u=it.set.images[i];if(/^data:/.test(u)){const j=await pimgUp(u);if(!j.ok)throw{e:j};it.set.images[i]=j.url;await obPut(it)}}
     it.tries++;await obPut(it);
     const j=await api("sync",{entity:it.entity,cid:it.cid,op_key:it.op,set:it.set,base:it.base,supplier_cid:it.supplier_cid||undefined,force:it.force||undefined});
     if(!j.ok)throw{e:j};
@@ -13137,7 +13147,7 @@ function dlNew(){const S0=U.set||{};ask("🚚 التوصيل",`<label class="psx
  const m=val("psx_dm");const nm=val("psx_dn");const ok=await ordDo("delivery",{method:m,staff_name:m!=="courier"?nm:"",courier_name:m==="courier"?nm:"",tracking:val("psx_dt"),cost:val("psx_dc")||"0",notes:val("psx_ds")});if(!ok)return})}
 /* ---------- 3) products ---------- */
 function vProds(){load("prods");const L=U.prods?obOver("product",U.prods):U.prods;const f=U.f.prod;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fProd" data-v="${v}">${t}</button>`;
- const row=p=>{const a=AV[p.effective]||[p.effective,""];return`<button class="psx-row" data-p="prod" data-id="${p.id}">${(p.images||[])[0]?`<img class="psx-th" src="${E(p.images[0])}" alt="" loading="lazy">`:`<span class="psx-th">🛍️</span>`}<span class="psx-rm"><b>${E(p.name)}</b> ${obBadge(p)}${p.status!=="active"?pill(p.status==="draft"?"مسودة — غير معروض":p.status,"wa"):""}<span class="psx-sub">${pill(a[0],a[1])}${p.confirm_expires_at&&p.effective==="confirmed"?` · ينتهي بعد ${left(p.confirm_expires_at)}`:""}${p.supplier?` · 🏪 ${E(p.supplier.shop_name)}`:""}${p.lead_days?` · ${p.lead_days} يوم`:""}</span></span><span class="psx-rs">${MO(p.price)}${p.cost!=null?`<small>شراء ${N(p.cost)} · ربح ${p.margin!=null?N(p.margin):"—"}${p.margin_pct!=null?" ("+p.margin_pct+"%)":""}</small>`:""}</span></button>`};
+ const row=p=>{const a=AV[p.effective]||[p.effective,""];return`<button class="psx-row" data-p="prod" data-id="${p.id}">${(p.images||[])[0]?`<img class="psx-th" src="${E(thumbU(p.images[0]))}" alt="" loading="lazy">`:`<span class="psx-th">🛍️</span>`}<span class="psx-rm"><b>${E(p.name)}</b> ${obBadge(p)}${p.status!=="active"?pill(p.status==="draft"?"مسودة — غير معروض":p.status,"wa"):""}<span class="psx-sub">${pill(a[0],a[1])}${p.confirm_expires_at&&p.effective==="confirmed"?` · ينتهي بعد ${left(p.confirm_expires_at)}`:""}${p.supplier?` · 🏪 ${E(p.supplier.shop_name)}`:""}${p.lead_days?` · ${p.lead_days} يوم`:""}</span></span><span class="psx-rs">${MO(p.price)}${p.cost!=null?`<small>شراء ${N(p.cost)} · ربح ${p.margin!=null?N(p.margin):"—"}${p.margin_pct!=null?" ("+p.margin_pct+"%)":""}</small>`:""}</span></button>`};
  return`<section class="psx-sec"><div class="psx-chips">${ch("","الكل")}${ch("needs_confirm","يحتاج تأكيد")}${ch("confirmed","مؤكد")}${ch("inquiry_sent","بانتظار المورد")}${ch("out_temp","غير متوفر")}</div>
  <div class="psx-btns"><input class="psx-in" style="flex:1" id="psx_qprod" placeholder="بحث بالاسم أو الرمز" value="${E(U.q.prod||"")}" data-enter="qProd">${can("private.products")?`<button class="psx-b pri" data-p="prodNew">+ منتج</button><button class="psx-b" data-p="bkpNew">⚡ عدة منتجات دفعة واحدة</button>`:""}</div>${errBox("prods")}</section>
  <section class="psx-sec">${!L?wait:L.length?L.map(row).join(""):`<div class="psx-empty">لا منتجات بعد.${can("private.products")?" أضف أول منتج.":""}</div>`}</section>`}
@@ -13173,9 +13183,14 @@ function smartMount(p){U._smart=null;const el=document.getElementById("psx_smart
  if(bn)bn.onclick=()=>{const v=U._smart&&U._smart.suggestName();if(!v)return toast("اختر نوع المنتج وبعض التفاصيل أولًا");document.getElementById("psx_pn").value=v};
  if(bd)bd.onclick=()=>{const v=U._smart&&U._smart.suggestDesc();if(!v)return toast("اختر نوع المنتج وبعض التفاصيل أولًا");const d=document.getElementById("psx_pd");
   if(d.value.trim()&&d.value.trim()!==v&&!askD){askD=1;return toast("اضغط مرة أخرى لاستبدال الوصف الحالي",3500)}askD=0;d.value=v}}
-function pImgs(){const w=document.getElementById("psx_pimgs");if(!w)return;w.innerHTML=U._p.imgs.map((u,i)=>`<span><img src="${E(u)}" alt=""><button data-p="pImgDel" data-i="${i}" aria-label="حذف">×</button></span>`).join("")||`<span class="psx-mut">لا صور بعد</span>`}
+function pImgs(){const w=document.getElementById("psx_pimgs");if(!w)return;w.innerHTML=U._p.imgs.map((u,i)=>`<span><img src="${E(thumbU(u))}" alt=""><button data-p="pImgDel" data-i="${i}" aria-label="حذف">×</button></span>`).join("")||`<span class="psx-mut">لا صور بعد</span>`}
+/* (3.93) a 480-pixel copy of every boutique photo, made on this device and uploaded beside it: store cards and lists
+   load the small copy, the product page and the zoom open the full photo. A photo stored with «#t» has its small copy. */
+function thumbOf(d){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);ok(cv.toDataURL("image/jpeg",.76))};im.onerror=()=>ok("");im.src=d})}
+const thumbU=u=>/#t$/.test(u||"")?String(u).replace(/#t$/,"").replace(/\.(jpg|jpeg|png|webp)$/i,"_t.jpg"):u;
+async function pimgUp(d){let t="";try{t=await thumbOf(d)}catch(e){}const j=await api("pimg",{data:d,thumb:t||undefined});if(j&&j.ok&&j.thumb)j.url=j.url+"#t";return j}
 function shrink(file,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(cv.toDataURL("image/jpeg",q||.84))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-async function upImg(file,done,max,loc){toast("جارٍ رفع الصورة…",8000);let d;try{d=await shrink(file,max||1400)}catch(e){return toast("اختر صورة")}const keep=()=>{toast("حُفظت الصورة على الجهاز — تُرفع تلقائيًا عند عودة الاتصال",3500);done(d)};if(loc&&navigator.onLine===false)return keep();const j=await api("pimg",{data:d});if(!j.ok){if(loc&&j.error==="net")return keep();return toast(er(j))}toast("تمت إضافة الصورة ✓");done(j.url)}
+async function upImg(file,done,max,loc){toast("جارٍ رفع الصورة…",8000);let d;try{d=await shrink(file,max||1400)}catch(e){return toast("اختر صورة")}const keep=()=>{toast("حُفظت الصورة على الجهاز — تُرفع تلقائيًا عند عودة الاتصال",3500);done(d)};if(loc&&navigator.onLine===false)return keep();const j=loc?await pimgUp(d):await api("pimg",{data:d});if(!j.ok){if(loc&&j.error==="net")return keep();return toast(er(j))}toast("تمت إضافة الصورة ✓");done(j.url)}
 /* ---------- (3.90) «⚡ عدة منتجات دفعة واحدة» — the same way partners add products: choose many photos at once,
    one card per photo (or all photos for one product), «تطبيق على الكل» for the shared words and numbers, then «نشر الكل».
    Nothing is reported as added before the server says so; a card that was added leaves the list, so a retry never adds it twice. */
