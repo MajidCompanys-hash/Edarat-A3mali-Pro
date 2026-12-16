@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 61; // server version — every reply reports this one number
+const SRV_V = 62; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -740,9 +740,9 @@ function _psWho(b) {
   return { p: { owner: false, perms: (s.perms || []).filter(function (x) { return PS_PERMS.indexOf(x) >= 0; }), actor: "staff:" + _clean(s.n, 60) }, s: s, sid: id }; }
 const PS_MIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "application/pdf": "pdf" };
 const PS_OPS = { settings: "bridge_ps_settings", suppliers: "bridge_ps_suppliers", supplier: "bridge_ps_supplier", contact: "bridge_ps_contact",
-  product: "bridge_ps_product", products: "bridge_ps_products", log: "bridge_ps_log",
+  product: "bridge_ps_product", products: "bridge_ps_products", log: "bridge_ps_log", sync: "bridge_ps_sync",
   dash: "bridge_ps_dash", orders: "bridge_ps_orders", order: "bridge_ps_order", inquiry: "bridge_ps_inquiry", purchase: "bridge_ps_purchase", expense: "bridge_ps_expense", profit: "bridge_ps_profit" };
-const PS_KEYS = ["id", "q", "status", "availability", "supplier_id", "set", "delete", "entity", "entity_id", "limit", "do", "stage", "from", "to", "delivery_id"];
+const PS_KEYS = ["id", "q", "status", "availability", "supplier_id", "set", "delete", "entity", "entity_id", "limit", "do", "stage", "from", "to", "delivery_id", "cid", "op_key", "base", "supplier_cid", "force"];
 function _psApi(b) {
   if (!_sbCfg()) return _json({ ok: false, error: "off" });
   const op = String(b.op || "");
@@ -790,7 +790,7 @@ function _psApi(b) {
   body.owner = P.owner; body.perms = P.perms; body.actor = P.actor; // set by the server only, never by the page
   const r = _sbCall(fn, body);
   if (r && r.ok === false && r.error === "perm") { try { if (_rate("psdeny_" + (w.sid || "o"), 30, 3600)) _sbCall("bridge_audit_denied", { actor: P.actor, action: "ps:" + op + (body.do ? ":" + body.do : ""), entity: "private_store", id: _clean(b.id, 80), why: "no permission" }); } catch (e) {} }
-  if (r && r.ok && (op === "product" || op === "settings" || (op === "inquiry" && body.do === "reply")) && (body.set || body.do)) _psDrop();
+  if (r && r.ok && (op === "product" || op === "settings" || (op === "inquiry" && body.do === "reply") || (op === "sync" && body.entity === "product")) && (body.set || body.do)) _psDrop();
   if (r && r.ok && op === "order") _psAfterOrder(body, r);
   if (op === "dash") { try { _psAlertsRun(); } catch (e) {} }
   return _json(r || { ok: false, error: "net" }); }

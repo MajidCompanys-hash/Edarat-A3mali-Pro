@@ -182,7 +182,7 @@ html[data-theme=dark] .fsa{--e:#43B88E;--e2:#17352A;--g:#D9B865;--g2:#2E2817;--b
       else root.innerHTML = '<div class="card"><div class="row muted"><span class="spin"></span> جاري تحميل الخيارات…</div></div>';
       try {
         const r = await opt.api({ op: 'schema' });
-        if (r && r.ok) { S.schema = r; LS.set('fsa_schema', r); }
+        if (r && r.ok && Array.isArray(r.types) && Array.isArray(r.attrs)) { S.schema = r; LS.set('fsa_schema', r); }
         else if (!S.schema) throw new Error((r && r.error) || 'schema');
       } catch (e) { if (!S.schema) { if (opt.embed) { root.innerHTML = ''; root.hidden = true; } else root.innerHTML = '<div class="card note err">تعذّر تحميل الخيارات. تحقق من الاتصال ثم أعد فتح الصفحة.</div>'; return; } }
       if (opt.value) setValue(opt.value, true);
@@ -598,7 +598,7 @@ const DM={supplier:"المورد يوصّل للعميل",staff:"موظف أو �
 const DS={planned:"مجدول",picked_up:"تم الاستلام من المورد",on_way:"في الطريق",delivered:"تم التسليم",failed:"تعذّر"};
 const PERMS=[["private.products","المنتجات وأسعار البيع والتوفر"],["private.suppliers","الموردون وأرقامهم وأسعار الشراء والتواصل معهم"],["private.orders","الطلبات والتوصيل والتحصيل"],["private.finance","المالية: التكلفة والأرباح والسداد"],["platform.bin","المحذوفات: رؤية سلة المنصة واسترجاع الطلبات والصور وسجلات متجري الخاص (الحذف النهائي للمالك فقط)"],["platform.audit","سجل التدقيق: من فعل ماذا ومتى (بلا تكاليف أو أموال أو بيانات زبائن)"],["onb.intake","الانضمام — الاستقبال: استقبال طلبات تجهيز المتاجر والتواصل وطلب المعلومات"],["onb.review","الانضمام — المراجعة: قبول المتقدمين، ومراجعة الصور والأسعار وإرسالها للتاجر"],["onb.products","الانضمام — المنتجات: تجهيز المتجر وإدخال المنتجات والصور نيابة عن التاجر"],["onb.publish","الانضمام — النشر: اعتماد نشر ما وافق عليه التاجر"],["sugg.manage","المقترحات: إدارة المقترحات الذكية واعتماد القيم الجديدة"],["center.search","البحث الشامل: البحث عن المنتجات والتجار والرفوف بالاسم والباركود والكاميرا"],["center.customers","الطلبات والزبائن: البحث عن الطلبات والزبائن بالرقم والاسم والهاتف"],["center.discount","الخصومات: طلب خصم على منتج وتطبيقه ضمن الحدود (ما فوقها ينتظر الاعتماد)"],["center.approve","اعتماد الخصومات: اعتماد أو رفض طلبات خصم الآخرين، ويرى الهوامش"],["center.export","التصدير: تنزيل نتائج البحث ملف CSV (يُسجَّل كل تصدير في سجل التدقيق)"]];
 const pn=k=>{const l=(PERMS.find(x=>x[0]===k)||[0,k])[1];return l.includes(":")?l.split(":")[0]:l.split(" ")[0]};
-const ERR={perm:"ليست لديك صلاحية لهذا.",auth:"انتهت الجلسة أو المفتاح غير صحيح.",session:"انتهت الجلسة — ادخل مرة أخرى.",off:"قاعدة البيانات غير متصلة بالخادم.",net:"تعذّر الاتصال. حاول مرة أخرى.",rate:"طلبات كثيرة — انتظر قليلًا.",
+const ERR={offline_list:"لا يوجد اتصال — تُعرض آخر نسخة محفوظة على هذا الجهاز. ما تضيفه أو تعدّله يُحفظ هنا ويُرسل تلقائيًا عند عودة الاتصال.",duplicate:"يوجد مورد بنفس الاسم أو الهاتف.",supplier_wait:"بانتظار إرسال المورد أولًا.",entity:"نوع بيانات غير معروف.",perm:"ليست لديك صلاحية لهذا.",auth:"انتهت الجلسة أو المفتاح غير صحيح.",session:"انتهت الجلسة — ادخل مرة أخرى.",off:"قاعدة البيانات غير متصلة بالخادم.",net:"تعذّر الاتصال. حاول مرة أخرى.",rate:"طلبات كثيرة — انتظر قليلًا.",
  name:"أدخل اسمًا صحيحًا (حرفان على الأقل).",price:"أدخل سعر البيع.",unconfirmed:"أكّد توفر كل الأصناف أولًا (أو علّم غير المتوفر).",empty:"لا أصناف متوفرة في الطلب.",customer_first:"يجب أن يؤكد العميل الطلب أولًا.",
  no_quote:"أرسل التأكيد للعميل أولًا، أو علّم أنه أكّد هاتفيًا.",not_delivered:"لا يُغلق الطلب قبل التسليم.",not_settled:"لا يُغلق الطلب قبل تحصيل كامل المبلغ من العميل.",no_cost:"سجّل تكلفة الشراء لكل صنف قبل الإغلاق.",
  supplier_unpaid:"لا يُغلق الطلب قبل سداد المورد بالكامل.",closed:"الطلب مغلق.",stage:"مرحلة غير صحيحة.",supplier:"اختر المورد.",message:"اكتب الرسالة.",type:"نوع الملف غير مقبول.",size:"الملف كبير جدًا.",upload:"تعذّر رفع الملف.",pin:"الرقم السري 6 أرقام.",id:"غير موجود."};
@@ -619,20 +619,106 @@ function tabs(){const anyP=own()||["private.products","private.suppliers","priva
  const L=T.filter(x=>x[2]);if(L.length&&!L.some(x=>x[0]===U.tab))U.tab=L[0][0];return L}
 function shell(){const d=U.dash||{};const b={orders:d.action,inq:d.late_replies,prods:d.need_confirm};
  return`<div class="psx"><div class="psx-hd"><div><h2>${own()||["private.products","private.suppliers","private.orders","private.finance"].some(can)?"🛍️ إدارة متجري الخاص":"👥 صفحة الموظفين"}</h2><p>${own()?"منتجات من موردين خارجيين — تُدار من المنصة مباشرة. لا يراها الشركاء.":`مرحبًا ${E(C.me.name||"")} — صلاحياتك: ${(C.me.perms||[]).map(p=>pn(p)).join("، ")||"—"}`}</p></div>
- <div class="psx-hb">${C.onOut?`<button class="psx-b ghost sm" data-p="out">خروج</button>`:""}<button class="psx-b ghost sm" data-p="reload">↻</button></div></div>
+ <div class="psx-hb"><button type="button" id="ob_st" class="ob-st" data-p="obList" hidden aria-live="polite"></button>${C.onOut?`<button class="psx-b ghost sm" data-p="out">خروج</button>`:""}<button class="psx-b ghost sm" data-p="reload">↻</button></div></div>
  <nav class="psx-tabs">${tabs().map(x=>`<button class="${U.tab===x[0]?"on":""}" data-p="tab" data-v="${x[0]}">${x[1]}${+b[x[0]]?` <em>${+b[x[0]]}</em>`:""}</button>`).join("")}</nav><div id="psx_body">${body()}</div></div>`}
 function body(){try{return({dash:vDash,orders:vOrders,prods:vProds,sups:vSups,inq:vInq,buys:vBuys,profit:vProfit,set:vSet,staff:vStaff,bin:vBin,log:vLog,onb:vOnb,sugg:vSugg,srch:vSrch,disc:vDisc}[U.tab]||vDash)()}catch(e){console.error(e);return`<div class="psx-empty">تعذّر العرض.</div>`}}
-function paint(){if(!R||!document.body.contains(R))return;R.innerHTML=shell()}
+/* ---------- (3.92) الحفظ الفوري على الجهاز والمزامنة في الخلفية ----------
+   • every record gets its own id on this device (cid) the moment it is made; every change gets its own key (op).
+   • a change is written to this device first (IndexedDB), the page goes on at once, and a quiet loop sends the
+     waiting changes in order whenever there is a connection — after a reload, a closed app or a lost connection too.
+   • the database applies each key once only (bridge_ps_sync), so a lost reply, a resend or a second tab never duplicates.
+   • only the fields that changed are sent: edits to different fields from two devices both survive.
+   • money and order-state actions (confirming orders, payments, supplier bills) stay online-only, as before. */
+const OB={db:null,q:[],busy:0,msg:"",last:0,ready:null,map:{},t:0};
+const obUid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20)};
+const obName=()=>{const m=(C&&C.me)||{};return"fs-outbox-"+(m.owner?"owner":"staff-"+String(m.name||"x").replace(/[^\w؀-ۿ]/g,"").slice(0,30))};
+function obOpen(){if(OB.ready)return OB.ready;OB.ready=new Promise(res=>{let done=0;const fin=()=>{if(!done){done=1;res()}};setTimeout(fin,3000);
+ try{const r=indexedDB.open(obName(),1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("q"))d.createObjectStore("q",{keyPath:"op"});if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv")};
+  r.onsuccess=()=>{OB.db=r.result;try{const t=OB.db.transaction(["q","kv"]);const a=t.objectStore("q").getAll();const m=t.objectStore("kv").get("map");
+   a.onsuccess=()=>{OB.q=(a.result||[]).map(x=>Object.assign(x,{sending:0})).sort((x,y)=>x.at-y.at)};m.onsuccess=()=>{OB.map=m.result||{}};t.oncomplete=fin;t.onerror=fin}catch(e){fin()}};r.onerror=fin}catch(e){fin()}});return OB.ready}
+function obTx(store,fn){return new Promise(res=>{if(!OB.db)return res(undefined);try{const t=OB.db.transaction(store,"readwrite");const r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(undefined)}catch(e){res(undefined)}})}
+const obPut=it=>obTx("q",s=>s.put(Object.assign({},it,{sending:0})));
+const obDel=op=>obTx("q",s=>s.delete(op));
+const obKv=(k,v)=>obTx("kv",s=>s.put(v,k));
+const obKvGet=k=>new Promise(res=>{if(!OB.db)return res(undefined);try{const r=OB.db.transaction("kv").objectStore("kv").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(undefined)}catch(e){res(undefined)}});
+const obSame=(a,b)=>{const e=v=>v==null||v===""||(Array.isArray(v)&&!v.length)||(typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length);if(e(a)&&e(b))return true;
+ if(typeof a==="object"||typeof b==="object")return JSON.stringify(a)===JSON.stringify(b);const x=String(a).trim(),y=String(b).trim();if(x!==""&&y!==""&&!isNaN(+x)&&!isNaN(+y))return +x===+y;return x===y};
+const obNorm=t=>String(t||"").toLowerCase().replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();
+/* write the change on this device, merged into a change of the same record that has not left yet */
+async function obSave(entity,cid,set,base,extra){await obOpen();
+ let it=OB.q.find(x=>x.entity===entity&&x.cid===cid&&!x.sending&&!x.err&&!x.tries);
+ if(it){it.set=Object.assign({},it.set,set);Object.keys(base||{}).forEach(k=>{if(!(k in it.base))it.base[k]=base[k]});Object.assign(it,extra||{})}
+ else{it=Object.assign({op:obUid(),entity,cid,set:Object.assign({},set),base:Object.assign({},base||{}),at:Date.now(),tries:0,next:0},extra||{});OB.q.push(it)}
+ await obPut(it);OB.msg="saved";obPill();setTimeout(obRun,60);return it}
+const OB_RETRY=/^(net|rate|session|busy|supplier_wait|off|upload|auth)$/;
+async function obRun(){if(OB.busy||!C)return;await obOpen();if(!OB.q.length){obPill();return}if(navigator.onLine===false){obPill();return}
+ OB.busy=1;obPill();let more=0;
+ try{for(const it of OB.q.slice()){if(it.err||it.next>Date.now()){if(!it.err)more=1;continue}it.sending=1;
+   try{if(Array.isArray(it.set.images))for(let i=0;i<it.set.images.length;i++){const u=it.set.images[i];if(/^data:/.test(u)){const j=await api("pimg",{data:u});if(!j.ok)throw{e:j};it.set.images[i]=j.url;await obPut(it)}}
+    it.tries++;await obPut(it);
+    const j=await api("sync",{entity:it.entity,cid:it.cid,op_key:it.op,set:it.set,base:it.base,supplier_cid:it.supplier_cid||undefined,force:it.force||undefined});
+    if(!j.ok)throw{e:j};
+    OB.q=OB.q.filter(x=>x!==it);await obDel(it.op);obDone(it,j)}
+   catch(x){it.sending=0;const e=(x&&x.e&&x.e.error)||"net";
+    if(OB_RETRY.test(e)){it.next=Date.now()+Math.min(300000,2000*Math.pow(2,Math.min(it.tries,7)));await obPut(it);more=1;if(e==="net"||e==="session"||e==="auth")break;continue}
+    it.err=e;it.errInfo=(x.e&&x.e.existing)||null;await obPut(it)}
+   it.sending=0}}
+ finally{OB.busy=0;obPill();if(U.tab==="prods"||U.tab==="sups"||U.tab==="profit")paint();
+  clearTimeout(OB.rt);if(more){const n=Math.min(...OB.q.filter(x=>!x.err).map(x=>x.next||0));if(isFinite(n))OB.rt=setTimeout(obRun,Math.min(300000,Math.max(1500,n-Date.now())))}}}
+function obDone(it,j){OB.last=Date.now();OB.msg="synced";
+ if(j.sid&&j.sid!==it.cid){OB.map[it.cid]=j.sid;obKv("map",OB.map)}
+ if(j.conflicts&&j.conflicts.length)toast(`تمت مزامنة «${it.label||""}» — عُدّلت ${j.conflicts.length===1?"خانة":"خانات"} نفسها من جهاز آخر، فحُفظ التعديل الأحدث والسابق في سجل النشاط.`,6000);
+ const k={product:"prods",supplier:"sups",contact:"sups",expense:"profit"}[it.entity];if(k){U["at_"+k]=0;if(U.tab===k)load(k,true)}
+ if(it.entity==="contact"&&U.sup&&U.sup.supplier&&document.getElementById("psx_scrim"))openSup(U.sup.supplier.id)}
+/* how a waiting change shows in a list before the server has it */
+function obView(e,s){const o=Object.assign({},s);if(e==="product"){if(s.availability)o.effective=s.availability;if(s.price!=null)o.price=+s.price||0}if(e==="expense"){o.amount=+s.amount||0}return o}
+function obOver(entity,list){const P=OB.q.filter(x=>x.entity===entity);if(!P.length)return list||[];const ids=y=>[y.cid,OB.map[y.cid]];
+ const L=(list||[]).map(x=>{const m=P.filter(y=>ids(y).includes(x.id));if(!m.length)return x;const o=Object.assign({},x);m.forEach(y=>Object.assign(o,obView(entity,y.set)));o._pend=m.some(y=>!y.err)?1:0;o._err=m.some(y=>y.err)?1:0;return o});
+ const known=new Set(L.map(x=>x.id));const add=[];
+ P.forEach(y=>{if(ids(y).some(i=>known.has(i)))return;let o=add.find(z=>z._cid===y.cid);if(!o){o={id:"local:"+y.cid,_cid:y.cid,at:new Date(y.at).toISOString()};add.push(o)}Object.assign(o,obView(entity,y.set));o._pend=y.err?0:1;o._err=y.err?1:0});
+ return add.concat(L)}
+const obBadge=x=>x&&x._err?pill("⚠ لم تُرسل — راجعها من المؤشر","bad"):x&&x._pend?pill("⏳ محفوظ على الجهاز","wa"):"";
+/* the small indicator in the page header */
+function obState(){const n=OB.q.filter(x=>!x.err).length,e=OB.q.filter(x=>x.err).length,off=navigator.onLine===false;
+ if(e)return["bad",`⚠ ${e} ${e===1?"تحتاج":"تحتاج"} مراجعة`];if(OB.busy&&n)return["run",`⟳ جارٍ المزامنة (${n})`];
+ if(n)return["wait",off?`● ${n} بانتظار الاتصال`:`● ${n} بانتظار المزامنة`];
+ if(OB.msg==="saved")return["ok","✓ حُفظ على الجهاز"];if(OB.msg==="synced"&&Date.now()-OB.last<4000)return["ok","✓ تمت المزامنة"];return["",""]}
+function obPill(){if(!document.getElementById("ob_css"))document.head.insertAdjacentHTML("beforeend",`<style id="ob_css">.ob-st{border:1px solid var(--pl,#dfe3e1);background:none;color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;line-height:1.4}.ob-st[hidden]{display:none}.ob-st.ok{color:#1e7a4f;border-color:color-mix(in srgb,#1e7a4f 40%,transparent)}.ob-st.wait{color:#9a6a00;border-color:color-mix(in srgb,#9a6a00 40%,transparent)}.ob-st.run{color:var(--pb,#1e4b41)}.ob-st.bad{color:#b3261e;border-color:color-mix(in srgb,#b3261e 45%,transparent)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ob-st.ok{color:#7fd1a5}:root:not([data-theme=light]) .ob-st.wait{color:#e2b85c}:root:not([data-theme=light]) .ob-st.bad{color:#f2a49d}}:root[data-theme=dark] .ob-st.ok{color:#7fd1a5}:root[data-theme=dark] .ob-st.wait{color:#e2b85c}:root[data-theme=dark] .ob-st.bad{color:#f2a49d}
+.psx-hd{flex-wrap:wrap;row-gap:8px}.psx-hd>div:first-child{flex:1 1 230px;min-width:0}.psx-hb{flex-wrap:wrap;align-items:center;margin-inline-start:auto}
+.ob-it{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--pl,#dfe3e1);padding:8px 0}.ob-it .v{flex:1;min-width:160px}.ob-it small{display:block;color:var(--pm,#6b7470)}</style>`);
+ const el=document.getElementById("ob_st");if(!el)return;const[c,t]=obState();el.className="ob-st "+c;el.textContent=t;el.hidden=!t;
+ if(c==="ok"){clearTimeout(OB.t);OB.t=setTimeout(()=>{if(OB.msg==="saved"&&!OB.q.length)OB.msg="";if(OB.msg==="synced")OB.msg="";obPill()},2600)}}
+const OB_ENT={product:"منتج",supplier:"مورد",contact:"جهة اتصال",expense:"مصروف"};
+function obList(){const L=OB.q;const st=x=>x.err?`<small style="color:#b3261e">${E(x.err==="duplicate"&&x.errInfo?`يوجد مورد بنفس الاسم أو الهاتف: «${x.errInfo.shop_name}»${x.errInfo.code?" ("+x.errInfo.code+")":""}`:er({error:x.err}))}</small>`:`<small>${x.tries?`محاولة ${x.tries} — يُعاد الإرسال تلقائيًا`:"بانتظار الإرسال"} · ${D(new Date(x.at).toISOString())}</small>`;
+ modal(`<div class="psx-mh"><h2>المحفوظ على هذا الجهاز</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>
+ <p class="psx-mut" style="margin:0 0 8px">${navigator.onLine===false?"لا يوجد اتصال الآن — كل ما هنا محفوظ على الجهاز ويُرسل تلقائيًا عند عودة الاتصال.":"يُرسل كل ما هنا تلقائيًا في الخلفية. لا تحتاج أن تنتظر."}</p>
+ ${L.length?L.map(x=>`<div class="ob-it"><span class="v"><b>${E(OB_ENT[x.entity]||x.entity)}: ${E(x.label||"")}</b>${st(x)}</span>
+  ${x.err==="duplicate"&&x.errInfo?`<button class="psx-b sm" data-p="obUse" data-op="${x.op}" data-id="${E(x.errInfo.id)}">فتح الموجود</button><button class="psx-b ghost sm" data-p="obForce" data-op="${x.op}">حفظه كمورد جديد</button>`:""}
+  ${x.err&&x.err!=="duplicate"?`<button class="psx-b sm" data-p="obRetry" data-op="${x.op}">إعادة المحاولة</button>`:""}
+  <button class="psx-b ghost sm" data-p="obDrop" data-op="${x.op}">حذف</button></div>`).join(""):`<div class="psx-empty">لا شيء بانتظار المزامنة ✓</div>`}
+ ${L.some(x=>!x.err)&&navigator.onLine!==false?`<div class="psx-acts"><button class="psx-b pri" data-p="obNow">أرسل الآن</button></div>`:""}`,true)}
+async function obRetry(op,force){const it=OB.q.find(x=>x.op===op);if(!it)return;await obDel(it.op);it.op=obUid();it.err="";it.errInfo=null;it.tries=0;it.next=0;if(force)it.force=true;await obPut(it);obList();obRun()}
+async function obDropOp(op,ask){const it=OB.q.find(x=>x.op===op);if(!it)return;if(ask&&!confirm(`حذف «${it.label||OB_ENT[it.entity]}» من هذا الجهاز؟ لن يُرسل إلى المتجر.`))return;OB.q=OB.q.filter(x=>x!==it);await obDel(op);obPill();paint()}
+async function obDropCid(cid){for(const x of OB.q.filter(y=>y.cid===cid))await obDropOp(x.op);paint()}
+/* a supplier with the same phone or name already in the list → say so before saving a second one */
+function supDup(s){const ph=digits(s.phone||"").slice(-8);const nm=obNorm(s.shop_name);return(U.sups||[]).find(x=>(ph.length>=7&&digits(x.phone||x.whatsapp||"").slice(-8)===ph)||(nm&&obNorm(x.shop_name)===nm))}
+function supAuto(){const i=document.getElementById("psx_sn");if(!i||U._s)return;const names=[...new Set((U.sups||[]).map(x=>x.shop_name).filter(Boolean))];
+ if(!document.getElementById("psx_sdl"))i.insertAdjacentHTML("afterend",`<datalist id="psx_sdl">${names.map(n=>`<option value="${E(n)}">`).join("")}</datalist><div id="psx_sdw"></div>`);i.setAttribute("list","psx_sdl");i.setAttribute("autocomplete","off");
+ const chk=()=>{const w=document.getElementById("psx_sdw");if(!w)return;const d=supDup({shop_name:i.value,phone:val("psx_sp")});w.innerHTML=d?`<div class="psx-q" style="margin-top:6px">🏪 «${E(d.shop_name)}» موجود في سجل الموردين${d.phone?" ("+E(d.phone)+")":""}. <button type="button" class="psx-b sm" data-p="sup" data-id="${E(d.id)}">فتحه وتعديله</button></div>`:""};
+ i.addEventListener("change",chk);i.addEventListener("input",()=>{if(!i.value)chk()});const p=document.getElementById("psx_sp");if(p)p.addEventListener("change",chk)}
+
+function paint(){if(!R||!document.body.contains(R))return;R.innerHTML=shell();obPill()}
 const wait=`<div class="psx-empty">جارٍ التحميل…</div>`;
 async function load(t,force){const k=t||U.tab;if(U["_b"+k])return;if(!force&&U["at_"+k]&&Date.now()-U["at_"+k]<20000)return;U["_b"+k]=1;
  try{let j;
   if(k==="dash"){j=await api("dash");if(j.ok){U.dash=j;if(own()&&C.paySync)setTimeout(()=>paySync(),400)}}
   else if(k==="orders"){j=await api("orders",{stage:U.f.ord==="all"?"":U.f.ord,q:U.q.ord||""});if(j.ok)U.orders=j.l}
-  else if(k==="prods"){j=await api("products",{q:U.q.prod||"",availability:U.f.prod||""});if(j.ok)U.prods=j.l}
-  else if(k==="sups"){j=await api("suppliers",{q:U.q.sup||"",status:U.f.sup||""});if(j.ok)U.sups=j.l}
+  else if(k==="prods"){j=await api("products",{q:U.q.prod||"",availability:U.f.prod||""});if(j.ok){U.prods=j.l;if(!U.q.prod&&!U.f.prod)obKv("L_prods",j.l)}else if(j.error==="net"){await obOpen();U.prods=(await obKvGet("L_prods"))||[];j={ok:false,error:"offline_list"}}}
+  else if(k==="sups"){j=await api("suppliers",{q:U.q.sup||"",status:U.f.sup||""});if(j.ok){U.sups=j.l;if(!U.q.sup&&!U.f.sup)obKv("L_sups",j.l)}else if(j.error==="net"){await obOpen();U.sups=(await obKvGet("L_sups"))||[];j={ok:false,error:"offline_list"}}}
   else if(k==="inq"){j=await api("inquiry",{do:"list",status:U.f.inq||"waiting"});if(j.ok)U.inq=j.l}
   else if(k==="buys"){j=await api("purchase",{do:"list",status:U.f.pur||""});if(j.ok){U.buys=j.l;if(own()&&C.paySync)paySync(j.l)}}
-  else if(k==="profit"){const r=prRange();j=await api("profit",{from:r[0],to:r[1]});if(j.ok)U.profit=j;const x=await api("expense",{});if(x.ok)U.exps=x.l}
+  else if(k==="profit"){const r=prRange();j=await api("profit",{from:r[0],to:r[1]});if(j.ok)U.profit=j;const x=await api("expense",{});if(x.ok){U.exps=x.l;obKv("L_exps",x.l)}else if(x.error==="net"){await obOpen();U.exps=(await obKvGet("L_exps"))||[]}}
   else if(k==="set"){j=await api("settings");if(j.ok)U.set=j.settings}
   else if(k==="staff"){j=await api("staff",{sub:"list"});if(j.ok){U.staff=j.l;if(j.roles)U.roles=j.roles}}
   else if(k==="bin"){j=await api("bin",{sub:"list",q:U.q.bin||"",status:U.f.bin||"deleted"});if(j.ok)U.bin=j.l}
@@ -737,14 +823,16 @@ function dlNew(){const S0=U.set||{};ask("🚚 التوصيل",`<label class="psx
  ${fld("psx_dn","اسم الموظف أو المندوب أو الشركة","")}${fld("psx_dt","رقم التتبع (لشركة التوصيل)","")}${fld("psx_dc","تكلفة التوصيل علينا (ر.ع)","","0","n")}${fld("psx_ds","الموعد","","مثلًا: غدًا 10 صباحًا")}`,async()=>{
  const m=val("psx_dm");const nm=val("psx_dn");const ok=await ordDo("delivery",{method:m,staff_name:m!=="courier"?nm:"",courier_name:m==="courier"?nm:"",tracking:val("psx_dt"),cost:val("psx_dc")||"0",notes:val("psx_ds")});if(!ok)return})}
 /* ---------- 3) products ---------- */
-function vProds(){load("prods");const L=U.prods;const f=U.f.prod;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fProd" data-v="${v}">${t}</button>`;
- const row=p=>{const a=AV[p.effective]||[p.effective,""];return`<button class="psx-row" data-p="prod" data-id="${p.id}">${(p.images||[])[0]?`<img class="psx-th" src="${E(p.images[0])}" alt="" loading="lazy">`:`<span class="psx-th">🛍️</span>`}<span class="psx-rm"><b>${E(p.name)}</b> ${p.status!=="active"?pill(p.status==="draft"?"مسودة — غير معروض":p.status,"wa"):""}<span class="psx-sub">${pill(a[0],a[1])}${p.confirm_expires_at&&p.effective==="confirmed"?` · ينتهي بعد ${left(p.confirm_expires_at)}`:""}${p.supplier?` · 🏪 ${E(p.supplier.shop_name)}`:""}${p.lead_days?` · ${p.lead_days} يوم`:""}</span></span><span class="psx-rs">${MO(p.price)}${p.cost!=null?`<small>شراء ${N(p.cost)} · ربح ${p.margin!=null?N(p.margin):"—"}${p.margin_pct!=null?" ("+p.margin_pct+"%)":""}</small>`:""}</span></button>`};
+function vProds(){load("prods");const L=U.prods?obOver("product",U.prods):U.prods;const f=U.f.prod;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fProd" data-v="${v}">${t}</button>`;
+ const row=p=>{const a=AV[p.effective]||[p.effective,""];return`<button class="psx-row" data-p="prod" data-id="${p.id}">${(p.images||[])[0]?`<img class="psx-th" src="${E(p.images[0])}" alt="" loading="lazy">`:`<span class="psx-th">🛍️</span>`}<span class="psx-rm"><b>${E(p.name)}</b> ${obBadge(p)}${p.status!=="active"?pill(p.status==="draft"?"مسودة — غير معروض":p.status,"wa"):""}<span class="psx-sub">${pill(a[0],a[1])}${p.confirm_expires_at&&p.effective==="confirmed"?` · ينتهي بعد ${left(p.confirm_expires_at)}`:""}${p.supplier?` · 🏪 ${E(p.supplier.shop_name)}`:""}${p.lead_days?` · ${p.lead_days} يوم`:""}</span></span><span class="psx-rs">${MO(p.price)}${p.cost!=null?`<small>شراء ${N(p.cost)} · ربح ${p.margin!=null?N(p.margin):"—"}${p.margin_pct!=null?" ("+p.margin_pct+"%)":""}</small>`:""}</span></button>`};
  return`<section class="psx-sec"><div class="psx-chips">${ch("","الكل")}${ch("needs_confirm","يحتاج تأكيد")}${ch("confirmed","مؤكد")}${ch("inquiry_sent","بانتظار المورد")}${ch("out_temp","غير متوفر")}</div>
  <div class="psx-btns"><input class="psx-in" style="flex:1" id="psx_qprod" placeholder="بحث بالاسم أو الرمز" value="${E(U.q.prod||"")}" data-enter="qProd">${can("private.products")?`<button class="psx-b pri" data-p="prodNew">+ منتج</button><button class="psx-b" data-p="bkpNew">⚡ عدة منتجات دفعة واحدة</button>`:""}</div>${errBox("prods")}</section>
  <section class="psx-sec">${!L?wait:L.length?L.map(row).join(""):`<div class="psx-empty">لا منتجات بعد.${can("private.products")?" أضف أول منتج.":""}</div>`}</section>`}
-async function prodForm(id){let p={};if(id){const j=await api("product",{id});if(!j.ok)return toast(er(j));p=j.product}
+async function prodForm(id){let p={};const lc=String(id||"").startsWith("local:")?String(id).slice(6):"";await obOpen();
+ if(lc){p=Object.assign({},obOver("product",[]).find(x=>x._cid===lc)||{});p.id="";p._cid=lc}
+ else if(id){const j=await api("product",{id});if(j.ok)p=j.product;else if(j.error==="net"){p=Object.assign({},(U.prods||[]).find(x=>x.id===id)||{});if(!p.id)return toast(er(j))}else return toast(er(j));p=obOver("product",[p])[0]||p}
  if(!U.sups&&can("private.suppliers")){const j=await api("suppliers",{});if(j.ok)U.sups=j.l}const sc=can("private.suppliers");const ed=can("private.products");
- U._p={id:p.id||"",imgs:(p.images||[]).slice()};
+ U._p={id:p.id||"",cid:p._cid||p.id||obUid(),orig:p,imgs:(p.images||[]).slice()};
  modal(`<div class="psx-mh"><h2>${p.id?"تعديل المنتج":"منتج جديد"}</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>${p.code?`<p class="psx-mut">الرمز ${E(p.code)}${p.internal_code?" · الباركود الداخلي "+E(p.internal_code):""}</p>`:""}${PNO(p.internal_code)?`<p style="margin:2px 0 8px">${PNOB(p.internal_code)}</p>`:""}
  <fieldset ${ed?"":"disabled"} class="psx-fs"><div id="psx_smart"></div>${fld("psx_pn","اسم المنتج",p.name)}<div class="psx-2">${fld("psx_pp","سعر البيع (ر.ع)",p.price,"","n")}${fld("psx_pw","السعر قبل الخصم (اختياري)",p.compare_at,"","n")}</div>
  <div class="psx-2">${fld("psx_pu","الوحدة",p.unit||"حبة")}${fld("psx_pc","التصنيف",p.category)}</div>
@@ -759,7 +847,7 @@ async function prodForm(id){let p={};if(id){const j=await api("product",{id});if
  <div class="psx-acts">${ed?`<button class="psx-b pri" data-p="prodSave">حفظ</button>`:""}${p.id&&sc?`<button class="psx-b" data-p="inqNew" data-pid="${p.id}" data-sid="${p.supplier_id||""}" data-q="1" data-n="${E(p.name)}">📨 تأكيد التوفر مع المورد</button>`:""}</div>`,true);
  pImgs();smartMount(p);const mg=()=>{const e=document.getElementById("psx_pm");if(!e)return;const pr=+val("psx_pp")||0,c=+val("psx_pcost"),d=+val("psx_pdc")||0;if(!val("psx_pcost")){e.textContent="—";return}const m=pr-c-d;e.textContent=N(m)+" ر.ع"+(pr>0?" ("+(100*m/pr).toFixed(1)+"%)":"");e.className=m<0?"psx-bad":""};
  ["psx_pp","psx_pcost","psx_pdc"].forEach(i=>{const e=document.getElementById(i);if(e)e.addEventListener("input",mg)});mg();
- const f=document.getElementById("psx_pfile");if(f)f.addEventListener("change",()=>{const x=f.files&&f.files[0];f.value="";if(x)upImg(x,u=>{U._p.imgs.push(u);pImgs()})})}
+ const f=document.getElementById("psx_pfile");if(f)f.addEventListener("change",()=>{const x=f.files&&f.files[0];f.value="";if(x)upImg(x,u=>{U._p.imgs.push(u);pImgs()},0,1)})}
 /* (3.91) the smart attributes inside the product form: the form keeps its own price, purchase price and quantity fields */
 const smartApi=x=>{const b=Object.assign({},x,{sub:x.op});delete b.op;return api("pattr",b)};
 function smartMount(p){U._smart=null;const el=document.getElementById("psx_smart");if(!el||!window.FSAttrs||!can("private.products"))return;
@@ -774,7 +862,7 @@ function smartMount(p){U._smart=null;const el=document.getElementById("psx_smart
   if(d.value.trim()&&d.value.trim()!==v&&!askD){askD=1;return toast("اضغط مرة أخرى لاستبدال الوصف الحالي",3500)}askD=0;d.value=v}}
 function pImgs(){const w=document.getElementById("psx_pimgs");if(!w)return;w.innerHTML=U._p.imgs.map((u,i)=>`<span><img src="${E(u)}" alt=""><button data-p="pImgDel" data-i="${i}" aria-label="حذف">×</button></span>`).join("")||`<span class="psx-mut">لا صور بعد</span>`}
 function shrink(file,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(cv.toDataURL("image/jpeg",q||.84))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-async function upImg(file,done,max){toast("جارٍ رفع الصورة…",8000);let d;try{d=await shrink(file,max||1400)}catch(e){return toast("اختر صورة")}const j=await api("pimg",{data:d});if(!j.ok)return toast(er(j));toast("تمت إضافة الصورة ✓");done(j.url)}
+async function upImg(file,done,max,loc){toast("جارٍ رفع الصورة…",8000);let d;try{d=await shrink(file,max||1400)}catch(e){return toast("اختر صورة")}const keep=()=>{toast("حُفظت الصورة على الجهاز — تُرفع تلقائيًا عند عودة الاتصال",3500);done(d)};if(loc&&navigator.onLine===false)return keep();const j=await api("pimg",{data:d});if(!j.ok){if(loc&&j.error==="net")return keep();return toast(er(j))}toast("تمت إضافة الصورة ✓");done(j.url)}
 /* ---------- (3.90) «⚡ عدة منتجات دفعة واحدة» — the same way partners add products: choose many photos at once,
    one card per photo (or all photos for one product), «تطبيق على الكل» for the shared words and numbers, then «نشر الكل».
    Nothing is reported as added before the server says so; a card that was added leaves the list, so a retry never adds it twice. */
@@ -819,12 +907,12 @@ async function bkpGo(){if(BKP.busy)return;const cards=bkpCards();let bad=0;
  if(bad){BKP.msg=`أكمل الاسم والسعر في ${bad} ${bad===1?"بطاقة":"بطاقات"} (أو اكتبهما في «تطبيق على الكل»).`;return bkpDraw()}
  BKP.msg="";let ok=0,fail=0;const total=cards.length;
  for(let i=0;i<cards.length;i++){const c=cards[i];const L=BKP.mode==="one"?BKP.list[0]:c;BKP.busy=`${i+1}/${total}`;bkpDraw();
-  try{const urls=[];for(const im of c.imgs){if(!im.url){let d;try{d=await shrink(im.file,1400)}catch(e){throw new Error("صورة غير صالحة")}const j=await api("pimg",{data:d});if(!j.ok)throw new Error(er(j));im.url=j.url}urls.push(im.url)}
-   const set=bkpVal(c,BKP.mode==="one"?0:i);set.images=urls;const j=await api("product",{id:"",set});if(!j.ok)throw new Error(er(j));
+  try{const urls=[];for(const im of c.imgs){if(!im.url&&!im.data){try{im.data=await shrink(im.file,1400)}catch(e){throw new Error("صورة غير صالحة")}}urls.push(im.url||im.data)}
+   const set=bkpVal(c,BKP.mode==="one"?0:i);set.images=urls;await obSave("product",obUid(),set,{},{label:set.name});
    ok++;if(BKP.mode==="one"){BKP.list=[]}else{c.imgs[0].done=1}}
   catch(e){fail++;const t=BKP.list.find(x=>x===c.imgs[0])||L;if(t)t.err=String(e.message||e)}}
  if(ok&&BKP.smart)BKP.smart.commit();BKP.list=BKP.list.filter(x=>!x.done);BKP.busy=0;U.at_prods=0;U.at_dash=0;load("prods",true);
- BKP.msg=fail?`أُضيف ${ok} ${ok===1?"منتج":"منتجات"} ✓ — تعذّر ${fail}، وهي باقية هنا بسبب الخطأ تحت كل بطاقة. صحّحها واضغط «نشر الكل» مرة أخرى.`:`✓ أُضيف ${ok} ${ok===1?"منتج":"منتجات"}${(BKP.all.status||"active")==="active"?" وهي معروضة للعملاء.":" كمسودات."}`;
+ BKP.msg=fail?`أُضيف ${ok} ${ok===1?"منتج":"منتجات"} ✓ — تعذّر ${fail}، وهي باقية هنا بسبب الخطأ تحت كل بطاقة. صحّحها واضغط «نشر الكل» مرة أخرى.`:`✓ حُفظ ${ok} ${ok===1?"منتج":"منتجات"} على الجهاز، وتُرسل إلى المتجر في الخلفية${(BKP.all.status||"active")==="active"?" وتظهر للعملاء بعد إرسالها.":" كمسودات."} تابعها من المؤشر أعلى الصفحة.`;
  if(!fail&&!BKP.list.length){toast(BKP.msg,4000);close();return}bkpDraw()}
 async function bkpAdd(files){const room=40-BKP.list.length;const L=[...files].filter(f=>/^image\//.test(f.type)).slice(0,Math.max(0,room));
  for(const f of L){BKP.no=(BKP.no||0)+1;BKP.list.push({file:f,prev:URL.createObjectURL(f),no:BKP.no})}if(files.length>L.length)BKP.msg="الحد 40 صورة في المرة الواحدة.";bkpDraw()}
@@ -846,15 +934,17 @@ if(!document.getElementById("bkp_css"))document.head.insertAdjacentHTML("beforee
 
 async function prodSave(){const x=U._p;const set={name:val("psx_pn"),price:R5(val("psx_pp")),compare_at:R5(val("psx_pw"))||null,unit:val("psx_pu"),category:val("psx_pc"),description:val("psx_pd"),images:x.imgs,availability:val("psx_pa"),lead_days:val("psx_pl"),qty_known:val("psx_pq"),barcode:val("psx_pb")||"",status:val("psx_ps")};
  if(document.getElementById("psx_pcost")){set.cost=val("psx_pcost")||null;set.supplier_id=val("psx_psup");set.delivery_cost=val("psx_pdc")||"0";set.internal_note=val("psx_pin")}
- if(U._smart){const sv=U._smart.getValue();if(sv.attrs&&sv.attrs._type){const ck=U._smart.validate();if(!ck.ok)return toast("أكمل: "+ck.missing.join("، "));set.attrs=sv.attrs;set.brand=sv.brand||"";if(!set.name)set.name=U._smart.suggestName()}}
+ if(U._smart){let ck=null;try{const sv=U._smart.getValue();if(sv.attrs&&sv.attrs._type){ck=U._smart.validate();if(ck.ok){set.attrs=sv.attrs;set.brand=sv.brand||"";if(!set.name)set.name=U._smart.suggestName()}}}catch(e){ck=null}if(ck&&!ck.ok)return toast("أكمل: "+ck.missing.join("، "))}
  if(!set.name||set.name.length<2)return toast(ERR.name);if(!(+set.price>0))return toast(ERR.price);
- const j=await api("product",{id:x.id,set});if(!j.ok)return toast(er(j));if(U._smart)U._smart.commit();toast(j.new?"أُضيف المنتج ✓":"حُفظ ✓");close();U.at_prods=0;U.at_dash=0;load("prods",true)}
+ const o=x.orig||{};let ch=set;const base={};
+ if(x.id){ch={};Object.keys(set).forEach(k=>{if(!obSame(set[k],o[k])){ch[k]=set[k];if(k in o)base[k]=o[k]}});if(!Object.keys(ch).length){toast("لا تغييرات");return close()}}
+ await obSave("product",x.cid,ch,base,{label:set.name});if(U._smart)U._smart.commit();toast(navigator.onLine===false?"حُفظ على الجهاز ✓ — يُرسل تلقائيًا عند عودة الاتصال":(x.id?"حُفظ ✓":"أُضيف المنتج ✓"),2400);close();U.at_dash=0;paint()}
 /* ---------- 4) suppliers ---------- */
-function vSups(){load("sups");const L=U.sups;const f=U.f.sup;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fSup" data-v="${v}">${t}</button>`;
+function vSups(){load("sups");const L=U.sups?obOver("supplier",U.sups):U.sups;const f=U.f.sup;const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fSup" data-v="${v}">${t}</button>`;
  return`<section class="psx-sec"><p class="psx-mut">🔒 سجل سري: لا يظهر للعملاء ولا للشركاء، ولا لموظف بلا صلاحية «الموردون».</p><div class="psx-chips">${ch("","الكل")}${ch("active","نشط")}${ch("paused","موقوف مؤقتًا")}${ch("blocked","محظور")}</div>
  <div class="psx-btns"><input class="psx-in" style="flex:1" id="psx_qsup" placeholder="بحث بالاسم أو الهاتف أو ما يوفّره" value="${E(U.q.sup||"")}" data-enter="qSup"><button class="psx-b pri" data-p="supForm">+ مورد</button></div>${errBox("sups")}</section>
- <section class="psx-sec">${!L?wait:L.length?L.map(s=>`<button class="psx-row" data-p="sup" data-id="${s.id}"><span class="psx-th">🏪</span><span class="psx-rm"><b>${E(s.shop_name)}</b> <small>${E(s.code||"")}</small><span class="psx-sub">${s.status!=="active"?pill(s.status==="paused"?"موقوف":"محظور","bad")+" · ":""}${E(s.city||"")}${s.supplies?" · "+E(String(s.supplies).slice(0,40)):""}${+s.waiting?` · ⏳ ${s.waiting} بانتظار الرد`:""}</span></span><span class="psx-rs">${s.products!=null?`<small>${s.products} منتج</small>`:""}${+s.owed?`<small class="psx-bad">مستحق ${N(s.owed)}</small>`:""}</span></button>`).join(""):`<div class="psx-empty">أضف أول مورد.</div>`}</section>`}
-function supForm(s){s=s||{};U._s=s.id||"";const o=(k,v,t)=>`<option value="${v}"${(s[k]||"")===v?" selected":""}>${t}</option>`;
+ <section class="psx-sec">${!L?wait:L.length?L.map(s=>`<button class="psx-row" data-p="sup" data-id="${s.id}"><span class="psx-th">🏪</span><span class="psx-rm"><b>${E(s.shop_name)}</b> <small>${E(s.code||"")}</small> ${obBadge(s)}<span class="psx-sub">${s.status!=="active"?pill(s.status==="paused"?"موقوف":"محظور","bad")+" · ":""}${E(s.city||"")}${s.supplies?" · "+E(String(s.supplies).slice(0,40)):""}${+s.waiting?` · ⏳ ${s.waiting} بانتظار الرد`:""}</span></span><span class="psx-rs">${s.products!=null?`<small>${s.products} منتج</small>`:""}${+s.owed?`<small class="psx-bad">مستحق ${N(s.owed)}</small>`:""}</span></button>`).join(""):`<div class="psx-empty">أضف أول مورد.</div>`}</section>`}
+function supForm(s){s=s||{};U._s=s.id||"";U._scid=s._cid||"";U._sForce=0;setTimeout(supAuto,0);const o=(k,v,t)=>`<option value="${v}"${(s[k]||"")===v?" selected":""}>${t}</option>`;
  modal(`<div class="psx-mh"><h2>${s.id?"تعديل المورد":"مورد جديد"}</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>
  ${fld("psx_sn","اسم المحل",s.shop_name)}<div class="psx-2">${fld("psx_sc","اسم المسؤول",s.contact_name)}${fld("psx_sbt","نوع النشاط",s.business_type)}</div>
  <div class="psx-2">${fld("psx_sp","الهاتف",s.phone)}${fld("psx_sw","واتساب",s.whatsapp)}</div><div class="psx-2">${fld("psx_sci","المدينة",s.city)}${fld("psx_sh","ساعات العمل",s.work_hours)}</div>
@@ -864,8 +954,12 @@ function supForm(s){s=s||{};U._s=s.id||"";const o=(k,v,t)=>`<option value="${v}"
  <div class="psx-2"><label class="psx-f"><span>تقييم سرعة الرد</span><select id="psx_srs"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option${+s.rating_speed===n?" selected":""}>${n}</option>`).join("")}</select></label><label class="psx-f"><span>تقييم الجودة</span><select id="psx_srq"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option${+s.rating_quality===n?" selected":""}>${n}</option>`).join("")}</select></label></div>
  <label class="psx-f"><span>ملاحظات</span><textarea id="psx_sno" rows="2">${E(s.notes||"")}</textarea></label><button class="psx-b pri" data-p="supSave">حفظ</button>`,true)}
 async function supSave(){const set={shop_name:val("psx_sn"),contact_name:val("psx_sc"),business_type:val("psx_sbt"),phone:val("psx_sp"),whatsapp:val("psx_sw"),city:val("psx_sci"),work_hours:val("psx_sh"),address:val("psx_sa"),maps_url:val("psx_sm"),supplies:val("psx_ss"),agreed_prices:val("psx_sap"),pickup_mode:val("psx_spm"),status:val("psx_sst"),rating_speed:val("psx_srs"),rating_quality:val("psx_srq"),notes:val("psx_sno")};
- if(!set.shop_name)return toast("اكتب اسم المحل");const j=await api("supplier",{id:U._s,set});if(!j.ok)return toast(er(j));toast("حُفظ ✓");U.at_sups=0;U.sups=null;openSup(j.supplier.id)}
-async function openSup(id){modal(wait,true);const j=await api("supplier",{id});if(!j.ok){close();return toast(er(j))}const s=j.supplier;U.sup=j;const wa=s.whatsapp||s.phone;
+ if(!set.shop_name)return toast("اكتب اسم المحل");const o=U._s?((U.sup&&U.sup.supplier)||{}):{};let ch=set;const base={};
+ if(U._s){ch={};Object.keys(set).forEach(k=>{if(!obSame(set[k],o[k])){ch[k]=set[k];if(k in o)base[k]=o[k]}});if(!Object.keys(ch).length){toast("لا تغييرات");return close()}}
+ else if(!U._scid&&!U._sForce){const d=supDup(set);if(d){U._sForce=1;const w=document.getElementById("psx_sdw")||document.querySelector(".psx-sheet .psx-acts");if(w)w.insertAdjacentHTML("beforebegin",`<div class="psx-q" style="margin:8px 0">⚠ يوجد مورد بنفس ${digits(d.phone||"").slice(-8)===digits(set.phone||"").slice(-8)&&digits(set.phone||"").length>=7?"الهاتف":"الاسم"}: «${E(d.shop_name)}». <button type="button" class="psx-b sm" data-p="sup" data-id="${E(d.id)}">فتح الموجود</button> أو اضغط «حفظ» مرة أخرى لإضافته كمورد جديد.</div>`);return}}
+ await obSave("supplier",U._s||U._scid||(U._scid=obUid()),ch,base,{label:set.shop_name,force:U._sForce?true:undefined});U._sForce=0;
+ toast(navigator.onLine===false?"حُفظ على الجهاز ✓ — يُرسل تلقائيًا عند عودة الاتصال":"حُفظ ✓",2400);close();U.at_sups=0;if(U.tab==="sups")paint()}
+async function openSup(id){if(String(id||"").startsWith("local:")){await obOpen();const s=obOver("supplier",[]).find(x=>x.id===id)||{};return supForm(Object.assign({},s,{id:""}))}modal(wait,true);const j=await api("supplier",{id});if(!j.ok){close();return toast(er(j))}const s=j.supplier;U.sup=j;const wa=s.whatsapp||s.phone;
  modal(`<div class="psx-mh"><h2>🏪 ${E(s.shop_name)} <small>${E(s.code)}</small></h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>
  <div class="psx-btns">${wa?`<a class="psx-b sm" href="https://wa.me/${waNo(wa)}" target="_blank" rel="noopener">واتساب</a>`:""}${s.phone?`<a class="psx-b sm" href="tel:${E(digits(s.phone))}">اتصال</a>`:""}${s.maps_url?`<a class="psx-b sm" href="${E(s.maps_url)}" target="_blank" rel="noopener">📍 الموقع</a>`:""}<button class="psx-b ghost sm" data-p="supEdit">تعديل</button><button class="psx-b ghost sm" data-p="inqNew" data-sid="${s.id}" data-n="" data-q="">📨 رسالة</button></div>
  <dl class="psx-kv">${[["المسؤول",s.contact_name],["الهاتف",s.phone],["المدينة",s.city],["العنوان",s.address],["النشاط",s.business_type],["يوفّر",s.supplies],["الأسعار المتفق عليها",s.agreed_prices],["ساعات العمل",s.work_hours],["التقييم",(s.rating_speed?"سرعة "+s.rating_speed+"/5":"")+(s.rating_quality?" · جودة "+s.rating_quality+"/5":"")],["ملاحظات",s.notes]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${E(x[1])}</dd>`).join("")}</dl>
@@ -891,15 +985,16 @@ function vBuys(){load("buys");const L=U.buys;const f=U.f.pur;const ch=(v,t)=>`<b
 /* ---------- 7) profits ---------- */
 function prRange(){const d=new Date();const f=U.f.pr||"m";const s=x=>x.toISOString();if(f==="pm"){const a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),1);return[s(a),s(b)]}
  if(f==="y")return[s(new Date(d.getFullYear(),0,1)),s(new Date(d.getTime()+864e5))];return[s(new Date(d.getFullYear(),d.getMonth(),1)),s(new Date(d.getTime()+864e5))]}
-function vProfit(){load("profit");const P=U.profit;const f=U.f.pr||"m";const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fPr" data-v="${v}">${t}</button>`;if(!P)return`${errBox("profit")}${wait}`;const r=P.realised||{};
+function vExpSec(){return`<section class="psx-sec"><h3>مصاريف عامة</h3><div class="psx-btns"><select id="psx_ek"><option value="packaging">تغليف</option><option value="transport">مواصلات</option><option value="delivery">توصيل</option><option value="fees">رسوم</option><option value="other">أخرى</option></select><input class="psx-in" id="psx_ea" inputmode="decimal" placeholder="المبلغ"><input class="psx-in" id="psx_en" placeholder="ملاحظة"><button class="psx-b sm" data-p="expAdd">+ إضافة</button></div>
+ ${obOver("expense",U.exps||[]).filter(e=>!e.order_ref).slice(0,20).map(e=>`<div class="psx-q">${D(e.at)} · ${E(e.kind)} · ${MO(e.amount)} ${E(e.note||"")} ${obBadge(e)} <button class="psx-b ghost sm" data-p="expDel" data-id="${e.id}">حذف</button></div>`).join("")}</section>`}
+function vProfit(){load("profit");const P=U.profit;const f=U.f.pr||"m";const ch=(v,t)=>`<button class="psx-chip${f===v?" on":""}" data-p="fPr" data-v="${v}">${t}</button>`;if(!P)return`${errBox("profit")}${U.err_profit?vExpSec():wait}`;const r=P.realised||{};
  const kv=(t,v,c)=>`<div class="${c||""}"><span>${t}</span>${MO(v)}</div>`;
  return`<section class="psx-sec"><div class="psx-chips">${ch("m","هذا الشهر")}${ch("pm","الشهر الماضي")}${ch("y","هذه السنة")}</div><p class="psx-mut">أرباح «متجري الخاص» منفصلة عن عمولات الشركاء. الربح النهائي يُحسب فقط من الطلبات المغلقة (بعد التسليم وتحصيل المبلغ وسداد المورد).</p></section>
  <section class="psx-sec"><h3>الربح النهائي — ${+r.orders||0} طلب مغلق</h3><div class="psx-money">${kv("المبيعات",r.sales)}${kv("رسوم التوصيل المحصلة",r.delivery_fees)}${kv("الخصومات",r.discounts)}${kv("تكلفة الشراء",r.cost)}${kv("تكلفة التوصيل",r.delivery_cost)}${kv("مصاريف الطلبات",r.order_expenses)}${kv("المرتجعات",r.refunds)}${kv("إجمالي الربح",r.gross_profit,"t")}${kv("مصاريف عامة",r.general_expenses)}${kv("صافي الربح",r.net_profit,"t")}${r.margin_pct!=null?`<div><span>نسبة صافي الربح</span><b>${r.margin_pct}%</b></div>`:""}</div></section>
  <section class="psx-sec"><h3>متوقع (غير نهائي)</h3><div class="psx-money">${kv(`ربح ${+(P.expected||{}).orders||0} طلب مفتوح`,(P.expected||{}).profit)}${kv("مطلوب من العملاء",(P.expected||{}).due)}${kv("مستحق للموردين",(P.payables||{}).owed)}</div></section>
  <section class="psx-sec"><h3>حسب المورد</h3>${(P.by_supplier||[]).map(x=>`<div class="psx-q"><b>${E(x.shop_name)}</b> · مبيعات ${N(x.sales)} · شراء ${N(x.cost)} · ربح <b>${N(x.profit)}</b></div>`).join("")||`<p class="psx-mut">—</p>`}</section>
  <section class="psx-sec"><h3>حسب المنتج</h3>${(P.by_product||[]).map(x=>`<div class="psx-q"><b>${E(x.name)}</b> × ${+x.qty} · مبيعات ${N(x.sales)} · ربح <b>${N(x.profit)}</b></div>`).join("")||`<p class="psx-mut">—</p>`}</section>
- <section class="psx-sec"><h3>مصاريف عامة</h3><div class="psx-btns"><select id="psx_ek"><option value="packaging">تغليف</option><option value="transport">مواصلات</option><option value="delivery">توصيل</option><option value="fees">رسوم</option><option value="other">أخرى</option></select><input class="psx-in" id="psx_ea" inputmode="decimal" placeholder="المبلغ"><input class="psx-in" id="psx_en" placeholder="ملاحظة"><button class="psx-b sm" data-p="expAdd">+ إضافة</button></div>
- ${(U.exps||[]).filter(e=>!e.order_ref).slice(0,20).map(e=>`<div class="psx-q">${D(e.at)} · ${E(e.kind)} · ${MO(e.amount)} ${E(e.note||"")} <button class="psx-b ghost sm" data-p="expDel" data-id="${e.id}">حذف</button></div>`).join("")}</section>`}
+ ${vExpSec()}`}
 /* ---------- 8) settings ---------- */
 function vSet(){load("set");const s=U.set;if(!s)return`${errBox("set")}${wait}`;const T=s.templates||{};
  const tl={availability:"رسالة التحقق من التوفر",price:"رسالة السعر",qty:"رسالة الكمية",reserve:"رسالة الحجز",deliver:"رسالة التوصيل"};
@@ -1096,14 +1191,14 @@ const A={tab:d=>{U.tab=d.v;paint();load(d.v)},
  buyPay:d=>{U._bp=d.id;modal(`<div class="psx-mh"><h2>تسجيل السداد للمورد</h2><button class="psx-b ghost sm" data-p="x">إغلاق</button></div>${fld("psx_bpa","المبلغ المسدد (ر.ع)",d.a,"","n")}<p class="psx-mut">${own()&&C.paySync?"يُسجَّل هنا وفي فاتورة المورد في «لك وعليك».":"يُسجَّل السداد، ويظهر لصاحب المتجر في الحسابات."}</p><button class="psx-b pri" data-p="buyPayGo">حفظ</button>`)},
  buyPayGo:async()=>{const j=await api("purchase",{id:U._bp,set:{paid:val("psx_bpa")}});if(!j.ok)return toast(er(j));if(own()&&C.payPaid)await C.payPaid(j.purchase);toast("سُجّل السداد ✓");close();U.at_buys=0;U.at_dash=0;load(U.tab,true)},
  inqNew:d=>inqNew(d),inqSend:d=>inqSend(d.ch),inqRep:d=>inqRep(d),inqRepGo:()=>inqRepGo(),
- prod:d=>prodForm(d.id),prodNew:()=>prodForm(""),bkpNew:()=>bkpOpen(),bkpPick:()=>{const f=document.getElementById("bkp_in");if(f)f.click()},bkpDel:d=>{BKP.list.splice(+d.i,1);bkpDraw()},bkpMode:d=>{BKP.mode=d.v;bkpDraw()},bkpGo:()=>bkpGo(),prodSave:()=>prodSave(),pImg:()=>{const f=document.getElementById("psx_pfile");if(f)f.click()},pImgDel:d=>{U._p.imgs.splice(+d.i,1);pImgs()},
+ prod:d=>prodForm(d.id),prodNew:()=>prodForm(""),obList:()=>obList(),obNow:()=>{OB.q.forEach(x=>{if(!x.err)x.next=0});close();obRun()},obRetry:d=>obRetry(d.op),obForce:d=>obRetry(d.op,true),obDrop:d=>obDropOp(d.op,true).then(()=>obList()),obUse:d=>{obDropOp(d.op);close();openSup(d.id)},bkpNew:()=>bkpOpen(),bkpPick:()=>{const f=document.getElementById("bkp_in");if(f)f.click()},bkpDel:d=>{BKP.list.splice(+d.i,1);bkpDraw()},bkpMode:d=>{BKP.mode=d.v;bkpDraw()},bkpGo:()=>bkpGo(),prodSave:()=>prodSave(),pImg:()=>{const f=document.getElementById("psx_pfile");if(f)f.click()},pImgDel:d=>{U._p.imgs.splice(+d.i,1);pImgs()},
  sup:d=>openSup(d.id),supForm:()=>supForm(),supEdit:()=>supForm(U.sup.supplier),supSave:()=>supSave(),
- conAdd:async()=>{const n=val("psx_cn");if(!n)return toast("اكتب الاسم");const j=await api("contact",{supplier_id:U.sup.supplier.id,set:{name:n,role:val("psx_cr"),phone:val("psx_cp")},id:""});if(!j.ok)return toast(er(j));openSup(U.sup.supplier.id)},
+ conAdd:async()=>{const n=val("psx_cn");if(!n)return toast("اكتب الاسم");await obSave("contact",obUid(),{name:n,role:val("psx_cr"),phone:val("psx_cp")},{},{label:n,supplier_cid:U.sup.supplier.id});["psx_cn","psx_cr","psx_cp"].forEach(i=>{const e=document.getElementById(i);if(e)e.value=""});toast(navigator.onLine===false?"حُفظ على الجهاز ✓ — يظهر هنا بعد المزامنة":"حُفظ ✓ — يظهر بعد ثوانٍ",2600)},
  conDel:async d=>{if(!confirm("حذف؟"))return;await api("contact",{id:d.id,delete:true});openSup(U.sup.supplier.id)},
  fUp:()=>{const f=document.getElementById("psx_ff");if(f)f.click()},fOpen:async d=>{const w=window.open("about:blank","_blank");const j=await api("furl",{id:d.id});if(!j.ok){if(w)w.close();return toast(er(j))}if(w)w.location.href=j.url;else location.href=j.url},
  fDel:async d=>{if(!confirm("حذف الملف نهائيًا؟"))return;const j=await api("fdel",{id:d.id});if(!j.ok)return toast(er(j));openSup(U.sup.supplier.id)},
- expAdd:async()=>{const a=val("psx_ea");if(!(+a>0))return toast("أدخل المبلغ");const j=await api("expense",{set:{kind:val("psx_ek"),amount:a,note:val("psx_en")}});if(!j.ok)return toast(er(j));U.exps=j.l;U.at_profit=0;load("profit",true)},
- expDel:async d=>{if(!confirm("حذف المصروف؟"))return;const j=await api("expense",{id:d.id,delete:true});if(j.ok){U.exps=j.l;U.at_profit=0;load("profit",true)}},
+ expAdd:async()=>{const a=val("psx_ea");if(!(+a>0))return toast("أدخل المبلغ");await obSave("expense",obUid(),{kind:val("psx_ek"),amount:a,note:val("psx_en"),at:new Date().toISOString()},{},{label:(val("psx_en")||val("psx_ek"))+" — "+a});toast(navigator.onLine===false?"حُفظ على الجهاز ✓":"حُفظ ✓");paint()},
+ expDel:async d=>{if(String(d.id||"").startsWith("local:")){if(confirm("حذف المصروف؟ لم يُرسل بعد."))await obDropCid(d.id.slice(6));return}if(!confirm("حذف المصروف؟"))return;const j=await api("expense",{id:d.id,delete:true});if(j.ok){U.exps=j.l;U.at_profit=0;load("profit",true)}},
  setSave:()=>setSave(),setImg:d=>{const f=document.getElementById("psx_tf");if(!f)return;f.onchange=()=>{const x=f.files&&f.files[0];f.value="";if(x)upImg(x,u=>{U.set[d.v]=u;paint()},d.v==="cover_url"?1800:800)};f.click()},
  stf:d=>stfForm(d.id),stfForm:()=>stfForm(""),stfSave:()=>stfSave(),stfDel:async()=>{if(!confirm("حذف الموظف؟ يخرج فورًا من كل الأجهزة."))return;const j=await api("staff",{sub:"delete",id:U._st});if(!j.ok)return toast(er(j));U.staff=j.l;close();paint()},
  copy:async d=>{try{await navigator.clipboard.writeText(d.v);toast("تم النسخ")}catch(e){prompt("انسخ:",d.v)}}};
@@ -1111,7 +1206,7 @@ function onClick(e){const b=e.target.closest("[data-p]");if(!b||!(R&&R.contains(
 function onKey(e){if(e.key!=="Enter")return;const t=e.target;if(!t||!t.dataset||!t.dataset.enter)return;e.preventDefault();const k=t.dataset.enter;const v=t.value.trim();
  if(k==="qOrd"){U.q.ord=v;U.orders=null;paint();load("orders",true)}if(k==="qProd"){U.q.prod=v;U.prods=null;paint();load("prods",true)}if(k==="qSup"){U.q.sup=v;U.sups=null;paint();load("sups",true)}if(k==="qBin"){U.q.bin=v;U.bin=null;paint();load("bin",true)}if(k==="qLog"){U.q.log=v;U.log=null;paint();load("log",true)}}
 function onChange(e){const t=e.target;if(t&&t.id==="psx_ikind"&&U._inq){const m=document.getElementById("psx_imsg");if(m)m.value=U._inq.fill(t.value)}}
-let _wired=0;function wire(){if(_wired)return;_wired=1;document.addEventListener("click",onClick,true);document.addEventListener("keydown",onKey,true);document.addEventListener("change",onChange,true)}
+let _wired=0;function wire(){if(_wired)return;_wired=1;addEventListener("online",()=>{obPill();obRun()});addEventListener("offline",()=>obPill());document.addEventListener("visibilitychange",()=>{if(!document.hidden)obRun()});setInterval(()=>{if(OB.q.length)obRun()},30000);document.addEventListener("click",onClick,true);document.addEventListener("keydown",onKey,true);document.addEventListener("change",onChange,true)}
 const CSS=`.psx{--pb:var(--brand,#1e4b41);--pl:var(--line,#dfe3e1);--pc:var(--surface,#fff);--pm:var(--muted,#6b7470);--pk:var(--ink,#16231f);color:var(--pk);font-size:15px}
 .psx h2{margin:0;font-size:20px}.psx h3{margin:14px 0 6px;font-size:15.5px}.psx-hd{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.psx-hd p{margin:4px 0 0;color:var(--pm);font-size:13px}.psx-hb{display:flex;gap:6px}
 .psx-srb{display:flex;gap:6px}.psx-srb input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--pl);border-radius:12px;background:var(--pc);color:inherit}.psx-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.psx-chips .on{background:var(--pb);color:#fff;border-color:var(--pb)}.psx-h{margin:14px 2px 6px;font-size:15px}.psx-h small{color:var(--pm,#6b7a74);font-weight:400}.psx-sri{width:40px;height:40px;object-fit:contain;border-radius:8px;float:inline-start;margin-inline-end:8px;background:#fff}.psx-card2{border:1px solid var(--pl);border-radius:14px;padding:12px;margin:10px 0;background:var(--pc)}.psx-wa{background:#fff4e0;color:#5c3b00;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px}.psx-ok{background:#e6f4ea;color:#1b5e20;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px}.psx-rmw{overflow-x:auto;margin:8px 0}.psx-rm{border-collapse:collapse;width:100%;font-size:13px}.psx-rm caption{text-align:start;font-weight:700;padding:4px 0}.psx-rm th,.psx-rm td{border:1px solid var(--pl);padding:5px 7px;text-align:center}.psx-rm tbody th{text-align:start;font-weight:500}.psx-rm td.psx-yes{color:#1b5e20;font-weight:700;background:#e6f4ea}.psx-rm td.psx-no{color:#9aa5a0}.psx-chips .on{background:var(--pb);color:#fff;border-color:var(--pb)}.psx-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 6px;padding-bottom:4px;scrollbar-width:none}.psx-tabs button{flex:0 0 auto;border:1px solid var(--pl);background:var(--pc);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.psx-tabs button.on{background:var(--pb);color:#fff;border-color:var(--pb)}.psx-tabs em{font-style:normal;background:#b3372e;color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-inline-start:4px}
@@ -1144,7 +1239,7 @@ const CSS=`.psx{--pb:var(--brand,#1e4b41);--pl:var(--line,#dfe3e1);--pc:var(--su
 .psx-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16231f;color:#fff;padding:10px 16px;border-radius:12px;z-index:9999;font-size:14px;max-width:90vw}`;
 function css(){if(document.getElementById("psx_css"))return;const s=document.createElement("style");s.id="psx_css";s.textContent=CSS;document.head.appendChild(s)}
 window.PSUI={
- mount(el,cfg){C=cfg;R=el;css();wire();R.innerHTML=shell();load(U.tab);if(U.tab!=="dash")load("dash")},
+ mount(el,cfg){C=cfg;R=el;css();wire();OB.ready=null;OB.db=null;OB.q=[];OB.map={};R.innerHTML=shell();load(U.tab);if(U.tab!=="dash")load("dash");obOpen().then(()=>{paint();obRun()})},
  init(cfg){if(!C)C=cfg;css();wire()},
  css(){css()},
  refresh(){if(R&&document.body.contains(R))paint()},
@@ -1444,14 +1539,14 @@ function login(msg){st.set("sid","");app.innerHTML=`<form class="login" id="f"><
   b.disabled=true;e.textContent="";let j=null;try{j=await post({action:"ps",op:"in",code,pin})}catch(x){}b.disabled=false;
   if(!j||!j.ok){e.textContent=!j?"تعذّر الاتصال. حاول مرة أخرى.":j.error==="locked"?"محاولات خاطئة كثيرة — الحساب مقفل 15 دقيقة.":j.error==="rate"?"محاولات كثيرة — انتظر قليلًا.":"رمز الدخول أو الرقم السري غير صحيح.";return}
   st.set("code",code);st.set("sid",j.ps);start({owner:false,perms:j.perms||[],name:j.name||""})})}
-function start(me){app.innerHTML='<div id="r"></div>';
+function start(me){st.set("me",JSON.stringify(me||{}));app.innerHTML='<div id="r"></div>';
  PSUI.reset();PSUI.mount(document.getElementById("r"),{api:(op,b)=>post({action:"ps",ps:st.get("sid"),op,...b}),me,onSession:()=>login("انتهت الجلسة — ادخل مرة أخرى."),
   onOut:async()=>{try{await post({action:"ps",op:"out",ps:st.get("sid")})}catch(e){}login()}})
  try{SMART.init({aud:"staff",canPropose:true,load:()=>post({action:"ps",ps:st.get("sid"),op:"sugg",sub:"pack"}),use:()=>{},
   propose:(field,value,parent)=>post({action:"ps",ps:st.get("sid"),op:"sugg",sub:"propose",field,value,parent}),
   map:[["#op_c","category"],["#op_u","unit"],["#op_d","product_desc"],["#onb_note","staff_note"]]})}catch(e){}}
 (async()=>{const sid=st.get("sid");if(!sid||!okApi)return login();let j=null;try{j=await post({action:"ps",op:"me",ps:sid})}catch(e){}
- if(j&&j.ok)start({owner:false,perms:j.perms||[],name:j.name||""});else login(j&&j.error==="session"?"انتهت الجلسة — ادخل مرة أخرى.":"")})();
+ if(j&&j.ok)start({owner:false,perms:j.perms||[],name:j.name||""});else if(!j){let m=null;try{m=JSON.parse(st.get("me")||"null")}catch(e){}if(m&&m.name!==undefined)start(m);else login("تعذّر الاتصال — ادخل عند عودة الاتصال.")}else login(j.error==="session"?"انتهت الجلسة — ادخل مرة أخرى.":"")})();
 })();
 </script>
 <style id="dg_css">:root{color-scheme:light dark}@media (prefers-color-scheme:dark){:root.dg-dark :is(select,input,textarea)::placeholder{opacity:.75}:root.dg-dark option{background:#1b1f1d;color:#e9eeeb}:root.dg-dark :is(button,a,select,input,textarea):focus-visible{outline:2px solid #5cae99;outline-offset:2px}}</style><script>/* ===== Dark-mode guard (admin 3.77 · store 3.74 · staff page) =====
