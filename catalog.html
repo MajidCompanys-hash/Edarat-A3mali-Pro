@@ -4032,7 +4032,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 const SBP=(()=>{let c={"u":"https://lvupksocgkcshrssvnaf.supabase.co","k":"sb_publishable_zhH_ogVcQFZxIxHw49iteA_SnVz_0-5"};try{const x=JSON.parse(localStorage.getItem("sbp")||"null");if(x&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(x.u)&&x.k)c=x}catch(e){}return c&&c.u&&c.k?c:null})();
 const SBC={src:"",at:0};
 {const _f=window.fetch.bind(window);window.fetch=async function(u,o){const s=String(u&&u.url||u||"");
- if(SBP&&(!o||!o.method||/^get$/i.test(o.method))&&/[?&]action=catalog(&|$)/.test(s)&&!/[?&]nosb=1/.test(s)){
+ if(0&&SBP&&(!o||!o.method||/^get$/i.test(o.method))&&/[?&]action=catalog(&|$)/.test(s)&&!/[?&]nosb=1/.test(s)){
   try{const m=s.match(/[?&]b=([^&]*)/);const b=m?decodeURIComponent(m[1]):"";const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),3500);
    const q=`${SBP.u}/rest/v1/catalog_docs?select=biz,doc,published_at&biz=in.(${encodeURIComponent(JSON.stringify(b))},%22%22)`;
    const r=await _f(q,{headers:{apikey:SBP.k,Accept:"application/json"},cache:"no-cache",signal:ac.signal});clearTimeout(tm);
@@ -4378,6 +4378,34 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 
 load();
 }
+</script>
+
+<script>
+/* (3.86) 1) السلة لا تُمسح بسبب كتالوج ناقص  2) صندوق صادر: الطلب غير المؤكَّد يبقى محفوظًا حتى يُرسل */
+(()=>{try{
+ const _d=rfDiff;rfDiff=function(a,b){const r=_d(a,b);return r.some(x=>x.why==="gone")?[]:r}; /* الخادم هو من يقرر التوفر */
+ const K="outbox",_f=window.fetch;
+ window.fetch=function(u,o){const p=_f.apply(this,arguments);
+  if(!(o&&o.method==="POST"&&typeof o.body==="string"&&o.body.indexOf('"action":"order"')>=0))return p;
+  const old=store.get(K,null);store.set(K,{u:String(u),body:o.body,ts:old&&old.body===o.body?old.ts:Date.now()});
+  p.then(r=>r.clone().json()).then(j=>{if(j&&(j.ok||j.error!=="server")){store.set(K,null);bar()}}).catch(()=>{});return p};
+ function bar(msg){let d=document.getElementById("obx");const x=store.get(K,null);
+  if(!x&&!msg){d&&d.remove();return}
+  if(!d){d=document.createElement("div");d.id="obx";d.setAttribute("role","alert");d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);z-index:80;background:#fff4d6;color:#4a3500;border:1px solid #e2b64a;border-radius:14px;padding:12px;font-weight:700;text-align:center";document.body.appendChild(d)}
+  const b='style="margin:8px 4px 0;padding:8px 16px;border-radius:10px;border:1px solid #4a3500;background:#fff;color:#4a3500;font:inherit"';
+  if(msg){d.innerHTML=`${msg}<br><button id="obxC" ${b}>حسنًا</button>`;d.querySelector("#obxC").onclick=()=>d.remove();return}
+  const late=Date.now()-x.ts>19800000;
+  d.innerHTML=`${late?"لديك طلب قديم لم يتأكد وصوله. تأكد من المتجر قبل إعادة إرساله.":"لديك طلب لم يتأكد وصوله بعد."}<br><button id="obxS" ${b}>أرسله الآن</button><button id="obxD" ${b}>احذفه</button>`;
+  d.querySelector("#obxD").onclick=()=>{if(confirm("حذف الطلب المحفوظ؟")){store.set(K,null);bar()}};
+  d.querySelector("#obxS").onclick=async e=>{e.target.disabled=true;e.target.textContent="جارٍ الإرسال…";
+   try{const j=await(await _f(x.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:x.body})).json();
+    if(j.ok){store.set(K,null);store.set("pend",null);S.cart={};saveCart();draw();bar("✓ وصل طلبك. رقم الطلب: "+esc(j.number))}
+    else if(j.error==="server"){bar()}
+    else{store.set(K,null);bar("لم يُقبل الطلب (قد يكون منتج نفد). راجع سلتك وأرسله من جديد.")}}
+   catch(err){bar()}}}
+ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[data-a="ordWa"]'))setTimeout(()=>{store.set(K,null);bar()},300)});
+ window.addEventListener("online",()=>bar());setTimeout(()=>bar(),2500);
+}catch(e){console.error(e)}})();
 </script>
 </body>
 </html>
