@@ -1157,6 +1157,7 @@ function _aiAsk(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "
   while (hist.length && hist[0].role !== "user") hist.shift();
   const msgs = hist.concat([{ role: "user", content: "البيانات (ملخص أرقام من البرنامج الآن):\n" + ctx + "\n\nالسؤال: " + q }]);
   for (let i = msgs.length - 2; i >= 0; i--) if (msgs[i].role === msgs[i + 1].role) msgs.splice(i, 1);
+  if (!_rate("g_ai", 40, 21600)) return _json({ ok: false, error: "rate" }); /* سقف طلبات الذكاء: 40 كل 6 ساعات */
   let r; try { r = UrlFetchApp.fetch("https://api.anthropic.com/v1/messages", { method: "post", contentType: "application/json", muteHttpExceptions: true,
       headers: { "x-api-key": c.key, "anthropic-version": "2023-06-01" }, payload: JSON.stringify({ model: c.model, max_tokens: 1200, system: AI_SYS, messages: msgs }) }); }
   catch (e) { return _json({ ok: false, error: "net" }); }

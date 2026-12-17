@@ -15827,18 +15827,24 @@ function applyTheme(){if(S.local.theme)document.documentElement.dataset.theme=S.
 </script>
 
 <script>
-/* (3.97) المتاجر الخاصة الإضافية: خانة قابلة للطي لكل متجر، بنفس صفحة «متجري الخاص» */
+/* (4.00) كل متجر إضافي في نافذة ثابتة خارج الصفحة التي يُعاد رسمها: تصغير دون فقدان العمل */
 window.PS_PERMS=PS_ALL;
-async function psMore(){const box=document.getElementById("psx_more");if(!box||box.dataset.on)return;box.dataset.on=1;
- const j=await psApi("stores",{});if(!j||!j.ok){box.innerHTML='<p class="muted">لإضافة متاجر جديدة حدّث ملف الخادم Code.gs ثم أعد فتح الصفحة.</p>';return}
- const add=s=>{const d=document.createElement("details");d.style.cssText="margin:10px 0;border:1px solid #b9a3c9;border-radius:12px;padding:8px";
-  d.innerHTML=`<summary style="cursor:pointer;font-weight:700;padding:6px">🛍️ ${esc(s.name)}</summary>`;
-  d.ontoggle=()=>{if(d.open&&!d.querySelector("iframe")){const f=document.createElement("iframe");f.src="ps.html?sn="+(+s.id);f.title=s.name;f.style.cssText="width:100%;height:80vh;border:0";d.appendChild(f)}};box.appendChild(d)};
- const b=document.createElement("button");b.className="btn";b.textContent="➕ إنشاء متجر جديد";box.appendChild(b);
- (j.l||[]).filter(s=>s.id>1).forEach(add);
- b.onclick=async()=>{const n=(prompt("اسم المتجر الجديد")||"").trim();if(!n)return;b.disabled=true;
+let PS_LIST=null;const PS_WIN={};
+function psOpen(s){let w=PS_WIN[s.id];if(!w){w=PS_WIN[s.id]=document.createElement("div");
+  w.style.cssText="position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:var(--bg,#fff);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+  const h=document.createElement("div");h.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #b9a3c9;font-weight:700";
+  h.innerHTML=`<span>🛍️ ${esc(s.name)}</span><button class="btn sm">▾ تصغير</button>`;h.querySelector("button").onclick=()=>w.style.display="none";
+  const f=document.createElement("iframe");f.src="ps.html?sn="+(+s.id);f.title=s.name;f.style.cssText="flex:1;width:100%;border:0";w.append(h,f);document.body.appendChild(w)}
+ w.style.display="flex"}
+function psDraw(box){if(!box.isConnected)return;box.querySelectorAll(".ps-x").forEach(e=>e.remove());
+ const mk=(txt,fn)=>{const b=document.createElement("button");b.className="btn ps-x";b.style.cssText="display:block;width:100%;margin:8px 0;text-align:start";b.textContent=txt;b.onclick=()=>fn(b);box.appendChild(b)};
+ PS_LIST.filter(s=>s.id>1).forEach(s=>mk("🛍️ "+s.name+" ▸",()=>psOpen(s)));
+ mk("➕ إنشاء متجر جديد",async b=>{const n=(prompt("اسم المتجر الجديد")||"").trim();if(!n)return;b.disabled=true;
   const r=await psApi("stores",{name:n});b.disabled=false;
-  if(r&&r.ok&&r.id)add({id:r.id,name:n});else alert(r&&r.error==="exists"?"يوجد متجر بهذا الاسم.":"تعذّر إنشاء المتجر، حاول مرة أخرى.")}}
+  if(r&&r.ok&&r.id){PS_LIST.push({id:r.id,name:n});psDraw(document.getElementById("psx_more")||box)}else alert(r&&r.error==="exists"?"يوجد متجر بهذا الاسم.":"تعذّر إنشاء المتجر، حاول مرة أخرى.")})}
+async function psMore(){const box=document.getElementById("psx_more");if(!box||box.dataset.on)return;box.dataset.on=1;
+ if(!PS_LIST){const j=await psApi("stores",{});if(!j||!j.ok){box.dataset.on="";box.innerHTML='<p class="muted">تعذّر جلب المتاجر. تأكد من تحديث كود الخادم والاتصال.</p>';return}PS_LIST=j.l||[];box.querySelectorAll("p").forEach(e=>e.remove())}
+ psDraw(box)}
 </script>
 
 <script>
