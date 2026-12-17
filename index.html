@@ -15827,5 +15827,23 @@ async function psMore(){const box=document.getElementById("psx_more");if(!box||b
   const r=await psApi("stores",{name:n});b.disabled=false;
   if(r&&r.ok&&r.id)add({id:r.id,name:n});else alert(r&&r.error==="exists"?"يوجد متجر بهذا الاسم.":"تعذّر إنشاء المتجر، حاول مرة أخرى.")}}
 </script>
+
+<script>
+/* (3.98) تصغير الصور القديمة: ينشئ نسخة 480px بجانب كل صورة دون تعديل الأصل */
+(()=>{try{
+ const BASE="https://lvupksocgkcshrssvnaf.supabase.co/storage/v1/object/public/product-public/";
+ const small=async path=>{const r=await fetch(BASE+path,{cache:"no-store"});if(!r.ok)throw 0;const im=await createImageBitmap(await r.blob());
+  const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.74)};
+ const _m=psMore;psMore=async function(){await _m.apply(this,arguments);const box=document.getElementById("psx_more");if(!box||box.querySelector("#thumbGo"))return;
+  const b=document.createElement("button");b.id="thumbGo";b.className="btn";b.style.marginInlineStart="6px";b.textContent="🖼️ تصغير الصور القديمة";box.prepend(b);
+  b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ الفحص…";
+   try{const j=await psApi("thumbs",{});if(!j||!j.ok){alert("تعذّر الفحص. تأكد من تحديث Code.gs ونشر إصدار جديد.");return}
+    let ok=0,bad=0;for(const p of j.l){b.textContent=`جارٍ التصغير ${ok+bad+1} من ${j.l.length}`;
+     try{const r=await psApi("thumbs",{path:p,thumb:await small(p)});r&&r.ok?ok++:bad++}catch(e){bad++}}
+    alert(j.l.length?`تم تصغير ${ok} صورة.`+(bad?` وتعذّر ${bad}؛ اضغط الزر مرة أخرى.`:""):"كل الصور مصغّرة ✓")}
+   finally{b.disabled=false;b.textContent="🖼️ تصغير الصور القديمة"}}};
+}catch(e){console.error(e)}})();
+</script>
 </body>
 </html>

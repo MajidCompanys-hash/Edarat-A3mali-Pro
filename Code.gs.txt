@@ -760,6 +760,13 @@ function _psApi(b) {
   const P = w.p;
   _PSN = P.owner ? (parseInt(b.sn, 10) || 0) : 0;
   if (op === "stores") return _json(P.owner ? _sbCall("bridge_ps_stores", { owner: true, name: _clean(b.name, 60) }) : { ok: false, error: "perm" });
+  if (op === "thumbs") { if (!P.owner) return _json({ ok: false, error: "perm" });
+    if (!b.path) return _json(_sbCall("bridge_thumb_missing", {}));
+    const tp = String(b.path), t = String(b.thumb || "");
+    if (!/^[\w\-\/]+\.(jpg|jpeg|png|webp)$/i.test(tp) || !/^data:image\/jpeg;base64,/.test(t)) return _json({ ok: false, error: "bad" });
+    const by = Utilities.base64Decode(t.slice(t.indexOf(",") + 1)); if (by.length > 409600) return _json({ ok: false, error: "big" });
+    const tr = _sbStorage("post", "object/product-public/" + tp.replace(/\.[a-z]+$/i, "_t.jpg"), { contentType: "image/jpeg", payload: by, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } });
+    return _json({ ok: !!tr && tr.getResponseCode() < 300 }); }
   if (op === "me") return _json({ ok: true, owner: P.owner, perms: P.perms, name: P.owner ? "" : _clean(w.s.n, 60) });
   if (op === "staff") { // the owner manages staff accounts
     if (!P.owner) return _json({ ok: false, error: "perm" });
