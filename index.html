@@ -298,6 +298,8 @@ html body .rdy-i.ok{opacity:1!important}
 html body #pn_mid{border-color:var(--field-line)}
 </style>
 
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.|192\.168\.)/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
 </head>
 <body>
 <div id="app"></div>
@@ -2011,7 +2013,8 @@ const OWNER_KEY = "__KEY__";
 const SRV_V = 64; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
-function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function _props() { return PropertiesService.getScriptProperties(); }
 function _r3(n) { return Math.round((+n || 0) * 1000) / 1000; }
 function _clean(s, n) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n || 200); }
@@ -2761,6 +2764,15 @@ function _psApi(b) {
   if (op === "out") { if (_psSid(b.ps)) CacheService.getScriptCache().remove("PSS_" + b.ps); return _json({ ok: true }); }
   const w = _psWho(b); if (w.err) return _json({ ok: false, error: w.err });
   const P = w.p;
+  _PSN = P.owner ? (parseInt(b.sn, 10) || 0) : 0;
+  if (op === "stores") return _json(P.owner ? _sbCall("bridge_ps_stores", { owner: true, name: _clean(b.name, 60) }) : { ok: false, error: "perm" });
+  if (op === "thumbs") { if (!P.owner) return _json({ ok: false, error: "perm" });
+    if (!b.path) return _json(_sbCall("bridge_thumb_missing", {}));
+    const tp = String(b.path), t = String(b.thumb || "");
+    if (!/^[\w\-\/]+\.(jpg|jpeg|png|webp)$/i.test(tp) || !/^data:image\/jpeg;base64,/.test(t)) return _json({ ok: false, error: "bad" });
+    const by = Utilities.base64Decode(t.slice(t.indexOf(",") + 1)); if (by.length > 409600) return _json({ ok: false, error: "big" });
+    const tr = _sbStorage("post", "object/product-public/" + tp.replace(/\.[a-z]+$/i, "_t.jpg"), { contentType: "image/jpeg", payload: by, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } });
+    return _json({ ok: !!tr && tr.getResponseCode() < 300 }); }
   if (op === "me") return _json({ ok: true, owner: P.owner, perms: P.perms, name: P.owner ? "" : _clean(w.s.n, 60) });
   if (op === "staff") { // the owner manages staff accounts
     if (!P.owner) return _json({ ok: false, error: "perm" });
@@ -3420,7 +3432,8 @@ function _mvGate(a) { const to = _props().getProperty("MOVED_TO"); if (!to) retu
    إذا تعذّر الإرسال يُحفظ في ورقة «مزامنة Supabase» ويُعاد تلقائيًا مع الإرسال التالي. */
 function _sbCfg() { const P = _props(); const u = String(P.getProperty("SUPABASE_URL") || "").replace(/\/+$/, ""); const k = String(P.getProperty("SUPABASE_SERVICE") || "");
   return (/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u) && k.length > 30) ? { u: u, k: k } : null; }
-function _sbCall(fn, body, cfg) { const c = cfg || _sbCfg(); if (!c) return { ok: false, off: true };
+var _PSN = 0; /* رقم المتجر الخاص المطلوب (للمالك فقط) */
+function _sbCall(fn, body, cfg) { if (_PSN && /^bridge_ps_/.test(fn)) body = Object.assign({}, body, { ps: _PSN }); const c = cfg || _sbCfg(); if (!c) return { ok: false, off: true };
   try { const r = UrlFetchApp.fetch(c.u + "/rest/v1/rpc/" + fn, { method: "post", contentType: "application/json", headers: _sbHdr(c.k), payload: JSON.stringify({ p: body }), muteHttpExceptions: true });
     const code = r.getResponseCode(); const t = String(r.getContentText() || ""); let j = null; try { j = JSON.parse(t); } catch (e) {}
     if (code >= 200 && code < 300) { if (!cfg) _sbMark(true, fn); return j && typeof j === "object" ? j : { ok: true }; }
@@ -4416,7 +4429,7 @@ function _order(o) {
       const piece = it.mode === "piece" && +p.piecePrice > 0;
       const vv = _clean(it.v, 60);
       if (vv && Array.isArray(p.vout) && p.vout.indexOf(vv) >= 0) { skipped.push(_clean(p.name + " — " + vv, 80)); return; }
-      items.push({ v: vv, id: p.id, name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
+      items.push({ v: vv, id: p.id, no: String(p.no || "").slice(0, 16), name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
     });
     if (!items.length) return _json({ ok: false, error: "items", skipped: skipped });
     const pvItems = items.filter(function (i) { const p = byId[i.id]; return p && p.m === PS_ID; }); // «متجري الخاص»: waits for the owner to confirm availability and price
@@ -4445,7 +4458,7 @@ function _order(o) {
     _post(ord, _pr, cat);
     try { if (+ord.fee > 0) _sbQ("bridge_dfee", { op: "ensure", ref: ord.number, fee: ord.fee, mode: _dfMode(ord), customer: ord.shop || ord.name, area: ord.area, merchant: ord.mid || "", actor: "customer" }, ord.number); } catch (x) {}
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
-      items.map(function (i) { return i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
+      items.map(function (i) { return (i.no ? "[" + i.no + "] " : "") + i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
     try { _sbQ("bridge_order", ord, ord.number); } catch (x) {}
     if (ord.pv) { const pvb = { order_ref: ord.number, name: ord.name, phone: ord.phone, notes: ord.notes, address: { area: ord.area, text: ord.address, shop: ord.shop },
         items: pvItems.map(function (i) { return { id: i.id, qty: i.qty, name: i.name }; }) };
@@ -4697,7 +4710,7 @@ function fixRev(rows){let st=0,en=0;rows.forEach(r=>r.forEach(c=>String(c).split
 async function readXlsx(file){await loadScript(LIB.xlsx);const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:false});return wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""}).map(r=>r.map(c=>typeof c==="string"?c.trim():c))})).filter(s=>s.rows.some(r=>r.some(c=>c!=="")))}
 async function readCsv(file){let t=await file.text();t=t.replace(/^﻿/,"");const sep=(t.split("\n")[0].match(/;/g)||[]).length>(t.split("\n")[0].match(/,/g)||[]).length?";":t.includes("\t")?"\t":",";const rows=[];let row=[],cur="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'&&t[i+1]=='"'){cur+='"';i++}else if(ch=='"')q=false;else cur+=ch}else if(ch=='"')q=true;else if(ch===sep){row.push(cur.trim());cur=""}else if(ch=="\n"){row.push(cur.trim());rows.push(row);row=[];cur=""}else if(ch!="\r")cur+=ch}if(cur||row.length){row.push(cur.trim());rows.push(row)}return[{name:file.name,rows}]}
 async function pdfLib(){await loadScript(LIB.pdfjs);window.pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfw;return window.pdfjsLib}
-async function readPdf(file,prog){const lib=await pdfLib();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const rows=[];let chars=0;
+async function readPdf(file,prog){const lib=await pdfLib();const doc=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(await file.arrayBuffer())}).promise;const rows=[];let chars=0;
  for(let pn=1;pn<=doc.numPages;pn++){prog&&prog(`قراءة الصفحة ${pn} من ${doc.numPages}…`);const pg=await doc.getPage(pn);const tc=await pg.getTextContent();const its=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.normalize("NFKC"),x:i.transform[4],y:i.transform[5],w:i.width||i.str.length*5,h:Math.abs(i.transform[3])||10}));chars+=its.reduce((a,i)=>a+i.s.length,0);
   its.sort((a,b)=>b.y-a.y);const lines=[];for(const it of its){const L=lines.find(l=>Math.abs(l.y-it.y)<=Math.max(2.5,it.h*.35));if(L)L.it.push(it);else lines.push({y:it.y,it:[it]})}
   lines.sort((a,b)=>b.y-a.y);for(const L of lines){const ar=L.it.some(i=>/[؀-ۿ]/.test(i.s));L.it.sort((a,b)=>ar?b.x-a.x:a.x-b.x);const cells=[],xs=[];let last=null;
@@ -8455,7 +8468,7 @@ const pvOffSave=()=>{const c=$("#pvOff");if(c&&c.checked){S.db.settings={...S.db
  <div class="row-end" style="flex-wrap:wrap"><span class="sp"></span><button class="btn" data-act="close">إلغاء</button>${files.length?`<button class="btn" data-act="pvDl">⬇️ تنزيل</button>`:""}<button class="btn primary" data-act="pvShGo">📤 إرسال / مشاركة</button></div></div>`);
  files.forEach((f,i)=>{if(f.type==="application/pdf")pvPdf(f,urls[i],document.querySelector(`.pv-pdf[data-i="${i}"]`))})}}
 /* PDF pages drawn as pictures — the same on iPhone, Android and computers; falls back to the browser viewer */
-async function pvPdf(f,url,box){if(!box)return;try{const lib=await pdfLib();const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const n=doc.numPages,W=Math.min(box.clientWidth||600,900);box.innerHTML="";
+async function pvPdf(f,url,box){if(!box)return;try{const lib=await pdfLib();const doc=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(await f.arrayBuffer())}).promise;const n=doc.numPages,W=Math.min(box.clientWidth||600,900);box.innerHTML="";
  for(let pn=1;pn<=Math.min(n,6);pn++){const pg=await doc.getPage(pn);const v0=pg.getViewport({scale:1});const sc=W/v0.width*Math.min(2,devicePixelRatio||1);const vp=pg.getViewport({scale:sc});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;cv.className="pv-pg";await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;box.appendChild(cv)}
  if(n>6)box.insertAdjacentHTML("beforeend",`<div class="muted" style="font-size:12.5px;text-align:center">و${n-6} صفحات أخرى — اضغط «فتح» لرؤيتها كاملة</div>`);box.insertAdjacentHTML("afterbegin",`<div class="muted num" style="font-size:12px;margin-bottom:6px">${n} ${n===1?"صفحة":"صفحات"}</div>`)}
  catch(e){box.innerHTML=`<iframe src="${url}#toolbar=0&view=FitH" title="${esc(f.name||"PDF")}"></iframe>`}}

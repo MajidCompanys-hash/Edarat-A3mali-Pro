@@ -8,7 +8,8 @@ const OWNER_KEY = "__KEY__";
 const SRV_V = 64; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
-function _json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function _props() { return PropertiesService.getScriptProperties(); }
 function _r3(n) { return Math.round((+n || 0) * 1000) / 1000; }
 function _clean(s, n) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n || 200); }
