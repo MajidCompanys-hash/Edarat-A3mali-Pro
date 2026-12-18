@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 64; // server version — every reply reports this one number
+const SRV_V = 65; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -863,11 +863,34 @@ function _psImg(b, P) { if (!P.owner && P.perms.indexOf("private.products") < 0)
     if (tb.length <= 409600) { const tr = _sbStorage("post", "object/product-public/" + path.replace(/\.(jpg|png|webp)$/, "_t.jpg"), { contentType: "image/jpeg", payload: tb, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } }); th = !!tr && tr.getResponseCode() < 300; } }
   return _json({ ok: true, url: _sbCfg().u + "/storage/v1/object/public/product-public/" + path, thumb: th }); }
 /* the boutique for customers: public fields only, remembered 5 minutes, dropped at once when the owner edits a product */
-function _psDrop() { try { CacheService.getScriptCache().remove("PSCAT"); } catch (e) {} }
+function _psDrop() { try { const ks = ["PSCAT", "PSIDS"]; for (let i = 2; i <= 30; i++) ks.push("PSCAT_" + i); CacheService.getScriptCache().removeAll(ks); } catch (e) {} }
 function _psCat() { if (!_sbCfg()) return null; const c = CacheService.getScriptCache(); const h = c.get("PSCAT"); if (h) { try { return JSON.parse(h); } catch (e) {} }
   let out = { off: 1 }; try { const r = _sbCall("bridge_ps_catalog", {}); if (r && r.ok && r.store && r.store.published) out = { store: r.store, products: r.products || [] }; } catch (e) { return null; }
   try { const t = JSON.stringify(out); if (t.length < 95000) c.put("PSCAT", t, 300); } catch (e) {} return out; }
+function _psKey(n) { return n > 1 ? PS_ID + "-" + n : PS_ID; }
+function _psNo(m) { const x = String(m || ""); if (x === PS_ID) return 1; const k = x.indexOf(PS_ID + "-") === 0 ? parseInt(x.slice(PS_ID.length + 1), 10) : 0; return k > 1 ? k : 0; }
+function _psIds() { if (!_sbCfg()) return [1]; const c = CacheService.getScriptCache(); const h = c.get("PSIDS"); if (h) { try { return JSON.parse(h); } catch (e) {} }
+  let ids = [1]; try { const r = _sbCall("bridge_ps_stores", { owner: true }); if (r && r.ok && r.l) ids = r.l.map(function (x) { return +x.id; }).filter(function (n) { return n >= 1 && n <= 30; }); } catch (e) { return [1]; }
+  try { c.put("PSIDS", JSON.stringify(ids), 300); } catch (e) {} return ids; }
+function _psCatN(n) { if (n === 1) return _psCat(); const c = CacheService.getScriptCache(); const k = "PSCAT_" + n; const h = c.get(k); if (h) { try { return JSON.parse(h); } catch (e) {} }
+  let out = { off: 1 }; try { const r = _sbCall("bridge_ps_catalog", { ps: n }); if (r && r.ok && r.store && r.store.published) out = { store: r.store, products: r.products || [] }; } catch (e) { return null; }
+  try { const t = JSON.stringify(out); if (t.length < 95000) c.put(k, t, 300); } catch (e) {} return out; }
+function _psOne(cat, x, key, have) { /* (3.99) a private store becomes one more store of the platform */
+  const add = x.products.filter(function (p) { return !have[p.id]; }).map(function (p) {
+    const im0 = p.imgs || []; const im = im0.map(function (u) { return String(u).replace(/#t$/, ""); });
+    const tn = im0.map(function (u) { return /#t$/.test(u) ? String(u).replace(/#t$/, "").replace(/\.(jpg|png|webp)$/, "_t.jpg") : String(u); });
+    const q = { id: p.id, name: p.name, nameEn: p.name_en || "", cat: p.cat || "", unit: p.unit || "", price: +p.price || 0, img: tn[0] || "", m: key, out: !!p.out, pop: 0,
+      av: { s: p.avail && p.avail.state, ar: p.avail && p.avail.ar, en: p.avail && p.avail.en, lead: p.avail && p.avail.lead || 0 } };
+    if (tn.length > 1) q.gal = tn.slice(1, 12); if (im0.some(function (u) { return /#t$/.test(u); })) q.big = im.slice(0, 12); if (+p.was > +p.price) q.was = +p.was; if (p.desc) q.desc = p.desc; if (p.no) q.no = String(p.no).slice(0, 16); have[p.id] = 1; return q; });
+  const st = x.store; return { add: add, st: { id: key, name: st.name, nameEn: st.name_en || "", about: st.about || "", logo: st.logo || "", cover: st.cover || "", accent: st.accent || "", n: add.length, priv: 1, pol: st.return_policy || "", ret: st.return_policy || "" } }; }
 function _psMerge(cat) {
+  if (!cat || cat.kind !== "platform" || !cat.products) return cat;
+  const o = {}; Object.keys(cat).forEach(function (k) { o[k] = cat[k]; }); const have = {}; cat.products.forEach(function (p) { have[p.id] = 1; });
+  let prods = cat.products.slice(), stores = (cat.stores || []).filter(function (s) { return String(s.id).indexOf(PS_ID) !== 0; }), changed = false;
+  _psIds().forEach(function (n) { let x = null; try { x = _psCatN(n); } catch (e) {} if (!x || x.off || !x.products || !x.products.length) return;
+    const r = _psOne(cat, x, _psKey(n), have); if (!r.add.length) return; prods = prods.concat(r.add); stores.push(r.st); changed = true; });
+  if (!changed) return cat; o.products = prods; o.stores = stores; return o; }
+function _psMergeOld(cat) {
   if (!cat || cat.kind !== "platform" || !cat.products) return cat; let x = null; try { x = _psCat(); } catch (e) {}
   if (!x || x.off || !x.products || !x.products.length) return cat;
   const o = {}; Object.keys(cat).forEach(function (k) { o[k] = cat[k]; });
@@ -886,7 +909,9 @@ function _psMerge(cat) {
 /* a customer may follow their boutique order: the stage only (order number + their phone) */
 function _psOrd(p) { const no = _clean(p.no, 40); const ph = _clean(p.phone, 30); if (!no || ph.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "order" });
   if (!_rate("g_psord", 3000, 3600) || !_rate("psord_" + no, 60, 3600)) return _json({ ok: false, error: "rate" });
-  return _json(_sbCall("bridge_ps_order_public", { order_ref: no, phone: ph }) || { ok: false, error: "net" }); }
+  let last = null; const ids = _psIds(); for (let k = 0; k < ids.length; k++) { const n = ids[k]; const tries = [no].concat(n > 1 ? [no + "-" + n] : []);
+    for (let t = 0; t < tries.length; t++) { const b = { order_ref: tries[t], phone: ph }; if (n > 1) b.ps = n; let r = null; try { r = _sbCall("bridge_ps_order_public", b); } catch (e) {} if (r && r.ok) return _json(r); if (r) last = r; } }
+  return _json(last || { ok: false, error: "net" }); }
 /* ===== (v44) one recycle bin and one audit log for the whole platform =====
    Deleting marks a record «deleted» (who, when, why) and puts it in the bin; restore puts it back; only the owner may delete
    for good, and the database refuses anything that carries orders, payments or history. Every step lands in the audit log. */
@@ -1926,7 +1951,7 @@ function _mpcheck(b) { const m = _mget(_clean(b.token, 40)); if (!m || m.active 
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  if (p.action === "ping") return ContentService.createTextOutput("{\"ok\":true}").setMimeType(ContentService.MimeType.JSON); /* تسخين السيرفر */
+  if (p.action === "ping" && !p.key) return ContentService.createTextOutput("{\"ok\":true}").setMimeType(ContentService.MimeType.JSON); /* تسخين السيرفر — بلا مفتاح فقط؛ فحص البرنامج (بالمفتاح) يأخذ رقم الإصدار */
   try {
     { const mg = _mvGate(p.action); if (mg) return mg; }
     { const sg = _ssIn(p, p.action, "g"); if (sg) return sg; }
@@ -1935,6 +1960,8 @@ function doGet(e) {
     if (p.action === "sig") return _sigGet(p);
     if (p.action === "spget") return _spget(p);
     if (p.action === "spreq") return _spreq(p);
+    if (p.action === "spmoney") return _spmoney(p);
+    if (p.action === "spadm") return _spadm(p);
     if (p.action === "pcodes") return _pcodes(p);
     if (p.action === "plookup") return _plookup(p);
     if (p.action === "pdups") return _pdups(p);
@@ -2305,6 +2332,11 @@ function _doPost0(e) {
     if (b.action === "spcl") return _spcl(b);
     if (b.action === "spcag") return _spcag(b);
     if (b.action === "spccan") return _spccan(b);
+    if (b.action === "spcpr") return _spcpr(b);
+    if (b.action === "sppay") return _sppay(b);
+    if (b.action === "spadec") return _spadec(b);
+    if (b.action === "spcdr") return _spcdr(b);
+    if (b.action === "spcdoc") return _spcdoc(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);
@@ -2442,7 +2474,7 @@ function _order(o) {
       items.push({ v: vv, id: p.id, no: String(p.no || "").slice(0, 16), name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
     });
     if (!items.length) return _json({ ok: false, error: "items", skipped: skipped });
-    const pvItems = items.filter(function (i) { const p = byId[i.id]; return p && p.m === PS_ID; }); // «متجري الخاص»: waits for the owner to confirm availability and price
+    const pvItems = items.filter(function (i) { const p = byId[i.id]; return p && _psNo(p.m) > 0; }); // «متجري الخاص» ومتاجره الإضافية: waits for the owner to confirm availability and price
     if (pvItems.length && o.pay === "salary") o.pay = "";
     const sub = _r3(items.reduce(function (a, i) { return a + i.qty * i.price; }, 0));
     if (+cat.minOrder && sub < +cat.minOrder) return _json({ ok: false, error: "min", min: +cat.minOrder });
@@ -2470,10 +2502,11 @@ function _order(o) {
     _sheet().appendRow([ord.number, now, ord.shop, ord.name, "'" + ord.phone, ord.area, ord.address, ord.pay, ord.subtotal, ord.fee, ord.total,
       items.map(function (i) { return (i.no ? "[" + i.no + "] " : "") + i.name + " × " + i.qty + " " + i.unit; }).join("\n"), ord.notes, ord.id, JSON.stringify(ord)]);
     try { _sbQ("bridge_order", ord, ord.number); } catch (x) {}
-    if (ord.pv) { const pvb = { order_ref: ord.number, name: ord.name, phone: ord.phone, notes: ord.notes, address: { area: ord.area, text: ord.address, shop: ord.shop },
-        items: pvItems.map(function (i) { return { id: i.id, qty: i.qty, name: i.name }; }) };
-      let pr0 = null; try { pr0 = _sbCall("bridge_ps_order_new", pvb); } catch (x) {} if (!pr0 || pr0.ok === false) { try { _sbEnq("bridge_ps_order_new", pvb, ord.number); } catch (x) {} }
-      try { _push("o", { t: "🛍️ طلب من متجري الخاص " + ord.number, b: "بانتظار تأكيد التوفر — " + pvItems.length + " صنف · " + (ord.name || "زبون"), u: { go: "s-ps" }, tag: "pv_" + ord.number }); } catch (x) {} }
+    if (ord.pv) { const grp = {}; pvItems.forEach(function (i) { const n = _psNo((byId[i.id] || {}).m) || 1; (grp[n] = grp[n] || []).push(i); }); let first = true;
+      Object.keys(grp).sort(function (a, b) { return a - b; }).forEach(function (n) { n = +n; const L = grp[n];
+        const pvb = { order_ref: first ? ord.number : ord.number + "-" + n, name: ord.name, phone: ord.phone, notes: ord.notes, address: { area: ord.area, text: ord.address, shop: ord.shop }, items: L.map(function (i) { return { id: i.id, qty: i.qty, name: i.name }; }) }; if (n > 1) pvb.ps = n; first = false;
+        let pr0 = null; try { pr0 = _sbCall("bridge_ps_order_new", pvb); } catch (x) {} if (!pr0 || pr0.ok === false) { try { _sbEnq("bridge_ps_order_new", pvb, pvb.order_ref); } catch (x) {} }
+        try { _push("o", { t: "🛍️ طلب من متجري الخاص " + (n > 1 ? "(" + n + ") " : "") + ord.number, b: "بانتظار تأكيد التوفر — " + L.length + " صنف · " + (ord.name || "زبون"), u: { go: "s-ps" }, tag: "pv_" + ord.number + "_" + n }); } catch (x) {} }); }
     if (_sp) ord.sp = _spMake(ord, _sp);
     const res = JSON.stringify({ ok: true, pv: ord.pv || 0, sp: ord.sp || null, disc: ord.disc || 0, rnd: ord.rnd || 0, coupon: ord.coupon || "", ptsEarned: ord.ptsEarned || 0, ful: ord.ful || "", dcode: ord.dcode || "", number: ord.number, subtotal: sub, fee: ord.fee, total: ord.total, items: items, skipped: skipped, ts: ord.ts });
     if (cid) cache.put("cid_" + cid, res, 21600);
@@ -2496,3 +2529,50 @@ function _notify(cat, o) {
     MailApp.sendEmail(to, "🛒 طلب جديد " + o.number + " — " + (o.shop || o.name) + " — " + o.total.toFixed(3) + " ر.ع", L.join("\n"));
   } catch (e) {}
 }
+
+/* ===== (server 65, app 3.95.0) «الدفع عند الراتب» — phases 4 and 5 ===== */
+/* (v65, 3.95) «الدفع عند الراتب» — phase 4: payments. The customer uploads a transfer proof into the private files (never public);
+   only the owner (his key) opens it with a 5-minute link and verifies or rejects it. Every write carries an idempotency key. */
+function _spcpr(b) { const ph = _spcPh(b); if (!ph) return _json({ ok: false, error: "session" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("spp_" + _ph8(ph), 12, 3600)) return _json({ ok: false, error: "rate" });
+  const idem = _clean(b.idem, 60).replace(/[^\w-]/g, ""); if (idem.length < 8) return _json({ ok: false, error: "idem" });
+  const d = String(b.data || ""); const m = /^data:([a-z]+\/[a-z0-9.+-]+);base64,/.exec(d); if (!m || !SB_CMIME[m[1]]) return _json({ ok: false, error: "type" });
+  const bytes = Utilities.base64Decode(d.slice(d.indexOf(",") + 1)); if (bytes.length > 10485760) return _json({ ok: false, error: "size" });
+  const cref = "sp_" + _ph8(ph); const path = "sp/" + cref + "/" + Utilities.getUuid().replace(/-/g, "").slice(0, 20) + "." + SB_CMIME[m[1]];
+  const r = _sbStorage("post", "object/customer-private/" + path, { contentType: m[1], payload: bytes, headers: { "x-upsert": "false", "cache-control": "no-store" } });
+  if (!r || r.getResponseCode() >= 300) return _json({ ok: false, error: "upload" });
+  const ad = _sbCall("bridge_media_add", { files: [{ bucket: "customer-private", path: path, mime: m[1], size: bytes.length, cref: cref, phone: ph, name: "إثبات تحويل", note: "salary payment proof" }] });
+  const mid = ad && ad.ids && ad.ids[0]; if (!mid) return _json({ ok: false, error: "db" });
+  const x = _sbCall("bridge_sp_proof", { phone: ph, id: _clean(b.id, 40), kind: _clean(b.kind, 12), amount_baisa: Math.round(+b.amount) || 0, media_id: mid, cref: cref,
+    collect_ref: _clean(b.ref, 80), idem: "c-" + idem });
+  return _json(x && x.ok !== undefined ? x : { ok: false, error: "db" }); }
+function _spmoney(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
+  const r = _sbCall("bridge_sp_money", {}); return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _sppay(b) { if (!_spOwner(b)) return _json({ ok: false, error: "auth" }); const op = _clean(b.op, 10); let r = null;
+  if (op === "verify") r = _sbCall("bridge_sp_verify_pay", { entry: +b.entry || 0, decision: _clean(b.decision, 10), note: _clean(b.note, 300), by: "owner" });
+  else if (op === "record") r = _sbCall("bridge_sp_record", { id: _clean(b.id, 40), kind: _clean(b.kind, 12), amount_baisa: Math.round(+b.amount) || 0, method: _clean(b.method, 16),
+    collect_ref: _clean(b.ref, 80), note: _clean(b.note, 300), idem: "o-" + _clean(b.idem, 60).replace(/[^\w-]/g, ""), by: "owner" });
+  else if (op === "reverse") r = _sbCall("bridge_sp_reverse", { entry: +b.entry || 0, note: _clean(b.note, 300), idem: "r-" + _clean(b.idem, 60).replace(/[^\w-]/g, ""), by: "owner" });
+  else if (op === "proof") { const g = _sbCall("bridge_sp_proof_file", { entry: +b.entry || 0 }); if (!g || !g.ok) return _json({ ok: false, error: "nofile" });
+    const s = _sbStorage("post", "object/sign/customer-private/" + g.path, { contentType: "application/json", payload: JSON.stringify({ expiresIn: 300 }) }); let j = null; try { j = JSON.parse(s.getContentText()); } catch (e) {}
+    const su = j && (j.signedURL || j.signedUrl); if (!su) return _json({ ok: false, error: "sign" });
+    return _json({ ok: true, url: _sbCfg().u + "/storage/v1" + (su.charAt(0) === "/" ? su : "/" + su), mime: g.mime, expires: 300 }); }
+  else return _json({ ok: false, error: "op" });
+  return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+
+/* (v65, 3.95) phase 5: the owner's approval centre and date decisions (owner key); the customer's date request and documents (own session). */
+function _spadm(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: true, off: true });
+  const r = _sbCall("bridge_sp_admin", {}); return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _spadec(b) { if (!_spOwner(b)) return _json({ ok: false, error: "auth" });
+  const op = _clean(b.op, 10); let r = null;
+  if (op === "order") r = _sbCall("bridge_sp_admin_decide", { id: _clean(b.id, 40), decision: _clean(b.decision, 10), note: _clean(b.note, 500), by: "owner" });
+  else if (op === "date") r = _sbCall("bridge_sp_date_decide", { req: _clean(b.id, 40), decision: _clean(b.decision, 10), reason: _clean(b.note, 500), by: "owner" });
+  else if (op === "log") r = _sbCall("bridge_sp_log", { id: _clean(b.id, 40), channel: "whatsapp", body: _clean(b.body, 2000), by: "owner" });
+  else return _json({ ok: false, error: "op" });
+  return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _spcdr(b) { const ph = _spcPh(b); if (!ph) return _json({ ok: false, error: "session" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const r = _sbCall("bridge_sp_date_req", { phone: ph, id: _clean(b.id, 40), date: _clean(b.date, 10), note: _clean(b.note, 500) });
+  return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+function _spcdoc(b) { const ph = _spcPh(b); if (!ph) return _json({ ok: false, error: "session" }); if (!_sbCfg()) return _json({ ok: true, orders: [] });
+  const r = _sbCall("bridge_sp_docs", { phone: ph }); return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }

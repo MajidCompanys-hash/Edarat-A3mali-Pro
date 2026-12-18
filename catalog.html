@@ -4355,9 +4355,11 @@ function spcList(){const L=SPC.list||[];
  ${o.test?`<small class="note">${LL("طلب تجريبي","Test order")}</small>`:""}
  <div class="spc-rows" style="margin-top:6px"><span>${LL("الدفعة الأولى","First payment")}</span><b>${spcB(o.deposit)}</b><span>${LL("المؤجل","Deferred")}</span><b>${spcB(o.deferred)}</b><span>${LL("تاريخ السداد","Due on")}</span><b dir="ltr">${esc(o.due||"")}</b>${o.agreed?`<span>${LL("المتبقي","Outstanding")}</span><b>${spcB(o.outstanding)}</b>`:""}</div>
  ${o.status==="customer_agreement_pending"?`<button class="btn" data-a="spcAg" data-v="${esc(o.id)}" style="margin-top:8px">✍️ ${LL("اقرأ الاتفاقية ووافق","Read and accept the agreement")}</button>`:""}
- ${o.status==="deposit_pending"?`<p class="note" style="margin:6px 0 0">${LL("وافقت على الاتفاقية. سيتواصل معك المتجر لاستلام الدفعة الأولى بالتحويل البنكي، ويُحجز طلبك بعد التحقق منها.","You accepted. The store will contact you for the first payment by bank transfer; your order is reserved once it's verified.")}</p>`:""}
+ ${o.status==="deposit_pending"?`<p class="note" style="margin:6px 0 0">${LL("وافقت على الاتفاقية. حوّل الدفعة الأولى بالتحويل البنكي وارفع إثبات التحويل هنا؛ يُحجز طلبك بعد التحقق منه.","You accepted. Pay the first payment by bank transfer and upload the proof here; your order is reserved once it's verified.")}</p>`:""}
+ ${spcMsgs(o)}${spcEntries(o)}${spcDates(o)}${spcCanPay(o)?`<button class="btn" data-a="spcPay" data-v="${esc(o.id)}" style="margin-top:8px">📤 ${o.status==="deposit_pending"?LL("رفع إثبات تحويل الدفعة الأولى","Upload the first-payment transfer proof"):LL("رفع إثبات تحويل لسداد الرصيد","Upload a transfer proof for the balance")}</button>`:""}
+ ${spcCanDate(o)?`<button class="lnk" data-a="spcDate" data-v="${esc(o.id)}" style="margin-top:6px">📅 ${LL("طلب تعديل موعد السداد","Ask for another payment date")}</button>`:""}
  ${SPC_CANCEL.includes(o.status)?`<button class="lnk" data-a="spcCan" data-v="${esc(o.id)}" style="margin-top:6px">${LL("إلغاء الطلب","Cancel order")}</button>`:""}</div>`).join(""):`<p class="note">${LL("لا طلبات بالدفع عند الراتب.","No salary orders.")}</p>`}
- <div id="spc_msg"></div><button class="btn sec" data-a="acOpen">${LL("رجوع إلى حسابي","Back to my account")}</button>`)}
+ <div id="spc_msg"></div>${L.some(o=>o.agreed)?`<button class="btn sec" data-a="spcDocs">📁 ${LL("مستنداتي","My documents")}</button>`:""}<button class="btn sec" data-a="acOpen">${LL("رجوع إلى حسابي","Back to my account")}</button>`)}
 function spcAgView(o){const A=o.agreement||{};const P=A.policies||{};const it=A.items||[];
  sheet(`<h2>✍️ ${LL("اتفاقية الدفع عند الراتب","Salary payment agreement")}</h2><div class="spc-ag" tabindex="0">
  <p><b>${esc(A.platform||"")}</b> — ${LL("طلب","Order")} <b dir="ltr">${esc(A.order_ref||"")}</b> — ${LL("الإصدار","Version")} ${esc(A.terms_version||"")}</p>
@@ -4383,13 +4385,92 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  else if(a==="spcCan"){if(!confirm(LL("إلغاء هذا الطلب؟ لا يترتب عليك أي التزام.","Cancel this order? You owe nothing.")))return;const j=await apiP({action:"spccan",s:acS(),id:b.dataset.v}).catch(()=>({ok:false}));
   if(!j.ok)return msg(j.error==="state"?LL("لا يمكن الإلغاء من هنا بعد الموافقة — تواصل مع المتجر.","Can't cancel here after agreeing — contact the store."):SPC_WHY.db);await spcLoad();spcList()}});
 
+/* ===== (3.57) phase 4: the customer uploads a transfer proof; the owner verifies it. Nothing counts until it is verified. ===== */
+const SPC_PAY=["reserved","partially_paid","preparing","out_for_delivery","delivered","balance_due","overdue"];
+const spcRoom=o=>o.status==="deposit_pending"?Math.max(0,(+o.deposit||0)-(+o.paid_deposit||0)-(o.entries||[]).filter(e=>e.kind==="deposit"&&e.status==="pending_verification").reduce((a,e)=>a+(+e.amount||0),0)):SPC_PAY.includes(o.status)?Math.max(0,(+o.outstanding||0)-(+o.pending||0)):0;
+const spcCanPay=o=>(o.status==="deposit_pending"||SPC_PAY.includes(o.status))&&spcRoom(o)>0;
+const SPC_ES={pending_verification:"⏳ "+LL("بانتظار التحقق","Waiting for verification"),verified:"✅ "+LL("تم التحقق","Verified"),rejected:"✖️ "+LL("لم يُقبل","Not accepted")};
+const SPC_EK={deposit:LL("الدفعة الأولى","First payment"),collection:LL("سداد من الرصيد","Balance payment"),reversal:LL("تصحيح (عكس قيد)","Correction (reversal)"),refund:LL("استرداد","Refund"),delivery_fee:LL("التوصيل","Delivery")};
+function spcEntries(o){const E=o.entries||[];if(!E.length)return"";return`<div class="spc-ent" style="margin-top:8px;font-size:13px">${E.map(e=>`<div class="row" style="justify-content:space-between;gap:8px;border-top:1px dashed var(--line,#ddd);padding-top:4px"><span>${esc(SPC_EK[e.kind]||e.kind)} · ${spcB(e.amount)}</span><span>${esc(e.kind==="reversal"?"↩️":SPC_ES[e.status]||e.status)}</span></div>${e.note?`<small class="note">${esc(e.note)}</small>`:""}`).join("")}</div>`}
+function spcBank(){const bk=(S.cat||{}).spbank||(S.cat||{}).bank;if(!bk||!(bk.a||bk.m))return"";return`<div class="spc-rows" style="margin:8px 0">${bk.b?`<span>${LL("البنك","Bank")}</span><b>${esc(bk.b)}</b>`:""}${bk.h?`<span>${LL("اسم الحساب","Account name")}</span><b>${esc(bk.h)}</b>`:""}${bk.a?`<span>${LL("رقم الحساب","Account no.")}</span><b dir="ltr">${esc(bk.a)}</b>`:""}${bk.m?`<span>${LL("التحويل برقم الهاتف","Pay by phone")}</span><b dir="ltr">${esc(bk.m)}</b>`:""}</div>`}
+function spcPayView(o){const room=spcRoom(o);
+ sheet(`<h2>📤 ${o.status==="deposit_pending"?LL("إثبات تحويل الدفعة الأولى","First-payment transfer proof"):LL("إثبات تحويل لسداد الرصيد","Balance transfer proof")}</h2>
+ <p class="note" style="margin:0">${LL("الطلب","Order")} <b dir="ltr">${esc(o.ref||"")}</b> — ${LL("المطلوب الآن","Due now")}: <b>${spcB(room)}</b></p>${spcBank()}
+ <label class="pf"><span>${LL("المبلغ المحوَّل (ر.ع)","Amount transferred (OMR)")}</span><input id="spp_amt" inputmode="decimal" dir="ltr" value="${(room/1000).toFixed(3)}"></label>
+ <label class="pf"><span>${LL("رقم العملية في الإيصال (اختياري)","Transaction number on the receipt (optional)")}</span><input id="spp_ref" type="text" dir="auto"></label>
+ <label class="pf"><span>${LL("صورة الإيصال أو ملف PDF","Receipt photo or PDF")}</span><input id="spp_file" type="file" accept="image/*,application/pdf"></label>
+ <p class="note" style="margin:6px 0 0">${LL("الملف خاص: لا يراه إلا المسؤول عن التحقق. لا يُحتسب المبلغ قبل التحقق منه.","The file is private: only the person who verifies it can see it. The amount counts only after it is verified.")}</p>
+ <div id="spc_msg"></div><button class="btn" data-a="spcPaySend" data-v="${esc(o.id)}" data-k="${o.status==="deposit_pending"?"deposit":"collection"}">${LL("إرسال الإثبات","Send the proof")}</button><button class="btn sec" data-a="spcOpen">${LL("رجوع","Back")}</button>`)}
+function spcRead(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
+async function spcShrink(f){const d=await spcRead(f);if(!/^image\/(jpeg|png|webp)/.test(f.type)||f.size<1200000)return d;
+ return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.85))};im.onerror=()=>ok(d);im.src=d})}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a=spcPay],[data-a=spcPaySend]");if(!b)return;
+ const msg=x=>{const m=document.getElementById("spc_msg");if(m)m.innerHTML=x?`<div class="err">${esc(x)}</div>`:""};
+ if(b.dataset.a==="spcPay"){const o=(SPC.list||[]).find(x=>x.id===b.dataset.v);if(o)spcPayView(o);return}
+ const f=(document.getElementById("spp_file")||{}).files;const amt=Math.round(+String((document.getElementById("spp_amt")||{}).value||"").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632)*1000);
+ if(!(amt>0))return msg(LL("اكتب المبلغ المحوَّل.","Enter the amount transferred."));if(!f||!f[0])return msg(LL("أرفق صورة الإيصال أو ملف PDF.","Attach the receipt photo or PDF."));
+ if(f[0].size>10485760)return msg(LL("الملف أكبر من 10 ميجابايت.","The file is larger than 10 MB."));
+ b.disabled=true;b.textContent=LL("جارٍ الإرسال…","Sending…");const key=b.dataset.idem||(b.dataset.idem=Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+ let j;try{j=await apiP({action:"spcpr",s:acS(),id:b.dataset.v,kind:b.dataset.k,amount:amt,ref:(document.getElementById("spp_ref")||{}).value||"",data:await spcShrink(f[0]),idem:key})}catch(x){j={ok:false,error:"net"}}
+ if(!j.ok){b.disabled=false;b.textContent=LL("إرسال الإثبات","Send the proof");return msg(j.error==="too_much"?LL(`المبلغ أكبر من المطلوب (${((+j.room||0)/1000).toFixed(3)} ر.ع).`,`More than what is due (${((+j.room||0)/1000).toFixed(3)} OMR).`):j.error==="type"?LL("نوع الملف غير مدعوم — صورة أو PDF.","Unsupported file — use a photo or PDF."):j.error==="state"?LL("تغيّرت حالة الطلب. ارجع وحدّث القائمة.","The order changed. Go back and refresh."):j.error==="rate"?LL("محاولات كثيرة. حاول بعد قليل.","Too many tries. Try again later."):SPC_WHY.db)}
+ await spcLoad();spcList();const m=document.getElementById("spc_msg");if(m)m.innerHTML=`<div class="note">✅ ${LL("وصل الإثبات. سنتحقق منه ونبلغك، ولا يُحتسب قبل التحقق.","Proof received. We'll verify it and let you know; it counts only after verification.")}</div>`});
+
+/* ===== (3.57) phase 5: decisions in the account, payment-date requests and «مستنداتي» (PDFs made on the customer's own device) ===== */
+function spcMsgs(o){const M=o.msgs||[];if(!M.length)return"";return`<div class="note" role="status" style="margin-top:8px;padding:8px;border-radius:10px;background:var(--soft,#f5f5f5)">📩 ${esc(M[0].body)}</div>`}
+const SPC_DS={pending_admin_review:"⏳ "+LL("قيد المراجعة","Under review"),under_review:"⏳ "+LL("قيد المراجعة","Under review"),approved:"✅ "+LL("تمت الموافقة","Approved"),rejected:"✖️ "+LL("لم تتم الموافقة","Not approved")};
+function spcDates(o){const D=o.dates||[];if(!D.length)return"";const d=D[0];return`<div style="margin-top:6px;font-size:13px">📅 ${LL("طلب موعد","Date request")} <b dir="ltr">${esc(d.requested)}</b> — ${esc(SPC_DS[d.status]||d.status)}${d.reason?` <small class="note">(${esc(d.reason)})</small>`:""}</div>`}
+const spcCanDate=o=>SPC_PAY.includes(o.status)&&(+o.outstanding||0)>0&&!(o.dates||[]).some(d=>d.status==="pending_admin_review"||d.status==="under_review");
+function spcDateView(o){sheet(`<h2>📅 ${LL("طلب تعديل موعد السداد","Ask for another payment date")}</h2>
+ <p class="note" style="margin:0">${LL("الطلب","Order")} <b dir="ltr">${esc(o.ref||"")}</b> — ${LL("الموعد الحالي","Current date")} <b dir="ltr">${esc(o.due||"")}</b> — ${LL("المتبقي","Outstanding")} ${spcB(o.outstanding)}</p>
+ <label class="pf"><span>${LL("الموعد الذي تطلبه","The date you ask for")}</span><input id="spd_date" type="date" dir="ltr" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}"></label>
+ <label class="pf"><span>${LL("السبب (اختياري)","Reason (optional)")}</span><input id="spd_note" type="text" dir="auto"></label>
+ <p class="note" style="margin:6px 0 0">${LL("يبقى الموعد الحالي حتى توافق الإدارة على طلبك، ولا رسوم على التعديل.","The current date stays until the administration approves; no fee for changing it.")}</p>
+ <div id="spc_msg"></div><button class="btn" data-a="spcDateSend" data-v="${esc(o.id)}">${LL("إرسال الطلب","Send the request")}</button><button class="btn sec" data-a="spcOpen">${LL("رجوع","Back")}</button>`)}
+const spcDocsHead=(title,ref)=>`<div style="font-family:Tahoma,Arial,sans-serif;direction:rtl;width:760px;padding:36px;background:#fff;color:#111;line-height:1.7"><h1 style="font-size:22px;margin:0 0 4px">${esc(title)}</h1><div style="color:#555;font-size:13px;margin-bottom:14px">${esc(sname())} · ${LL("طلب","Order")} <span dir="ltr">${esc(ref||"")}</span> · ${new Date().toLocaleDateString("ar-OM")}</div>`;
+const spcTd=(a,b)=>`<tr><td style="padding:5px 6px;border-bottom:1px solid #eee;color:#555">${a}</td><td style="padding:5px 6px;border-bottom:1px solid #eee"><b>${b}</b></td></tr>`;
+const spcOMR=b=>((+b||0)/1000).toFixed(3)+" "+LL("ر.ع","OMR");
+function spcAgHTML(o,a){const A=a.snapshot||{},P=A.policies||{};return spcDocsHead(LL("اتفاقية الدفع عند الراتب","Salary payment agreement"),o.ref)+
+ `<table style="width:100%;border-collapse:collapse;font-size:14px">${spcTd(LL("الزبون","Customer"),esc((A.customer||{}).name||"")+" — <span dir=ltr>"+esc((A.customer||{}).phone||"")+"</span>")}${spcTd(LL("المتجر","Store"),esc((A.stores||[]).join("، ")))}
+ ${(A.items||[]).map(i=>spcTd(esc(i.name)+" × "+esc(i.qty),spcOMR(i.total))).join("")}${spcTd(LL("الإجمالي","Total"),spcOMR(A.total_baisa))}${spcTd(LL("الدفعة الأولى","First payment"),spcOMR(A.deposit_baisa))}${spcTd(LL("المبلغ المؤجل","Deferred"),spcOMR(A.deferred_baisa))}${spcTd(LL("تاريخ السداد","Due on"),"<span dir=ltr>"+esc(A.due_on||"")+"</span>")}${spcTd(LL("التوصيل","Delivery"),esc(SPC_DLV[A.delivery_choice]||""))}</table>
+ <p style="font-size:13px"><b>${LL("الإلغاء","Cancellation")}:</b> ${esc(P.cancel||"")}<br><b>${LL("الاسترداد","Refunds")}:</b> ${esc(P.refund||"")}<br><b>${LL("المسؤوليات","Responsibilities")}:</b> ${esc(P.responsibilities||"")}<br><b>${LL("الشكاوى","Complaints")}:</b> ${esc(P.complaints||"")}<br><b>${LL("التأخر","Late payment")}:</b> ${esc(P.delay||"")}<br>${esc(P.not_financing_entity||"")}</p>
+ <p style="font-size:12px;color:#555">${LL("وافق الزبون إلكترونيًا في","Accepted electronically on")} <span dir="ltr">${esc(String(a.at||"").slice(0,16).replace("T"," "))}</span> — ${LL("إصدار الشروط","Terms version")} ${esc(a.terms||"")} — ${LL("نسخة","Copy")} ${esc(a.version)}<br>${LL("البصمة الرقمية (SHA-256)","Digital fingerprint (SHA-256)")}: <span dir="ltr" style="font-family:monospace;font-size:11px;word-break:break-all">${esc(a.sha256)}</span></p></div>`}
+function spcRecHTML(o){return spcDocsHead(LL("كشف الدفعات وجدول السداد","Payments and schedule"),o.ref)+
+ `<h3 style="font-size:16px">${LL("جدول السداد","Schedule")}</h3><table style="width:100%;border-collapse:collapse;font-size:14px">${(o.schedules||[]).map(x=>spcTd(LL("نسخة","Version")+" "+x.version+" — "+esc(x.reason||""),"<span dir=ltr>"+esc(x.due)+"</span> · "+spcOMR(x.amount))).join("")}</table>
+ <h3 style="font-size:16px">${LL("الدفعات المؤكدة","Verified payments")}</h3><table style="width:100%;border-collapse:collapse;font-size:14px">${(o.receipts||[]).map(r=>spcTd("#"+r.no+" — "+esc(SPC_EK[r.kind]||r.kind)+(r.ref?" — "+esc(r.ref):"")+" — <span dir=ltr>"+esc(String(r.at||"").slice(0,10))+"</span>",(r.kind==="reversal"?"− ":"")+spcOMR(r.amount))).join("")||spcTd("—","")}</table>
+ <h3 style="font-size:16px">${LL("القرارات","Decisions")}</h3>${(o.decisions||[]).map(m=>`<p style="font-size:13px;margin:4px 0">• <span dir="ltr">${esc(String(m.at||"").slice(0,10))}</span> — ${esc(m.body)}</p>`).join("")||"<p>—</p>"}</div>`}
+async function spcPdf(html,name,btn){const old=btn.innerHTML;btn.disabled=true;btn.textContent=t("preparing");const host=document.createElement("div");host.style.cssText="position:fixed;left:-10000px;top:0";host.innerHTML=html;document.body.appendChild(host);
+ try{await loadJS("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  const cv=await html2canvas(host.firstElementChild,{scale:2,backgroundColor:"#fff",logging:false});const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4"});const W=595.28,H=841.89;const h=cv.height*W/cv.width;let y=0;
+  while(y<h-1){if(y)pdf.addPage();pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,-y,W,h);y+=H}
+  const f=new File([pdf.output("blob")],name,{type:"application/pdf"});window.__lastSpDoc=f;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){}}else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+  btn.textContent="✓ "+t("saved")}
+ catch(e){window.__lastSpDoc={html:true,name};const w=window.open("","_blank");if(w){w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(name)}</title></head><body style="margin:0">${html}<script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close()}btn.innerHTML=old}
+ finally{host.remove();btn.disabled=false;setTimeout(()=>{if(btn.isConnected)btn.innerHTML=old},2500)}}
+function spcDocsView(){const O=(SPC.docs||[]).filter(o=>(o.agreements||[]).length||(o.receipts||[]).length);
+ sheet(`<h2>📁 ${LL("مستنداتي","My documents")}</h2><p class="note" style="margin:0 0 8px">${LL("نسخك الثابتة: الاتفاقية كما وافقت عليها مع بصمتها الرقمية، وجدول السداد، والدفعات المؤكدة، والقرارات. تُصنع ملفات PDF على جهازك.","Your fixed copies: the agreement as you accepted it with its fingerprint, the schedule, verified payments and decisions. PDFs are made on your device.")}</p>
+ ${O.length?O.map(o=>`<div class="spc-o"><b dir="ltr">${esc(o.ref||"")}</b>${o.test?` <small class="note">(${LL("تجريبي","test")})</small>`:""}
+  ${(o.agreements||[]).map((a,i)=>`<button class="btn sec" data-a="spcDoc" data-v="${esc(o.id)}" data-k="ag" data-i="${i}" style="margin-top:6px">📄 ${LL("الاتفاقية","Agreement")} (${LL("نسخة","v")} ${a.version}) — PDF</button>`).join("")}
+  <button class="btn sec" data-a="spcDoc" data-v="${esc(o.id)}" data-k="rec" style="margin-top:6px">🧾 ${LL("كشف الدفعات وجدول السداد","Payments and schedule")} — PDF</button></div>`).join(""):`<p class="note">${LL("لا مستندات بعد.","No documents yet.")}</p>`}
+ <button class="btn sec" data-a="spcOpen">${LL("رجوع","Back")}</button>`)}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a=spcDate],[data-a=spcDateSend],[data-a=spcDocs],[data-a=spcDoc]");if(!b)return;const a=b.dataset.a;
+ const msg=x=>{const m=document.getElementById("spc_msg");if(m)m.innerHTML=x?`<div class="err">${esc(x)}</div>`:""};
+ if(a==="spcDate"){const o=(SPC.list||[]).find(x=>x.id===b.dataset.v);if(o)spcDateView(o)}
+ else if(a==="spcDateSend"){const d=(document.getElementById("spd_date")||{}).value;if(!d)return msg(LL("اختر الموعد.","Choose the date."));b.disabled=true;
+  const j=await apiP({action:"spcdr",s:acS(),id:b.dataset.v,date:d,note:(document.getElementById("spd_note")||{}).value||""}).catch(()=>({ok:false}));
+  if(!j.ok){b.disabled=false;return msg(j.error==="date"?LL(`اختر موعدًا بعد اليوم ولا يتجاوز ${j.max||""}.`,`Choose a date after today, no later than ${j.max||""}.`):j.error==="open"?LL("لديك طلب قيد المراجعة لهذا الطلب.","You already have a request under review."):SPC_WHY.db)}
+  await spcLoad();spcList();const m=document.getElementById("spc_msg");if(m)m.innerHTML=`<div class="note">✅ ${LL("وصل طلبك وسنبلغك بالقرار. يبقى الموعد الحالي حتى الموافقة.","Request received; we'll tell you the decision. The current date stays until then.")}</div>`}
+ else if(a==="spcDocs"){b.disabled=true;const j=await apiP({action:"spcdoc",s:acS()}).catch(()=>({ok:false}));b.disabled=false;if(j.ok){SPC.docs=j.orders||[];spcDocsView()}else msg(SPC_WHY.db)}
+ else if(a==="spcDoc"){const o=(SPC.docs||[]).find(x=>x.id===b.dataset.v);if(!o)return;
+  if(b.dataset.k==="ag"){const ag=(o.agreements||[])[+b.dataset.i];if(ag)spcPdf(spcAgHTML(o,ag),LL("اتفاقية-","Agreement-")+(o.ref||"")+".pdf",b)}else spcPdf(spcRecHTML(o),LL("كشف-دفعات-","Payments-")+(o.ref||"")+".pdf",b)}});
+
 load();
 }
 </script>
 
 <script>
 /* (3.86) 1) السلة لا تُمسح بسبب كتالوج ناقص  2) صندوق صادر: الطلب غير المؤكَّد يبقى محفوظًا حتى يُرسل */
-(()=>{try{
+(()=>{if(typeof rfDiff!=="function"||typeof store==="undefined")return;try{
  const _d=rfDiff;rfDiff=function(a,b){const r=_d(a,b);return r.some(x=>x.why==="gone")?[]:r}; /* الخادم هو من يقرر التوفر */
  const K="outbox",_f=window.fetch;
  window.fetch=function(u,o){const p=_f.apply(this,arguments);
