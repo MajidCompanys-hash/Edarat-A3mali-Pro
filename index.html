@@ -15864,5 +15864,14 @@ async function psMore(){const box=document.getElementById("psx_more");if(!box||b
    finally{b.disabled=false;b.textContent="🖼️ تصغير الصور القديمة"}}};
 }catch(e){console.error(e)}})();
 </script>
+
+<script>
+/* (4.02) تسريع الكتالوج: التفعيل لا يتم إلا إذا تطابقت النسختان */
+(()=>{try{const _m=psMore;psMore=async function(){await _m.apply(this,arguments);const box=document.getElementById("psx_more");if(!box||box.querySelector("#fastGo"))return;
+ const b=document.createElement("button");b.id="fastGo";b.className="btn";b.style.marginInlineStart="6px";b.textContent="⚡ تسريع الكتالوج";box.prepend(b);
+ const show=r=>`المطابقة: ${r.ok?"✓ متطابقة":"✗ غير متطابقة"}\nمنتجات Google: ${r.google} · النسخة السريعة: ${r.live}\nناقص: ${r.missing||0} · مختلف: ${r.different||0}\nالحالة: ${r.fast?"مفعّل":"غير مفعّل"}`;
+ b.onclick=async()=>{b.disabled=true;try{let j=await psApi("live",{});if(!j||!j.ok){alert("حدّث Code.gs وانشر إصدارًا جديدًا أولًا.");return}
+  const on=j.report.fast;if(confirm(show(j.report)+"\n\n"+(on?"إيقاف التسريع والعودة إلى Google؟":j.report.ok?"تفعيل التسريع الآن؟":"لا يمكن التفعيل قبل التطابق."))&&(on||j.report.ok)){j=await psApi("live",{on:on?"0":"1"});alert(j&&j.ok?(on?"أُوقف التسريع.":"فُعّل التسريع ⚡"):"لم يتم: "+(j&&j.error==="mismatch"?"النسخ غير متطابقة":"خطأ"))}}finally{b.disabled=false}}};}catch(e){console.error(e)}})();
+</script>
 </body>
 </html>

@@ -4035,6 +4035,10 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 const SBP=(()=>{let c={"u":"https://lvupksocgkcshrssvnaf.supabase.co","k":"sb_publishable_zhH_ogVcQFZxIxHw49iteA_SnVz_0-5"};try{const x=JSON.parse(localStorage.getItem("sbp")||"null");if(x&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(x.u)&&x.k)c=x}catch(e){}return c&&c.u&&c.k?c:null})();
 const SBC={src:"",at:0};
 {const _f=window.fetch.bind(window);window.fetch=async function(u,o){const s=String(u&&u.url||u||"");
+ if(SBP&&(!o||!o.method||/^get$/i.test(o.method))&&/[?&]action=catalog(&|$)/.test(s)&&!/[?&]nosb=1/.test(s)){{const lv=await (async()=>{try{const U="https://lvupksocgkcshrssvnaf.supabase.co",K="sb_publishable_zhH_ogVcQFZxIxHw49iteA_SnVz_0-5";const Q=new URLSearchParams(location.search);const b=(Q.get("b")||"").replace(/[^\w-]/g,"").slice(0,40);
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3000);const r=await fetch(U+"/rest/v1/catalog_live?select=biz,doc,published_at&biz=in.(%22%22"+(b?",%22"+b+"%22":"")+")",{headers:{apikey:K,Accept:"application/json"},cache:"no-cache",signal:ac.signal});clearTimeout(tm);
+  if(r.ok){const L=await r.json();const h=(b&&L.find(x=>x.biz===b))||L.find(x=>x.biz==="");
+   if(h&&h.doc&&h.doc.fast===true&&Array.isArray(h.doc.products)&&h.doc.products.length&&Date.now()-Date.parse(h.published_at)<9*60000)return new Response(JSON.stringify({ok:true,catalog:h.doc,src:"live"}),{status:200,headers:{"Content-Type":"application/json"}})}}catch(e){}return null})();if(lv)return lv}}
  if(0&&SBP&&(!o||!o.method||/^get$/i.test(o.method))&&/[?&]action=catalog(&|$)/.test(s)&&!/[?&]nosb=1/.test(s)){
   try{const m=s.match(/[?&]b=([^&]*)/);const b=m?decodeURIComponent(m[1]):"";const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),3500);
    const q=`${SBP.u}/rest/v1/catalog_docs?select=biz,doc,published_at&biz=in.(${encodeURIComponent(JSON.stringify(b))},%22%22)`;
