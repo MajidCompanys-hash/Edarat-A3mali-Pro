@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 67; // server version — every reply reports this one number
+const SRV_V = 68; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -663,7 +663,8 @@ function _lkVoter(b) { const ph = b.s ? _acSess(b.s) : null; return ph ? "a" + p
 /* (v39) product likes live in the platform database (product_reactions): one vote per account per product, changed or cancelled
    at will, a sign-in required. The account appears there only as an HMAC of the phone, never the number. The votes kept here so far
    are carried over once (device votes included, so no count drops). Dislike counts are shown only to the owner and the product's store. */
-function _rxKey(ph) { return "a:" + _hmac(OWNER_KEY, Utilities.newBlob("fs-react|" + ph).getBytes()).map(function (x) { return ((x + 256) % 256).toString(16).padStart(2, "0"); }).join("").slice(0, 40); }
+/* (server 68) bytes on both sides: computeHmacSignature takes (bytes, bytes) or (text, text), never a mix */
+function _rxKey(ph) { return "a:" + _hmac(Utilities.newBlob(String(OWNER_KEY)).getBytes(), Utilities.newBlob("fs-react|" + ph).getBytes()).map(function (x) { return ((x + 256) % 256).toString(16).padStart(2, "0"); }).join("").slice(0, 40); }
 function _rxOn() { return !!_sbCfg(); }
 function _lkMig() { const P = _props(); if (P.getProperty("LKMIG") || !_rxOn()) return; const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
   try { if (P.getProperty("LKMIG")) return; const A = (_jget("LK_", "agg") || { m: {} }).m; const rows = [];
