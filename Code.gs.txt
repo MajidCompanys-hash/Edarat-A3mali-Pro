@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 66; // server version — every reply reports this one number
+const SRV_V = 67; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -2352,6 +2352,14 @@ function _doPost0(e) {
     if (b.action === "spcx") return _spcx(b);
     if (b.action === "spccf") return _spccf(b);
     if (b.action === "spccm") return _spccm(b);
+    if (b.action === "scfollow") return _scfollow(b);
+    if (b.action === "scnotify") return _scnotify(b);
+    if (b.action === "scmine") return _scmine(b);
+    if (b.action === "scseen") return _scseen(b);
+    if (b.action === "scplike") return _scplike(b);
+    if (b.action === "scpub") return _scpub(b);
+    if (b.action === "scpost") return _scpost(b);
+    if (b.action === "scadm") return _scadm(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);
@@ -2645,3 +2653,67 @@ function _spcx(b) { const ph = _spcPh(b); if (!ph) return _json({ ok: false, err
 function _spccf(b) { const ph = _spcPh(b); if (!ph) return _json({ ok: false, error: "session" }); if (!_sbCfg()) return _json({ ok: false, error: "off" }); return _spr(_sbCall("bridge_sp_cconfirm", { phone: ph, id: _clean(b.id, 40) })); }
 function _spccm(b) { const ph = _spcPh(b); if (!ph) return _json({ ok: false, error: "session" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
   return _spr(_sbCall("bridge_sp_ccmp", { phone: ph, id: _clean(b.id, 40), kind: _clean(b.kind, 24), details: _clean(b.details, 2000) })); }
+
+/* ===== (server 67, app 3.97.0) the family market's social layer: follow partners, partner posts, likes on posts, «أتابعهم»,
+   discover partners, featured partners and moderation. Customers act only with their account session (one phone = one account);
+   the database sees only the HMAC key of the phone. Partners post with their portal token. The owner manages with the owner key. ===== */
+/* the customer's key: HMAC-SHA256 of the phone with the owner key — bytes on both sides, so it works the same in every Apps Script runtime */
+function _scKey(ph) { return "s:" + _hmac(Utilities.newBlob(String(OWNER_KEY)).getBytes(), Utilities.newBlob("fs-social|" + ph).getBytes()).map(function (x) { return ((x + 256) % 256).toString(16).padStart(2, "0"); }).join("").slice(0, 40); }
+function _scUser(b) { const ph = b && b.s ? _acSess(b.s) : null; return ph ? { ph: ph, k: _scKey(ph) } : null; }
+function _scWho(ph) { let n = ""; try { const a = _acGet(ph); n = a && a.name ? _clean(a.name, 40) : ""; } catch (e) {} return (n || "زبون") + " · ••" + String(ph).slice(-3); }
+function _scSid(v) { v = String(v || ""); return /^[A-Za-z0-9_:-]{1,60}$/.test(v) ? v : ""; }
+/* a store id must be one of the catalog's stores when the catalog lists stores */
+function _scStoreOk(sid, biz) { try { const c = _catalog(_clean(biz || "", 40)); const st = (c && c.stores) || []; if (!st.length) return true;
+  return st.some(function (x) { return x && x.id === sid; }); } catch (e) { return true; } }
+function _scDrop() { try { CacheService.getScriptCache().remove("SCP"); } catch (e) {} }
+function _scRes(r) { return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }
+
+function _scfollow(b) { if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const u = _scUser(b); if (!u) return _json({ ok: false, error: "login" });
+  const sid = _scSid(b.st); if (!sid) return _json({ ok: false, error: "store" });
+  if (!_rate("scf_" + u.ph, 60, 3600) || !_rate("g_scf", 3000, 3600)) return _json({ ok: false, error: "rate" });
+  if (b.on !== false && !_scStoreOk(sid, b.b)) return _json({ ok: false, error: "store" });
+  const r = _sbCall("bridge_sc_follow", { store: sid, user: u.k, on: b.on !== false, who: _scWho(u.ph) }); if (r && r.ok) _scDrop(); return _scRes(r); }
+function _scnotify(b) { if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const u = _scUser(b); if (!u) return _json({ ok: false, error: "login" }); const sid = _scSid(b.st); if (!sid) return _json({ ok: false, error: "store" });
+  if (!_rate("scn_" + u.ph, 60, 3600)) return _json({ ok: false, error: "rate" });
+  return _scRes(_sbCall("bridge_sc_notify", { store: sid, user: u.k, on: b.on !== false })); }
+function _scmine(b) { const u = _scUser(b); if (!u) return _json({ ok: false, error: "login" });
+  if (!_sbCfg()) return _json({ ok: true, follows: [], posts: [], unread: 0, liked: [] }); if (!_rate("scm_" + u.ph, 120, 3600)) return _json({ ok: false, error: "rate" });
+  return _scRes(_sbCall("bridge_sc_mine", { user: u.k })); }
+function _scseen(b) { const u = _scUser(b); if (!u) return _json({ ok: false, error: "login" }); if (!_sbCfg()) return _json({ ok: true });
+  if (!_rate("scs_" + u.ph, 120, 3600)) return _json({ ok: true }); return _scRes(_sbCall("bridge_sc_seen", { user: u.k })); }
+function _scplike(b) { if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const u = _scUser(b); if (!u) return _json({ ok: false, error: "login" });
+  if (!/^[0-9a-f-]{36}$/.test(String(b.post || ""))) return _json({ ok: false, error: "post" });
+  if (!_rate("scl_" + u.ph, 120, 3600)) return _json({ ok: false, error: "rate" });
+  const r = _sbCall("bridge_sc_plike", { post: String(b.post), user: u.k, on: b.on !== false }); if (r && r.ok) _scDrop(); return _scRes(r); }
+/* public numbers for the site, cached one minute */
+function _scpub(b) { const c = CacheService.getScriptCache(); const h = c.get("SCP"); if (h) return ContentService.createTextOutput(h).setMimeType(ContentService.MimeType.JSON);
+  if (!_sbCfg()) return _json({ ok: true, on: { f: false, n: false, p: false }, stores: {}, posts: [], featured: [] });
+  if (!_rate("g_scp", 4000, 3600)) return _json({ ok: false, error: "rate" });
+  const r = _sbCall("bridge_sc_pub", {}); if (!r || !r.ok) return _json({ ok: false, error: "db" });
+  const t = JSON.stringify(r); if (t.length < 95000) c.put("SCP", t, 60); return ContentService.createTextOutput(t).setMimeType(ContentService.MimeType.JSON); }
+/* partner posts, from the portal (token) */
+const SC_MIME = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+function _scpost(b) { if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const tok = _clean(b.token, 40); const m = _mget(tok); if (!m || !m.mid || m.active === false) return _json({ ok: false, error: "token" });
+  const sid = _scSid(m.mid); if (!sid) return _json({ ok: false, error: "store" }); const op = ["add", "del", "list"].indexOf(b.op) >= 0 ? b.op : "list";
+  if (!_rate("scp_" + tok, op === "list" ? 120 : 30, 3600)) return _json({ ok: false, error: "rate" });
+  if (op === "list") return _scRes(_sbCall("bridge_sc_post", { store: sid, op: "list" }));
+  if (op === "del") { const r = _sbCall("bridge_sc_post", { store: sid, op: "del", id: String(b.id || "").slice(0, 40) }); if (r && r.ok) _scDrop(); return _scRes(r); }
+  const body = String(b.body || "").replace(/\s+$/, "").slice(0, 1000); let img = null;
+  if (b.img) { const d = String(b.img); const mm = /^data:(image\/(?:jpeg|png|webp));base64,/.exec(d); if (!mm) return _json({ ok: false, error: "img" });
+    const by = Utilities.base64Decode(d.slice(d.indexOf(",") + 1)); if (by.length > 700 * 1024) return _json({ ok: false, error: "big" });
+    img = "social/" + sid.replace(/[^A-Za-z0-9_-]/g, "_") + "/" + Utilities.getUuid().replace(/-/g, "").slice(0, 20) + "." + SC_MIME[mm[1]];
+    const up = _sbStorage("post", "object/product-public/" + img, { contentType: mm[1], payload: by, headers: { "x-upsert": "false", "cache-control": "max-age=31536000" } });
+    if (!up || up.getResponseCode() >= 300) return _json({ ok: false, error: "upload" }); }
+  const r = _sbCall("bridge_sc_post", { store: sid, op: "add", body: body, img: img }); if (r && r.ok) _scDrop(); return _scRes(r); }
+/* the owner's tools */
+function _scadm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const ops = ["stats", "report", "posts", "hide", "unhide", "remove", "block", "unblock", "settings", "followers", "suspicious", "purge"];
+  const op = ops.indexOf(b.op) >= 0 ? b.op : "stats"; const p = { op: op };
+  ["store", "id", "reason", "period", "status", "user"].forEach(function (k) { if (b[k] != null) p[k] = _clean(b[k], k === "user" ? 80 : 200); });
+  ["post_daily_max", "hide_block_n"].forEach(function (k) { if (b[k] != null) p[k] = parseInt(b[k], 10) || 1; });
+  ["follow_on", "notif_on", "posts_on"].forEach(function (k) { if (b[k] != null) p[k] = !!b[k]; });
+  const r = _sbCall("bridge_sc_admin", p); if (r && r.ok && op !== "stats" && op !== "report" && op !== "posts" && op !== "followers" && op !== "suspicious") _scDrop(); return _scRes(r); }

@@ -4524,6 +4524,184 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  if(document.readyState==="complete")setTimeout(first,1500);else addEventListener("load",()=>setTimeout(first,1500));
  try{const _o=pdOpen;pdOpen=function(id){try{hit("product",id)}catch(e){}return _o.apply(this,arguments)}}catch(e){}
 })();
+/* ===== (3.99.0) the social layer of the family market — follow partners, partner posts and likes, «أتابعهم», discover partners.
+   Built on what is already here: the partners strip, the shelf head, «حسابي», «شريك الأسبوع» and the owner's featured partners.
+   Following and liking need a customer account (one phone = one account). Nothing about the customer reaches the partners: they see counts only. ===== */
+(()=>{try{
+const on=()=>!!(typeof S!=="undefined"&&S.cat&&S.cat.kind==="platform"&&!MT&&!IT);
+const SC={pub:null,mine:null,ld:0,lk:new Set(),pend:0,dq:"",dc:"",ds:"f"};
+const sess=()=>{try{return store.get("acs","")||""}catch(e){return""}};
+const say=t=>{try{if(typeof shfToast==="function")shfToast(t);else alert(t)}catch(e){}};
+const nf=n=>{n=+n||0;return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":String(n)};
+const imgU=p=>p&&typeof SBP!=="undefined"&&SBP?SBP.u+"/storage/v1/object/public/product-public/"+String(p).split("/").map(encodeURIComponent).join("/"):"";
+/* ids made by the app begin with their creation time in base 36 */
+const idT=id=>{const t=parseInt(String(id||"").slice(0,8),36);return t>1.5e12&&t<Date.now()+864e5?t:0};
+const D30=30*864e5;
+const stS=id=>(SC.pub&&SC.pub.stores&&SC.pub.stores[id])||{};
+const fOn=()=>!(SC.pub&&SC.pub.on&&SC.pub.on.f===false);
+const isF=id=>!!(SC.mine&&(SC.mine.follows||[]).some(f=>f.s===id));
+const fRow=id=>SC.mine&&(SC.mine.follows||[]).find(f=>f.s===id);
+const prods=id=>((S.cat&&S.cat.products)||[]).filter(p=>p.m===id&&!(p.out&&S.cat.showOut==="hide"));
+const stores=()=>((S.cat&&S.cat.stores)||[]).filter(s=>!s.demo);
+const feat=()=>new Set(((S.cat&&S.cat.featured&&S.cat.featured.stores)||[]).concat(typeof pfPow==="function"&&pfPow()?[pfPow()]:[]));
+const likes=id=>{let n=+stS(id).l||0;const s=stOf(id);if(s&&s.lk)n+=+s.lk[0]||0;prods(id).forEach(p=>{if(p.lk)n+=+p.lk[0]||0});return n};
+const spec=id=>{const c={};prods(id).forEach(p=>{const k=(S.lang==="en"&&p.catEn)||p.cat||"";if(k)c[k]=(c[k]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||""};
+const newP=id=>prods(id).filter(p=>Date.now()-idT(p.id)<D30).length;
+const score={f:id=>+stS(id).f||0, a:id=>(+stS(id).p30||0)*3+newP(id), e:id=>likes(id)+(+stS(id).f||0), n:id=>newP(id), j:id=>idT(id)};
+const ago=t=>{const s=(Date.now()-new Date(t).getTime())/1e3;if(!(s>=0))return"";if(s<3600)return LL(`قبل ${Math.max(1,Math.round(s/60))} د`,`${Math.max(1,Math.round(s/60))}m ago`);if(s<86400)return LL(`قبل ${Math.round(s/3600)} س`,`${Math.round(s/3600)}h ago`);return LL(`قبل ${Math.round(s/86400)} يوم`,`${Math.round(s/86400)}d ago`)};
+
+async function load(force){if(!on())return;const t=Date.now();if(!force&&t-SC.ld<60000)return;SC.ld=t;
+ try{const j=await apiP({action:"scpub"});if(j&&j.ok)SC.pub=j}catch(e){}
+ await loadMine();paint()}
+async function loadMine(){if(!sess()){SC.mine=null;return}try{const m=await apiP({action:"scmine",s:sess()});if(m&&m.ok){SC.mine=m;SC.lk=new Set(m.liked||[])}else if(m&&(m.error==="session"||m.error==="login"))SC.mine=null}catch(e){}}
+
+/* ---- buttons ---- */
+const fBtn=(id,sm)=>!fOn()?"":`<button type="button" class="sc-fb${isF(id)?" on":""}${sm?" sm":""}" data-a="scF" data-v="${esc(id)}" aria-pressed="${isF(id)}">${isF(id)?"✓ "+LL("تتم المتابعة","Following"):"＋ "+LL("متابعة","Follow")}</button>`;
+const nBtn=id=>{const r=fRow(id);if(!r||!(SC.mine&&SC.mine.notif!==false))return"";return`<button type="button" class="sc-nb" data-a="scN" data-v="${esc(id)}" title="${r.nt?LL("إيقاف إشعارات هذا الشريك","Mute this partner"):LL("تفعيل إشعارات هذا الشريك","Turn on notifications")}" aria-pressed="${!!r.nt}">${r.nt?"🔔":"🔕"}</button>`};
+function postCard(x,mini){const s=stOf(x.s)||{};const lk=SC.lk.has(x.id);
+ return`<article class="sc-pc${mini?" mini":""}">${x.img?`<img src="${esc(imgU(x.img))}" alt="" loading="lazy" decoding="async">`:""}<div class="sc-pb">${mini?"":`<button type="button" class="sc-ps" data-a="scGo" data-v="${esc(x.s)}">${mLogo(s)}<b>${esc(s.name||"")}</b></button>`}${x.b?`<p>${esc(x.b)}</p>`:""}
+  <div class="sc-pf"><span>${ago(x.at)}</span><button type="button" class="sc-lb${lk?" on":""}" data-a="scL" data-v="${esc(x.id)}" aria-pressed="${lk}">${lk?"♥":"♡"} <b>${nf(x.l)}</b></button></div></div></article>`}
+
+/* ---- the partner's page: a profile head under the shelf card ---- */
+function paintStore(){const sec=document.getElementById("pfs");if(!sec||!S.st)return;const id=S.st;const s=stOf(id);if(!s)return;
+ sec.querySelectorAll(".sc-pro,.sc-posts").forEach(e=>e.remove());const st=stS(id);const n=prods(id).length;
+ const posts=((SC.pub&&SC.pub.posts)||[]).filter(x=>x.s===id);const fe=feat().has(id);
+ const h=sec.querySelector(".st-h");if(!h)return;
+ h.insertAdjacentHTML("afterend",`<div class="sc-pro">${fe?`<span class="sc-ft">⭐ ${LL("شريك مميز","Featured partner")}</span>`:""}<div class="sc-st">
+  <div><b>${nf(st.f)}</b><span>${LL("متابع","followers")}</span></div><div><b>${nf(n)}</b><span>${LL("منتج","products")}</span></div>
+  <div><b>${nf(st.p)}</b><span>${LL("منشور","posts")}</span></div><div><b>${nf(likes(id))}</b><span>${LL("إعجاب","likes")}</span></div></div>
+  <div class="sc-ac">${fBtn(id)}${nBtn(id)}<button type="button" class="sc-sh" data-a="scSh" data-v="${esc(id)}">↗ ${LL("مشاركة","Share")}</button></div></div>
+  ${posts.length?`<div class="sc-posts"><div class="sc-ph"><b>📣 ${LL("منشورات الشريك","Partner posts")}</b>${posts.length>3?`<button type="button" class="lnk" data-a="scAll" data-v="${esc(id)}">${LL("عرض الكل","See all")} (${posts.length})</button>`:""}</div><div class="sc-pr">${posts.slice(0,6).map(x=>postCard(x,1)).join("")}</div></div>`:""}`)}
+/* ---- the partners strip: follower counts, the featured mark and «اكتشف الشركاء» ---- */
+function paintStrip(){const sec=document.getElementById("pfs");if(!sec||S.st)return;const row=sec.querySelector(".st-row");if(!row)return;const fe=feat();
+ row.querySelectorAll(".st-c").forEach(b=>{const id=b.dataset.v;b.querySelector(".sc-fc")?.remove();const f=+stS(id).f||0;
+  if(f||isF(id))b.insertAdjacentHTML("beforeend",`<span class="sc-fc">${isF(id)?"✓ ":""}👥 ${nf(f)}</span>`);
+  if(fe.has(id)&&!b.querySelector(".st-star,.sc-fx"))b.insertAdjacentHTML("afterbegin",`<i class="sc-fx">⭐ ${LL("مميز","Featured")}</i>`)});
+ const t=sec.querySelector(".st-ttl");if(t&&!sec.querySelector(".sc-dbar"))t.insertAdjacentHTML("afterend",`<div class="sc-dbar"><button type="button" class="sc-dsc" data-a="scD">🔎 ${LL("اكتشف الشركاء","Discover partners")}</button>${SC.mine&&(SC.mine.follows||[]).length?`<button type="button" class="sc-dsc" data-a="scMine">👥 ${LL("أتابعهم","Following")}</button>`:""}</div>`)}
+/* ---- the dot on «حسابي» when partners I follow posted something new ---- */
+function paintDot(){const n=+(SC.mine&&SC.mine.unread)||0;document.querySelectorAll('header.top .ac-b,#nv-d [data-a="acOpen"]').forEach(b=>b.classList.toggle("sc-dot",n>0))}
+function paint(){if(!on())return;try{paintStore()}catch(e){}try{paintStrip()}catch(e){}try{paintDot()}catch(e){}}
+
+/* ---- «اكتشف الشركاء» ---- */
+const SORTS=[["f","الأكثر متابعة","Most followed"],["a","الأكثر نشاطًا","Most active"],["e","الأكثر تفاعلًا","Most engaging"],["n","الأكثر إضافة للمنتجات","Most new products"],["j","الشركاء الجدد","New partners"]];
+function dscList(){const q=SC.dq.trim().toLowerCase();const fe=feat();
+ let L=stores().filter(s=>(!q||String(s.name||"").toLowerCase().includes(q)||String(s.about||"").toLowerCase().includes(q))&&(!SC.dc||spec(s.id)===SC.dc));
+ const f=score[SC.ds]||score.f;L.sort((a,b)=>f(b.id)-f(a.id)||(fe.has(b.id)-fe.has(a.id)));
+ return L.length?L.map(s=>{const st=stS(s.id);return`<div class="sc-dr"><button type="button" class="sc-dn" data-a="scGo" data-v="${esc(s.id)}">${mLogo(s)}<span><b>${esc(s.name)}</b>${fe.has(s.id)?` <i class="sc-fx">⭐</i>`:""}<small>${esc(spec(s.id)||s.city||"")}</small>
+  <small class="num">👥 ${nf(st.f)} · 🛍️ ${nf(s.n||prods(s.id).length)} · 📣 ${nf(st.p)}${newP(s.id)?` · 🆕 ${newP(s.id)}`:""}</small></span></button>${fBtn(s.id,1)}</div>`}).join(""):`<div class="empty">${LL("لا يوجد شريك بهذا الاسم","No partner by that name")}</div>`}
+function dscOpen(){const cats=[...new Set(stores().map(s=>spec(s.id)).filter(Boolean))].sort();
+ sheet(`<h2>🔎 ${LL("اكتشف الشركاء","Discover partners")}</h2><input id="sc_q" class="sc-q" type="search" placeholder="${LL("ابحث عن شريك بالاسم…","Search partners by name…")}" value="${esc(SC.dq)}">
+  ${cats.length>1?`<div class="sc-ch"><button type="button" class="${!SC.dc?"on":""}" data-a="scDc" data-v="">${LL("كل التخصصات","All")}</button>${cats.map(c=>`<button type="button" class="${SC.dc===c?"on":""}" data-a="scDc" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>`:""}
+  <div class="sc-ch sc-so">${SORTS.map(([k,a,e])=>`<button type="button" class="${SC.ds===k?"on":""}" data-a="scDs" data-v="${k}">${LL(a,e)}</button>`).join("")}</div>
+  <div id="sc_dl" class="sc-dl">${dscList()}</div><button class="btn" data-a="close" style="width:100%;margin-top:10px">${LL("إغلاق","Close")}</button>`);
+ const i=document.getElementById("sc_q");if(i)i.addEventListener("input",()=>{SC.dq=i.value;const l=document.getElementById("sc_dl");if(l)l.innerHTML=dscList()})}
+const dscRe=()=>{const l=document.getElementById("sc_dl");if(l){l.innerHTML=dscList();return true}return false};
+
+/* ---- «أتابعهم» ---- */
+function mineOpen(){const M=SC.mine||{follows:[],posts:[]};const ids=(M.follows||[]).map(f=>f.s).filter(id=>stOf(id));
+ const P=((S.cat&&S.cat.products)||[]).filter(p=>ids.includes(p.m));
+ const fresh=P.filter(p=>Date.now()-idT(p.id)<D30).sort((a,b)=>idT(b.id)-idT(a.id)).slice(0,12);
+ const offers=P.filter(p=>+p.was>+p.price).slice(0,12);
+ const mini=p=>`<button type="button" class="sc-mp" data-a="scPd" data-v="${esc(p.id)}">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:`<span>🛍️</span>`}<b>${esc(p.name)}</b><small class="num">${money(p.price)}${+p.was>+p.price?` <s>${money(p.was)}</s>`:""}</small></button>`;
+ sheet(`<h2>👥 ${LL("أتابعهم","Following")}</h2>${!ids.length?`<div class="empty">${LL("لم تتابع أي شريك بعد. افتح «اكتشف الشركاء» واضغط «متابعة» على من يعجبك.","You don't follow any partner yet. Open «Discover partners» and tap «Follow».")}</div><button class="btn primary" data-a="scD" style="width:100%">🔎 ${LL("اكتشف الشركاء","Discover partners")}</button>`:`
+  <div class="sc-fl">${ids.map(id=>{const s=stOf(id);return`<div class="sc-dr"><button type="button" class="sc-dn" data-a="scGo" data-v="${esc(id)}">${mLogo(s)}<span><b>${esc(s.name)}</b><small class="num">👥 ${nf(stS(id).f)} · 📣 ${nf(stS(id).p)}</small></span></button>${nBtn(id)}${fBtn(id,1)}</div>`}).join("")}</div>
+  ${(M.posts||[]).length?`<h3>📣 ${LL("أحدث المنشورات","Latest posts")}</h3><div class="sc-feed">${M.posts.slice(0,20).map(x=>postCard(x)).join("")}</div>`:""}
+  ${offers.length?`<h3>🏷️ ${LL("العروض والتخفيضات","Offers")}</h3><div class="sc-mr">${offers.map(mini).join("")}</div>`:""}
+  ${fresh.length?`<h3>🆕 ${LL("أُضيفت مؤخرًا","Recently added")}</h3><div class="sc-mr">${fresh.map(mini).join("")}</div>`:""}`}
+  <button class="btn" data-a="close" style="width:100%;margin-top:10px">${LL("إغلاق","Close")}</button>`);
+ if(SC.mine&&SC.mine.unread){SC.mine.unread=0;paintDot();apiP({action:"scseen",s:sess()}).catch(()=>{})}}
+{const _h=acHome;acHome=function(a){const r=_h.apply(this,arguments);try{if(!on())return r;const sh=document.querySelector("#scrim .sheet");const pos=sh&&sh.querySelector("#ac_msg");
+ if(pos&&!sh.querySelector(".sc-acc")){const n=(SC.mine&&(SC.mine.follows||[]).length)||0,u=(SC.mine&&SC.mine.unread)||0;
+  pos.insertAdjacentHTML("beforebegin",`<button type="button" class="sc-acc" data-a="scMine">👥 ${LL("أتابعهم","Following")} <b class="num">${n}</b>${u?`<i>${u} ${LL("جديد","new")}</i>`:""}</button>`)}}catch(e){}return r}}
+
+/* ---- actions ---- */
+function needAcc(t){say(t||LL("سجّل الدخول برقم هاتفك أولًا","Sign in with your phone first"));try{acOpen()}catch(e){}}
+const ERR={login:["سجّل الدخول برقم هاتفك أولًا","Sign in first"],session:["سجّل الدخول برقم هاتفك أولًا","Sign in first"],churn:["غيّرت متابعتك لهذا الشريك كثيرًا اليوم — حاول غدًا","Too many changes today — try tomorrow"],
+ off:["هذه الخاصية متوقفة مؤقتًا","This is paused for now"],rate:["محاولات كثيرة — حاول بعد قليل","Too many tries — wait a little"],max:["وصلت للحد الأعلى من المتابعات","Follow limit reached"],store:["هذا الشريك غير متاح الآن","This partner isn't available"],post:["هذا المنشور لم يعد متاحًا","This post is no longer available"]};
+const errT=e=>{const m=ERR[e]||["تعذر الإتمام. حاول مرة أخرى.","Couldn't complete. Try again."];return LL(m[0],m[1])};
+async function follow(id){if(!sess())return needAcc(LL("سجّل الدخول برقم هاتفك لتتابع الشركاء","Sign in with your phone to follow partners"));if(SC.pend)return;SC.pend=1;
+ const want=!isF(id);SC.mine=SC.mine||{follows:[],posts:[],unread:0,liked:[]};const old=JSON.stringify({f:SC.mine.follows,s:stS(id).f});
+ if(want)SC.mine.follows.unshift({s:id,nt:true,at:new Date().toISOString()});else SC.mine.follows=SC.mine.follows.filter(f=>f.s!==id);
+ if(SC.pub&&SC.pub.stores){SC.pub.stores[id]=SC.pub.stores[id]||{};SC.pub.stores[id].f=Math.max(0,(+SC.pub.stores[id].f||0)+(want?1:-1))}repaint();
+ try{const j=await apiP({action:"scfollow",s:sess(),st:id,on:want,b:BZ||""});
+  if(!j||!j.ok)throw (j&&j.error)||"net";if(SC.pub&&SC.pub.stores&&SC.pub.stores[id])SC.pub.stores[id].f=+j.n||0;if(want)try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+  if(want)say(LL(`تتابع الآن «${(stOf(id)||{}).name||""}» — تجد جديده في «حسابي ← أتابعهم»`,`Following — find their news in «My account → Following»`))}
+ catch(e){const o=JSON.parse(old);SC.mine.follows=o.f||[];if(SC.pub&&SC.pub.stores&&SC.pub.stores[id])SC.pub.stores[id].f=o.s||0;repaint();if(e==="login"||e==="session")needAcc();else say(errT(e))}
+ finally{SC.pend=0}}
+async function mute(id){const r=fRow(id);if(!r)return;r.nt=!r.nt;repaint();try{const j=await apiP({action:"scnotify",s:sess(),st:id,on:r.nt});if(!j||!j.ok)throw (j&&j.error)||"net";say(r.nt?LL("ستظهر لك منشوراته الجديدة","You'll see their new posts"):LL("أوقفت إشعارات هذا الشريك","Muted"))}catch(e){r.nt=!r.nt;repaint();say(errT(e))}}
+async function like(pid){if(!sess())return needAcc(LL("سجّل الدخول لتعجب بالمنشورات","Sign in to like posts"));const want=!SC.lk.has(pid);const all=[...((SC.pub&&SC.pub.posts)||[]),...((SC.mine&&SC.mine.posts)||[])].filter(x=>x.id===pid);
+ const set=v=>{if(v)SC.lk.add(pid);else SC.lk.delete(pid);all.forEach(x=>x.l=Math.max(0,(+x.l||0)+(v?1:-1)))};set(want);repaintPosts(pid);
+ try{const j=await apiP({action:"scplike",s:sess(),post:pid,on:want});if(!j||!j.ok)throw (j&&j.error)||"net";all.forEach(x=>x.l=+j.l||0);repaintPosts(pid)}catch(e){set(!want);repaintPosts(pid);if(e==="login"||e==="session")needAcc();else say(errT(e))}}
+function repaintPosts(pid){document.querySelectorAll(`.sc-lb[data-v="${pid}"]`).forEach(b=>{const x=[...((SC.pub&&SC.pub.posts)||[]),...((SC.mine&&SC.mine.posts)||[])].find(y=>y.id===pid);const lk=SC.lk.has(pid);b.classList.toggle("on",lk);b.setAttribute("aria-pressed",lk);b.innerHTML=`${lk?"♥":"♡"} <b>${nf(x&&x.l)}</b>`})}
+function repaint(){paint();if(!dscRe()){const sh=document.querySelector("#scrim .sheet");if(sh&&sh.querySelector(".sc-fl"))mineOpen()}}
+async function share(id){const s=stOf(id)||{};const u=new URL(location.origin+location.pathname);if(BZ)u.searchParams.set("b",BZ);u.searchParams.set("st",id);const url=u.toString();
+ try{if(navigator.share){await navigator.share({title:s.name||"",text:LL(`تسوّق من «${s.name}» في السوق العائلي`,`Shop «${s.name}»`),url});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(url);say(LL("نُسخ رابط صفحة الشريك","Partner link copied"))}catch(e){prompt(LL("انسخ الرابط","Copy the link"),url)}}
+function go(id){try{closeS()}catch(e){}S.c="";S.dept="";if(typeof navSetSt==="function")navSetSt(id,true);else S.st=id;draw();try{navPaint()}catch(e){}scrollTo({top:0,behavior:"smooth"})}
+function allPosts(id){const s=stOf(id)||{};const P=((SC.pub&&SC.pub.posts)||[]).filter(x=>x.s===id);sheet(`<h2>📣 ${esc(s.name||"")}</h2><div class="sc-feed">${P.map(x=>postCard(x,1)).join("")}</div><button class="btn" data-a="close" style="width:100%;margin-top:10px">${LL("إغلاق","Close")}</button>`)}
+
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a^="sc"]');if(!b)return;const a=b.dataset.a,v=b.dataset.v||"";
+ if(a==="scF"){e.preventDefault();e.stopPropagation();follow(v)}else if(a==="scN"){e.stopPropagation();mute(v)}else if(a==="scL")like(v);else if(a==="scSh")share(v);
+ else if(a==="scD")dscOpen();else if(a==="scDc"){SC.dc=v;dscOpen()}else if(a==="scDs"){SC.ds=v;dscOpen()}else if(a==="scGo")go(v);else if(a==="scAll")allPosts(v);
+ else if(a==="scMine"){if(!sess())return needAcc();loadMine().then(()=>mineOpen());mineOpen()}else if(a==="scPd"){try{closeS()}catch(_){}pdOpen(v)}},true);
+{const _d=draw;draw=function(){const r=_d.apply(this,arguments);try{if(on()){paint();load()}}catch(e){}return r}}
+/* signing in or out changes what «متابعة» shows */
+{const _o=acHome;acHome=function(){const r=_o.apply(this,arguments);try{if(on()&&!SC.mine&&sess())loadMine().then(paint)}catch(e){}return r}}
+
+/* ---- the partner portal: «📣 منشوراتي ومتابعيني» inside «صفحة متجري» ---- */
+const PP={img:"",busy:0,d:null};
+function ptBox(){return`<div class="pt-form sc-pt" id="sc_pt"><h3 style="margin:0">📣 ${"منشوراتي ومتابعيني"}</h3><div id="sc_pt_b"><div class="note">جارٍ التحميل…</div></div></div>`}
+function ptPaint(){const b=document.getElementById("sc_pt_b");if(!b)return;const d=PP.d;if(!d){b.innerHTML=`<div class="note">تعذر التحميل. أعد فتح الصفحة.</div>`;return}
+ const posts=d.posts||[];const left=Math.max(0,(+d.max||5)-(+d.today||0));
+ b.innerHTML=`<div class="sc-st"><div><b>${nf(d.f)}</b><span>متابع</span></div><div><b>+${nf(d.f7)}</b><span>هذا الأسبوع</span></div><div><b>${nf(posts.filter(x=>x.st==="visible").length)}</b><span>منشور</span></div><div><b>${nf(posts.reduce((n,x)=>n+(+x.l||0),0))}</b><span>إعجاب</span></div></div>
+  <p class="note" style="margin:0">يرى الزبائن عدد متابعيك فقط، ولا تظهر لك أسماؤهم أو أرقامهم. منشوراتك تظهر فورًا في صفحتك وعند متابعيك.</p>
+  ${d.blocked?`<div class="err">⏸️ النشر موقوف مؤقتًا للمراجعة. تواصل مع الإدارة.</div>`:`
+  <label class="pf"><span>منشور جديد (عرض، منتج وصل، تخفيض…)</span><textarea id="sc_body" rows="3" maxlength="1000" placeholder="مثال: وصلت تشكيلة أقمشة العيد 🌙"></textarea></label>
+  <div class="sc-pi">${PP.img?`<img src="${PP.img}" alt=""><button type="button" class="lnk" data-a="scPimgX">إزالة الصورة</button>`:`<button type="button" class="btn" data-a="scPimg">📷 أضف صورة</button>`}<input id="sc_file" type="file" accept="image/*" hidden></div>
+  <div id="sc_pmsg"></div><button type="button" class="btn primary" data-a="scPost" style="width:100%"${left?"":" disabled"}>📣 نشر${left?` (باقي ${left} اليوم)`:" — وصلت حد اليوم"}</button>`}
+  <div class="sc-feed">${posts.map(x=>`<div class="sc-ptp">${x.img?`<img src="${esc(imgU(x.img))}" alt="" loading="lazy">`:""}<div>${x.b?`<p>${esc(x.b)}</p>`:""}<small>${ago(x.at)} · ♥ ${nf(x.l)}${x.st==="hidden"?` · <b class="bad">مخفي من الإدارة${x.why?": "+esc(x.why):""}</b>`:""}</small></div><button type="button" class="lnk" data-a="scPdel" data-v="${esc(x.id)}">حذف</button></div>`).join("")||`<div class="note">لا توجد منشورات بعد — منشورك الأول يعرّف الزبائن بجديدك.</div>`}</div>`;
+ const f=document.getElementById("sc_file");if(f)f.onchange=async()=>{const x=f.files&&f.files[0];if(!x)return;try{PP.img=await ptShrink(x,1100);ptPaint()}catch(e){alert("تعذر قراءة الصورة")}}}
+async function ptLoad(){if(!MT||!document.getElementById("sc_pt"))return;try{const j=await apiP({action:"scpost",token:MT,op:"list"});PP.d=j&&j.ok?j:null}catch(e){PP.d=null}ptPaint()}
+if(typeof ptStore==="function"){const _s=ptStore;ptStore=function(){return _s.apply(this,arguments)+ptBox()}}
+if(typeof ptDraw==="function"){const _p=ptDraw;ptDraw=function(){const r=_p.apply(this,arguments);try{if(document.getElementById("sc_pt"))(PP.d?ptPaint():ptLoad())}catch(e){}return r}}
+const PE={empty:"اكتب نصًا أو أضف صورة",daily:"وصلت حد المنشورات لليوم",blocked:"النشر موقوف مؤقتًا للمراجعة",off:"النشر متوقف من الإدارة حاليًا",long:"النص أطول من 1000 حرف",img:"الصورة غير مدعومة",big:"الصورة كبيرة جدًا",upload:"تعذر رفع الصورة",rate:"محاولات كثيرة — حاول بعد قليل",token:"الرابط أُوقف. تواصل مع الإدارة."};
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-a^="scP"]');if(!b||!MT)return;const a=b.dataset.a;
+ if(a==="scPimg")document.getElementById("sc_file")?.click();else if(a==="scPimgX"){PP.img="";ptPaint()}
+ else if(a==="scPost"){if(PP.busy)return;const body=(document.getElementById("sc_body")||{}).value||"";const m=document.getElementById("sc_pmsg");
+  if(!body.trim()&&!PP.img){m.innerHTML=`<div class="err">${PE.empty}</div>`;return}PP.busy=1;b.disabled=true;b.textContent="جارٍ النشر…";
+  try{const j=await apiP({action:"scpost",token:MT,op:"add",body,img:PP.img||""});if(!j||!j.ok)throw (j&&j.error)||"net";PP.img="";await ptLoad();const mm=document.getElementById("sc_pmsg");if(mm)mm.innerHTML=`<div class="note">✓ نُشر — يظهر في صفحتك وعند متابعيك.</div>`}
+  catch(x){b.disabled=false;b.textContent="📣 نشر";m.innerHTML=`<div class="err">${PE[x]||"تعذر النشر. تحقق من الاتصال وحاول مرة أخرى."}</div>`}finally{PP.busy=0}}
+ else if(a==="scPdel"){if(!confirm("حذف هذا المنشور؟"))return;try{const j=await apiP({action:"scpost",token:MT,op:"del",id:b.dataset.v});if(!j||!j.ok)throw 0;await ptLoad()}catch(x){alert("تعذر الحذف")}}});
+
+const st=document.createElement("style");st.textContent=`
+.sc-pro{margin:10px 0 4px;padding:12px;border-radius:18px;background:var(--card,#fff);box-shadow:0 1px 0 rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.05);display:grid;gap:10px}
+.sc-st{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:4px}.sc-st div{display:flex;flex-direction:column}.sc-st b{font-size:19px;font-variant-numeric:tabular-nums}.sc-st span{font-size:12px;opacity:.7}
+.sc-ac{display:flex;gap:8px;align-items:center}.sc-fb{flex:1;min-height:42px;border-radius:12px;border:0;font:inherit;font-weight:800;background:var(--brand,#174c43);color:#fff;cursor:pointer}
+.sc-fb.on{background:transparent;color:var(--brand,#174c43);box-shadow:inset 0 0 0 2px var(--brand,#174c43)}.sc-fb.sm{flex:0 0 auto;min-height:34px;padding:0 12px;font-size:13px}
+.sc-nb,.sc-sh{min-height:42px;padding:0 12px;border-radius:12px;border:0;background:rgba(0,0,0,.06);font:inherit;cursor:pointer}.sc-dr .sc-nb{min-height:34px;padding:0 9px}
+.sc-ft,.sc-fx{font-style:normal;font-size:12px;font-weight:800;color:#8a6410;background:#fbf0cf;border-radius:999px;padding:2px 9px;justify-self:start}
+.sc-dbar{display:flex;gap:14px;flex-wrap:wrap;margin:2px 2px 8px}.sc-fc{display:block;font-size:11.5px;opacity:.8;margin-top:2px}.sc-dsc{border:0;background:none;color:var(--brand,#174c43);font:inherit;font-weight:800;font-size:13px;cursor:pointer;text-decoration:underline}
+.sc-posts{margin:6px 0 10px}.sc-ph{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px}.sc-pr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.sc-pc{background:var(--card,#fff);border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.06);display:flex;flex-direction:column}.sc-pr .sc-pc{flex:0 0 72%;max-width:300px;scroll-snap-align:start}
+.sc-pc img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#f2efe9}.sc-pb{padding:10px 12px;display:grid;gap:6px}.sc-pb p{margin:0;white-space:pre-wrap;line-height:1.6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sc-pf{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.85}.sc-lb{border:0;background:none;font:inherit;font-size:15px;cursor:pointer;color:#b33a5c;min-height:34px;padding:0 6px}.sc-lb b{font-size:13px}
+.sc-ps{display:flex;align-items:center;gap:8px;border:0;background:none;font:inherit;padding:0;cursor:pointer;text-align:start}.sc-ps .mlg{width:28px;height:28px}
+.sc-q{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(0,0,0,.15);padding:0 12px;font:inherit;margin:6px 0}
+.sc-ch{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.sc-ch button{flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;background:rgba(0,0,0,.06);font:inherit;font-size:13px;cursor:pointer}.sc-ch button.on{background:var(--brand,#174c43);color:#fff}
+.sc-dl,.sc-fl{display:grid;gap:8px;margin-top:8px}.sc-dr{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:rgba(0,0,0,.035)}
+.sc-dn{flex:1;display:flex;gap:10px;align-items:center;border:0;background:none;font:inherit;text-align:start;cursor:pointer;min-width:0}.sc-dn span{display:flex;flex-direction:column;min-width:0}.sc-dn small{opacity:.75;font-size:12px}
+.sc-acc{width:100%;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:14px;border:0;background:rgba(0,0,0,.05);font:inherit;font-weight:700;cursor:pointer;margin:8px 0}.sc-acc i{margin-inline-start:auto;font-style:normal;background:#c0392b;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px}
+.sc-feed{display:grid;gap:10px}.sc-mr{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.sc-mp{flex:0 0 128px;display:flex;flex-direction:column;gap:3px;border:0;background:rgba(0,0,0,.035);border-radius:12px;padding:6px;font:inherit;text-align:start;cursor:pointer}
+.sc-mp img,.sc-mp>span{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;display:grid;place-items:center;background:#f2efe9}.sc-mp b{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sc-mp small{font-size:12px}
+.sc-dot{position:relative}.sc-dot::after{content:"";position:absolute;top:4px;inset-inline-end:10px;width:9px;height:9px;border-radius:50%;background:#c0392b;box-shadow:0 0 0 2px #fff}
+.sc-pt{display:grid;gap:10px}.sc-pi img{max-width:100%;max-height:220px;border-radius:12px;display:block;margin-bottom:6px}.sc-ptp{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:12px;background:rgba(0,0,0,.035)}
+.sc-ptp img{width:64px;height:64px;object-fit:cover;border-radius:10px}.sc-ptp>div{flex:1;min-width:0}.sc-ptp p{margin:0 0 4px;white-space:pre-wrap}.sc-ptp small{opacity:.8}.sc-ptp .bad{color:#b3261e}
+#scrim .sc-ch button,.sc-ch button{height:auto;min-height:36px;line-height:1.3;white-space:nowrap;color:var(--ink,#1d2b28);display:inline-flex;align-items:center}#scrim .sc-ch button.on{color:#fff}
+.sc-dn .mlg,.sc-ps .mlg,.sc-dn .mlg-i{width:48px!important;height:48px!important;min-width:48px;flex:0 0 48px;font-size:18px}.sc-ps .mlg{width:28px!important;height:28px!important;min-width:28px;flex-basis:28px}
+.sc-dn .sc-fx{align-self:flex-start;padding:0 7px}.sc-dn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#scrim .sc-fb.sm,#scrim .sc-nb{height:auto}
+@media (prefers-reduced-motion:reduce){.sc-pr{scroll-behavior:auto}}`;document.head.appendChild(st);
+window.SCX=SC;
+}catch(e){console.error(e)}})();
 
 load();
 }
