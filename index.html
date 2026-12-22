@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.01.0";
+const APP_VER="4.01.1";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.01.1","🛍️ الكتالوج = «السوق العائلي» فقط: الكتالوج القديم (منتجات الأقمشة) يُنشر فارغًا وكل روابطه ورموز QR تفتح السوق، ومعاينة الكتالوج تعرض المنتجات الجديدة فقط (المنتجات تبقى في البرنامج كما هي). 🎨 يُضاف شعار المنصة وإعلاناتها الجاهزة تلقائيًا إن لم يكن للمنصة شعار، ويظهر الشعار في أعلى السوق وفي كتالوج PDF. 🔢 في الموقع: رقم المنتج فقط تحت الصورة بلا باركود؛ الباركود يبقى في كتالوج PDF وورقة تجهيز الطلب. 👥 خانة «الزوار الآن» في أعلى البرنامج بجانب الاتصال والإشعارات (تتحدث كل 30 ثانية، والضغط عليها يفتح الزوار الآن). يحتاج الموقع 3.101.1."],
  ["4.01.0","📊 تحليل الزوار (المرحلة 2): «🧭 سلوك الزوار» (الإعجابات، ضغط الشراء، التواصل وواتساب، السلة، الطلبات، البحث، صفحة الدخول والمغادرة، الصفحات والوقت لكل زيارة)، «🏬 المتاجر والمنتجات» (الأكثر زيارة ومشاهدة، مع اختيار متجر وتقرير PDF له)، و«📄 التقارير والتحليلات»: تقرير اليوم والأسبوع والشهر بصيغة PDF وExcel وCSV، ومقارنة فترتين، و«🔔 التنبيهات الذكية» على الجوال (ارتفاع أو انخفاض الزيارات، الوصول لعدد معين، الإقبال على متجر أو منتج، سلات بلا طلب). يحتاج الخادم 70 وقاعدة البيانات 28."],
  ["4.00.0","📊 تحليل الزوار (المرحلة 1) في صفحة «الزوار الآن» نفسها: نظرة عامة (الزوار، الزيارات، الجدد والمتكررون، المتصلون الآن، من غادر، متوسط وأطول وأقصر مدة تصفح، مجموع اليوم والأسبوع والشهر والسنة، والمقارنة بالفترة السابقة)، سجل دائم لكل زيارة بتفاصيلها وما فعله الزائر، إحصائيات الأجهزة والأنظمة والمتصفحات والتطبيق المثبت، مصادر الزيارات (واتساب، إنستغرام، فيسبوك، تيك توك، Google، QR…) وروابط تتبع لكل إعلان أو شريك، ورسوم حسب اليوم والساعة وأيام الأسبوع ومن زائر إلى مشترٍ، وفلاتر الفترة والجهاز والمصدر والحالة. يُفعَّل بزر «سجل الزوار الدائم». يحتاج الخادم 69 وقاعدة البيانات 27 والموقع 3.101.0."],
  ["3.99.3","رقم المنتج الداخلي والباركود لتجهيز الطلبات وفرزها: تحت صورة كل منتج في «كتالوج المنصة PDF» يظهر رقم المنتج (FSQ-000020) وباركود يُمسح (FS-PRD-000020)، و«قائمة التجهيز» صارت بصورة كل صنف ورقمه وباركوده بجانب الكمية. ومع الموقع 3.100.3 يظهران تحت صورة كل منتج في الكاتالوج. لا يحتاج تحديث الخادم."],
@@ -16260,7 +16261,7 @@ async function pfCatPDF(o){const c=await pfLive(true);if(!c||!(c.products||[]).l
  toast(T(`جارٍ تجهيز ${all.length} منتج…`,`Preparing ${all.length} products…`),15000);
  const im=await pfMap(all,6,p=>pfImg(p.img,360));const IM={};all.forEach((p,i)=>IM[p.id]=im[i]);const NO={},BC={};await pfMap(all,4,async p=>{const n=pfNo(p);NO[p.id]=n;if(n)BC[p.id]=await bcPng(fsqToInt(n))});
  const lg={};await pfMap(stores,4,async s=>{lg[s.id]=await pfImg(s.logo,140)});
- const co=S.db.companies.find(x=>x.id===pf.co);let clg="";try{clg=co?await logoURL(co):""}catch(e){}
+ const co=S.db.companies.find(x=>x.id===pf.co);let clg="";try{clg=co?await logoURL(co):""}catch(e){}if(!clg&&pf.logo)try{clg=await imgData(pf.logo,240,.85)}catch(e){}
  const one=stores.length===1;const top=one?link+"&st="+encodeURIComponent(stores[0].id):link;const qr=await qrData(top);
  const sqr={};if(!one)await pfMap(stores,4,async s=>{sqr[s.id]=await qrData(link+"&st="+encodeURIComponent(s.id))});
  const nm=x=>esc(en&&x.nameEn?x.nameEn:x.name);const money3=v=>(+v||0).toFixed(3);
@@ -16544,6 +16545,43 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .vs-cmp{display:flex;flex-direction:column;margin-top:10px}.vs-cmp>div{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(70px,1fr));gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13.5px}.vs-cmp .h{font-size:11.5px;color:var(--muted);font-weight:700}.vs-cmp>div>*:not(:first-child){text-align:center}
 .vs-als{display:flex;flex-direction:column;gap:8px}.vs-al{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}.vs-al span{flex:1;min-width:180px}.vs-al input[type=number]{width:90px;min-height:36px;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface);color:var(--ink)}.vs-al small{color:var(--muted)}
 </style>`);
+
+</script>
+<script>
+/* ===== (4.01.1) the catalog = the FamilySouq platform only, and the platform identity in place =====
+   1) «الكتالوج دائمًا للسوق العائلي» is turned on once for good, and the old company catalog is published EMPTY
+      (it only carries toPf, so every old link / QR goes to the souq). The products stay in the app untouched.
+   2) the ready logo + ads (brand folder) are added once if the platform has no logo yet. */
+{const _pc=publishCatalog;publishCatalog=async function(silent){
+ if(S.db.settings.pfOnly!==true||!webOn())return _pc.apply(this,arguments);
+ const w=wcfg();if(!w.biz)return _pc.apply(this,arguments);
+ try{const cat=await buildCatalog();cat.products=[];cat.toPf=true;const j=await wPost({action:"publish",key:w.key,catalog:cat});if(!j||!j.ok)throw new Error((j&&j.error)||"x");
+  S.db.settings={...S.db.settings,web:{...wcfg(),publishedAt:now(),pubCount:0,sig:webSig()},u:now()};await save();if(S.view==="s-web")render();
+  if(!silent)toast("الكتالوج القديم مُفرَّغ: كل روابطه ورموز QR تفتح الآن «"+(pfCfg().name||"السوق العائلي")+"» فقط.",4200);return true}
+ catch(e){if(!silent)toast(String(e.message)==="auth"?"المفتاح لا يطابق الخادم.":"تعذر النشر. تحقق من الاتصال.",4500);return false}}}
+async function fs4011Boot(){
+ try{const pf=pfCfg();if(!pf.publishedAt)return;
+  if(!S.db.settings.pfOnlyMig){S.db.settings={...S.db.settings,pfOnly:true,pfOnlyMig:now(),u:now()};await save();try{if(webOn())await publishCatalog(true)}catch(e){}}
+  if(!pfCfg().logo&&!S.db.settings.brAuto){S.db.settings={...S.db.settings,brAuto:now(),u:now()};await save();await brImport()}
+ }catch(e){}}
+{let n=0;const t=setInterval(()=>{n++;if(n>40)return clearInterval(t);try{if(S&&S.db&&S.db.settings&&S.db.companies&&typeof pfCfg==="function"){clearInterval(t);setTimeout(fs4011Boot,1500)}}catch(e){}},1000)}
+/* (4.01.1) «👥 الزوار الآن» — a small live count in the top bar beside the connection and notifications; tap → visitors now */
+let VISN={n:null,at:0,busy:false};
+const visNowOn=()=>{try{return S.db.settings.vis===true&&webOn()&&(+wcfg().sv||0)>=69}catch(e){return false}};
+function visChip(){const t=document.querySelector("header.top .top-in");if(!t)return;let c=t.querySelector(".tb-vis");
+ if(!visNowOn()){if(c)c.remove();return}
+ if(!c){const ref=t.querySelector(".tb-bell")||t.querySelector(".ci-b");c=document.createElement("button");c.className="tb-vis";c.dataset.act="vsNow";c.setAttribute("aria-label","الزوار الآن");if(ref)ref.before(c);else t.appendChild(c)}
+ const n=VISN.n;const h=`<i class="${n>0?"on":""}"></i><span class="l">الزوار الآن</span><b>${n==null?"…":n}</b>`;if(c.innerHTML!==h)c.innerHTML=h;
+ c.title=n==null?"الزوار الآن":`${n} ${n===1?"زائر":"زوار"} في المتجر الآن${VISN.at?" · آخر تحديث "+new Date(VISN.at).toLocaleTimeString("ar-OM",{hour:"2-digit",minute:"2-digit"}):""}`}
+async function visNowTick(){if(VISN.busy||!visNowOn()||document.visibilityState!=="visible")return visChip();VISN.busy=true;
+ try{const j=await wPost({action:"visadm",key:wcfg().key,op:"live"});if(j&&j.ok){VISN.n=(j.rows||[]).length;VISN.at=Date.now()}}catch(e){}finally{VISN.busy=false}visChip()}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{visChip()}catch(e){}return x}}
+ACT2.vsNow=()=>{try{VSA.tab="now"}catch(e){}go("s-live");setTimeout(visNowTick,800)};
+setInterval(visNowTick,30000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")visNowTick()});setTimeout(visNowTick,5000);
+document.head.insertAdjacentHTML("beforeend",`<style>.tb-vis{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.tb-vis i{width:8px;height:8px;border-radius:50%;background:#9aa5a0}.tb-vis i.on{background:#2e9e5b;box-shadow:0 0 0 3px rgba(46,158,91,.18);animation:tbvp 2s infinite}
+.tb-vis b{font-variant-numeric:tabular-nums;min-width:1ch;text-align:center}@keyframes tbvp{50%{box-shadow:0 0 0 6px rgba(46,158,91,0)}}
+@media (max-width:760px){.tb-vis .l{display:none}.tb-vis{padding:0 8px}}@media (prefers-reduced-motion:reduce){.tb-vis i.on{animation:none}}</style>`);
 
 </script>
 </body>

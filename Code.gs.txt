@@ -4,7 +4,7 @@
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
-const OWNER_KEY = "PpzZ9CjfwxeQtU9pr5";
+const OWNER_KEY = "__KEY__";
 const SRV_V = 70; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
