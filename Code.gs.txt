@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 68; // server version — every reply reports this one number
+const SRV_V = 69; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -2361,6 +2361,7 @@ function _doPost0(e) {
     if (b.action === "scpub") return _scpub(b);
     if (b.action === "scpost") return _scpost(b);
     if (b.action === "scadm") return _scadm(b);
+    if (b.action === "visadm") return _visadm(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);
@@ -2718,3 +2719,22 @@ function _scadm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "
   ["post_daily_max", "hide_block_n"].forEach(function (k) { if (b[k] != null) p[k] = parseInt(b[k], 10) || 1; });
   ["follow_on", "notif_on", "posts_on"].forEach(function (k) { if (b[k] != null) p[k] = !!b[k]; });
   const r = _sbCall("bridge_sc_admin", p); if (r && r.ok && op !== "stats" && op !== "report" && op !== "posts" && op !== "followers" && op !== "suspicious") _scDrop(); return _scRes(r); }
+
+/* ============ (Server 69) visitor analytics — the owner's reports from Supabase (bridge_vis_admin) ============
+   The site writes visits straight to Supabase through vis_hit (publishable key, write-only, its own visit only).
+   Reading needs the owner key here; nothing about visitors is ever sent to the site. */
+function _visadm(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("visadm", 120, 60)) return _json({ ok: false, error: "busy" });
+  const ops = ["sum", "log", "one", "live", "links", "link_add", "link_set", "settings"];
+  const op = ops.indexOf(b.op) >= 0 ? b.op : "sum"; const p = { op: op };
+  ["from", "to"].forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(String(b[k] || ""))) p[k] = String(b[k]); });
+  ["dev", "src", "st", "q", "sid", "code", "kind"].forEach(function (k) { if (b[k] != null && b[k] !== "") p[k] = _clean(b[k], 60); });
+  ["label", "note"].forEach(function (k) { if (b[k] != null) p[k] = _clean(b[k], k === "note" ? 200 : 60); });
+  if (b.page != null) p.page = Math.max(0, Math.min(500, parseInt(b.page, 10) || 0));
+  if (b.active != null) p.active = !!b.active;
+  if (b.keep_days != null) p.keep_days = Math.max(30, Math.min(400, parseInt(b.keep_days, 10) || 90));
+  const r = _sbCall("bridge_vis_admin", p);
+  return _json(r && typeof r === "object" ? r : { ok: false, error: "sb" });
+}
