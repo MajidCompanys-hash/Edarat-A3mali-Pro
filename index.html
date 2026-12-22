@@ -16571,17 +16571,17 @@ const visNowOn=()=>{try{return S.db.settings.vis===true&&webOn()&&(+wcfg().sv||0
 function visChip(){const t=document.querySelector("header.top .top-in");if(!t)return;let c=t.querySelector(".tb-vis");
  if(!visNowOn()){if(c)c.remove();return}
  if(!c){const ref=t.querySelector(".tb-bell")||t.querySelector(".ci-b");c=document.createElement("button");c.className="tb-vis";c.dataset.act="vsNow";c.setAttribute("aria-label","الزوار الآن");if(ref)ref.before(c);else t.appendChild(c)}
- const n=VISN.n;const h=`<i class="${n>0?"on":""}"></i><span class="l">الزوار الآن</span><b>${n==null?"…":n}</b>`;if(c.innerHTML!==h)c.innerHTML=h;
+ const n=VISN.n;const h=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.2c2.4.2 4.1 1.8 4.7 4.8"/></svg><span class="l">الزوار الآن</span><b>${n==null?"…":n}</b><i class="${n>0?"on":""}"></i>`;if(c.innerHTML!==h)c.innerHTML=h;
  c.title=n==null?"الزوار الآن":`${n} ${n===1?"زائر":"زوار"} في المتجر الآن${VISN.at?" · آخر تحديث "+new Date(VISN.at).toLocaleTimeString("ar-OM",{hour:"2-digit",minute:"2-digit"}):""}`}
 async function visNowTick(){if(VISN.busy||!visNowOn()||document.visibilityState!=="visible")return visChip();VISN.busy=true;
  try{const j=await wPost({action:"visadm",key:wcfg().key,op:"live"});if(j&&j.ok){VISN.n=(j.rows||[]).length;VISN.at=Date.now()}}catch(e){}finally{VISN.busy=false}visChip()}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{visChip()}catch(e){}return x}}
 ACT2.vsNow=()=>{try{VSA.tab="now"}catch(e){}go("s-live");setTimeout(visNowTick,800)};
 setInterval(visNowTick,30000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")visNowTick()});setTimeout(visNowTick,5000);
-document.head.insertAdjacentHTML("beforeend",`<style>.tb-vis{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+document.head.insertAdjacentHTML("beforeend",`<style>.tb-vis{display:flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:999px;border:1.5px solid color-mix(in srgb,currentColor 40%,transparent);background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;flex:none}.tb-vis b{font-size:15px;font-weight:800}.tb-vis svg{flex:none;opacity:.9}
 .tb-vis i{width:8px;height:8px;border-radius:50%;background:#9aa5a0}.tb-vis i.on{background:#2e9e5b;box-shadow:0 0 0 3px rgba(46,158,91,.18);animation:tbvp 2s infinite}
 .tb-vis b{font-variant-numeric:tabular-nums;min-width:1ch;text-align:center}@keyframes tbvp{50%{box-shadow:0 0 0 6px rgba(46,158,91,0)}}
-@media (max-width:760px){.tb-vis .l{display:none}.tb-vis{padding:0 8px}}@media (prefers-reduced-motion:reduce){.tb-vis i.on{animation:none}}</style>`);
+@media (max-width:760px){.tb-vis .l{display:none}.tb-vis{padding:0 9px;gap:5px}}@media (prefers-reduced-motion:reduce){.tb-vis i.on{animation:none}}</style>`);
 
 </script>
 </body>
