@@ -4,8 +4,8 @@
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
-const OWNER_KEY = "__KEY__";
-const SRV_V = 69; // server version — every reply reports this one number
+const OWNER_KEY = "PpzZ9CjfwxeQtU9pr5";
+const SRV_V = 70; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -1494,7 +1494,7 @@ function _liveCheck() { const a = _liveDoc(); let r = null; try { r = _sbCall("b
   const m = {}; (b.products || []).forEach(function (p) { m[p.id] = p; }); let diff = 0, miss = 0; const ex = [];
   a.products.forEach(function (p) { const q = m[p.id]; if (!q) { miss++; if (ex.length < 5) ex.push(p.id); return; } if (q.price !== p.price || q.name !== p.name || (q.img || "") !== (p.img || "") || (q.cat || "") !== (p.cat || "") || !!q.out !== !!p.out) { diff++; if (ex.length < 5) ex.push(p.id); } });
   return { ok: !miss && !diff && a.products.length === b.products.length, google: a.products.length, live: b.products.length, missing: miss, different: diff, sample: ex, fast: _props().getProperty("FASTCAT") === "on" }; }
-function sbSyncNow() { try { _liveSync(); } catch (e) {} _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} try { _fsPulseMaybe(false); } catch (e) {} }
+function sbSyncNow() { try { _liveSync(); } catch (e) {} _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} try { _fsPulseMaybe(false); } catch (e) {} try { _visAlertsRun(); } catch (e) {} }
 function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
@@ -2362,6 +2362,7 @@ function _doPost0(e) {
     if (b.action === "scpost") return _scpost(b);
     if (b.action === "scadm") return _scadm(b);
     if (b.action === "visadm") return _visadm(b);
+    if (b.action === "visrep") return _visrep(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);
@@ -2737,4 +2738,45 @@ function _visadm(b) {
   if (b.keep_days != null) p.keep_days = Math.max(30, Math.min(400, parseInt(b.keep_days, 10) || 90));
   const r = _sbCall("bridge_vis_admin", p);
   return _json(r && typeof r === "object" ? r : { ok: false, error: "sb" });
+}
+
+/* ============ (Server 70) visitor analytics phase 2 — behaviour, export, smart alerts on the owner's phone ============ */
+function _visrep(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  if (b.op === "alerts_get") return _json({ ok: true, a: _visAl() });
+  if (b.op === "alerts_set") {
+    const a = _visAl(); const n = function (v, lo, hi, d) { v = parseInt(v, 10); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); };
+    a.on = !!b.on; a.rise = n(b.rise, 10, 1000, a.rise); a.drop = n(b.drop, 10, 95, a.drop); a.goal = n(b.goal, 0, 100000, a.goal);
+    a.surge = n(b.surge, 20, 2000, a.surge); a.nobuy = n(b.nobuy, 0, 1000, a.nobuy);
+    ["rise_on", "drop_on", "goal_on", "surge_on", "nobuy_on"].forEach(function (k) { if (b[k] != null) a[k] = !!b[k]; });
+    _props().setProperty("VIS_AL", JSON.stringify(a)); return _json({ ok: true, a: a });
+  }
+  if (b.op === "alerts_test") { const n = _push("o", { t: "📊 تنبيه تجريبي من سجل الزوار", b: "هكذا تصلك تنبيهات الزوار على جوالك.", u: { go: "s-live" }, tag: "vis-test" }); return _json({ ok: true, sent: n }); }
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("visrep", 60, 60)) return _json({ ok: false, error: "busy" });
+  const op = ["beh", "export", "alert"].indexOf(b.op) >= 0 ? b.op : "beh"; const p = { op: op };
+  ["from", "to"].forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(String(b[k] || ""))) p[k] = String(b[k]); });
+  ["dev", "src"].forEach(function (k) { if (b[k]) p[k] = _clean(b[k], 40); });
+  const r = _sbCall("bridge_vis_rep", p);
+  return _json(r && typeof r === "object" ? r : { ok: false, error: "sb" });
+}
+function _visAl() { let a = {}; try { a = JSON.parse(_props().getProperty("VIS_AL") || "{}") || {}; } catch (e) {}
+  return Object.assign({ on: false, rise: 50, drop: 50, goal: 100, surge: 100, nobuy: 5, rise_on: true, drop_on: true, goal_on: true, surge_on: true, nobuy_on: true }, a); }
+/* every 5 minutes with sbSyncNow, but it looks only every 30 minutes; each kind of alert is sent at most once a day */
+function _visAlertsRun() {
+  const a = _visAl(); if (!a.on || !_sbCfg()) return;
+  const c = CacheService.getScriptCache(); if (c.get("vis_al_t")) return; c.put("vis_al_t", "1", 1800);
+  const r = _sbCall("bridge_vis_rep", { op: "alert" }); if (!r || !r.ok) return;
+  const P = _props(); const day = Utilities.formatDate(new Date(), "Asia/Muscat", "yyyy-MM-dd");
+  const once = function (k, msg) { const key = "VIS_AS_" + k; if (P.getProperty(key) === day) return; P.setProperty(key, day); _push("o", { t: msg.t, b: msg.b, u: { go: "s-live" }, tag: "vis-" + k }); };
+  const today = +r.today || 0, avg = +r.avg || 0, h = +r.hour || 0;
+  if (a.rise_on && r.days7 >= 3 && today >= 10 && avg > 0 && today >= avg * (1 + a.rise / 100))
+    once("rise", { t: "📈 إقبال أعلى من المعتاد", b: today + " زيارة حتى الآن اليوم، والمعتاد في مثل هذا الوقت " + Math.round(avg) + " (+" + Math.round((today / avg - 1) * 100) + "%)." });
+  if (a.drop_on && h >= 18 && r.days7 >= 3 && avg >= 5 && today <= avg * (1 - a.drop / 100))
+    once("drop", { t: "📉 الزيارات أقل من المعتاد", b: "اليوم " + today + " زيارة فقط، والمعتاد حتى هذا الوقت " + Math.round(avg) + ". قد يفيد إعلان أو عرض اليوم." });
+  if (a.goal_on && a.goal > 0 && (+r.today_u || 0) >= a.goal)
+    once("goal", { t: "🎯 وصلت للهدف", b: "زار المنصة اليوم " + r.today_u + " زائر (هدفك " + a.goal + ")." });
+  if (a.surge_on) (r.top || []).forEach(function (x) { if (x.n >= 10 && x.n >= Math.max(3, (+x.avg || 0)) * (1 + a.surge / 100)) once("surge_" + String(x.kind).slice(0, 1) + "_" + _clean(x.id, 30), { t: "🔥 إقبال على " + (x.kind === "store" ? "متجر" : "منتج"), b: "«" + _clean(x.name || x.id, 50) + "»: " + x.n + " مشاهدة اليوم، والمعتاد " + Math.round(+x.avg || 0) + " في اليوم." }); });
+  if (a.nobuy_on && a.nobuy > 0 && (+r.cart_no_order || 0) >= a.nobuy)
+    once("nobuy", { t: "🛒 سلات بلا طلب", b: r.cart_no_order + " زائر أضافوا منتجات للسلة اليوم ولم يكملوا الطلب." });
 }
