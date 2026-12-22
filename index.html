@@ -16560,6 +16560,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
   if(!silent)toast("الكتالوج القديم مُفرَّغ: كل روابطه ورموز QR تفتح الآن «"+(pfCfg().name||"السوق العائلي")+"» فقط.",4200);return true}
  catch(e){if(!silent)toast(String(e.message)==="auth"?"المفتاح لا يطابق الخادم.":"تعذر النشر. تحقق من الاتصال.",4500);return false}}}
 async function fs4011Boot(){
+ /* never while the owner is typing or has a window open — try again a little later */
+ try{const ae=document.activeElement;if((ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))||document.querySelector("#scrim .modal,#scrim .sheet"))return void setTimeout(fs4011Boot,4000)}catch(e){}
  try{const pf=pfCfg();if(!pf.publishedAt)return;
   if(!S.db.settings.pfOnlyMig){S.db.settings={...S.db.settings,pfOnly:true,pfOnlyMig:now(),u:now()};await save();try{if(webOn())await publishCatalog(true)}catch(e){}}
   if(!pfCfg().logo&&!S.db.settings.brAuto){S.db.settings={...S.db.settings,brAuto:now(),u:now()};await save();await brImport()}
