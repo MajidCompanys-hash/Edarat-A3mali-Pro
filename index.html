@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.01.1";
+const APP_VER="4.01.2";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.01.2","🏷️ أسماء المنتجات يمكن أن تتكرر (لكل منتج باركود مختلف)، والباركود ممنوع تكراره منعًا باتًا. 👥 «عدد الزوار الآن في السوق»: مفتاح جديد في «الزوار الآن» ← «سجل الزوار الدائم». عند الإظهار يرى الزبائن والتجار في أعلى السوق رقمًا واحدًا فقط مثل «🟢 12 يتصفحون السوق الآن» — بلا أسماء ولا أجهزة ولا صفحات، والتفاصيل لك وحدك. يحتاج الموقع 3.101.6 وقاعدة البيانات 29."],
  ["4.01.1","🛍️ الكتالوج = «السوق العائلي» فقط: الكتالوج القديم (منتجات الأقمشة) يُنشر فارغًا وكل روابطه ورموز QR تفتح السوق، ومعاينة الكتالوج تعرض المنتجات الجديدة فقط (المنتجات تبقى في البرنامج كما هي). 🎨 يُضاف شعار المنصة وإعلاناتها الجاهزة تلقائيًا إن لم يكن للمنصة شعار، ويظهر الشعار في أعلى السوق وفي كتالوج PDF. 🔢 في الموقع: رقم المنتج فقط تحت الصورة بلا باركود؛ الباركود يبقى في كتالوج PDF وورقة تجهيز الطلب. 👥 خانة «الزوار الآن» في أعلى البرنامج بجانب الاتصال والإشعارات (تتحدث كل 30 ثانية، والضغط عليها يفتح الزوار الآن). يحتاج الموقع 3.101.1."],
  ["4.01.0","📊 تحليل الزوار (المرحلة 2): «🧭 سلوك الزوار» (الإعجابات، ضغط الشراء، التواصل وواتساب، السلة، الطلبات، البحث، صفحة الدخول والمغادرة، الصفحات والوقت لكل زيارة)، «🏬 المتاجر والمنتجات» (الأكثر زيارة ومشاهدة، مع اختيار متجر وتقرير PDF له)، و«📄 التقارير والتحليلات»: تقرير اليوم والأسبوع والشهر بصيغة PDF وExcel وCSV، ومقارنة فترتين، و«🔔 التنبيهات الذكية» على الجوال (ارتفاع أو انخفاض الزيارات، الوصول لعدد معين، الإقبال على متجر أو منتج، سلات بلا طلب). يحتاج الخادم 70 وقاعدة البيانات 28."],
  ["4.00.0","📊 تحليل الزوار (المرحلة 1) في صفحة «الزوار الآن» نفسها: نظرة عامة (الزوار، الزيارات، الجدد والمتكررون، المتصلون الآن، من غادر، متوسط وأطول وأقصر مدة تصفح، مجموع اليوم والأسبوع والشهر والسنة، والمقارنة بالفترة السابقة)، سجل دائم لكل زيارة بتفاصيلها وما فعله الزائر، إحصائيات الأجهزة والأنظمة والمتصفحات والتطبيق المثبت، مصادر الزيارات (واتساب، إنستغرام، فيسبوك، تيك توك، Google، QR…) وروابط تتبع لكل إعلان أو شريك، ورسوم حسب اليوم والساعة وأيام الأسبوع ومن زائر إلى مشترٍ، وفلاتر الفترة والجهاز والمصدر والحالة. يُفعَّل بزر «سجل الزوار الدائم». يحتاج الخادم 69 وقاعدة البيانات 27 والموقع 3.101.0."],
@@ -4969,7 +4970,7 @@ Object.assign(ACT2,{apvGo:()=>apvGo(),apvAll:()=>document.querySelectorAll(".apq
 if(FEAT["s-web"])FEAT["s-web"].steps=["اضغط «ابدأ الإعداد» وانسخ كود الخادم إلى script.google.com، ثم الصق رابط /exec.","حدد في الإعدادات المشروع ورقم واتساب ومناطق التوصيل وطرق الدفع.","«إرسال الكتالوج للزبائن» عبر واتساب أو البريد أو رمز QR، أو «نموذج طلب PDF».","الطلب الجديد: «اعتماد الأصناف والفاتورة» — تراجع المتوفر لكل صنف وتعتمد الكميات، فتصدر فاتورة مبدئية للزبون.","«بدء التجهيز»: علّم كل صنف «جُهّز»، ثم «خرج للتوصيل» مع اسم المندوب.","«التسليم وتوقيع الفاتورة»: يتحقق المندوب من استلام كل صنف، ويوقّع الزبون بإصبعه على الشاشة.","تُحفظ الفاتورة الموقعة PDF في التطبيق، ويتحول الطلب إلى بيع: يُخصم المخزون المُسلَّم فقط ويُسجل الدخل أو الآجل."];
 
 /* ---------- E. product master data: no duplicates, no deletion, price history, categories, auto backups, product list PDF ---------- */
-function prodDup(v,selfId){const biz=v.companyId||"";const nn=nName(v.name);const sku=String(v.sku||"").trim();return S.db.products.find(x=>x.id!==selfId&&(!biz||!x.companyId||x.companyId===biz)&&((sku&&String(x.sku||"").trim()===sku)||nName(x.name)===nn))}
+function prodDup(v,selfId){const biz=v.companyId||"";const nn=nName(v.name);const sku=String(v.sku||"").trim();return S.db.products.find(x=>x.id!==selfId&&(!biz||!x.companyId||x.companyId===biz)&&(sku&&String(x.sku||"").trim()===sku))}
 {const _up=upsert;upsert=function(coll,r){if(coll==="products"&&r){const old=S.db.products.find(x=>x.id===r.id);if(old){const ch=["price","cost","piecePrice"].some(k=>r3(+old[k]||0)!==r3(+r[k]||0));if(ch)r.ph=[...(old.ph||[]),{at:now(),price:+old.price||0,cost:+old.cost||0,pp:+old.piecePrice||0,dev:devName()}].slice(-60)}else if(!r.created)r.created=today()}return _up(coll,r)}}
 {const _rm=remove;remove=function(coll,id){if(String(id).startsWith("demo-"))return _rm(coll,id);if(coll==="products"){const p=S.db.products.find(x=>x.id===id);if(p)upsert("products",{...p,active:false,archived:today()});return}if(coll==="orders"){const o=(S.db.orders||[]).find(x=>x.id===id);if(o&&o.status!=="cancelled"){upsert("orders",{...o,status:"cancelled",cancelReason:o.cancelReason||"أُزيل",hist:[...(o.hist||[]),{s:"cancelled",at:now()}]})}return}return _rm(coll,id)}}
 function phHTML(p){const h=(p.ph||[]).slice().reverse();if(!h.length)return"";return`<details><summary style="cursor:pointer;font-weight:600;font-size:14px">سجل تغيّر الأسعار (${h.length})</summary><div class="tblw"><table class="fin" style="font-size:12.5px"><tr class="h"><td>حتى تاريخ</td><td class="n">الجملة</td><td class="n">المفرد</td><td class="n">التكلفة</td></tr>${h.map(x=>`<tr><td class="num">${new Date(x.at).toLocaleDateString("en-GB")}</td><td class="n">${money(x.price)}</td><td class="n">${x.pp?money(x.pp):"—"}</td><td class="n">${money(x.cost)}</td></tr>`).join("")}</table></div></details>`}
@@ -12167,7 +12168,7 @@ function pbCheck(v,selfId){const R={certain:[],high:[],partial:[]};const bc=pBC(
   else R.high.push({p:x,why:bm?"نفس العلامة التجارية والموديل":s===1?"نفس الاسم":"اسم متشابه جدًا ("+Math.round(s*100)+"%)"})}
  return R}
 /* every older caller (Excel review, the form) keeps its meaning: an exact copy is refused; a real variant is no longer refused */
-prodDup=function(v,selfId){const r=pbCheck(v,selfId);if(r.certain.length)return r.certain[0].p;const ok=S._pbOk||new Set();const h=r.high.find(x=>!ok.has(x.p.id));return h?h.p:null};
+prodDup=function(v,selfId){const r=pbCheck(v,selfId);if(r.certain.length)return r.certain[0].p;return null};
 
 /* ---- Code 128 (internal codes are letters + digits; long even digit runs use set C) ---- */
 const C128P="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ");
@@ -12221,7 +12222,7 @@ const pbRow=(x,why)=>`<div class="item" style="cursor:default"><span class="main
     return pbAfterAsk(a)}
    const idChg=!p.id||[p.name,p.unit,p.brand,p.model,p.size,p.sizes,p.colors].map(x=>pbNorm(x||"")).join("|")!==[cand.name,cand.unit,cand.brand,cand.model,cand.size,cand.sizes,cand.colors].map(x=>pbNorm(x||"")).join("|");
    if(R.high.length&&!idChg)S._pbOk=new Set(R.high.map(x=>x.p.id));
-   if(R.high.length&&idChg){const a=await pbAsk("⚠️ منتج مشابه جدًا موجود",`<p style="margin-top:0">وجدنا في هذا المتجر منتجًا بالاسم نفسه تقريبًا، ولا يختلف عنه في الحجم أو الوزن أو اللون أو الوحدة. إن كان صنفًا مختلفًا فعلًا فاكتب ما يميّزه في «الحجم أو الوزن أو العبوة» أو «الموديل».</p><div class="list">${R.high.map(x=>pbRow(x.p,x.why)).join("")}</div>`,[["back","رجوع وتعديل","primary"],["add","إنه صنف مختلف — احفظه",""]]);
+   if(false&&R.high.length&&idChg){const a=await pbAsk("⚠️ منتج مشابه جدًا موجود",`<p style="margin-top:0">وجدنا في هذا المتجر منتجًا بالاسم نفسه تقريبًا، ولا يختلف عنه في الحجم أو الوزن أو اللون أو الوحدة. إن كان صنفًا مختلفًا فعلًا فاكتب ما يميّزه في «الحجم أو الوزن أو العبوة» أو «الموديل».</p><div class="list">${R.high.map(x=>pbRow(x.p,x.why)).join("")}</div>`,[["back","رجوع وتعديل","primary"],["add","إنه صنف مختلف — احفظه",""]]);
     if(a!=="add")return pbAfterAsk(a);pbAfterAsk(a);S._pbOk=new Set(R.high.map(x=>x.p.id))}
    const before=p.id?[pBC(p),pSKU(p),p.brand||"",p.model||"",p.size||""].join("|"):"";
    try{const res=await o(v);const after=[bc,pSKU({sku,bc}),v.brand,v.model,v.size].join("|");
@@ -16584,6 +16585,20 @@ document.head.insertAdjacentHTML("beforeend",`<style>.tb-vis{display:flex;align-
 .tb-vis i{width:8px;height:8px;border-radius:50%;background:#9aa5a0}.tb-vis i.on{background:#2e9e5b;box-shadow:0 0 0 3px rgba(46,158,91,.18);animation:tbvp 2s infinite}
 .tb-vis b{font-variant-numeric:tabular-nums;min-width:1ch;text-align:center}@keyframes tbvp{50%{box-shadow:0 0 0 6px rgba(46,158,91,0)}}
 @media (max-width:760px){.tb-vis .l{display:none}.tb-vis{padding:0 9px;gap:5px}}@media (prefers-reduced-motion:reduce){.tb-vis i.on{animation:none}}</style>`);
+
+</script>
+<script>
+/* ===== (4.01.2) «👥 عدد الزوار الآن» in the souq — the owner decides; customers and merchants see ONE number only,
+   every detail stays here in «الزوار الآن». The souq catalog carries visNow:true while it is on. ===== */
+const vsNowPub=()=>S.db.settings.visNowPub===true;
+{const _s=vsSetup;vsSetup=function(){const h=_s.apply(this,arguments);if(!vsOn()||!vsSrvOk())return h;const on=vsNowPub();
+ const row=`<div class="row" id="vsNowSet" style="gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><span style="font-size:22px" aria-hidden="true">👥</span><div style="flex:1;min-width:0"><b>عدد الزوار الآن في السوق</b><div class="muted" style="font-size:12.5px">${on?"ظاهر ✓ — يرى الزبائن والتجار رقمًا واحدًا فقط مثل «🟢 12 يتصفحون السوق الآن». لا أسماء ولا أجهزة ولا صفحات؛ التفاصيل لك وحدك هنا.":"مخفي — عند التفعيل يظهر في أعلى السوق رقم واحد فقط: كم شخصًا يتصفح الآن. التفاصيل تبقى لك وحدك."}</div></div><button class="btn sm ${on?"":"primary"}" data-act="vsNowPubTg">${on?"إخفاء":"إظهار"}</button></div>`;
+ const k=h.lastIndexOf("</section>");return k<0?h:h.slice(0,k)+row+h.slice(k)}}
+{const _p=pfBuild;pfBuild=async function(){const c=await _p.apply(this,arguments);try{if(c){if(vsOn()&&vsNowPub())c.visNow=true;else delete c.visNow}}catch(e){}return c}}
+ACT2.vsNowPubTg=async()=>{const on=!vsNowPub();S.db.settings={...S.db.settings,visNowPub:on,u:now()};await save();vsPaint();
+ if(!pfCfg().publishedAt)return toast("انشر «السوق العائلي» أولًا ثم فعّل هذا.",4200);
+ toast(on?"جارٍ إظهار عدد الزوار في السوق…":"جارٍ إخفاء عدد الزوار من السوق…",3000);let ok=false;try{ok=await pfPublish(true)}catch(e){}
+ toast(ok===false?"تعذر النشر — تحقق من الاتصال وحاول مرة أخرى.":on?"✓ يظهر الآن عدد الزوار في أعلى السوق (رقم فقط).":"✓ أُخفي عدد الزوار من السوق.",4500)};
 
 </script>
 </body>
