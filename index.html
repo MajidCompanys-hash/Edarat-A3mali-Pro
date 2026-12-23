@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.01.2";
+const APP_VER="4.02.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.02.0","✖ «طلبات الإلغاء» — المرحلة 1: الزبون يلغي طلبه بنفسه من «طلباتي» قبل قبوله، وبعد القبول يرسل «طلب إلغاء» بسبب من قائمة وملاحظات وتأكيد قبل الإرسال (بلا رسوم). الطلب المباشر يذهب للمتجر أولًا ثم لك بعد 24 ساعة بلا رد؛ ما هو قيد التجهيز أو في الطريق يذهب لك؛ بعد التسليم لا إلغاء (الشكاوى والإرجاع). صفحة «طلبات الإلغاء»: القرار مع السبب، رسالة واتساب جاهزة للزبون، السجل، والإعدادات (تشغيل، الإلغاء المباشر، المهلة، الأسباب، متاجر مستثناة). الطلب لا يُحذف أبدًا؛ إن كان قد صار بيعًا تعود الكميات للمخزون. التاجر: «✓ قبول الطلب» وطلبات الإلغاء في «الطلبات المباشرة». يحتاج الخادم 71 والموقع 3.102.0."],
  ["4.01.2","🏷️ أسماء المنتجات يمكن أن تتكرر (لكل منتج باركود مختلف)، والباركود ممنوع تكراره منعًا باتًا. 👥 «عدد الزوار الآن في السوق»: مفتاح جديد في «الزوار الآن» ← «سجل الزوار الدائم». عند الإظهار يرى الزبائن والتجار في أعلى السوق رقمًا واحدًا فقط مثل «🟢 12 يتصفحون السوق الآن» — بلا أسماء ولا أجهزة ولا صفحات، والتفاصيل لك وحدك. يحتاج الموقع 3.101.6 وقاعدة البيانات 29."],
  ["4.01.1","🛍️ الكتالوج = «السوق العائلي» فقط: الكتالوج القديم (منتجات الأقمشة) يُنشر فارغًا وكل روابطه ورموز QR تفتح السوق، ومعاينة الكتالوج تعرض المنتجات الجديدة فقط (المنتجات تبقى في البرنامج كما هي). 🎨 يُضاف شعار المنصة وإعلاناتها الجاهزة تلقائيًا إن لم يكن للمنصة شعار، ويظهر الشعار في أعلى السوق وفي كتالوج PDF. 🔢 في الموقع: رقم المنتج فقط تحت الصورة بلا باركود؛ الباركود يبقى في كتالوج PDF وورقة تجهيز الطلب. 👥 خانة «الزوار الآن» في أعلى البرنامج بجانب الاتصال والإشعارات (تتحدث كل 30 ثانية، والضغط عليها يفتح الزوار الآن). يحتاج الموقع 3.101.1."],
  ["4.01.0","📊 تحليل الزوار (المرحلة 2): «🧭 سلوك الزوار» (الإعجابات، ضغط الشراء، التواصل وواتساب، السلة، الطلبات، البحث، صفحة الدخول والمغادرة، الصفحات والوقت لكل زيارة)، «🏬 المتاجر والمنتجات» (الأكثر زيارة ومشاهدة، مع اختيار متجر وتقرير PDF له)، و«📄 التقارير والتحليلات»: تقرير اليوم والأسبوع والشهر بصيغة PDF وExcel وCSV، ومقارنة فترتين، و«🔔 التنبيهات الذكية» على الجوال (ارتفاع أو انخفاض الزيارات، الوصول لعدد معين، الإقبال على متجر أو منتج، سلات بلا طلب). يحتاج الخادم 70 وقاعدة البيانات 28."],
@@ -16599,6 +16600,95 @@ ACT2.vsNowPubTg=async()=>{const on=!vsNowPub();S.db.settings={...S.db.settings,v
  if(!pfCfg().publishedAt)return toast("انشر «السوق العائلي» أولًا ثم فعّل هذا.",4200);
  toast(on?"جارٍ إظهار عدد الزوار في السوق…":"جارٍ إخفاء عدد الزوار من السوق…",3000);let ok=false;try{ok=await pfPublish(true)}catch(e){}
  toast(ok===false?"تعذر النشر — تحقق من الاتصال وحاول مرة أخرى.":on?"✓ يظهر الآن عدد الزوار في أعلى السوق (رقم فقط).":"✓ أُخفي عدد الزوار من السوق.",4500)};
+
+</script>
+<script>
+/* ===== (4.02.0) «طلبات الإلغاء» — order cancellation, phase 1 (needs server 71).
+   · The app tells the server each order's status (only the changes), so the customer can cancel by himself only before acceptance.
+   · Cancellations from customers / merchants arrive here: the order becomes «ملغى» (never deleted); if it was already turned
+     into a sale, the sale is cancelled too — the quantities go back to stock and its income entry is removed (as «إلغاء الطلب» does).
+   · Page «طلبات الإلغاء»: requests waiting for you (and those a merchant left past the time limit), the decision with a reason,
+     a ready WhatsApp message to the customer, the log, and the settings. ===== */
+const CN_SV=71;const cnOn=()=>{try{return webOn()&&(+wcfg().sv||0)>=CN_SV}catch(e){return false}};
+const CNA={l:null,set:null,at:0,busy:false,f:"wait"};
+const CN_ST={pending:["⏳ بانتظار القرار","warn"],cancelled:["✖ ألغاه الزبون","bad"],approved:["✓ أُلغي بالموافقة","bad"],rejected:["↩︎ رُفض الإلغاء","ok"]};
+const CN_STG={new:"جديد (قبل القبول)",acc:"مقبول",prep:"قيد التجهيز / في الطريق",done:"مُسلَّم",cancelled:"ملغى"};
+const cnT=a=>{try{return new Date(a).toLocaleString("ar-OM-u-nu-latn",{dateStyle:"medium",timeStyle:"short"})}catch(e){return""}};
+async function cnApi(op,o){try{const j=await wPost({action:"cnadm",key:wcfg().key,op,...(o||{})});return j||{ok:false,error:"net"}}catch(e){return{ok:false,error:"net"}}}
+/* ---- statuses → server (changes only) ---- */
+async function cnSync(){if(!cnOn())return;const sent=S.local.cnSent||{};const lim=Date.now()-45*864e5;const l=[];
+ (S.db.orders||[]).forEach(o=>{if(!/^ORD-\d{6}-\d{2,6}$/.test(String(o.number||""))||(+o.ts||0)<lim)return;const st=String(o.status||"new");if(sent[o.number]!==st)l.push([o.number,st])});
+ if(!l.length)return;const j=await cnApi("sync",{l:l.slice(0,300)});if(j&&j.ok){const n={...sent};l.slice(0,300).forEach(x=>n[x[0]]=x[1]);const ks=Object.keys(n);if(ks.length>900)ks.slice(0,ks.length-900).forEach(k=>delete n[k]);S.local.cnSent=n;try{saveLocal()}catch(e){}}}
+/* ---- a cancellation that reached the server → the order (and its sale) here ---- */
+function cnSaleUndo(o){const s=(S.db.sales||[]).find(x=>x.webOrder===o.id&&!x.cancelled);if(!s)return false;
+ (s.payments||[]).forEach(p=>p.txId&&remove("tx",p.txId));(s.items||[]).forEach(it=>stockMove(it,1));s.cancelled=true;s.cancelDate=today();s.cancelReason="إلغاء الطلب "+o.number;s.payments=[];upsert("sales",s);return true}
+async function cnApplyAll(){let n=0;(CNA.l||[]).forEach(r=>{if(!["cancelled","approved"].includes(r.st))return;const o=(S.db.orders||[]).find(x=>x.number===r.no);if(!o||o.status==="cancelled")return;
+  const by=r.st==="cancelled"?"الزبون (قبل القبول)":r.dec&&r.dec.by==="merchant"?"المتجر بموافقته":"أنت بموافقتك";
+  setOst(o,"cancelled",{cancelReason:"طلب الزبون: "+(r.reason||"")+(r.note?" — "+r.note:""),cnBy:by,cnAt:r.dec?r.dec.at:r.at});const sale=cnSaleUndo(o);if(sale)o.cnSale=1;n++});
+ if(n){await save();toast(`✖ أُلغي ${n} ${n===1?"طلب":"طلبات"} من «طلبات الإلغاء»`,4500);if(S.view==="s-cnl")render()}}
+async function cnLoad(force){if(!cnOn()||CNA.busy)return;if(!force&&CNA.at&&Date.now()-CNA.at<55000)return;CNA.busy=true;
+ try{const j=await cnApi("list",{n:150});if(j&&j.ok){CNA.l=j.l||[];CNA.set=j.set||null;CNA.at=Date.now();await cnApplyAll();cnBadge();if(S.view==="s-cnl")cnPaint()}}finally{CNA.busy=false}}
+const cnWait=()=>(CNA.l||[]).filter(r=>r.st==="pending"&&(r.to==="owner"||r.esc));
+function cnBadge(){try{const n=cnWait().length;document.querySelectorAll('[data-go="s-cnl"]').forEach(b=>{let x=b.querySelector(".cn-bd");if(!n){x&&x.remove();return}if(!x){x=document.createElement("span");x.className="cn-bd";b.appendChild(x)}x.textContent=n})}catch(e){}}
+/* ---- the page ---- */
+function cnOrd(no){return(S.db.orders||[]).find(x=>x.number===no)||null}
+function cnWa(r,yes){const o=cnOrd(r.no)||{};const ph=String(o.phone||"").replace(/\D/g,"").replace(/^(?=[79]\d{7}$)/,"968");if(!ph)return"";
+ const t=yes?`مرحبًا ${o.name||""}، تم إلغاء طلبك ${r.no} حسب طلبك${+r.tot&&o.pay==="online"?". سيُعاد المبلغ المدفوع كاملًا":""}. نسعد بخدمتك دائمًا 🌿`:`مرحبًا ${o.name||""}، بخصوص طلب إلغاء ${r.no}: ${r.dec&&r.dec.why?r.dec.why:"لم نتمكن من إلغائه لأنه في مرحلة متقدمة"}. يسعدنا مساعدتك إن احتجت أي تعديل.`;
+ return`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(t)}">💬 أبلغ الزبون</a>`}
+function cnRow(r){const o=cnOrd(r.no);const st=CN_ST[r.st]||[r.st,""];const mine=r.st==="pending"&&(r.to==="owner"||r.esc);
+ const who=r.st==="pending"?(r.to==="merchant"?(r.esc?"⏰ المتجر لم يرد في المهلة — القرار لك":"بانتظار رد المتجر حتى "+cnT(r.due)):"القرار لك"):"";
+ return`<div class="cn-r${mine?" cn-me":""}"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b class="num">${esc(r.no)}</b><span class="pill ${st[1]}">${st[0]}</span></div>
+ <div class="muted" style="font-size:12.5px">${o?esc(o.shop||o.name||""):""}${o?" · ":""}${money(+r.tot||(o?oTot(o).total:0))} ر.ع · المرحلة عند الطلب: ${esc(CN_STG[r.stage]||r.stage||"")} · ${cnT(r.at)}</div>
+ <div class="cn-why"><b>السبب:</b> ${esc(r.reason)}${r.note?`<div class="muted">📝 ${esc(r.note)}</div>`:""}</div>
+ ${who?`<div class="muted" style="font-size:12.5px">${who}</div>`:""}${r.dec?`<div class="muted" style="font-size:12.5px">القرار: ${r.dec.by==="merchant"?"المتجر":"أنت"} · ${cnT(r.dec.at)}${r.dec.why?" — "+esc(r.dec.why):""}</div>`:""}
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">${mine?`<button class="btn sm primary" data-act="cnDec" data-v="${esc(r.no)}" data-y="1">✓ الموافقة على الإلغاء</button><button class="btn sm" data-act="cnDec" data-v="${esc(r.no)}" data-y="0">✖ رفض مع ذكر السبب</button>`:""}${["cancelled","approved"].includes(r.st)?cnWa(r,true):r.st==="rejected"?cnWa(r,false):""}${o?`<button class="btn sm" data-act="cnOpenO" data-v="${esc(o.id)}">فتح الطلب</button>`:""}</div>
+ ${(r.hist||[]).length?`<details class="cn-h"><summary>السجل (${r.hist.length})</summary>${r.hist.map(h=>`<div>${cnT(h.at)} — ${esc({customer:"الزبون",merchant:"المتجر",owner:"أنت",system:"النظام"}[h.by]||h.by)}: ${esc({requested:"طلب الإلغاء",cancelled:"ألغى الطلب",approved:"وافق",rejected:"رفض",escalated:"انتهت مهلة المتجر"}[h.a]||h.a)}${h.why?" — "+esc(h.why):""}</div>`).join("")}</details>`:""}</div>`}
+function cnSetHTML(){const s=CNA.set;if(!s)return"";const stores=(S.db.merchants||[]).filter(m=>typeof mkOk!=="function"||mkOk(m));
+ return`<section class="panel" id="cnSet"><h3 style="margin-top:0">⚙️ إعدادات الإلغاء</h3>
+ <label class="cn-ck"><input type="checkbox" data-cns="on"${s.on?" checked":""}> السماح للزبائن بإلغاء طلباتهم أو طلب إلغائها</label>
+ <label class="cn-ck"><input type="checkbox" data-cns="direct"${s.direct?" checked":""}> الإلغاء المباشر قبل قبول الطلب (بدون موافقة)</label>
+ <div class="fld" style="max-width:320px"><label for="cn_hrs">مهلة رد المتجر قبل أن ينتقل الطلب إليك (ساعات)</label><input id="cn_hrs" type="number" min="1" max="168" data-cns="hrs" value="${+s.hrs||24}"></div>
+ <div class="fld"><label for="cn_rs">أسباب الإلغاء التي يختار منها الزبون (سطر لكل سبب)</label><textarea id="cn_rs" rows="7" data-cns="reasons">${esc((s.reasons||[]).join("\n"))}</textarea></div>
+ ${stores.length?`<details><summary>متاجر لا يُسمح فيها بالإلغاء (${(s.off||[]).length})</summary><div class="cn-stores">${stores.map(m=>`<label class="cn-ck"><input type="checkbox" data-cnoff="${esc(m.id)}"${(s.off||[]).includes(m.id)?" checked":""}> ${esc(m.brand||m.name||"")}</label>`).join("")}</div></details>`:""}
+ <p class="muted" style="font-size:12.5px;margin:8px 0 0">بدون رسوم إلغاء. بعد التسليم لا يُلغى الطلب — تُستخدم الشكاوى والإرجاع خلال 7 أيام. طلبات «الدفع عند الراتب» و«متجري الخاص» لها إلغاؤها الخاص.</p>
+ <div class="row-end"><span class="sp"></span><button class="btn primary" data-act="cnSave">حفظ الإعدادات</button></div></section>`}
+function cnBody(){if(!cnOn())return`<section class="panel"><p style="margin:0">${!webOn()?"فعّل الكتالوج الإلكتروني أولًا.":"يحتاج خادم Google الإصدار 71: الصق Code.gs.txt من ملفات الإصدار في script.google.com ثم Deploy ← Manage deployments ← Edit ← New version."}</p></section>`;
+ if(!CNA.l)return`<section class="panel"><p class="muted" style="margin:0">جارٍ التحميل…</p></section>`;
+ const L=CNA.l;const w=cnWait();const f=CNA.f;const l=f==="wait"?w:f==="merchant"?L.filter(r=>r.st==="pending"&&r.to==="merchant"&&!r.esc):f==="done"?L.filter(r=>r.st!=="pending"):L;
+ const ch=(v,lb,n)=>`<button class="chip${f===v?" on":""}" data-act="cnF" data-v="${v}">${lb}${n!==undefined?` <span class="num">(${n})</span>`:""}</button>`;
+ const k=(lb,v)=>`<div class="kpi"><span>${lb}</span><b class="num">${v}</b></div>`;const done=L.filter(r=>["cancelled","approved"].includes(r.st));
+ return`<div class="cn-k">${k("بانتظار قرارك",w.length)}${k("بانتظار المتاجر",L.filter(r=>r.st==="pending"&&r.to==="merchant"&&!r.esc).length)}${k("أُلغيت",done.length)}${k("رُفضت",L.filter(r=>r.st==="rejected").length)}${k("قيمة الملغى (ر.ع)",money(done.reduce((a,r)=>a+(+r.tot||0),0)))}</div>
+ <div class="chips" style="margin:10px 0">${ch("wait","بانتظار قرارك",w.length)}${ch("merchant","عند المتاجر")}${ch("done","المنتهية")}${ch("all","الكل",L.length)}</div>
+ <section class="panel">${l.length?l.map(cnRow).join(""):`<p class="muted" style="margin:0">${f==="wait"?"لا توجد طلبات إلغاء بانتظارك ✓":"لا شيء هنا."}</p>`}</section>${cnSetHTML()}`}
+function cnPaint(){const b=document.getElementById("cnBox");if(b)b.innerHTML=cnBody();cnBadge()}
+VIEWS["s-cnl"]=()=>{setTimeout(()=>cnLoad(true),50);return`${sHead("طلبات الإلغاء","طلبات الزبائن لإلغاء طلباتهم: ما ينتظر قرارك، وما عند المتاجر، والسجل والإعدادات.")}<div class="row-end" style="margin-bottom:8px"><span class="sp"></span><button class="btn" data-act="cnRef">↻ تحديث</button></div><div id="cnBox">${cnBody()}</div>`};
+const CNI='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l1 5H5z"/><path d="M5 8v12h14V8"/><path d="M9.5 12.5l5 5M14.5 12.5l-5 5"/></svg>';
+try{SRAIL.splice(SRAIL.findIndex(x=>x[0]==="s-live")+1,0,["s-cnl","طلبات الإلغاء",CNI])}catch(e){}
+try{SB_S.find(g=>g[0]==="البيع")[1].splice(3,0,"s-cnl")}catch(e){}
+try{if(typeof PRAIL!=="undefined"){const i=PRAIL.findIndex(x=>x[0]==="s-pord");PRAIL.splice(i+1,0,["s-cnl","طلبات الإلغاء",CNI])}}catch(e){}
+try{const sec=STN.find(x=>x[2].includes("s-pord"));if(sec&&!sec[2].includes("s-cnl")){sec[2].splice(sec[2].indexOf("s-pord")+1,0,"s-cnl");STN_SEC["s-cnl"]=sec[0]}if(typeof PSET!=="undefined")PSET.add("s-cnl");if(typeof stnGroups==="function"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}}catch(e){}
+Object.assign(ACT2,{
+ cnRef:()=>cnLoad(true),cnF:ds=>{CNA.f=ds.v;cnPaint()},cnOpenO:ds=>{try{openOrder(ds.v)}catch(e){}},
+ cnDec:async ds=>{const no=ds.v,yes=ds.y==="1";
+  const go=async why=>{const j=await cnApi("dec",{no,ok:yes,why:why||""});if(!j||!j.ok)return toast(j&&j.error==="done"?"سبق اتخاذ قرار في هذا الطلب.":"تعذّر الحفظ — تحقق من الاتصال.",4200);toast(yes?"✓ أُلغي الطلب":"↩︎ رُفض طلب الإلغاء",3500);await cnLoad(true)};
+  if(yes)return ask(`الموافقة على إلغاء ${no}؟ يصبح الطلب «ملغى» ولا يُحذف، وإن كان قد تحوّل إلى بيع تعود الكميات للمخزون.`,()=>go(""),"الموافقة على الإلغاء");
+  openForm({title:"رفض إلغاء "+no,fields:[{k:"why",label:"سبب الرفض (يظهر للزبون في «طلباتي»)",type:"textarea",ph:"مثال: الطلب خرج للتوصيل وسيصلك خلال ساعة"}],onSave:async v=>{if(!String(v.why||"").trim())return toast("اكتب سبب الرفض");closeModal();await go(v.why)}})},
+ cnSave:async()=>{const g=k=>document.querySelector(`#cnSet [data-cns="${k}"]`);const set={on:g("on").checked,direct:g("direct").checked,hrs:+g("hrs").value||24,reasons:g("reasons").value.split("\n").map(x=>x.trim()).filter(Boolean),off:[...document.querySelectorAll("#cnSet [data-cnoff]")].filter(x=>x.checked).map(x=>x.dataset.cnoff)};
+  if(!set.reasons.length)return toast("أضف سببًا واحدًا على الأقل");const j=await cnApi("set",{set});if(!j||!j.ok)return toast("تعذّر الحفظ — تحقق من الاتصال.");CNA.set=j.set;toast("✓ حُفظت إعدادات الإلغاء");cnPaint()}});
+/* the order page shows who cancelled it and why */
+{const _oo=typeof openOrder==="function"?openOrder:null;if(_oo){openOrder=function(id){const r=_oo.apply(this,arguments);try{const o=(S.db.orders||[]).find(x=>x.id===id);if(o&&o.status==="cancelled"&&o.cnBy){const m=document.querySelector("#scrim .modal, #modal");const h=m&&m.querySelector("h2, h3");h&&h.insertAdjacentHTML("afterend",`<div class="note cn-onote">✖ أُلغي بطلب الزبون — ${esc(o.cnBy)}${o.cancelReason?`<br>${esc(o.cancelReason)}`:""}${o.cnSale?"<br>أُلغي البيع المرتبط وعادت الكميات للمخزون.":""}</div>`)}}catch(e){}return r}}}
+/* timers: statuses every minute (and a few seconds after each save), requests every minute while the app is open */
+{let t=0;const _sv=save;save=async function(){const r=await _sv.apply(this,arguments);clearTimeout(t);t=setTimeout(()=>cnSync().catch(()=>{}),4000);return r}}
+setInterval(()=>{if(document.visibilityState==="visible"){cnSync().catch(()=>{});cnLoad().catch(()=>{})}},60000);setTimeout(()=>{cnSync().catch(()=>{});cnLoad().catch(()=>{})},6000);
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{cnBadge()}catch(e){}return x}}
+document.head.insertAdjacentHTML("beforeend",`<style id="cn_css">
+.cn-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.cn-k .kpi{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}.cn-k .kpi span{display:block;font-size:12.5px;color:var(--muted)}.cn-k .kpi b{font-size:22px}
+.cn-r{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}.cn-r.cn-me{border-color:#c98a1b;box-shadow:inset 4px 0 0 #c98a1b}
+.cn-why{margin:6px 0;font-size:14px}.cn-h{margin-top:8px;font-size:12.5px;color:var(--muted)}.cn-h summary{cursor:pointer}
+.cn-ck{display:flex;gap:8px;align-items:center;margin:6px 0}.cn-stores{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2px 12px;margin-top:6px}
+.cn-bd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-inline-start:6px;border-radius:999px;background:#c0392b;color:#fff;font-size:11px;font-weight:700}
+.cn-onote{border-inline-start:4px solid #c0392b;padding:8px 10px;margin:8px 0}
+</style>`);
 
 </script>
 </body>

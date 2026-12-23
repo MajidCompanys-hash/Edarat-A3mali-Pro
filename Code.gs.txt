@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 70; // server version — every reply reports this one number
+const SRV_V = 71; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -1494,7 +1494,7 @@ function _liveCheck() { const a = _liveDoc(); let r = null; try { r = _sbCall("b
   const m = {}; (b.products || []).forEach(function (p) { m[p.id] = p; }); let diff = 0, miss = 0; const ex = [];
   a.products.forEach(function (p) { const q = m[p.id]; if (!q) { miss++; if (ex.length < 5) ex.push(p.id); return; } if (q.price !== p.price || q.name !== p.name || (q.img || "") !== (p.img || "") || (q.cat || "") !== (p.cat || "") || !!q.out !== !!p.out) { diff++; if (ex.length < 5) ex.push(p.id); } });
   return { ok: !miss && !diff && a.products.length === b.products.length, google: a.products.length, live: b.products.length, missing: miss, different: diff, sample: ex, fast: _props().getProperty("FASTCAT") === "on" }; }
-function sbSyncNow() { try { _liveSync(); } catch (e) {} _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} try { _fsPulseMaybe(false); } catch (e) {} try { _visAlertsRun(); } catch (e) {} }
+function sbSyncNow() { try { _liveSync(); } catch (e) {} _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} try { _fsPulseMaybe(false); } catch (e) {} try { _visAlertsRun(); } catch (e) {} try { _cnEscRun(); } catch (e) {} }
 function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
@@ -2363,6 +2363,9 @@ function _doPost0(e) {
     if (b.action === "scadm") return _scadm(b);
     if (b.action === "visadm") return _visadm(b);
     if (b.action === "visrep") return _visrep(b);
+    if (b.action === "cn") return _cn(b);
+    if (b.action === "mcn") return _mcn(b);
+    if (b.action === "cnadm") return _cnadm(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);
@@ -2392,7 +2395,7 @@ function _doPost0(e) {
     if (b.action === "pushfav") return _pushfav(b);
     if (b.action === "hb") return _hb(b);
     if (b.action === "gc") return _gcApi(b);
-    if (b.action === "mdeliv") return _mdeliv(b);
+    if (b.action === "mdeliv") return _cnMdeliv(b);
     if (b.action === "acreg") return _acreg(b);
     if (b.action === "aclogin") return _aclogin(b);
     if (b.action === "pkbeg") return _pkbeg(b);
@@ -2445,7 +2448,7 @@ function _doPost0(e) {
     if (b.action === "mcset") return _mcset(b);
     if (b.action === "prate") return _prate(b);
     if (b.action === "mddel") return _mddel(b);
-    if (b.action === "order") return _ordWrap(b.order || {});
+    if (b.action === "order") return _cnOrdWrap(b.order || {});
     if (b.action === "ordfail") return _ordFail(b);
     if (b.action === "ps") return _psApi(b);
     if (b.action === "bin") return _bin(b);
@@ -2780,3 +2783,116 @@ function _visAlertsRun() {
   if (a.nobuy_on && a.nobuy > 0 && (+r.cart_no_order || 0) >= a.nobuy)
     once("nobuy", { t: "🛒 سلات بلا طلب", b: r.cart_no_order + " زائر أضافوا منتجات للسلة اليوم ولم يكملوا الطلب." });
 }
+
+/* ===== (server 71, app 4.02.0) Order cancellation — phase 1.
+   Rules (owner's decision): the customer cancels by himself before the order is accepted; after that he sends a request.
+   A direct order (the merchant delivers it) goes to the merchant first — with no answer in CN_SET.hrs hours (24) it moves to the owner.
+   An order the platform handles, or one already being prepared / on the way, goes to the owner. After delivery: no cancellation
+   (complaints and the 7-day returns take over). No fee. The order itself is never deleted; every step is logged (who, when, why).
+   «الدفع عند الراتب» and «متجري الخاص» orders keep their own cancellation and are not handled here. ===== */
+const CN_DEF = { on: true, direct: true, hrs: 24, off: [],
+  reasons: ["طلبت بالخطأ", "أريد تعديل المنتجات أو الكميات", "وجدت سعرًا أفضل", "التوصيل سيتأخر علي", "غيّرت رأيي", "أريد تغيير العنوان أو طريقة الدفع", "سبب آخر"] };
+function _cnSet() { let s = {}; try { s = JSON.parse(_props().getProperty("CN_SET") || "{}") || {}; } catch (e) {} const o = {}; Object.keys(CN_DEF).forEach(function (k) { o[k] = s[k] !== undefined ? s[k] : CN_DEF[k]; }); return o; }
+function _cnIdx() { try { return JSON.parse(_props().getProperty("CN_IDX") || "[]") || []; } catch (e) { return []; } }
+function _cnIdxAdd(no) { const l = _cnIdx().filter(function (x) { return x !== no; }); l.unshift(no); _props().setProperty("CN_IDX", JSON.stringify(l.slice(0, 400))); }
+function _cnGet(no) { return _jget("CN_", no); }
+function _cnPut(r) { _jput("CN_", r.no, r); _cnIdxAdd(r.no); }
+/* the order as the server knows it: delivery code, merchant, phone, total, kind */
+function _cnOrd(no) { no = _clean(no, 30); if (!/^ORD-\d{6}-\d{2,6}$/.test(no)) return null; const P = _props();
+  const dc = String(P.getProperty("DC_" + no) || "").split("|"); if (!dc[0]) return null;
+  const oc = String(P.getProperty("OC_" + no) || "").split("|");
+  return { no: no, dc: dc[0], mid: dc[1] || "", ts: +dc[2] || 0, ph: oc[0] || "", tot: +oc[1] || 0, fee: +oc[2] || 0, pay: oc[3] || "", kind: oc[4] || "" }; }
+/* where the order is now: new · acc (accepted) · prep (being prepared / on the way) · done (delivered) · cancelled */
+function _cnStage(o) { const P = _props(); if (P.getProperty("DD_" + o.no)) return "done";
+  const os = P.getProperty("OS_" + o.no) || ""; if (os === "cancelled") return "cancelled"; if (os === "delivered") return "done";
+  if (o.mid) { const tok = P.getProperty("MI_" + o.mid); const cur = tok && _mget(tok); const d = cur && (cur.dord || []).filter(function (x) { return x.no === o.no; })[0];
+    if (d) { if (d.s === "done") return "done"; if (d.s === "cancelled") return "cancelled"; if (d.s === "acc") return "acc"; } }
+  if (os === "preparing" || os === "out") return "prep"; if (os === "confirmed") return "acc"; return "new"; }
+/* what the customer may do now, and who decides */
+function _cnCan(o, rec) { const S = _cnSet(); const st = _cnStage(o);
+  if (rec && ["cancelled", "approved"].indexOf(rec.st) >= 0) return { can: "none", why: "cancelled", stage: st };
+  if (rec && rec.st === "pending") return { can: "none", why: "pending", stage: st };
+  if (rec && rec.st === "rejected") return { can: "none", why: "rejected", stage: st };
+  if (o.kind === "pv" || o.kind === "sp") return { can: "none", why: "kind", stage: st };
+  if (!S.on || (o.mid && (S.off || []).indexOf(o.mid) >= 0)) return { can: "none", why: "off", stage: st };
+  if (st === "cancelled") return { can: "none", why: "cancelled", stage: st };
+  if (st === "done") return { can: "none", why: "delivered", stage: st };
+  if (st === "new" && S.direct) return { can: "direct", stage: st };
+  return { can: "req", stage: st, to: (st === "acc" && o.mid) ? "merchant" : "owner", hrs: +S.hrs || 24 }; }
+function _cnView(r) { if (!r) return null; const due = +r.due || 0;
+  return { no: r.no, st: r.st, to: r.to || "", esc: r.st === "pending" && r.to === "merchant" && due && _now() > due, reason: r.reason || "", note: r.note || "", at: r.at, due: due, stage: r.stage || "",
+    dec: r.dec || null, mid: r.mid || "", tot: r.tot || 0, pay: r.pay || "", hist: r.hist || [], ph: r.ph || "" }; }
+/* an approved / direct cancellation: the merchant's copy and the owner's status follow */
+function _cnApply(r, by) { const P = _props(); P.setProperty("OS_" + r.no, "cancelled");
+  if (r.mid) { const tok = P.getProperty("MI_" + r.mid); const cur = tok && _mget(tok); if (cur) { const d = (cur.dord || []).filter(function (x) { return x.no === r.no; })[0];
+      if (d && d.s !== "done") { d.s = "cancelled"; d.cat = _now(); d.cr = r.reason || ""; _jput("M_", tok, cur); } }
+    try { _push("m:" + r.mid, { t: "✖ أُلغي الطلب " + r.no, b: (by === "customer" ? "ألغاه الزبون قبل قبوله" : "تمت الموافقة على الإلغاء") + (r.reason ? " — " + r.reason : ""), u: { v: "dir" }, tag: "cn_" + r.no }); } catch (e) {} } }
+function _cnLog(r, by, a, why) { r.hist = (r.hist || []).concat([{ at: _now(), by: by, a: a, why: _clean(why || "", 300) }]).slice(-30); }
+
+/* ---- the customer: «st» (what can I do?) and «req» (cancel / ask to cancel) — proven by the order's phone and delivery code ---- */
+function _cn(b) { const o = _cnOrd(b.no); if (!o) return _json({ ok: false, error: "order" });
+  if (!_rate("cn_" + o.no, 30, 3600) || !_rate("cn_ip", 600, 3600)) return _json({ ok: false, error: "rate" });
+  if (String(b.dc || "").replace(/\D/g, "") !== o.dc || (o.ph && o.ph !== _ph8(b.ph))) return _json({ ok: false, error: "auth" });
+  const S = _cnSet(); let rec = _cnGet(o.no); const c = _cnCan(o, rec);
+  const base = { ok: true, rec: _cnView(rec), can: c.can, why: c.why || "", stage: c.stage, to: c.to || "", hrs: c.hrs || +S.hrs || 24, reasons: S.reasons, fee: 0, pay: o.pay, tot: o.tot };
+  if (b.op !== "req") return _json(base);
+  if (c.can !== "direct" && c.can !== "req") return _json({ ok: false, error: c.why || "no", rec: base.rec });
+  const reason = _clean(b.reason, 80); if (!reason) return _json({ ok: false, error: "reason" });
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { rec = _cnGet(o.no); if (rec && rec.st !== "rejected") return _json({ ok: false, error: "dup", rec: _cnView(rec) });
+    const c2 = _cnCan(o, rec && rec.st === "rejected" ? null : rec); if (c2.can !== c.can) return _json({ ok: false, error: "changed" });
+    if (rec && rec.st === "rejected") return _json({ ok: false, error: "rejected", rec: _cnView(rec) });
+    const r = { no: o.no, mid: o.mid, ph: o.ph, tot: o.tot, pay: o.pay, stage: c.stage, reason: reason, note: _clean(b.note, 300), at: _now(), by: "customer", hist: [] };
+    if (c.can === "direct") { r.st = "cancelled"; r.to = ""; _cnLog(r, "customer", "cancelled", reason); _cnPut(r); _cnApply(r, "customer");
+      try { _push("o", { t: "✖ ألغى الزبون الطلب " + o.no, b: "قبل قبوله — " + reason + (o.tot ? " · " + o.tot.toFixed(3) + " ر.ع" : ""), u: { go: "s-cnl" }, tag: "cn_" + o.no }); } catch (e) {} }
+    else { r.st = "pending"; r.to = c.to; r.due = r.to === "merchant" ? _now() + (+S.hrs || 24) * 3600000 : 0; _cnLog(r, "customer", "requested", reason); _cnPut(r);
+      if (r.to === "merchant") { try { _push("m:" + o.mid, { t: "⚠️ طلب إلغاء للطلب " + o.no, b: reason + " — ردّ خلال " + (+S.hrs || 24) + " ساعة", u: { v: "dir" }, tag: "cn_" + o.no }); } catch (e) {} }
+      try { _push("o", { t: "⚠️ طلب إلغاء " + o.no, b: reason + (r.to === "merchant" ? " — بانتظار رد المتجر" : " — بانتظار قرارك"), u: { go: "s-cnl" }, tag: "cn_" + o.no }); } catch (e) {} }
+    return _json({ ok: true, rec: _cnView(r) });
+  } finally { lock.releaseLock(); } }
+
+/* ---- the merchant (his link token): list his requests, decide, accept a new direct order ---- */
+function _mcn(b) { const t = _clean(b.token, 40); const cur = _mget(t); if (!cur) return _json({ ok: false, error: "token" });
+  if (!_rate("mcn_" + t, 120, 3600)) return _json({ ok: false, error: "rate" });
+  const P = _props(); const mine = function (r) { return r && r.mid && P.getProperty("MI_" + r.mid) === t; };
+  if (b.op === "acc") { const no = _clean(b.no, 30); const d = (cur.dord || []).filter(function (x) { return x.no === no; })[0]; if (!d) return _json({ ok: false, error: "order" });
+    if (d.s === "cancelled") return _json({ ok: false, error: "cancelled" }); if (d.s === "new" || !d.s) { d.s = "acc"; d.aat = _now(); _jput("M_", t, cur); } return _json({ ok: true, s: d.s }); }
+  if (b.op === "dec") { const r = _cnGet(_clean(b.no, 30)); if (!mine(r)) return _json({ ok: false, error: "order" });
+    if (r.st !== "pending" || r.to !== "merchant") return _json({ ok: false, error: "done", rec: _cnView(r) });
+    const yes = b.ok === true || b.ok === "1"; const why = _clean(b.why, 300); if (!yes && !why) return _json({ ok: false, error: "why" });
+    r.st = yes ? "approved" : "rejected"; r.dec = { by: "merchant", at: _now(), why: why }; _cnLog(r, "merchant", r.st, why); _cnPut(r); if (yes) _cnApply(r, "merchant");
+    try { _push("o", { t: (yes ? "✓ وافق المتجر على إلغاء " : "✖ رفض المتجر إلغاء ") + r.no, b: why || r.reason, u: { go: "s-cnl" }, tag: "cn_" + r.no }); } catch (e) {}
+    return _json({ ok: true, rec: _cnView(r) }); }
+  const out = []; _cnIdx().slice(0, 200).forEach(function (no) { const r = _cnGet(no); if (mine(r)) out.push(_cnView(r)); });
+  return _json({ ok: true, l: out.slice(0, 60), hrs: +_cnSet().hrs || 24 }); }
+
+/* ---- the owner (his key): the list, decisions (also after the merchant's 24 h), settings, and the order statuses from the app ---- */
+function _cnadm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_rate("cnadm", 240, 60)) return _json({ ok: false, error: "rate" });
+  const P = _props();
+  if (b.op === "sync") { (b.l || []).slice(0, 300).forEach(function (x) { const no = _clean(x && x[0], 30); const st = _clean(x && x[1], 16);
+      if (/^ORD-\d{6}-\d{2,6}$/.test(no) && ["new", "confirmed", "preparing", "out", "delivered", "cancelled"].indexOf(st) >= 0 && P.getProperty("OS_" + no) !== st) P.setProperty("OS_" + no, st); }); return _json({ ok: true }); }
+  if (b.op === "set") { const s = _cnSet(); const n = b.set || {};
+    if (n.on !== undefined) s.on = !!n.on; if (n.direct !== undefined) s.direct = !!n.direct; if (n.hrs !== undefined) s.hrs = Math.max(1, Math.min(168, Math.round(+n.hrs || 24)));
+    if (Array.isArray(n.reasons)) { const l = n.reasons.map(function (x) { return _clean(x, 80); }).filter(Boolean).slice(0, 15); if (l.length) s.reasons = l; }
+    if (Array.isArray(n.off)) s.off = n.off.map(function (x) { return _clean(x, 40); }).filter(Boolean).slice(0, 300);
+    P.setProperty("CN_SET", JSON.stringify(s)); return _json({ ok: true, set: s }); }
+  if (b.op === "dec") { const r = _cnGet(_clean(b.no, 30)); if (!r) return _json({ ok: false, error: "order" });
+    if (r.st !== "pending") return _json({ ok: false, error: "done", rec: _cnView(r) });
+    const yes = b.ok === true || b.ok === "1"; const why = _clean(b.why, 300); if (!yes && !why) return _json({ ok: false, error: "why" });
+    r.st = yes ? "approved" : "rejected"; r.dec = { by: "owner", at: _now(), why: why }; _cnLog(r, "owner", r.st, why); _cnPut(r); if (yes) _cnApply(r, "owner");
+    else if (r.mid) { try { _push("m:" + r.mid, { t: "الطلب " + r.no + " مستمر", b: "رُفض طلب الإلغاء: " + why, u: { v: "dir" }, tag: "cn_" + r.no }); } catch (e) {} }
+    return _json({ ok: true, rec: _cnView(r) }); }
+  const out = []; _cnIdx().slice(0, +b.n || 150).forEach(function (no) { const r = _cnGet(no); if (r) out.push(_cnView(r)); });
+  return _json({ ok: true, l: out, set: _cnSet() }); }
+
+/* a request the merchant left unanswered past its time → one push to the owner (checked with the 5-minute sync) */
+function _cnEscRun() { const c = CacheService.getScriptCache(); if (c.get("cn_esc_t")) return; c.put("cn_esc_t", "1", 600);
+  _cnIdx().slice(0, 120).forEach(function (no) { const r = _cnGet(no); if (!r || r.st !== "pending" || r.to !== "merchant" || !r.due || _now() < r.due || r.escP) return;
+    r.escP = _now(); _cnLog(r, "system", "escalated", ""); _cnPut(r);
+    try { _push("o", { t: "⏰ طلب إلغاء بلا رد من المتجر " + r.no, b: "مرّت المهلة — القرار لك الآن: " + (r.reason || ""), u: { go: "s-cnl" }, tag: "cn_" + r.no }); } catch (e) {} }); }
+/* each new order keeps the customer's phone (last 8 digits), its total and kind, so only its owner can cancel it */
+function _cnOrdWrap(o) { const out = _ordWrap(o); try { const j = JSON.parse(out.getContent()); if (j && j.ok && j.number) {
+    const kind = (+j.pv > 0) ? "pv" : (j.sp ? "sp" : ""); _props().setProperty("OC_" + j.number, [_ph8(o.phone), _r3(+j.total || 0), _r3(+j.fee || 0), _clean(o.pay, 12), kind].join("|")); } } catch (e) {} return out; }
+/* a cancelled direct order cannot be «delivered» afterwards */
+function _cnMdeliv(b) { try { const cur = _mget(_clean(b.token, 40)); const d = cur && (cur.dord || []).filter(function (x) { return x.no === _clean(b.no, 30); })[0];
+    if (d && d.s === "cancelled") return _json({ ok: false, error: "cancelled" }); } catch (e) {} return _mdeliv(b); }
