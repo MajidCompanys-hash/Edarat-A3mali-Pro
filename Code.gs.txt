@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 74; // server version — every reply reports this one number
+const SRV_V = 75; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -192,10 +192,12 @@ function _mreg(b) {
     o.noDirect = !!m.noDirect; o.auto = m.auto ? 1 : 0; o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
     o.dord = (prev.dord || []).slice(0, 80); if (m.mid) _props().setProperty("MI_" + _clean(m.mid, 40), t);
     if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 1500); if (JSON.stringify(o).length > 900000) o.items = o.items.slice(0, 600); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
+    try { _peSync(t, o, PA); } catch (e) {}
     _jput("M_", t, o);
   });
+  try { _peFlush(); } catch (e) {}
   now.forEach(function (t) { if (PA["MAU_" + t]) _props().deleteProperty("MAU_" + t); });
-  old.forEach(function (t) { if (now.indexOf(t) < 0 && !PA["MAU_" + t]) _jdel("M_", t); }); _maybeGc();
+  old.forEach(function (t) { if (now.indexOf(t) < 0 && !PA["MAU_" + t]) { _jdel("M_", t); try { _peGone(t); } catch (e) {} } }); _maybeGc();
   return _json({ ok: true, n: now.length });
 }
 function _msub(b) {
@@ -216,6 +218,7 @@ function _msub(b) {
   if (kind === "accept" && rec.ver && rec.ver === cur.ver) { const at = Utilities.formatDate(new Date(), "Asia/Muscat", "dd/MM/yyyy, HH:mm");
     cur.acc = true; cur.accAt = at; cur.accBy = name; const P = _props(); P.setProperty("MA_" + t, rec.ver); P.setProperty("MAT_" + t, at); P.setProperty("MAB_" + t, name.slice(0, 80)); }
   let _lvOk = false; try { _lvOk = _lvAdd(cur, t, rec, p, !!b._bulk); } catch (e) {}
+  try { _peFromSub(cur, rec, p, b, _lvOk); if (!b._bulk) _peFlush(); } catch (e) {}
   if (_lvOk && cur.pend && cur.pend.length) cur.pend[cur.pend.length - 1].lv = 1;
   _jput("M_", t, cur);
   if (kind === "feat" || kind === "plan") _mailOwner(m.biz, "🧩 طلب " + (kind === "plan" ? "باقة" : "خدمة") + " من " + (m.brand || m.name), ["العضو: " + (m.brand || m.name), "الطلب: " + name, rec.about ? "ملاحظة: " + rec.about : "", _appLink(m.biz, "s-pfeat", rec.id) ? "👉 افتح الطلب مباشرة: " + _appLink(m.biz, "s-pfeat", rec.id) : ""]);
@@ -1397,7 +1400,7 @@ function _malog(p) { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "
 /* a seller moves to a new link: the sign-in and the log follow, the old link stops at the next sync */
 function _mrekey(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const o = _clean(b.old, 40), n = _clean(b.new, 40); if (o.length < 16 || n.length < 16) return _json({ ok: false, error: "token" });
   const P = _props(); const r = _mpwGet(o); if (r) { P.setProperty("MPW_" + n, JSON.stringify(r)); P.deleteProperty("MPW_" + o); if (r.l) P.setProperty("MLG_" + r.l, n); if (r.e) P.setProperty("MLG_" + r.e, n); }
-  const l = P.getProperty("MAL_" + o); if (l) { P.setProperty("MAL_" + n, l); P.deleteProperty("MAL_" + o); } P.deleteProperty("MR_" + o); _jdel("M_", o); return _json({ ok: true }); }
+  const l = P.getProperty("MAL_" + o); if (l) { P.setProperty("MAL_" + n, l); P.deleteProperty("MAL_" + o); } P.deleteProperty("MR_" + o); _jdel("M_", o); try { const lw = P.getProperty("ML_" + o); if (lw) P.setProperty("ML_" + n, lw); _peGone(o); } catch (e) {} return _json({ ok: true }); }
 /* phone notifications for customers */
 function _pushc(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const ph = _ph8(b.ph); if (ph.length < 8) return _json({ ok: false, error: "phone" });
   return _json({ ok: true, n: _push("c:" + ph, { t: b.t, b: b.b, u: b.u || {}, tag: _clean(b.tag, 40) }) }); }
@@ -1697,6 +1700,11 @@ function _ssIs(v) { return /^ss[0-9a-f]{30}$/.test(String(v || "")); }
 function _ssCan(s, k) { return !!s && (s.r === "owner" || (s.p || []).indexOf(k) >= 0); }
 /* which permission each partner action needs when it comes with a session (anything not listed is refused) */
 function _ssNeed(a, b, s, m) {
+  /* (v75) the partner-page tools of phases 1–4, each with its permission */
+  if (a === "mbulk") return "products.add";
+  if (a === "mbedit") { const need = []; (Array.isArray(b.list) ? b.list : []).forEach(function (x) { x = x || {}; if (+x.price > 0 && need.indexOf("prices.edit") < 0) need.push("prices.edit"); if (x.qty !== undefined && x.qty !== null && String(x.qty) !== "" && need.indexOf("inventory.edit") < 0) need.push("inventory.edit"); if ((x.vis === "off" || x.vis === "on") && need.indexOf("products.edit") < 0) need.push("products.edit"); }); return need.length ? need : "products.edit"; }
+  if (a === "mlow") return "store.settings";
+  if (a === "mhist") return _ssCan(s, "products.view") ? "products.view" : "products.edit";
   if (a === "mme" || a === "mmget" || a === "qv" || a === "msout") return "";
   if (a === "mpcheck") return _ssCan(s, "products.add") ? "products.add" : "products.edit";
   if (a === "mprep") return _ssCan(s, "products.view") ? "products.view" : _ssCan(s, "inventory.edit") ? "inventory.edit" : "products.edit";
@@ -2374,6 +2382,7 @@ function _doPost0(e) {
     if (b.action === "mbulk") return _mbulk(b);
     if (b.action === "mbedit") return _mbedit(b);
     if (b.action === "mlow") return _mlow(b);
+    if (b.action === "mhist") return _mhist(b);
     if (b.action === "stk") return _stk(b);
     if (b.action === "lvadm") return _lvAdm(b);
     if (b.action === "mvimp") return _mvImp(b);
@@ -3000,6 +3009,7 @@ function _mbulk(b) {
     if (j.lv) lv++; res.push({ k: _clean((p || {}).k, 40), ok: !!j.ok, lv: j.lv ? 1 : 0, error: j.error || "", name: j.name || "", lim: j.lim || 0 });
     if (!j.ok && j.error === "limit") return; });
   if (lv) { try { _liveSync(); } catch (e) {} }
+  try { _peFlush(); } catch (e) {}
   return _json({ ok: true, res: res, live: lv }); }
 
 /* ---------- (2) حجز الكمية ---------- */
@@ -3048,8 +3058,61 @@ function _mbedit(b) {
     try { j = JSON.parse(_msub(Object.assign({}, base, { token: t, prod: prod, _bulk: 1 })).getContent()); } catch (e) {}
     if (j.lv) lv++; res.push({ pid: pid, ok: !!j.ok, lv: j.lv ? 1 : 0, error: j.error || "" }); });
   if (lv) { try { _liveSync(); } catch (e) {} }
+  try { _peFlush(); } catch (e) {}
   return _json({ ok: true, res: res, live: lv }); }
 function _mlow(b) { const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
   if (!_rate("mlow_" + t, 30, 3600)) return _json({ ok: false, error: "rate" });
   const n = Math.floor(+b.low); if (!(n >= 0 && n <= 999)) return _json({ ok: false, error: "low" });
   _props().setProperty("ML_" + t, String(n)); return _json({ ok: true, low: n }); }
+
+/* ===== (v75) لوحة التاجر — المرحلة 4: «🕘 سجل المنتج» =====
+   كل تعديل يرسله التاجر أو موظفه (السعر، الكمية، العرض، الاسم، الصورة، الوصف، منتج جديد)، وكل ما يتغيّر عند المنصة
+   (اعتماد منتج، سعر أو كمية أو عرض)، يُسجَّل بالوقت ومن قام به، في قاعدة البيانات 31. التاجر يرى سجل منتجاته فقط. */
+var _PE = [];
+function _peBy(m, b) { const s = b && b.__ss; if (s && s.r !== "owner") return { by: "staff", who: _clean(s.e || "موظف", 80) }; return { by: "partner", who: _clean((m && (m.name || m.brand)) || "", 80) }; }
+function _peFlush() { const L = _PE; _PE = []; if (!L.length || !_sbCfg()) return; for (let i = 0; i < L.length; i += 500) { try { _sbCall("bridge_prod_events", { op: "add", l: L.slice(i, i + 500) }); } catch (e) {} } }
+function _pe3(v) { const n = +v; return isFinite(n) ? (Math.round(n * 1000) / 1000).toFixed(3) : ""; }
+function _peFromSub(m, rec, p, b, lv) {
+  if (!m || !m.mid) return; const who = _peBy(m, b); const note = lv ? "ظاهر للزبائن فورًا" : "بانتظار موافقة الإدارة";
+  const ev = function (pid, kind, o, n, nt) { _PE.push({ mid: m.mid, pid: String(pid).slice(0, 60), kind: kind, old: o === undefined || o === null ? "" : String(o), new: n === undefined || n === null ? "" : String(n), by: who.by, who: who.who, note: nt || note }); };
+  let info = {}; try { info = typeof p.info === "string" ? JSON.parse(p.info || "{}") : (p.info || {}); } catch (e) {}
+  if (rec.kind === "prod") { ev("lv-" + rec.id, "add", "", rec.name + (rec.price ? " · " + _pe3(rec.price) : "")); return; }
+  if (rec.kind !== "edit" || !rec.pid) return;
+  const it = ((m.items || []).filter(function (x) { return String(x.id) === String(rec.pid); })[0]) || {};
+  const cur = m.model === "price" ? it.y : it.p;
+  if (+rec.price > 0 && (cur === undefined || Math.abs(+rec.price - (+cur || 0)) > 0.0005)) ev(rec.pid, "price", cur === undefined ? "" : _pe3(cur), _pe3(rec.price));
+  if (info.restock && p.qty !== undefined && String(p.qty) !== "") ev(rec.pid, "qty", it.k === undefined ? "" : +it.k, Math.max(0, Math.floor(+p.qty || 0)));
+  if (info.vis === "off" || info.vis === "on") ev(rec.pid, "vis", it.s === "off" ? "off" : "on", info.vis);
+  if (it.n !== undefined && rec.name && _clean(rec.name, 100) !== _clean(it.n, 100)) ev(rec.pid, "name", it.n, rec.name);
+  if (rec.imgId || (rec.imgIds && rec.imgIds.length)) ev(rec.pid, "img", "", (rec.imgId ? 1 : 0) + (rec.imgIds ? rec.imgIds.length : 0));
+  if (rec.desc && !info.restock && !info.vis && !info.note) ev(rec.pid, "desc", "", String(rec.desc).slice(0, 110));
+}
+/* what changed at the platform between two syncs of the partner's page */
+function _peDiff(prev, o) {
+  if (!o || !o.mid || !prev || !Array.isArray(prev.items) || !prev.items.length || !Array.isArray(o.items)) return;
+  const P = {}; prev.items.forEach(function (x) { if (x && x.id) P[String(x.id)] = x; }); let n = 0;
+  const ev = function (pid, kind, a, b, note) { if (n++ > 400) return; _PE.push({ mid: o.mid, pid: String(pid).slice(0, 60), kind: kind, old: a === undefined ? "" : String(a), new: b === undefined ? "" : String(b), by: "platform", who: "المنصة", note: note || "طُبّق في المنصة" }); };
+  o.items.forEach(function (x) { if (!x || !x.id) return; const y = P[String(x.id)];
+    if (!y) { ev(x.id, "approve", "", _clean(x.n, 80) + " · " + _pe3(x.p), x.lv ? "اعتُمد وأُضيف إلى منتجاتك" : "أُضيف إلى منتجاتك"); return; }
+    if (Math.abs((+x.p || 0) - (+y.p || 0)) > 0.0005) ev(x.id, "price", _pe3(y.p), _pe3(x.p));
+    if ((+x.k || 0) !== (+y.k || 0)) ev(x.id, "qty", +y.k || 0, +x.k || 0, (+x.d || 0) > (+y.d || 0) ? "بيع" : "طُبّق في المنصة");
+    if ((x.s === "off") !== (y.s === "off")) ev(x.id, "vis", y.s === "off" ? "off" : "on", x.s === "off" ? "off" : "on");
+    if (x.n !== y.n && x.n && y.n) ev(x.id, "name", y.n, x.n); });
+}
+function _mhist(b) { const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (!_rate("mh_" + t, 300, 3600)) return _json({ ok: false, error: "rate" }); if (!_sbCfg()) return _json({ ok: true, rows: [] });
+  const pids = (Array.isArray(b.pids) ? b.pids : []).slice(0, 5).map(function (x) { return _clean(x, 60); }).filter(Boolean);
+  let r = null; try { r = _sbCall("bridge_prod_events", { op: "list", mid: m.mid, pid: _clean(b.pid, 60), pids: pids, limit: 60, before: _clean(b.before, 40) }); } catch (e) {}
+  if (!r || r.ok === false) return _json({ ok: false, error: "db" }); return _json({ ok: true, rows: r.rows || [] }); }
+/* (v75) the page record is reloaded only when it has open requests (to stay fast), so the history keeps its own small
+   snapshot of each partner's products, compared only when its fingerprint changed */
+function _peSync(t, o, PA) {
+  if (!o || !o.mid || !Array.isArray(o.items)) return;
+  const L = o.items.filter(function (x) { return x && x.id; }).map(function (x) { return [String(x.id), +x.p || 0, +x.k || 0, x.s === "off" ? "off" : "on", _clean(x.n, 80), +x.d || 0, x.lv ? 1 : 0]; });
+  const h = _jhash({ l: L }); if (PA && PA["PEH_" + t] === h) return;
+  const snap = _jget("PEI_", t);
+  if (snap && Array.isArray(snap.l)) _peDiff({ items: snap.l.map(function (a) { return { id: a[0], p: a[1], k: a[2], s: a[3], n: a[4], d: a[5] }; }) },
+    { mid: o.mid, items: L.map(function (a) { return { id: a[0], p: a[1], k: a[2], s: a[3], n: a[4], d: a[5], lv: a[6] }; }) });
+  _jput("PEI_", t, { l: L }); _props().setProperty("PEH_" + t, h); }
+/* a partner who leaves (merged, archived, deleted, or moved to a new link) leaves nothing behind under the old link */
+function _peGone(t) { const P = _props(); ["ML_", "PEH_"].forEach(function (k) { try { P.deleteProperty(k + t); } catch (e) {} }); try { _jdel("PEI_", t); } catch (e) {} }

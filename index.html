@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.05.0";
+const APP_VER="4.06.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.06.0","🕘 لوحة التاجر — المرحلة 4: «سجل المنتج» — كل تغيير على منتجات التاجر (السعر، الكمية، العرض، الاسم، الصورة، الوصف، منتج جديد، الاعتماد) بالوقت ومن قام به: التاجر أو موظفه أو المنصة؛ «👁️ معاينة» المنتج كما يراه الزبون قبل الحفظ؛ «🏷️ ملصق باركود» للطباعة. الموظفون يستطيعون الآن النشر الجماعي والتعديل الجماعي حسب صلاحياتهم. يحتاج الخادم 75 والموقع 3.107.0 وقاعدة البيانات 31."],
  ["4.05.0","🛍️ لوحة التاجر — المرحلة 2: «منتجاتي» عند التاجر فيه بحث بالاسم أو الباركود أو رقم المنتج، وتصفية (معروض، قارب النفاد، نفد، موقوف، مرفوض، ناقص البيانات، القسم)، وترتيب (الأحدث، الأقدم، الأكثر مبيعًا، السعر، الاسم)، و30 منتجًا في الصفحة؛ تحديد عدة منتجات وتغيير السعر أو الكمية أو العرض دفعة واحدة (يُطبَّق فورًا لمن يُسمح له بالنشر المباشر)؛ حد تنبيه المخزون لكل تاجر (الافتراضي 3). تقبل لوحة التاجر الآن حتى 3000 منتج. يحتاج الخادم 74 والموقع 3.105.0."],
  ["4.04.0","🛍️ لوحة التاجر — المرحلة 1: منتجات التاجر المسموح له بالنشر المباشر تظهر في السوق فورًا حتى لو كان البرنامج مغلقًا، ثم تُستورد هنا كالمعتاد وتُربط الطلبات التي وصلت قبل الاستيراد بالمنتج الصحيح؛ حجز الكمية: الخادم يعرف المتوفر (المخزون − الطلبات المفتوحة) ويرفض أي طلب يتجاوزه حتى مع طلبين في الوقت نفسه؛ «نشر الكل» يرسل 10 منتجات في الطلب الواحد. يحتاج الخادم 73 والموقع 3.104.0."],
  ["4.03.0","🏪 «التجار الآن» — تبويب جديد في «الزوار الآن»: من في لوحة متجره الآن (🟢 متفاعل · 🟡 مفتوحة بلا تفاعل 3 دقائق · 🔴 غير متصل · ⚪ لم يدخل)، وقت الدخول ومدة التواجد وآخر نشاط والصفحة ونوع العملية (إضافة، تعديل، أسعار، مخزون، طلبات، تقارير، بيانات المتجر) والجهاز؛ عدادات (الإجمالي، المتصلون، المتفاعلون، غير النشطين، دخلوا اليوم، حدّثوا منتجاتهم اليوم) تتحدث كل 20 ثانية؛ سجل النشاط مع البحث والتصفية؛ صفحة لكل تاجر بجلساته وعملياته؛ تصدير Excel وPDF. التاجر على عدة أجهزة يُحسب مرة واحدة. يُسجَّل نوع العملية فقط، 90 يومًا ثم ملخص يومي. يحتاج الخادم 72 وقاعدة البيانات 30 والموقع 3.103.0."],
@@ -16840,6 +16841,12 @@ if(typeof polApply==="function"){const _pa=polApply;polApply=async function(r){c
  if(z){try{const cur=(S.db.msubs||[]).find(x=>x.id===rec.id);if(cur&&cur.status!=="auto")_u.call(this,"msubs",{...cur,status:"auto",decided:today()});rsApply(z.p,0);
    try{logIt("الكمية 0 بطلب الشريك","products",{id:z.p.id,name:z.p.name})}catch(e){}setTimeout(()=>{try{save();mkPortalSync(true);pfAuto()}catch(e){}},400)}catch(e){}}
  return r}}
+
+</script>
+<script>
+/* ===== (4.06.0) «🕘 سجل المنتج» (يحتاج الخادم 75 وقاعدة البيانات 31): صفحة التاجر تعرف الرقم المؤقت لمنتجه الذي نُشر فورًا،
+   ليظهر في سجل المنتج ما فعله قبل استيراده وبعده. ===== */
+{const _ms=mkStatement;mkStatement=function(m){const r=_ms.apply(this,arguments);try{const by={};(S.db.products||[]).forEach(p=>{if(p.merchantId===m.id&&p.lvId)by[p.id]=p.lvId});(r.items||[]).forEach(x=>{if(x&&x.id&&by[x.id])x.lv=by[x.id]})}catch(e){}return r}}
 
 </script>
 </body>
