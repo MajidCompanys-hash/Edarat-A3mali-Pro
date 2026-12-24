@@ -1669,5 +1669,42 @@ const SN=+Q.get("sn");if(SN){ /* خانة متجر داخل برنامج الإ�
 })();
 
 </script>
+<script>
+/* ===== 🖼️ صور من أي جهاز: صور HEIC/HEIF (آيفون وبعض هواتف هواوي وسامسونج) تتحول إلى JPEG قبل أن يقرأها أي نموذج رفع ===== */
+(()=>{try{if(window.imgIn)return;
+ const isHeic=f=>!!f&&(/^image\/hei[cf](-sequence)?$/i.test(f.type||"")||/\.(heic|heif)$/i.test(f.name||""));
+ const canShow=f=>new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();const t=setTimeout(()=>{URL.revokeObjectURL(u);r(false)},6000);
+   im.onload=()=>{clearTimeout(t);URL.revokeObjectURL(u);r(im.naturalWidth>0)};im.onerror=()=>{clearTimeout(t);URL.revokeObjectURL(u);r(false)};im.src=u});
+ /* the converter is fetched only when such a photo is chosen (about 1 MB, once) */
+ let lib=null;const load=()=>lib||(lib=new Promise((ok,no)=>{const tryv=vs=>{if(window.heic2any)return ok(window.heic2any);if(!vs.length)return no(new Error("lib"));
+   const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/"+vs[0]+"/heic2any.min.js";s.async=true;
+   s.onload=()=>window.heic2any?ok(window.heic2any):tryv(vs.slice(1));s.onerror=()=>{s.remove();tryv(vs.slice(1))};document.head.appendChild(s)};tryv(["0.0.4","0.0.3"])}).catch(e=>{lib=null;throw e}));
+ /* first choice: a small worker file of this site (it follows its own rules, so the page keeps its strict security); then the converter library where the page allows it */
+ let W=null;const wk=()=>W||(W=new Worker("heic-worker.js"));
+ const viaWorker=f=>new Promise(async(ok,no)=>{let w;try{w=wk()}catch(e){return no(e)}const id=Math.random().toString(36).slice(2);let buf;try{buf=await f.arrayBuffer()}catch(e){return no(e)}
+   const t=setTimeout(()=>{w.removeEventListener("message",h);no(new Error("timeout"))},90000);
+   const fail=()=>{clearTimeout(t);W=null;no(new Error("worker"))};w.addEventListener("error",fail,{once:true});
+   const h=e=>{const d=e.data||{};if(d.id!==id)return;w.removeEventListener("message",h);w.removeEventListener("error",fail);clearTimeout(t);if(d.err)return no(new Error(d.err));if(d.blob)return ok(d.blob);
+     try{const c=document.createElement("canvas");c.width=d.w;c.height=d.h;c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d.data),d.w,d.h),0,0);c.toBlob(b=>b?ok(b):no(new Error("encode")),"image/jpeg",.9)}catch(x){no(x)}};
+   w.addEventListener("message",h);w.postMessage({id,buf},[buf])});
+ async function imgIn(f){if(!isHeic(f))return f;if(await canShow(f))return f;let out=null;
+  try{out=await viaWorker(f)}catch(e){out=null}
+  if(!out||!out.size){const h=await load();out=await h({blob:f,toType:"image/jpeg",quality:.9});if(Array.isArray(out))out=out[0]}
+  if(!out||!out.size)throw new Error("convert");return new File([out],String(f.name||"photo").replace(/\.(heic|heif)$/i,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()})}
+ window.imgIn=imgIn;
+ const note=(t,ms)=>{try{let n=document.getElementById("imgin_note");if(!n){n=document.createElement("div");n.id="imgin_note";n.setAttribute("role","status");
+   n.style.cssText="position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;background:#1f2a26;color:#fff;padding:10px 16px;border-radius:12px;font:600 14px/1.5 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:88vw;text-align:center";document.body.appendChild(n)}
+   n.textContent=t;n.style.display="block";clearTimeout(n._t);if(ms)n._t=setTimeout(()=>{n.style.display="none"},ms)}catch(e){}};
+ /* before any upload form reads the chosen files: convert them, then hand the form the converted files */
+ addEventListener("change",async e=>{const i=e.target;if(!i||i.tagName!=="INPUT"||i.type!=="file"||i.__imgIn||!i.files||!i.files.length)return;
+  const fs=[...i.files];if(!fs.some(isHeic))return;e.stopImmediatePropagation();
+  const ar=(document.documentElement.lang||"ar").indexOf("en")===0?0:1;note(ar?"جارٍ تجهيز الصورة…":"Preparing the photo…");
+  const out=[];let bad=0;for(const f of fs){try{out.push(await imgIn(f))}catch(x){bad++;out.push(f)}}
+  note(bad?(ar?"تعذّر تحويل صورة HEIC على هذا الجهاز — اختر الصورة من «الصور» بصيغة JPEG أو التقطها مرة أخرى.":"This HEIC photo could not be converted on this device — pick it again as JPEG or retake it."):(ar?"✓ جُهّزت الصورة":"✓ Photo ready"),bad?6000:1200);
+  try{const dt=new DataTransfer();out.forEach(f=>dt.items.add(f));i.files=dt.files}catch(x){}
+  i.__imgIn=1;try{i.dispatchEvent(new Event("change",{bubbles:true}))}finally{i.__imgIn=0}},true);
+}catch(e){}})();
+
+</script>
 </body>
 </html>

@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.07.0";
+const APP_VER="4.08.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.08.0","🖼️ نظام الصور التلقائي: يصنع البرنامج النسخ المصغّرة لكل الصور القديمة والجديدة في الخلفية (بعد كل نشر، وعند فتحه، وكل 30 دقيقة) ويعيد المحاولة عند الخطأ — حلّ محل زر «تصغير الصور القديمة»؛ الموقع لم يعد يخمّن النسخة المصغّرة، ويعرض الأصلية فورًا عند أي خطأ ويبلّغ عنه ليُصلَح تلقائيًا؛ صور HEIC/HEIF من الآيفون وهواوي وسامسونج تتحول إلى JPEG قبل الرفع؛ «🖼️ صحة الصور» في صفحة الكتالوج: الجاهز والمنتظر والمُصلَح والأعطال حسب نوع الجهاز. يحتاج الخادم 77 والموقع 3.109.0 وقاعدة البيانات 32."],
  ["4.07.0","↩︎ طلبات الإلغاء — المرحلتان 2 و3: الإلغاء الجزئي (يختار الزبون منتجات وكميات)، ويُطبَّق على الطلب هنا مع حفظ أصله؛ الاسترداد للطلبات المدفوعة إلكترونيًا بالمبلغ الصحيح، تتابعه حتى «تم الاسترداد» ويُبلَّغ الزبون؛ إشعارات الزبون بالاستلام والقرار والاسترداد؛ مهلة الإلغاء من وقت الطلب، ونص سياسة الإلغاء قبل تأكيد الطلب؛ «📊 التقارير»: العدد والقيمة ونسبة الإلغاء وأكثر الأسباب ولكل متجر ومن قرّر والاسترداد، مع التصفية بالتاريخ والمتجر والحالة والتصدير إلى Excel وPDF. يحتاج الخادم 76 والموقع 3.108.0."],
  ["4.06.0","🕘 لوحة التاجر — المرحلة 4: «سجل المنتج» — كل تغيير على منتجات التاجر (السعر، الكمية، العرض، الاسم، الصورة، الوصف، منتج جديد، الاعتماد) بالوقت ومن قام به: التاجر أو موظفه أو المنصة؛ «👁️ معاينة» المنتج كما يراه الزبون قبل الحفظ؛ «🏷️ ملصق باركود» للطباعة. الموظفون يستطيعون الآن النشر الجماعي والتعديل الجماعي حسب صلاحياتهم. يحتاج الخادم 75 والموقع 3.107.0 وقاعدة البيانات 31."],
  ["4.05.0","🛍️ لوحة التاجر — المرحلة 2: «منتجاتي» عند التاجر فيه بحث بالاسم أو الباركود أو رقم المنتج، وتصفية (معروض، قارب النفاد، نفد، موقوف، مرفوض، ناقص البيانات، القسم)، وترتيب (الأحدث، الأقدم، الأكثر مبيعًا، السعر، الاسم)، و30 منتجًا في الصفحة؛ تحديد عدة منتجات وتغيير السعر أو الكمية أو العرض دفعة واحدة (يُطبَّق فورًا لمن يُسمح له بالنشر المباشر)؛ حد تنبيه المخزون لكل تاجر (الافتراضي 3). تقبل لوحة التاجر الآن حتى 3000 منتج. يحتاج الخادم 74 والموقع 3.105.0."],
@@ -16957,6 +16958,107 @@ document.head.insertAdjacentHTML("beforeend",`<style id="cn2_css">
 .cnr-b{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}.cnr-b .t{height:10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,var(--card));overflow:hidden}.cnr-b .t i{display:block;height:100%;background:var(--brand,#1e4b41);border-radius:9px}.cnr-b .n{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .cnr-t{width:100%;border-collapse:collapse;font-size:13px}.cnr-t th,.cnr-t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.cnr-t th{color:var(--muted);font-weight:600;font-size:12.5px}
 </style>`);
+
+</script>
+<script>
+/* ===== 🖼️ صور من أي جهاز: صور HEIC/HEIF (آيفون وبعض هواتف هواوي وسامسونج) تتحول إلى JPEG قبل أن يقرأها أي نموذج رفع ===== */
+(()=>{try{if(window.imgIn)return;
+ const isHeic=f=>!!f&&(/^image\/hei[cf](-sequence)?$/i.test(f.type||"")||/\.(heic|heif)$/i.test(f.name||""));
+ const canShow=f=>new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();const t=setTimeout(()=>{URL.revokeObjectURL(u);r(false)},6000);
+   im.onload=()=>{clearTimeout(t);URL.revokeObjectURL(u);r(im.naturalWidth>0)};im.onerror=()=>{clearTimeout(t);URL.revokeObjectURL(u);r(false)};im.src=u});
+ /* the converter is fetched only when such a photo is chosen (about 1 MB, once) */
+ let lib=null;const load=()=>lib||(lib=new Promise((ok,no)=>{const tryv=vs=>{if(window.heic2any)return ok(window.heic2any);if(!vs.length)return no(new Error("lib"));
+   const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/"+vs[0]+"/heic2any.min.js";s.async=true;
+   s.onload=()=>window.heic2any?ok(window.heic2any):tryv(vs.slice(1));s.onerror=()=>{s.remove();tryv(vs.slice(1))};document.head.appendChild(s)};tryv(["0.0.4","0.0.3"])}).catch(e=>{lib=null;throw e}));
+ /* first choice: a small worker file of this site (it follows its own rules, so the page keeps its strict security); then the converter library where the page allows it */
+ let W=null;const wk=()=>W||(W=new Worker("heic-worker.js"));
+ const viaWorker=f=>new Promise(async(ok,no)=>{let w;try{w=wk()}catch(e){return no(e)}const id=Math.random().toString(36).slice(2);let buf;try{buf=await f.arrayBuffer()}catch(e){return no(e)}
+   const t=setTimeout(()=>{w.removeEventListener("message",h);no(new Error("timeout"))},90000);
+   const fail=()=>{clearTimeout(t);W=null;no(new Error("worker"))};w.addEventListener("error",fail,{once:true});
+   const h=e=>{const d=e.data||{};if(d.id!==id)return;w.removeEventListener("message",h);w.removeEventListener("error",fail);clearTimeout(t);if(d.err)return no(new Error(d.err));if(d.blob)return ok(d.blob);
+     try{const c=document.createElement("canvas");c.width=d.w;c.height=d.h;c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d.data),d.w,d.h),0,0);c.toBlob(b=>b?ok(b):no(new Error("encode")),"image/jpeg",.9)}catch(x){no(x)}};
+   w.addEventListener("message",h);w.postMessage({id,buf},[buf])});
+ async function imgIn(f){if(!isHeic(f))return f;if(await canShow(f))return f;let out=null;
+  try{out=await viaWorker(f)}catch(e){out=null}
+  if(!out||!out.size){const h=await load();out=await h({blob:f,toType:"image/jpeg",quality:.9});if(Array.isArray(out))out=out[0]}
+  if(!out||!out.size)throw new Error("convert");return new File([out],String(f.name||"photo").replace(/\.(heic|heif)$/i,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()})}
+ window.imgIn=imgIn;
+ const note=(t,ms)=>{try{let n=document.getElementById("imgin_note");if(!n){n=document.createElement("div");n.id="imgin_note";n.setAttribute("role","status");
+   n.style.cssText="position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;background:#1f2a26;color:#fff;padding:10px 16px;border-radius:12px;font:600 14px/1.5 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:88vw;text-align:center";document.body.appendChild(n)}
+   n.textContent=t;n.style.display="block";clearTimeout(n._t);if(ms)n._t=setTimeout(()=>{n.style.display="none"},ms)}catch(e){}};
+ /* before any upload form reads the chosen files: convert them, then hand the form the converted files */
+ addEventListener("change",async e=>{const i=e.target;if(!i||i.tagName!=="INPUT"||i.type!=="file"||i.__imgIn||!i.files||!i.files.length)return;
+  const fs=[...i.files];if(!fs.some(isHeic))return;e.stopImmediatePropagation();
+  const ar=(document.documentElement.lang||"ar").indexOf("en")===0?0:1;note(ar?"جارٍ تجهيز الصورة…":"Preparing the photo…");
+  const out=[];let bad=0;for(const f of fs){try{out.push(await imgIn(f))}catch(x){bad++;out.push(f)}}
+  note(bad?(ar?"تعذّر تحويل صورة HEIC على هذا الجهاز — اختر الصورة من «الصور» بصيغة JPEG أو التقطها مرة أخرى.":"This HEIC photo could not be converted on this device — pick it again as JPEG or retake it."):(ar?"✓ جُهّزت الصورة":"✓ Photo ready"),bad?6000:1200);
+  try{const dt=new DataTransfer();out.forEach(f=>dt.items.add(f));i.files=dt.files}catch(x){}
+  i.__imgIn=1;try{i.dispatchEvent(new Event("change",{bubbles:true}))}finally{i.__imgIn=0}},true);
+}catch(e){}})();
+
+</script>
+<script>
+/* ===== (4.08.0) 🖼️ صحة الصور: إصلاح تلقائي في الخلفية — نسخ مصغّرة لكل الصور القديمة والجديدة، إعادة المحاولة، وسجل الأعطال ===== */
+const IMD_SV=77;
+const imdOn=()=>{try{return webOn()&&!!wcfg().key&&(+wcfg().sv||0)>=IMD_SV}catch(e){return false}};
+const IMD={busy:false,at:0,last:null,stats:null,timer:0};
+/* draw a picture at most «mx» pixels on its long side, as JPEG */
+function imdDraw(bm,mx,q){const w0=bm.width,h0=bm.height;const k=Math.min(1,mx/Math.max(w0,h0));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w0*k));c.height=Math.max(1,Math.round(h0*k));
+ const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
+async function imdDecode(blob){if(!blob||!blob.size)throw new Error("empty");
+ try{if(typeof createImageBitmap==="function"){const b=await createImageBitmap(blob,{imageOrientation:"from-image"});if(b.width&&b.height)return b}}catch(e){}
+ return await new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);im.naturalWidth?ok(im):no(new Error("decode"))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("decode"))};im.src=u})}
+/* a copy is kept only if it opens again as a picture */
+function imdCheck(d){return new Promise(ok=>{if(!d||d.length<800||d.indexOf("data:image/jpeg;base64,")!==0)return ok(false);const im=new Image();im.onload=()=>ok(im.naturalWidth>0);im.onerror=()=>ok(false);im.src=d})}
+async function imdApi(op,x){const w=wcfg();return wPost({action:"imgdoc",key:w.key,op,...(x||{})})}
+/* one round: every picture still without its copies, and every picture a customer's device reported */
+async function imdRun(why){if(IMD.busy||!imdOn()||navigator.onLine===false)return;IMD.busy=true;const R={why,at:Date.now(),done:0,fail:0,left:0};
+ try{const j=await imdApi("list");if(!j||!j.ok)return;const base=j.base;const seen={};const todo=[];
+  (j.l||[]).forEach(x=>{if(!seen[x.path]){seen[x.path]=1;todo.push({path:x.path,need:x.need,size:+x.size||0})}});
+  (j.open||[]).forEach(x=>{if(/\.(jpg|jpeg|png|webp|gif)$/i.test(x.path)&&!seen[x.path]){seen[x.path]=1;todo.push({path:x.path,need:"t",size:0,re:1})}});
+  const T0=Date.now();
+  for(const it of todo){if(Date.now()-T0>90000||R.done+R.fail>=40){R.left++;continue}
+   try{const r=await fetch(base+it.path+"?v="+Date.now().toString(36),{cache:"no-store"});if(!r.ok)throw new Error(r.status===400||r.status===404?"missing":"net "+r.status);
+    const bm=await imdDecode(await r.blob());const big=Math.max(bm.width,bm.height);
+    const t=imdDraw(bm,480,.78);const m=(it.need==="m"||big>1200||it.size>250000||!/\.jpe?g$/i.test(it.path))?imdDraw(bm,1080,.82):"";
+    if(!(await imdCheck(t))||(m&&!(await imdCheck(m))))throw new Error("encode");
+    const u=await imdApi("put",{path:it.path,t,m:m||undefined});if(!u||!u.ok)throw new Error("upload");R.done++}
+   catch(e){R.fail++;try{await imdApi("fail",{path:it.path,err:String(e&&e.message||e).slice(0,120)})}catch(x){}}}
+  if(R.done)await imdApi("sync");
+  R.left+=Math.max(0,todo.length-R.done-R.fail-R.left)}
+ catch(e){}finally{IMD.busy=false;IMD.at=Date.now();IMD.last=R;try{S.local.imd={at:R.at,done:R.done,fail:R.fail,left:R.left,why};saveLocal&&saveLocal()}catch(e){}
+  if(R.left>0&&R.done)setTimeout(()=>imdRun("more"),4000);if(S.view==="s-web")imdPaint()}}
+/* when it runs: right after each catalog publish, shortly after the program opens, and every 30 minutes while it is open */
+{const _pc=publishCatalog;publishCatalog=async function(){const r=await _pc.apply(this,arguments);if(r)setTimeout(()=>imdRun("publish"),2500);return r}}
+setTimeout(()=>imdRun("open"),20000);
+setInterval(()=>{if(document.visibilityState==="visible")imdRun("timer")},30*60*1000);
+
+/* old photos saved in HEIC on this device: the catalog copy is made through the converter instead of being left empty */
+{const _t0=thumb0;thumb0=async function(fid){const r=await _t0.apply(this,arguments);if(r)return r;try{const b=await getBlob(fid);if(!b||!window.imgIn)return r;
+  const f=await window.imgIn(new File([b],"photo.heic",{type:b.type&&/hei[cf]/i.test(b.type)?b.type:"image/heic"}));if(!f||f===b)return r;
+  const bm=await imdDecode(f);const gq=typeof ghOn==="function"&&ghOn()||sbCdn();const mx=gq?480:280;const k=Math.min(1,mx/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+  c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return encImg(c,gq?.76:.68)}catch(e){return r}}}
+/* before publishing: a product whose photo cannot be read is named (it would show without a photo) */
+{const _bc=buildCatalog;buildCatalog=async function(){const c=await _bc.apply(this,arguments);try{const bad=webProducts().filter(p=>p.img&&!(c.products.find(x=>x.id===p.id)||{}).img);
+  IMD.bad=bad.map(p=>({id:p.id,name:p.name}));if(bad.length)setTimeout(()=>toast(`⚠️ ${bad.length===1?"منتج واحد":bad.length+" منتجات"} لم تُقرأ صورته — يُنشر بدون صورة: ${bad.slice(0,3).map(p=>p.name).join("، ")}. افتح المنتج واختر الصورة مرة أخرى.`,7000),900)}catch(e){}return c}}
+
+/* «🖼️ صحة الصور» in the catalog page */
+const IMD_DEV={iphone:"آيفون",ipad:"آيباد",samsung:"سامسونج",huawei:"هواوي",android:"أندرويد أخرى",mac:"ماك",windows:"ويندوز",other:"أخرى"};
+const IMD_KIND={nothumb:"بلا نسخة مصغّرة",thumb_err:"النسخة المصغّرة لم تظهر",full_err:"الصورة لم تظهر",decode:"ملف تالف",fix_fail:"تعذّر الإصلاح"};
+async function imdStats(){if(!imdOn())return;try{const j=await imdApi("stats");if(j&&j.ok){IMD.stats=j;if(S.view==="s-web")imdPaint()}}catch(e){}}
+function imdHTML(){if(!imdOn())return"";const s=IMD.stats;const L=S.local.imd||IMD.last;const k=(lb,v,sub,ic)=>`<div class="kpi"><span>${ic||""} ${lb}</span><b class="num">${v}</b>${sub?`<small class="muted">${sub}</small>`:""}</div>`;
+ const pct=s&&s.orig?Math.round(s.with_t/s.orig*100):0;const dev=s?Object.entries(s.dev||{}).sort((a,b)=>b[1]-a[1]):[];
+ return`<section class="panel" id="imdBox"><div class="row-end" style="gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">🖼️ صحة الصور</h3><span class="sp"></span>${IMD.busy?`<span class="muted">⏳ جارٍ الإصلاح…</span>`:""}</div>
+ <p class="muted" style="margin:6px 0 10px">يصنع البرنامج النسخ المصغّرة لكل صورة تلقائيًا في الخلفية (بعد كل نشر، وعند فتح البرنامج، وكل 30 دقيقة)، ويُصلح ما تبلّغ عنه أجهزة الزبائن. لا تحتاج أن تفعل شيئًا.</p>
+ ${s?`<div class="cn-k im-k">${k("صور جاهزة",`${s.with_t} من ${s.orig}`,`${pct}% لها نسخة مصغّرة`,"✅")}${k("بانتظار الإصلاح",Math.max(0,s.orig-s.with_t)+(+s.open||0),"تُصلح تلقائيًا","⏳")}${k("أُصلحت (30 يومًا)",s.fixed30||0,"","🛠️")}${k("تعذّر إصلاحها",s.failed||0,s.failed?"أعد اختيار صورة المنتج":"","⚠️")}</div>`:`<p class="muted">جارٍ القراءة…</p>`}
+ ${L&&L.at?`<p class="muted" style="margin:10px 0 0">آخر جولة: ${new Date(L.at).toLocaleString("ar-OM",{dateStyle:"short",timeStyle:"short"})} — أُصلحت ${L.done}${L.fail?`، تعذّر ${L.fail}`:""}${L.left?`، والباقي ${L.left} في الجولة التالية`:""}.</p>`:""}
+ ${dev.length?`<details style="margin-top:10px"><summary>📱 الأعطال حسب نوع الجهاز (30 يومًا)</summary><div class="im-dev">${dev.map(([d,n])=>`<span class="chip">${IMD_DEV[d]||d} <b class="num">${n}</b></span>`).join("")}</div></details>`:""}
+ ${s&&s.rows&&s.rows.length?`<details style="margin-top:8px"><summary>📋 سجل الأعطال (${s.rows.length})</summary><div class="tbl-wrap"><table class="im-t"><thead><tr><th>الصورة</th><th>المشكلة</th><th>المرات</th><th>الحالة</th><th>آخر مرة</th></tr></thead><tbody>${s.rows.map(r=>`<tr><td dir="ltr" class="num">${esc(String(r.path).split("/").pop().slice(0,14))}…</td><td>${IMD_KIND[r.kind]||esc(r.kind)}${r.err?`<br><small class="muted">${esc(r.err)}</small>`:""}</td><td class="num">${r.n}</td><td>${r.state==="fixed"?"✅ أُصلحت":r.state==="failed"?"⚠️ تعذّر":"⏳ مفتوحة"}</td><td class="num">${new Date(r.last).toLocaleDateString("ar-OM")}</td></tr>`).join("")}</tbody></table></div></details>`:""}
+ ${IMD.bad&&IMD.bad.length?`<p class="im-warn">⚠️ صور لا تُقرأ على هذا الجهاز: ${IMD.bad.slice(0,6).map(p=>`<a href="#" data-act="imdOpen" data-v="${esc(p.id)}">${esc(p.name)}</a>`).join("، ")} — افتح المنتج واختر صورته مرة أخرى.</p>`:""}</section>`}
+function imdPaint(){const b=document.getElementById("imdBox");if(b)b.outerHTML=imdHTML()}
+{const _w8=VIEWS["s-web"];VIEWS["s-web"]=function(){const h=_w8.apply(this,arguments);if(!imdOn()||typeof h!=="string")return h;setTimeout(imdStats,60);return h+imdHTML()}}
+Object.assign(ACT2,{imdOpen:ds=>{try{const p=prodById(ds.v);if(p)formProd(p)}catch(e){}}});
+{const st=document.createElement("style");st.textContent=`.im-k .kpi small{display:block;margin-top:2px}.im-dev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.im-t{width:100%;border-collapse:collapse;font-size:13px}.im-t th,.im-t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}#imdBox summary{cursor:pointer;font-weight:600}.im-warn a{color:inherit;font-weight:700;text-decoration:underline}.im-warn{margin:10px 0 0;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--warn,#c98a1b) 45%,transparent);background:color-mix(in srgb,var(--warn,#c98a1b) 12%,transparent);color:var(--ink)}`;document.head.appendChild(st)}
 
 </script>
 </body>

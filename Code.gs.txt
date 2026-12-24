@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 76; // server version — every reply reports this one number
+const SRV_V = 77; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -200,7 +200,7 @@ function _mreg(b) {
   old.forEach(function (t) { if (now.indexOf(t) < 0 && !PA["MAU_" + t]) { _jdel("M_", t); try { _peGone(t); } catch (e) {} } }); _maybeGc();
   return _json({ ok: true, n: now.length });
 }
-function _msub(b) {
+function _msub0(b) {
   const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
   if (!b._bulk && !_rate("ms_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
   const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf", "doc", "payout", "feat", "plan"].indexOf(p.kind) >= 0 ? p.kind : "prod";
@@ -422,6 +422,7 @@ function _pubCat(c) {
   try { const qn = {}; ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { qn[e.t] = (qn[e.t] || 0) + 1; }); (o.products || []).forEach(function (p) { if (qn["p_" + p.id]) p.qn = qn["p_" + p.id]; }); } catch (e) {}
   try { _lvMerge(o); } catch (e) {}
   try { _cnPolPub(o); } catch (e) {}
+  try { _imgMark(o); } catch (e) {}
   try { const ab = _abMap(); if (ab) { const ids = {}; (o.products || []).forEach(function (p) { ids[p.id] = 1; }); const out = {}; Object.keys(ab).forEach(function (k) { if (!ids[k]) return; const l = (ab[k] || []).filter(function (x) { return ids[x]; }); if (l.length) out[k] = l; }); o.ab = out; } } catch (e) {}
   return o;
 }
@@ -2384,6 +2385,8 @@ function _doPost0(e) {
     if (b.action === "mbedit") return _mbedit(b);
     if (b.action === "mlow") return _mlow(b);
     if (b.action === "mhist") return _mhist(b);
+    if (b.action === "imgerr") return _imgerr(b);
+    if (b.action === "imgdoc") return _imgdoc(b);
     if (b.action === "stk") return _stk(b);
     if (b.action === "lvadm") return _lvAdm(b);
     if (b.action === "mvimp") return _mvImp(b);
@@ -3232,3 +3235,84 @@ function _cnSumRow(r) { return { no: r.no, at: r.at, st: r.st, mid: r.mid || "",
 function _cnSum() { let s = _jget("CN_", "sum"); if (s && Array.isArray(s.l)) return s;
   s = { l: [] }; _cnIdx().slice(0, 400).forEach(function (no) { const r = _cnGet(no); if (r) s.l.push(_cnSumRow(r)); }); _jput("CN_", "sum", s); return s; }
 function _cnPut(r) { _cnPut0(r); try { const s = _cnSum(); s.l = s.l.filter(function (x) { return x.no !== r.no; }); s.l.unshift(_cnSumRow(r)); s.l = s.l.slice(0, 3000); _jput("CN_", "sum", s); } catch (e) {} }
+
+/* ===================== (v77) 🖼️ الصور: نسخ مصغّرة مؤكدة، اكتشاف الأعطال، وإصلاح تلقائي ===================== */
+/* Which public pictures have a small copy (_t, 480 px) and a medium copy (_m, 1080 px). Kept 5 minutes, refreshed from the database. */
+const IMG_RE = /^(https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/product-public\/)((?:c|ps|brand)\/[A-Za-z0-9_.-]+)\.(jpg|jpeg|png|webp|gif)$/;
+let _IMGST = null;
+function _imgState(force) {
+  if (_IMGST && !force) return _IMGST; if (!_sbCfg()) return null;
+  const C = CacheService.getScriptCache();
+  if (!force) { try { const h = C.get("IMGST"); if (h) { const j = JSON.parse(h); _IMGST = { t: _imgSet(j.t), m: _imgSet(j.m) }; return _IMGST; } } catch (e) {} }
+  let r = null; try { r = _sbCall("bridge_img", { op: "state" }); } catch (e) {}
+  if (!r || !r.ok) { const old = _jget("IM_", "st"); if (old) { _IMGST = { t: _imgSet(old.t), m: _imgSet(old.m) }; return _IMGST; } return null; }
+  const pack = { t: (r.t || []).join("|"), m: (r.m || []).join("|") };
+  try { const s = JSON.stringify(pack); if (s.length < 95000) C.put("IMGST", s, 300); } catch (e) {}
+  try { _jput("IM_", "st", pack); } catch (e) {}
+  _IMGST = { t: _imgSet(pack.t), m: _imgSet(pack.m) }; return _IMGST; }
+function _imgSet(s) { const o = {}; String(s || "").split("|").forEach(function (x) { if (x) o[x] = 1; }); return o; }
+function _imgStateDrop() { _IMGST = null; try { CacheService.getScriptCache().remove("IMGST"); } catch (e) {} }
+
+/* the catalog tells the store which pictures have copies: «#t» (small) or «#tm» (small + medium). A picture without the mark is shown as it is — no guessing. */
+function _imgMark(o) { const st = _imgState(false); if (!st) return;
+  const walk = function (x, d) { if (!x || typeof x !== "object" || d > 8) return; const ks = Object.keys(x);
+    for (let i = 0; i < ks.length; i++) { const v = x[ks[i]];
+      if (typeof v === "string") { if (v.length < 400 && v.indexOf("/product-public/") > 0) { const m = IMG_RE.exec(v); if (m && !/_(t|m)$/.test(m[2]) && st.t[m[2]]) x[ks[i]] = v + "#t" + (st.m[m[2]] ? "m" : ""); } }
+      else if (v && typeof v === "object") walk(v, d + 1); } };
+  walk(o, 0); }
+
+/* customers' devices report a picture that did not show (public; small, validated, rate-limited; only pictures that really exist are kept) */
+function _imgerr(b) {
+  const dv = _clean(b.dv, 24).replace(/[^A-Za-z0-9]/g, "");
+  if (!_rate("ie_" + (dv || "x"), 40, 3600) || !_rate("g_imgerr", 1500, 3600)) return _json({ ok: false, error: "rate" });
+  if (!_sbCfg()) return _json({ ok: true, n: 0 });
+  const devs = ["iphone", "ipad", "samsung", "huawei", "android", "mac", "windows", "other"]; const seen = {};
+  const l = (Array.isArray(b.l) ? b.l : []).slice(0, 20).map(function (x) { const u = String((x && x.u) || "").split("#")[0].split("?")[0];
+      const m = /\/product-public\/((?:c|ps|brand)\/[A-Za-z0-9_.-]{1,120})$/.exec(u) || /^((?:c|ps|brand)\/[A-Za-z0-9_.-]{1,120})$/.exec(u); if (!m) return null;
+      const path = m[1].replace(/_(t|m)\.jpg$/, ""); const k = ["nothumb", "thumb_err", "full_err", "decode"].indexOf(x.k) >= 0 ? x.k : "";
+      if (!k) return null; const key = path + "|" + k; if (seen[key]) return null; seen[key] = 1;
+      return { path: path, kind: k, dev: devs.indexOf(x.d) >= 0 ? x.d : "other" }; })
+    .filter(function (x) { return x; });
+  if (!l.length) return _json({ ok: true, n: 0 });
+  /* a copy's report names its picture: find the picture's real name (with its extension) */
+  const st = _imgState(false);
+  const full = []; l.forEach(function (x) { if (/\.(jpg|jpeg|png|webp|gif)$/i.test(x.path)) { full.push(x); return; }
+    ["jpg", "webp", "png", "jpeg", "gif"].forEach(function (e) { full.push({ path: x.path + "." + e, kind: x.kind, dev: x.dev }); }); });
+  let r = null; try { r = _sbCall("bridge_img", { op: "report", l: full.slice(0, 50) }); } catch (e) {}
+  return _json({ ok: true, n: r && r.n || 0 }); }
+
+/* the owner's program repairs pictures in the background: list what is missing, upload the copies it made, report what failed */
+function _imgdoc(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("imgdoc", 900, 3600)) return _json({ ok: false, error: "rate" });
+  const op = String(b.op || "");
+  if (op === "list") { const r = _sbCall("bridge_img", { op: "todo" }); return _json(r && r.ok ? { ok: true, l: r.l || [], open: r.open || [], base: _sbCfg().u + "/storage/v1/object/public/product-public/" } : { ok: false, error: "reach" }); }
+  if (op === "stats") { const r = _sbCall("bridge_img", { op: "stats" }); return _json(r && r.ok ? r : { ok: false, error: "reach" }); }
+  if (op === "fail") { const p = String(b.path || ""); if (!/^(c|ps|brand)\/[A-Za-z0-9_.-]{1,120}$/.test(p)) return _json({ ok: false, error: "path" });
+    _sbCall("bridge_img", { op: "fail", path: p, err: _clean(b.err, 200) }); return _json({ ok: true }); }
+  if (op === "put") { const p = String(b.path || ""); if (!/^(c|ps|brand)\/[A-Za-z0-9_.-]{1,120}\.(jpg|jpeg|png|webp|gif)$/i.test(p) || /_(t|m)\.jpg$/i.test(p)) return _json({ ok: false, error: "path" });
+    const base = p.replace(/\.[A-Za-z]+$/, ""); const out = {};
+    const up = function (data, suf, lim) { const d = String(data || ""); if (!d) return true; if (!/^data:image\/jpeg;base64,/.test(d)) return false;
+      const by = Utilities.base64Decode(d.slice(d.indexOf(",") + 1));
+      /* a real JPEG picture (starts FF D8 FF), not empty, not too big */
+      if (by.length < 600 || by.length > lim || (by[0] & 255) !== 0xFF || (by[1] & 255) !== 0xD8 || (by[2] & 255) !== 0xFF) return false;
+      const r = _sbStorage("post", "object/product-public/" + base + suf, { contentType: "image/jpeg", payload: by, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } });
+      return !!r && r.getResponseCode() < 300; };
+    out.t = up(b.t, "_t.jpg", 409600); out.m = up(b.m, "_m.jpg", 921600);
+    if (!out.t || !out.m) { _sbCall("bridge_img", { op: "fail", path: p, err: "upload " + (out.t ? "" : "t") + (out.m ? "" : "m") }); return _json({ ok: false, error: "upload" }); }
+    _sbCall("bridge_img", { op: "done", path: p }); _imgStateDrop(); return _json({ ok: true }); }
+  /* after a round of repairs: the catalogs (and the fast copy) show the new marks at once */
+  if (op === "sync") { _imgStateDrop(); _imgState(true); try { _catDrop(""); } catch (e) {} try { const w = _catalog(""); if (w && w.biz) _catDrop(String(w.biz)); } catch (e) {}
+    try { _liveSync(); } catch (e) {} return _json({ ok: true }); }
+  return _json({ ok: false, error: "op" }); }
+
+/* a partner's new photo: the portal makes its small copy on the phone and sends it with the photo, so the store card has it at once */
+function _msub(b) { const out = _msub0(b);
+  try { const p = b.prod || {}; const img = String(p.img || ""), t = String(p.imgT || "");
+    if (img && t && /^data:image\/jpeg;base64,/.test(t) && t.length < 560000 && _sbCfg()) { const j = JSON.parse(out.getContent()); if (j && j.ok) {
+      const m = /^data:image\/(jpeg|png|webp);base64,/.exec(img); const h = m && _sbHex(img);
+      /* only when the photo itself was stored (its fingerprint is in the pictures sheet, as _sbImgs records it) */
+      let tf = false; if (h) { const sh = _sbImgSheet(); const n = sh.getLastRow(); if (n > 1) tf = sh.getRange(Math.max(2, n - 199), 1, Math.min(200, n - 1), 1).getValues().some(function (r) { return r[0] === h; }); }
+      if (tf) { const by = Utilities.base64Decode(t.slice(t.indexOf(",") + 1));
+        if (by.length > 600 && (by[0] & 255) === 0xFF && (by[1] & 255) === 0xD8) { const r = _sbStorage("post", "object/product-public/c/" + h + "_t.jpg", { contentType: "image/jpeg", payload: by, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } });
+          if (r && r.getResponseCode() < 300) _imgStateDrop(); } } } } } catch (e) {}
+  return out; }
