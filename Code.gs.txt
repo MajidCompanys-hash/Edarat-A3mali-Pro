@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 75; // server version — every reply reports this one number
+const SRV_V = 76; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -421,6 +421,7 @@ function _pubCat(c) {
   try { const lk = _lkPub(); (o.products || []).forEach(function (p) { const c = lk["p_" + p.id]; if (c) p.lk = c; else delete p.lk; }); (o.stores || []).forEach(function (s) { const c = lk["s_" + s.id]; if (c) s.lk = c; else delete s.lk; }); const pr = _prpub(); if (pr) o.prate = pr; } catch (e) {}
   try { const qn = {}; ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { qn[e.t] = (qn[e.t] || 0) + 1; }); (o.products || []).forEach(function (p) { if (qn["p_" + p.id]) p.qn = qn["p_" + p.id]; }); } catch (e) {}
   try { _lvMerge(o); } catch (e) {}
+  try { _cnPolPub(o); } catch (e) {}
   try { const ab = _abMap(); if (ab) { const ids = {}; (o.products || []).forEach(function (p) { ids[p.id] = 1; }); const out = {}; Object.keys(ab).forEach(function (k) { if (!ids[k]) return; const l = (ab[k] || []).filter(function (x) { return ids[x]; }); if (l.length) out[k] = l; }); o.ab = out; } } catch (e) {}
   return o;
 }
@@ -2818,7 +2819,7 @@ function _cnSet() { let s = {}; try { s = JSON.parse(_props().getProperty("CN_SE
 function _cnIdx() { try { return JSON.parse(_props().getProperty("CN_IDX") || "[]") || []; } catch (e) { return []; } }
 function _cnIdxAdd(no) { const l = _cnIdx().filter(function (x) { return x !== no; }); l.unshift(no); _props().setProperty("CN_IDX", JSON.stringify(l.slice(0, 400))); }
 function _cnGet(no) { return _jget("CN_", no); }
-function _cnPut(r) { _jput("CN_", r.no, r); _cnIdxAdd(r.no); }
+function _cnPut0(r) { _jput("CN_", r.no, r); _cnIdxAdd(r.no); }
 /* the order as the server knows it: delivery code, merchant, phone, total, kind */
 function _cnOrd(no) { no = _clean(no, 30); if (!/^ORD-\d{6}-\d{2,6}$/.test(no)) return null; const P = _props();
   const dc = String(P.getProperty("DC_" + no) || "").split("|"); if (!dc[0]) return null;
@@ -2831,7 +2832,7 @@ function _cnStage(o) { const P = _props(); if (P.getProperty("DD_" + o.no)) retu
     if (d) { if (d.s === "done") return "done"; if (d.s === "cancelled") return "cancelled"; if (d.s === "acc") return "acc"; } }
   if (os === "preparing" || os === "out") return "prep"; if (os === "confirmed") return "acc"; return "new"; }
 /* what the customer may do now, and who decides */
-function _cnCan(o, rec) { const S = _cnSet(); const st = _cnStage(o);
+function _cnCan0(o, rec) { const S = _cnSet(); const st = _cnStage(o);
   if (rec && ["cancelled", "approved"].indexOf(rec.st) >= 0) return { can: "none", why: "cancelled", stage: st };
   if (rec && rec.st === "pending") return { can: "none", why: "pending", stage: st };
   if (rec && rec.st === "rejected") return { can: "none", why: "rejected", stage: st };
@@ -2841,18 +2842,18 @@ function _cnCan(o, rec) { const S = _cnSet(); const st = _cnStage(o);
   if (st === "done") return { can: "none", why: "delivered", stage: st };
   if (st === "new" && S.direct) return { can: "direct", stage: st };
   return { can: "req", stage: st, to: (st === "acc" && o.mid) ? "merchant" : "owner", hrs: +S.hrs || 24 }; }
-function _cnView(r) { if (!r) return null; const due = +r.due || 0;
+function _cnView0(r) { if (!r) return null; const due = +r.due || 0;
   return { no: r.no, st: r.st, to: r.to || "", esc: r.st === "pending" && r.to === "merchant" && due && _now() > due, reason: r.reason || "", note: r.note || "", at: r.at, due: due, stage: r.stage || "",
     dec: r.dec || null, mid: r.mid || "", tot: r.tot || 0, pay: r.pay || "", hist: r.hist || [], ph: r.ph || "" }; }
 /* an approved / direct cancellation: the merchant's copy and the owner's status follow */
-function _cnApply(r, by) { const P = _props(); P.setProperty("OS_" + r.no, "cancelled");
+function _cnApply0(r, by) { const P = _props(); P.setProperty("OS_" + r.no, "cancelled");
   if (r.mid) { const tok = P.getProperty("MI_" + r.mid); const cur = tok && _mget(tok); if (cur) { const d = (cur.dord || []).filter(function (x) { return x.no === r.no; })[0];
       if (d && d.s !== "done") { d.s = "cancelled"; d.cat = _now(); d.cr = r.reason || ""; _jput("M_", tok, cur); } }
     try { _push("m:" + r.mid, { t: "✖ أُلغي الطلب " + r.no, b: (by === "customer" ? "ألغاه الزبون قبل قبوله" : "تمت الموافقة على الإلغاء") + (r.reason ? " — " + r.reason : ""), u: { v: "dir" }, tag: "cn_" + r.no }); } catch (e) {} } }
 function _cnLog(r, by, a, why) { r.hist = (r.hist || []).concat([{ at: _now(), by: by, a: a, why: _clean(why || "", 300) }]).slice(-30); }
 
 /* ---- the customer: «st» (what can I do?) and «req» (cancel / ask to cancel) — proven by the order's phone and delivery code ---- */
-function _cn(b) { const o = _cnOrd(b.no); if (!o) return _json({ ok: false, error: "order" });
+function _cn0(b) { const o = _cnOrd(b.no); if (!o) return _json({ ok: false, error: "order" });
   if (!_rate("cn_" + o.no, 30, 3600) || !_rate("cn_ip", 600, 3600)) return _json({ ok: false, error: "rate" });
   if (String(b.dc || "").replace(/\D/g, "") !== o.dc || (o.ph && o.ph !== _ph8(b.ph))) return _json({ ok: false, error: "auth" });
   const S = _cnSet(); let rec = _cnGet(o.no); const c = _cnCan(o, rec);
@@ -2874,7 +2875,7 @@ function _cn(b) { const o = _cnOrd(b.no); if (!o) return _json({ ok: false, erro
   } finally { lock.releaseLock(); } }
 
 /* ---- the merchant (his link token): list his requests, decide, accept a new direct order ---- */
-function _mcn(b) { const t = _clean(b.token, 40); const cur = _mget(t); if (!cur) return _json({ ok: false, error: "token" });
+function _mcn0(b) { const t = _clean(b.token, 40); const cur = _mget(t); if (!cur) return _json({ ok: false, error: "token" });
   if (!_rate("mcn_" + t, 120, 3600)) return _json({ ok: false, error: "rate" });
   const P = _props(); const mine = function (r) { return r && r.mid && P.getProperty("MI_" + r.mid) === t; };
   if (b.op === "acc") { const no = _clean(b.no, 30); const d = (cur.dord || []).filter(function (x) { return x.no === no; })[0]; if (!d) return _json({ ok: false, error: "order" });
@@ -2889,7 +2890,7 @@ function _mcn(b) { const t = _clean(b.token, 40); const cur = _mget(t); if (!cur
   return _json({ ok: true, l: out.slice(0, 60), hrs: +_cnSet().hrs || 24 }); }
 
 /* ---- the owner (his key): the list, decisions (also after the merchant's 24 h), settings, and the order statuses from the app ---- */
-function _cnadm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_rate("cnadm", 240, 60)) return _json({ ok: false, error: "rate" });
+function _cnadm0(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_rate("cnadm", 240, 60)) return _json({ ok: false, error: "rate" });
   const P = _props();
   if (b.op === "sync") { (b.l || []).slice(0, 300).forEach(function (x) { const no = _clean(x && x[0], 30); const st = _clean(x && x[1], 16);
       if (/^ORD-\d{6}-\d{2,6}$/.test(no) && ["new", "confirmed", "preparing", "out", "delivered", "cancelled"].indexOf(st) >= 0 && P.getProperty("OS_" + no) !== st) P.setProperty("OS_" + no, st); }); return _json({ ok: true }); }
@@ -3116,3 +3117,118 @@ function _peSync(t, o, PA) {
   _jput("PEI_", t, { l: L }); _props().setProperty("PEH_" + t, h); }
 /* a partner who leaves (merged, archived, deleted, or moved to a new link) leaves nothing behind under the old link */
 function _peGone(t) { const P = _props(); ["ML_", "PEH_"].forEach(function (k) { try { P.deleteProperty(k + t); } catch (e) {} }); try { _jdel("PEI_", t); } catch (e) {} }
+
+/* ===== (v76) إلغاء الطلبات — المرحلة 2 (المالية والإلغاء الجزئي) + أساس المرحلة 3 (التقارير) =====
+   · الإلغاء الجزئي: الزبون يختار منتجات وكميات من طلبه (إن سمحت الإعدادات)؛ يُعاد حساب قيمة الملغى مع نصيبه من الخصم، ويبقى
+     التوصيل كما هو؛ نسخة التاجر من الطلب المباشر وحجز الكمية يتعدلان؛ الطلب الأصلي لا يُحذف.
+   · الاسترداد: الطلب المدفوع إلكترونيًا مسبقًا ينشئ «استردادًا مستحقًا» بالمبلغ الصحيح (كامل الطلب، أو قيمة الجزء الملغى)،
+     تتابعه الإدارة حتى «تم الاسترداد» (الطريقة والمرجع) ويُبلَّغ الزبون. لا رسوم إلغاء (قرار المالك).
+   · مهلة الإلغاء من وقت إنشاء الطلب (0 = بلا حد)؛ نص سياسة الإلغاء يظهر للزبون قبل تأكيد الطلب.
+   · إشعارات الزبون: استلام طلب الإلغاء، الإلغاء، القبول أو الرفض مع السبب، والاسترداد.
+   · ملخص لكل عمليات الإلغاء للتقارير (حتى 3000). ===== */
+CN_DEF.part = true; CN_DEF.win = 0; CN_DEF.pol = "";
+function _cnPolText(S) { if (S.pol) return String(S.pol);
+  const L = ["• يمكنك إلغاء طلبك بنفسك من «طلباتي» قبل أن يُقبل — بلا رسوم."];
+  L.push("• بعد قبوله تُرسل «طلب إلغاء» يقرّره المتجر خلال " + (+S.hrs || 24) + " ساعة، ثم إدارة المنصة.");
+  if (S.part) L.push("• تستطيع إلغاء بعض المنتجات فقط، ويبقى الباقي كما هو.");
+  if (+S.win > 0) L.push("• يُسمح بالإلغاء خلال " + (+S.win) + " ساعة من وقت الطلب.");
+  L.push("• بعد التسليم لا يُلغى الطلب؛ تُستخدم الشكاوى والاستبدال أو الاسترداد خلال 7 أيام.");
+  L.push("• إن دفعت إلكترونيًا يُعاد إليك المبلغ الملغى كاملًا.");
+  return L.join("\n"); }
+function _cnPolPub(o) { if (!o || !o.products) return; const S = _cnSet(); if (!S.on) return; o.cnPol = _cnPolText(S); }
+/* the time limit */
+function _cnCan(o, rec) { const c = _cnCan0(o, rec); const S = _cnSet();
+  if ((c.can === "direct" || c.can === "req") && +S.win > 0 && o.ts && _now() - o.ts > (+S.win) * 3600000) return { can: "none", why: "late", stage: c.stage, win: +S.win };
+  return c; }
+/* the order's lines, as the server kept them, and whether it was paid in advance */
+function _cnLines(no) { const f = _findOrder(no); if (!f || !f.o) return null; const o = f.o;
+  return { items: (o.items || []).map(function (i, k) { return { k: k, id: i.id, n: i.name, q: +i.qty || 0, p: +i.price || 0, u: i.unit || "", f: +i.f || 1 }; }),
+    sub: +o.subtotal || 0, disc: +o.disc || 0, fee: +o.fee || 0, total: +o.total || 0, paid: !!o.paid, paidAt: o.paidAt || 0, pay: o.pay || "" }; }
+function _cnMoney(L, sel) { /* sel: [{k,q}] → the value cancelled (with its share of the discount) */
+  let cut = 0; const items = []; (sel || []).forEach(function (x) { const it = L.items[+x.k]; if (!it) return; const q = Math.min(it.q, Math.max(0, Math.round((+x.q || 0) * 2) / 2)); if (!(q > 0)) return;
+    items.push({ k: it.k, id: it.id, n: it.n, q: q, of: it.q, p: it.p, u: it.u, f: it.f }); cut += q * it.p; });
+  const sub = L.items.reduce(function (a, i) { return a + i.q * i.p; }, 0) || L.sub || 0; const dcut = sub > 0 ? L.disc * cut / sub : 0;
+  return { items: items, cut: _r3(cut), dcut: _r3(dcut), amt: _r3(cut - dcut), all: items.length && L.items.every(function (i) { const s = items.filter(function (y) { return y.k === i.k; })[0]; return s && s.q >= i.q; }) }; }
+function _cnRefund(r, L, amt) { if (!L || !L.paid) return null; return { need: 1, amt: _r3(Math.min(amt, L.total)), st: "due", at: 0, how: "", ref: "" }; }
+function _cnPushC(r, t, b) { try { if (r && r.ph) _push("c:" + r.ph, { t: t, b: b || "", u: { v: "myorders" }, tag: "cnc_" + r.no }); } catch (e) {} }
+/* the customer */
+function _cn(b) {
+  const o0 = _cnOrd(b.no); if (!o0) return _json({ ok: false, error: "order" });
+  if (b.op !== "req") { const out = _cn0(b); let j = null; try { j = JSON.parse(out.getContent()); } catch (e) { return out; }
+    if (!j.ok) return out; const S = _cnSet(); j.part = !!S.part; j.win = +S.win || 0; j.pol = _cnPolText(S);
+    if ((j.can === "direct" || j.can === "req") || (j.rec && j.rec.part)) { const L = _cnLines(o0.no); if (L) { j.items = L.items.map(function (i) { return { k: i.k, n: i.n, q: i.q, p: i.p, u: i.u }; }); j.disc = L.disc; j.fee = L.fee; j.total = L.total; j.paid = L.paid; } }
+    if (j.can === "none" && j.why === "late") j.win = +S.win;
+    return _json(j); }
+  const S = _cnSet(); const sel = Array.isArray(b.items) ? b.items.slice(0, 200) : null;
+  if (!sel || !sel.length) { /* the whole order */
+    const L = _cnLines(o0.no); const out = _cn0(b); let j = null; try { j = JSON.parse(out.getContent()); } catch (e) { return out; }
+    if (j && j.ok && j.rec) { const r = _cnGet(o0.no); if (r) { r.part = 0; r.amt = _r3(L ? L.total : r.tot || 0); r.refund = _cnRefund(r, L, r.amt); _cnPut(r); j.rec = _cnView(r);
+        if (r.st === "cancelled") _cnPushC(r, "✖ أُلغي طلبك " + r.no, r.refund ? "سيُعاد إليك " + r.refund.amt.toFixed(3) + " ر.ع" : "بلا رسوم");
+        else _cnPushC(r, "📨 وصل طلب إلغاء " + r.no, r.to === "merchant" ? "يرد المتجر خلال " + (+S.hrs || 24) + " ساعة" : "تراجعه إدارة المنصة"); } }
+    return _json(j); }
+  /* some products only */
+  if (!S.part) return _json({ ok: false, error: "nopart" });
+  if (String(b.dc || "").replace(/\D/g, "") !== o0.dc || (o0.ph && o0.ph !== _ph8(b.ph))) return _json({ ok: false, error: "auth" });
+  if (!_rate("cn_" + o0.no, 30, 3600)) return _json({ ok: false, error: "rate" });
+  const reason = _clean(b.reason, 80); if (!reason) return _json({ ok: false, error: "reason" });
+  const L = _cnLines(o0.no); if (!L) return _json({ ok: false, error: "order" });
+  const M = _cnMoney(L, sel); if (!M.items.length) return _json({ ok: false, error: "items" });
+  if (M.all) { const bb = {}; Object.keys(b).forEach(function (k) { if (k !== "items") bb[k] = b[k]; }); return _cn(bb); }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { let rec = _cnGet(o0.no); if (rec) return _json({ ok: false, error: "dup", rec: _cnView(rec) });
+    const c = _cnCan(o0, null); if (c.can !== "direct" && c.can !== "req") return _json({ ok: false, error: c.why || "no" });
+    const r = { no: o0.no, mid: o0.mid, ph: o0.ph, tot: o0.tot, pay: o0.pay, stage: c.stage, reason: reason, note: _clean(b.note, 300), at: _now(), by: "customer", hist: [],
+      part: 1, items: M.items, amt: M.amt, dcut: M.dcut };
+    r.refund = _cnRefund(r, L, M.amt);
+    if (c.can === "direct") { r.st = "cancelled"; r.to = ""; _cnLog(r, "customer", "cancelled", reason + " (جزئي)"); _cnPut(r); _cnApply(r, "customer");
+      try { _push("o", { t: "✖ ألغى الزبون جزءًا من الطلب " + o0.no, b: M.items.map(function (i) { return i.n + " × " + i.q; }).join("، ") + " · " + M.amt.toFixed(3) + " ر.ع", u: { go: "s-cnl" }, tag: "cn_" + o0.no }); } catch (e) {}
+      _cnPushC(r, "✖ أُلغي جزء من طلبك " + r.no, r.refund ? "سيُعاد إليك " + r.refund.amt.toFixed(3) + " ر.ع" : "الباقي مستمر"); }
+    else { r.st = "pending"; r.to = c.to; r.due = r.to === "merchant" ? _now() + (+S.hrs || 24) * 3600000 : 0; _cnLog(r, "customer", "requested", reason + " (جزئي)"); _cnPut(r);
+      if (r.to === "merchant") { try { _push("m:" + o0.mid, { t: "⚠️ طلب إلغاء جزئي " + o0.no, b: M.items.map(function (i) { return i.n + " × " + i.q; }).join("، ") + " — ردّ خلال " + (+S.hrs || 24) + " ساعة", u: { v: "dir" }, tag: "cn_" + o0.no }); } catch (e) {} }
+      try { _push("o", { t: "⚠️ طلب إلغاء جزئي " + o0.no, b: reason + (r.to === "merchant" ? " — بانتظار رد المتجر" : " — بانتظار قرارك"), u: { go: "s-cnl" }, tag: "cn_" + o0.no }); } catch (e) {}
+      _cnPushC(r, "📨 وصل طلب إلغاء جزء من " + r.no, r.to === "merchant" ? "يرد المتجر خلال " + (+S.hrs || 24) + " ساعة" : "تراجعه إدارة المنصة"); }
+    return _json({ ok: true, rec: _cnView(r) });
+  } finally { lock.releaseLock(); } }
+/* applying: a partial cancellation changes the merchant's copy and the reservation, never the order's status */
+function _cnApply(r, by) {
+  if (!r || !r.part) { _cnApply0(r, by); try { _rsvCnOff(r, null); } catch (e) {} return; }
+  const P = _props();
+  if (r.mid) { const tok = P.getProperty("MI_" + r.mid); const cur = tok && _mget(tok); if (cur) { const d = (cur.dord || []).filter(function (x) { return x.no === r.no; })[0];
+      if (d && d.s !== "done" && d.s !== "cancelled" && !d.cut) { (r.items || []).forEach(function (i) { const it = (d.items || [])[i.k]; if (it) it.q = Math.max(0, _r3((+it.q || 0) - i.q)); });
+        d.items = (d.items || []).filter(function (it) { return +it.q > 0; }); d.total = _r3(Math.max(0, (+d.total || 0) - (+r.amt || 0))); d.cut = (r.items || []).map(function (i) { return { n: i.n, q: i.q }; }); d.cat = _now(); _jput("M_", tok, cur); } }
+    try { _push("m:" + r.mid, { t: "✂️ أُلغي جزء من الطلب " + r.no, b: (r.items || []).map(function (i) { return i.n + " × " + i.q; }).join("، "), u: { v: "dir" }, tag: "cn_" + r.no }); } catch (e) {} }
+  try { _rsvCnOff(r, r.items); } catch (e) {} }
+/* the reservation follows: a partial cancellation frees its pieces (a full one is freed by the «cancelled» status) */
+function _rsvCnOff(r, items) { if (!items || !items.length) return; const R = _jget("RS_", "l") || { l: [] }; let ch = false;
+  (R.l || []).forEach(function (e) { if (e.no !== r.no) return; items.forEach(function (i) { if (i.id && e.it && e.it[i.id] !== undefined) { e.it[i.id] = Math.max(0, _r3(e.it[i.id] - i.q * (i.f || 1))); ch = true; } }); });
+  if (ch) { _jput("RS_", "l", R); _RS = null; } }
+/* decisions: the customer hears the answer */
+function _cnDecTell(out) { try { const j = JSON.parse(out.getContent()); const r = j && j.ok && j.rec ? _cnGet(j.rec.no) : null; if (!r) return out;
+    if (r.st === "approved") _cnPushC(r, "✓ قُبل إلغاء " + (r.part ? "جزء من " : "") + "طلبك " + r.no, r.refund ? "سيُعاد إليك " + r.refund.amt.toFixed(3) + " ر.ع" : "");
+    else if (r.st === "rejected") _cnPushC(r, "↩︎ طلبك " + r.no + " مستمر", "رُفض الإلغاء: " + ((r.dec && r.dec.why) || "")); } catch (e) {} return out; }
+function _mcn(b) { const out = _mcn0(b); return b.op === "dec" ? _cnDecTell(out) : out; }
+function _cnadm(b) {
+  if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  if (b.op === "dec") return _cnDecTell(_cnadm0(b));
+  if (b.op === "set") { const out = _cnadm0(b); let j = null; try { j = JSON.parse(out.getContent()); } catch (e) { return out; } if (!j.ok) return out;
+    const s = _cnSet(); const n = b.set || {}; if (n.part !== undefined) s.part = !!n.part; if (n.win !== undefined) s.win = Math.max(0, Math.min(720, Math.round(+n.win || 0))); if (n.pol !== undefined) s.pol = _clean(n.pol, 800);
+    _props().setProperty("CN_SET", JSON.stringify(s)); return _json({ ok: true, set: s, pol: _cnPolText(s) }); }
+  if (b.op === "refund") { const r = _cnGet(_clean(b.no, 30)); if (!r || !r.refund) return _json({ ok: false, error: "order" });
+    if (["cancelled", "approved"].indexOf(r.st) < 0) return _json({ ok: false, error: "state" }); if (r.refund.st === "done") return _json({ ok: false, error: "done", rec: _cnView(r) });
+    const st = b.st === "none" ? "none" : "done"; const how = _clean(b.how, 20); const ref = _clean(b.ref, 80); const amt = b.amt !== undefined && b.amt !== "" ? _r3(+b.amt || 0) : r.refund.amt;
+    if (st === "done" && !(amt > 0)) return _json({ ok: false, error: "amt" }); if (st === "none" && !_clean(b.why, 200)) return _json({ ok: false, error: "why" });
+    r.refund.st = st; r.refund.at = _now(); r.refund.how = how; r.refund.ref = ref; r.refund.paid = st === "done" ? amt : 0; r.refund.why = _clean(b.why, 200);
+    _cnLog(r, "owner", st === "done" ? "refunded" : "norefund", st === "done" ? amt.toFixed(3) + (ref ? " · " + ref : "") : r.refund.why); _cnPut(r);
+    if (st === "done") _cnPushC(r, "💳 أُعيد إليك " + amt.toFixed(3) + " ر.ع", "استرداد الطلب " + r.no + (ref ? " · المرجع " + ref : ""));
+    return _json({ ok: true, rec: _cnView(r) }); }
+  if (b.op === "rep") { const s = _cnSum(); return _json({ ok: true, l: s.l, set: _cnSet() }); }
+  if (b.op === "list" || !b.op) { const out = _cnadm0(b); try { const j = JSON.parse(out.getContent()); if (j.ok) { j.pol = _cnPolText(_cnSet()); return _json(j); } } catch (e) {} return out; }
+  return _cnadm0(b); }
+/* the view carries the partial lines and the refund */
+function _cnView(r) { const v = _cnView0(r); if (!v || !r) return v; v.part = r.part ? 1 : 0; v.items = r.items || []; v.amt = r.amt !== undefined ? r.amt : r.tot || 0; v.refund = r.refund || null; return v; }
+/* the summary for the reports */
+function _cnSumRow(r) { return { no: r.no, at: r.at, st: r.st, mid: r.mid || "", tot: +r.tot || 0, amt: r.amt !== undefined ? +r.amt : +r.tot || 0, part: r.part ? 1 : 0, reason: r.reason || "", stage: r.stage || "", to: r.to || "",
+  dby: r.dec ? r.dec.by : (r.st === "cancelled" ? "customer" : ""), dat: r.dec ? r.dec.at : (r.st === "cancelled" ? r.at : 0), rf: r.refund ? r.refund.st : "", ra: r.refund ? (+r.refund.paid || +r.refund.amt || 0) : 0, pay: r.pay || "" }; }
+function _cnSum() { let s = _jget("CN_", "sum"); if (s && Array.isArray(s.l)) return s;
+  s = { l: [] }; _cnIdx().slice(0, 400).forEach(function (no) { const r = _cnGet(no); if (r) s.l.push(_cnSumRow(r)); }); _jput("CN_", "sum", s); return s; }
+function _cnPut(r) { _cnPut0(r); try { const s = _cnSum(); s.l = s.l.filter(function (x) { return x.no !== r.no; }); s.l.unshift(_cnSumRow(r)); s.l = s.l.slice(0, 3000); _jput("CN_", "sum", s); } catch (e) {} }

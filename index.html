@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.06.0";
+const APP_VER="4.07.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.07.0","↩︎ طلبات الإلغاء — المرحلتان 2 و3: الإلغاء الجزئي (يختار الزبون منتجات وكميات)، ويُطبَّق على الطلب هنا مع حفظ أصله؛ الاسترداد للطلبات المدفوعة إلكترونيًا بالمبلغ الصحيح، تتابعه حتى «تم الاسترداد» ويُبلَّغ الزبون؛ إشعارات الزبون بالاستلام والقرار والاسترداد؛ مهلة الإلغاء من وقت الطلب، ونص سياسة الإلغاء قبل تأكيد الطلب؛ «📊 التقارير»: العدد والقيمة ونسبة الإلغاء وأكثر الأسباب ولكل متجر ومن قرّر والاسترداد، مع التصفية بالتاريخ والمتجر والحالة والتصدير إلى Excel وPDF. يحتاج الخادم 76 والموقع 3.108.0."],
  ["4.06.0","🕘 لوحة التاجر — المرحلة 4: «سجل المنتج» — كل تغيير على منتجات التاجر (السعر، الكمية، العرض، الاسم، الصورة، الوصف، منتج جديد، الاعتماد) بالوقت ومن قام به: التاجر أو موظفه أو المنصة؛ «👁️ معاينة» المنتج كما يراه الزبون قبل الحفظ؛ «🏷️ ملصق باركود» للطباعة. الموظفون يستطيعون الآن النشر الجماعي والتعديل الجماعي حسب صلاحياتهم. يحتاج الخادم 75 والموقع 3.107.0 وقاعدة البيانات 31."],
  ["4.05.0","🛍️ لوحة التاجر — المرحلة 2: «منتجاتي» عند التاجر فيه بحث بالاسم أو الباركود أو رقم المنتج، وتصفية (معروض، قارب النفاد، نفد، موقوف، مرفوض، ناقص البيانات، القسم)، وترتيب (الأحدث، الأقدم، الأكثر مبيعًا، السعر، الاسم)، و30 منتجًا في الصفحة؛ تحديد عدة منتجات وتغيير السعر أو الكمية أو العرض دفعة واحدة (يُطبَّق فورًا لمن يُسمح له بالنشر المباشر)؛ حد تنبيه المخزون لكل تاجر (الافتراضي 3). تقبل لوحة التاجر الآن حتى 3000 منتج. يحتاج الخادم 74 والموقع 3.105.0."],
  ["4.04.0","🛍️ لوحة التاجر — المرحلة 1: منتجات التاجر المسموح له بالنشر المباشر تظهر في السوق فورًا حتى لو كان البرنامج مغلقًا، ثم تُستورد هنا كالمعتاد وتُربط الطلبات التي وصلت قبل الاستيراد بالمنتج الصحيح؛ حجز الكمية: الخادم يعرف المتوفر (المخزون − الطلبات المفتوحة) ويرفض أي طلب يتجاوزه حتى مع طلبين في الوقت نفسه؛ «نشر الكل» يرسل 10 منتجات في الطلب الواحد. يحتاج الخادم 73 والموقع 3.104.0."],
@@ -16661,7 +16662,7 @@ function cnBody(){if(!cnOn())return`<section class="panel"><p style="margin:0">$
  const L=CNA.l;const w=cnWait();const f=CNA.f;const l=f==="wait"?w:f==="merchant"?L.filter(r=>r.st==="pending"&&r.to==="merchant"&&!r.esc):f==="done"?L.filter(r=>r.st!=="pending"):L;
  const ch=(v,lb,n)=>`<button class="chip${f===v?" on":""}" data-act="cnF" data-v="${v}">${lb}${n!==undefined?` <span class="num">(${n})</span>`:""}</button>`;
  const k=(lb,v)=>`<div class="kpi"><span>${lb}</span><b class="num">${v}</b></div>`;const done=L.filter(r=>["cancelled","approved"].includes(r.st));
- return`<div class="cn-k">${k("بانتظار قرارك",w.length)}${k("بانتظار المتاجر",L.filter(r=>r.st==="pending"&&r.to==="merchant"&&!r.esc).length)}${k("أُلغيت",done.length)}${k("رُفضت",L.filter(r=>r.st==="rejected").length)}${k("قيمة الملغى (ر.ع)",money(done.reduce((a,r)=>a+(+r.tot||0),0)))}</div>
+ return`<div class="cn-k">${k("بانتظار قرارك",w.length)}${k("بانتظار المتاجر",L.filter(r=>r.st==="pending"&&r.to==="merchant"&&!r.esc).length)}${k("أُلغيت",done.length)}${k("رُفضت",L.filter(r=>r.st==="rejected").length)}${k("قيمة الملغى (ر.ع)",money(done.reduce((a,r)=>a+(r.part?(+r.amt||0):(+r.tot||0)),0)))}</div>
  <div class="chips" style="margin:10px 0">${ch("wait","بانتظار قرارك",w.length)}${ch("merchant","عند المتاجر")}${ch("done","المنتهية")}${ch("all","الكل",L.length)}</div>
  <section class="panel">${l.length?l.map(cnRow).join(""):`<p class="muted" style="margin:0">${f==="wait"?"لا توجد طلبات إلغاء بانتظارك ✓":"لا شيء هنا."}</p>`}</section>${cnSetHTML()}`}
 function cnPaint(){const b=document.getElementById("cnBox");if(b)b.innerHTML=cnBody();cnBadge()}
@@ -16847,6 +16848,115 @@ if(typeof polApply==="function"){const _pa=polApply;polApply=async function(r){c
 /* ===== (4.06.0) «🕘 سجل المنتج» (يحتاج الخادم 75 وقاعدة البيانات 31): صفحة التاجر تعرف الرقم المؤقت لمنتجه الذي نُشر فورًا،
    ليظهر في سجل المنتج ما فعله قبل استيراده وبعده. ===== */
 {const _ms=mkStatement;mkStatement=function(m){const r=_ms.apply(this,arguments);try{const by={};(S.db.products||[]).forEach(p=>{if(p.merchantId===m.id&&p.lvId)by[p.id]=p.lvId});(r.items||[]).forEach(x=>{if(x&&x.id&&by[x.id])x.lv=by[x.id]})}catch(e){}return r}}
+
+</script>
+<script>
+/* ===== (4.07.0) طلبات الإلغاء — المرحلة 2 (يحتاج الخادم 76) والمرحلة 3 =====
+   المرحلة 2: الإلغاء الجزئي يُطبَّق على الطلب هنا (تُنقص الكميات أو تُحذف الأسطر، ويُحفظ أصل الطلب في «itemsBeforeCn»)؛
+   الاسترداد للطلبات المدفوعة مسبقًا: مستحق ← «تم الاسترداد» (المبلغ، الطريقة، المرجع) أو «لا يلزم» مع السبب، ويُبلَّغ الزبون؛
+   إعدادات: الإلغاء الجزئي، مهلة الإلغاء من وقت الطلب، نص سياسة الإلغاء الذي يراه الزبون قبل تأكيد الطلب.
+   المرحلة 3: «📊 التقارير»: عدد الطلبات الملغاة وقيمتها ونسبتها من كل الطلبات، أكثر الأسباب، لكل متجر، حسب المرحلة ومن قرّر،
+   والاسترداد؛ تصفية بالتاريخ والمتجر والحالة؛ تصدير Excel وPDF. ===== */
+const CN2_SV=76;const cn2On=()=>{try{return cnOn()&&(+wcfg().sv||0)>=CN2_SV}catch(e){return false}};
+const CNR={l:null,busy:false,from:"",to:"",m:"",st:"",at:0};
+const cnM3=v=>(+v||0).toFixed(3);
+/* ---- partial cancellations → the order here ---- */
+function cnPartApply(r){const o=cnOrd(r.no);if(!o||o.status==="cancelled"||(o.cnPart&&o.cnPart.no===r.no))return false;
+ const items=JSON.parse(JSON.stringify(o.items||[]));if(!o.itemsBeforeCn)o.itemsBeforeCn=JSON.parse(JSON.stringify(o.items||[]));
+ (r.items||[]).forEach(c=>{let it=items[c.k];if(!it||(c.n&&it.name!==c.n))it=items.find(x=>x.name===c.n&&!x._cn);if(!it)return;it.qty=r3((+it.qty||0)-(+c.q||0));it._cn=1});
+ o.items=items.filter(i=>+i.qty>0).map(i=>{const x={...i};delete x._cn;return x});
+ if(+o.disc&&+r.dcut)o.disc=r3(Math.max(0,+o.disc-(+r.dcut)));if(+o.subtotal)o.subtotal=r3(Math.max(0,+o.subtotal-(+r.amt||0)-(+r.dcut||0)));if(+o.total)o.total=r3(Math.max(0,+o.total-(+r.amt||0)));
+ const by=r.st==="cancelled"?"الزبون (قبل القبول)":r.dec&&r.dec.by==="merchant"?"المتجر بموافقته":"أنت بموافقتك";
+ o.cnPart={no:r.no,at:r.dec?r.dec.at:r.at,by,reason:r.reason||"",items:r.items||[],amt:+r.amt||0};o.hist=[...(o.hist||[]),{s:o.status,at:now(),note:"إلغاء جزئي: "+(r.items||[]).map(i=>i.n+" × "+i.q).join("، ")}];o.u=now();
+ if(!o.items.length){setOst(o,"cancelled",{cancelReason:"طلب الزبون: "+(r.reason||""),cnBy:by,cnAt:o.cnPart.at})}else upsert("orders",o);
+ try{logIt("إلغاء جزئي لطلب","orders",{id:o.id,name:o.number+" — "+(r.items||[]).map(i=>i.n+" × "+i.q).join("، ")})}catch(e){}return true}
+{const _ap=cnApplyAll;cnApplyAll=async function(){const all=CNA.l||[];const part=all.filter(r=>r.part&&["cancelled","approved"].includes(r.st));let n=0;part.forEach(r=>{if(cnPartApply(r))n++});
+ CNA.l=all.filter(r=>!r.part);try{await _ap.apply(this,arguments)}finally{CNA.l=all}if(n){await save();toast(`✂️ أُلغي جزء من ${n} ${n===1?"طلب":"طلبات"} بطلب الزبائن`,4500);if(S.view==="s-cnl")render()}}}
+/* ---- the rows: partial lines and the refund ---- */
+const CN_HOW={thawani:"ثواني (إلكتروني)",transfer:"تحويل بنكي",cash:"نقدًا",other:"أخرى"};
+{const _row=cnRow;cnRow=function(r){let h=_row.apply(this,arguments);try{let add="";
+  if(r.part&&(r.items||[]).length)add+=`<div class="cn-part">✂️ <b>إلغاء جزئي</b>: ${(r.items||[]).map(i=>`${esc(i.n)} × <span class="num">${i.q}</span>${i.of&&i.of>i.q?` <span class="muted">(من ${i.of})</span>`:""}`).join("، ")} · <b class="num">${cnM3(r.amt)}</b> ر.ع</div>`;
+  const f=r.refund;if(f&&["cancelled","approved"].includes(r.st)){
+   if(f.st==="due")add+=`<div class="cn-rf due">💳 <b>استرداد مستحق: <span class="num">${cnM3(f.amt)}</span> ر.ع</b> — دفع الزبون إلكترونيًا مسبقًا.<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm primary" data-act="cnRf" data-v="${esc(r.no)}">✓ تم الاسترداد</button><button class="btn sm" data-act="cnRfNo" data-v="${esc(r.no)}">لا يلزم استرداد</button></div></div>`;
+   else if(f.st==="done")add+=`<div class="cn-rf ok">✓ أُعيد للزبون <b class="num">${cnM3(f.paid||f.amt)}</b> ر.ع · ${esc(CN_HOW[f.how]||f.how||"")}${f.ref?` · المرجع <span class="num">${esc(f.ref)}</span>`:""} · ${cnT(f.at)}</div>`;
+   else if(f.st==="none")add+=`<div class="cn-rf">لا يلزم استرداد — ${esc(f.why||"")}</div>`}
+  if(add){const i=h.indexOf('<div class="cn-why">');h=i>0?h.slice(0,i)+add+h.slice(i):h+add}}catch(e){}return h}}
+/* ---- the page: KPI for refunds, the reports tab, more settings ---- */
+const cnRfDue=()=>(CNA.l||[]).filter(r=>r.refund&&r.refund.st==="due"&&["cancelled","approved"].includes(r.st));
+{const _b=cnBody;cnBody=function(){if(CNA.f==="rep")return cnRepBody();let h=_b.apply(this,arguments);try{const n=cnRfDue();
+  h=h.replace('<div class="cn-k">',`<div class="cn-k"><div class="kpi${n.length?" cn-kw":""}"><span>💳 استرداد مستحق</span><b class="num">${n.length}</b><small class="num">${cnM3(n.reduce((a,r)=>a+(+r.refund.amt||0),0))} ر.ع</small></div>`);
+  h=h.replace(/(<div class="chips" style="margin:10px 0">)/,`$1<button class="chip" data-act="cnF" data-v="rep">📊 التقارير</button>${n.length?`<button class="chip${CNA.f==="rf"?" on":""}" data-act="cnF" data-v="rf">💳 الاسترداد <span class="num">(${n.length})</span></button>`:""}`);
+  if(CNA.f==="rf"){const i=h.indexOf('<section class="panel">');const j=h.indexOf("</section>",i);if(i>0&&j>0)h=h.slice(0,i)+`<section class="panel">${n.map(cnRow).join("")||`<p class="muted" style="margin:0">لا استرداد مستحق ✓</p>`}`+h.slice(j)}}catch(e){}return h}}
+{const _s=cnSetHTML;cnSetHTML=function(){let h=_s.apply(this,arguments);try{const s=CNA.set||{};if(!h)return h;
+  const add=`<label class="cn-ck"><input type="checkbox" data-cns="part"${s.part!==false?" checked":""}> السماح بإلغاء بعض المنتجات من الطلب (إلغاء جزئي)</label>
+  <div class="fld" style="max-width:320px"><label for="cn_win">مهلة الإلغاء من وقت الطلب (ساعات، 0 = بلا حد)</label><input id="cn_win" type="number" min="0" max="720" data-cns="win" value="${+s.win||0}"></div>
+  <div class="fld"><label for="cn_pol">سياسة الإلغاء التي يراها الزبون قبل تأكيد طلبه (اتركها فارغة لنص تلقائي من هذه الإعدادات)</label><textarea id="cn_pol" rows="5" data-cns="pol" placeholder="${esc(CNA.pol||"")}">${esc(s.pol||"")}</textarea></div>`;
+  h=h.replace('<p class="muted" style="font-size:12.5px;margin:8px 0 0">',add+'<p class="muted" style="font-size:12.5px;margin:8px 0 0">')}catch(e){}return h}}
+{const _sv=ACT2.cnSave;ACT2.cnSave=async ds=>{if(!cn2On())return _sv(ds);const g=k=>document.querySelector(`#cnSet [data-cns="${k}"]`);
+  const set={on:g("on").checked,direct:g("direct").checked,hrs:+g("hrs").value||24,reasons:g("reasons").value.split("\n").map(x=>x.trim()).filter(Boolean),off:[...document.querySelectorAll("#cnSet [data-cnoff]")].filter(x=>x.checked).map(x=>x.dataset.cnoff),
+   part:g("part")?g("part").checked:true,win:g("win")?Math.max(0,Math.min(720,Math.round(+g("win").value||0))):0,pol:g("pol")?g("pol").value.trim():""};
+  if(!set.reasons.length)return toast("أضف سببًا واحدًا على الأقل");const j=await cnApi("set",{set});if(!j||!j.ok)return toast("تعذّر الحفظ — تحقق من الاتصال.");CNA.set=j.set;CNA.pol=j.pol||"";toast("✓ حُفظت إعدادات الإلغاء");cnPaint()}}
+/* the policy text the customer sees (shown as the placeholder of the policy box) */
+{const _ca=cnApi;cnApi=async function(){const j=await _ca.apply(this,arguments);try{if(j&&j.pol!==undefined)CNA.pol=j.pol}catch(e){}return j}}
+Object.assign(ACT2,{
+ cnRf:ds=>{const r=(CNA.l||[]).find(x=>x.no===ds.v);if(!r||!r.refund)return;
+  openForm({title:"تم الاسترداد — "+r.no,fields:[{k:"amt",label:"المبلغ المسترد (ر.ع)",type:"number",val:cnM3(r.refund.amt)},{k:"how",label:"الطريقة",type:"select",options:Object.entries(CN_HOW),val:r.pay==="online"?"thawani":"transfer"},{k:"ref",label:"المرجع (رقم العملية — اختياري)",ph:"مثال: من لوحة ثواني"}],
+   onSave:async v=>{const amt=+v.amt;if(!(amt>0))return toast("اكتب المبلغ");if(amt>+r.refund.amt+0.0005&&!confirm("المبلغ أكبر من المستحق — متأكد؟"))return;closeModal();const j=await cnApi("refund",{no:r.no,st:"done",amt,how:v.how,ref:v.ref||""});
+    if(!j||!j.ok)return toast(j&&j.error==="done"?"سُجّل الاسترداد من قبل.":"تعذّر الحفظ — تحقق من الاتصال.",4200);toast("✓ سُجّل الاسترداد — وأُبلغ الزبون",3500);
+    try{const o=cnOrd(r.no);if(o){o.cnRefund={amt,how:v.how,ref:v.ref||"",at:now()};upsert("orders",o);await save()}}catch(e){}await cnLoad(true)}})},
+ cnRfNo:ds=>{const r=(CNA.l||[]).find(x=>x.no===ds.v);if(!r)return;
+  openForm({title:"لا يلزم استرداد — "+r.no,fields:[{k:"why",label:"السبب",type:"textarea",ph:"مثال: لم تكتمل عملية الدفع عند ثواني"}],onSave:async v=>{if(!String(v.why||"").trim())return toast("اكتب السبب");closeModal();const j=await cnApi("refund",{no:r.no,st:"none",why:v.why});if(!j||!j.ok)return toast("تعذّر الحفظ.");toast("✓ حُفظ");await cnLoad(true)}})},
+ cnRepGo:async()=>{await cnRepLoad(true)},cnRepF:()=>{const g=id=>(document.getElementById(id)||{}).value||"";CNR.from=g("cnr_from");CNR.to=g("cnr_to");CNR.m=g("cnr_m");CNR.st=g("cnr_st");cnPaint()},
+ cnRepX:async()=>{const D=cnRepData();const f=await selXlsx("تقرير-الإلغاء-"+D.from+"_"+D.to,[["الملخص",D.sumRows],["الأسباب",[["السبب","العدد","النسبة %"],...D.reasons.map(x=>[x[0],x[1],x[2]])]],["حسب المتجر",[["المتجر","الطلبات","الملغاة","نسبة الإلغاء %","قيمة الملغى (ر.ع)"],...D.byM.map(x=>[x.name,x.orders,x.cn,x.rate,+x.amt.toFixed(3)])]],["الطلبات",D.rowsX]]);selDone(f,"تقرير الإلغاء")},
+ cnRepP:async()=>{const D=cnRepData();const tb=(rows)=>`<table style="width:100%;border-collapse:collapse;font-size:11px;margin:8px 0" dir="rtl">${rows.map((row,i)=>`<tr>${row.map(c=>`<${i?"td":"th"} style="border:1px solid #ccc;padding:4px">${esc(String(c))}</${i?"td":"th"}>`).join("")}</tr>`).join("")}</table>`;
+  const h=`${typeof pdfHead==="function"?pdfHead("تقرير إلغاء الطلبات",D.from+" ← "+D.to,""):`<h2>تقرير إلغاء الطلبات</h2>`}${tb(D.sumRows)}<h3>أكثر الأسباب</h3>${tb([["السبب","العدد","النسبة %"],...D.reasons])}<h3>حسب المتجر</h3>${tb([["المتجر","الطلبات","الملغاة","نسبة الإلغاء %","قيمة الملغى (ر.ع)"],...D.byM.map(x=>[x.name,x.orders,x.cn,x.rate,x.amt.toFixed(3)])])}<h3>الطلبات</h3>${tb(D.rowsX)}`;
+  const f=await htmlToPDF(h,"تقرير-الإلغاء-"+D.from+"_"+D.to);selDone(f,"تقرير الإلغاء")}});
+/* ---- reports ---- */
+const cnDay=ts=>{const d=new Date(+ts||0);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+async function cnRepLoad(force){if(!cn2On()||CNR.busy)return;if(!force&&CNR.l&&Date.now()-CNR.at<60000)return;CNR.busy=true;try{const j=await cnApi("rep");if(j&&j.ok){CNR.l=j.l||[];CNR.at=Date.now()}}finally{CNR.busy=false}if(S.view==="s-cnl"&&CNA.f==="rep")cnPaint()}
+function cnOrdM(o){if(!o)return"";const ms=[...new Set((o.items||[]).map(i=>{const p=prodById(i.id||i.productId);return p&&p.merchantId||""}))];return ms.length===1?ms[0]:ms.find(Boolean)||""}
+const cnMName=id=>{if(!id)return"المنصة (منتجاتك)";const m=mById(id);return m?(m.brand||m.name||id):id};
+function cnRepData(){const from=CNR.from||cnDay(Date.now()-29*864e5),to=CNR.to||cnDay(Date.now());const inR=ts=>{const d=cnDay(ts);return d>=from&&d<=to};
+ const rec=(CNR.l||[]).map(r=>{const o=cnOrd(r.no);return{...r,mm:r.mid||cnOrdM(o),cust:o?(o.shop||o.name||""):""}}).filter(r=>inR(r.at));
+ const okSt=r=>!CNR.st?true:CNR.st==="done"?["cancelled","approved"].includes(r.st):CNR.st==="part"?!!r.part:CNR.st==="rf"?r.rf==="due":r.st===CNR.st;
+ const L=rec.filter(r=>(!CNR.m||(CNR.m==="_pf"?!r.mm:r.mm===CNR.m))&&okSt(r));
+ const ords=(S.db.orders||[]).filter(o=>/^ORD-/.test(String(o.number||""))&&inR(o.ts)).map(o=>({o,mm:cnOrdM(o)}));const ordsF=ords.filter(x=>!CNR.m||(CNR.m==="_pf"?!x.mm:x.mm===CNR.m));
+ const done=L.filter(r=>["cancelled","approved"].includes(r.st));const full=done.filter(r=>!r.part);const amt=done.reduce((a,r)=>a+(+r.amt||0),0);
+ const rate=ordsF.length?Math.round(full.length/ordsF.length*1000)/10:0;
+ const rc={};done.concat(L.filter(r=>r.st==="pending"||r.st==="rejected")).forEach(r=>{const k=r.reason||"—";rc[k]=(rc[k]||0)+1});const rn=Object.values(rc).reduce((a,b)=>a+b,0)||1;
+ const reasons=Object.entries(rc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,Math.round(v/rn*1000)/10]);
+ const ms={};ords.forEach(x=>{const k=x.mm||"";(ms[k]=ms[k]||{orders:0,cn:0,amt:0}).orders++});rec.filter(r=>["cancelled","approved"].includes(r.st)&&okSt(r)).forEach(r=>{const k=r.mm||"";ms[k]=ms[k]||{orders:0,cn:0,amt:0};if(!r.part)ms[k].cn++;ms[k].amt+=+r.amt||0});
+ const byM=Object.entries(ms).filter(([k,v])=>v.cn||v.amt).map(([k,v])=>({id:k,name:cnMName(k),orders:v.orders,cn:v.cn,amt:v.amt,rate:v.orders?Math.round(v.cn/v.orders*1000)/10:0})).sort((a,b)=>b.cn-a.cn||b.amt-a.amt);
+ const stg={new:0,acc:0,prep:0};done.forEach(r=>{if(stg[r.stage]!==undefined)stg[r.stage]++});const who={customer:0,merchant:0,owner:0};done.forEach(r=>{if(who[r.dby]!==undefined)who[r.dby]++});
+ const rfDue=done.filter(r=>r.rf==="due"),rfDone=done.filter(r=>r.rf==="done");
+ const ST={pending:"بانتظار القرار",cancelled:"ألغاه الزبون",approved:"أُلغي بالموافقة",rejected:"رُفض"};const RF={due:"مستحق",done:"تم",none:"لا يلزم"};
+ const sumRows=[["البند","القيمة"],["الفترة",from+" ← "+to],["المتجر",CNR.m?(CNR.m==="_pf"?"المنصة (منتجاتك)":cnMName(CNR.m)):"الكل"],["كل الطلبات في الفترة",ordsF.length],["طلبات الإلغاء",L.length],["أُلغيت كاملة",full.length],["أُلغي جزء منها",done.length-full.length],["رُفض إلغاؤها",L.filter(r=>r.st==="rejected").length],["بانتظار القرار",L.filter(r=>r.st==="pending").length],["قيمة الملغى (ر.ع)",+amt.toFixed(3)],["نسبة الإلغاء من الطلبات %",rate],["استرداد مستحق (ر.ع)",+rfDue.reduce((a,r)=>a+(+r.ra||0),0).toFixed(3)],["أُعيد للزبائن (ر.ع)",+rfDone.reduce((a,r)=>a+(+r.ra||0),0).toFixed(3)]];
+ const rowsX=[["رقم الطلب","التاريخ","الزبون","المتجر","الحالة","كامل/جزئي","القيمة (ر.ع)","السبب","المرحلة","قرّره","الاسترداد"],...L.map(r=>[r.no,cnT(r.at),r.cust,cnMName(r.mm),ST[r.st]||r.st,r.part?"جزئي":"كامل",+(+r.amt||0).toFixed(3),r.reason,CN_STG[r.stage]||r.stage,{customer:"الزبون مباشرة",merchant:"المتجر",owner:"الإدارة"}[r.dby]||"",r.rf?(RF[r.rf]||r.rf)+(r.ra?" "+(+r.ra).toFixed(3):""):""])];
+ return{from,to,L,done,full,amt,rate,ords:ordsF,reasons,byM,stg,who,rfDue,rfDone,sumRows,rowsX}}
+function cnRepBody(){setTimeout(()=>cnRepLoad(false),0);if(!CNR.l)return`<div class="chips" style="margin:10px 0"><button class="chip" data-act="cnF" data-v="wait">↩︎ طلبات الإلغاء</button><button class="chip on">📊 التقارير</button></div><section class="panel"><p class="muted" style="margin:0">جارٍ تحميل التقرير…</p></section>`;
+ const D=cnRepData();const ms=[...new Set((CNR.l||[]).map(r=>r.mid||cnOrdM(cnOrd(r.no))).concat((S.db.merchants||[]).map(m=>m.id)))].filter(Boolean);
+ const k=(lb,v,sub,cls)=>`<div class="kpi${cls?" "+cls:""}"><span>${lb}</span><b class="num">${v}</b>${sub?`<small>${sub}</small>`:""}</div>`;
+ const bar=(l,n,p)=>`<div class="cnr-b"><span class="l">${esc(l)}</span><span class="t"><i style="width:${Math.max(2,Math.min(100,p))}%"></i></span><span class="n num">${n} · ${p}%</span></div>`;
+ return`<div class="chips" style="margin:10px 0"><button class="chip" data-act="cnF" data-v="wait">↩︎ طلبات الإلغاء</button><button class="chip on">📊 التقارير</button></div>
+ <section class="panel cnr-f"><div class="fld"><label for="cnr_from">من</label><input type="date" id="cnr_from" value="${D.from}"></div><div class="fld"><label for="cnr_to">إلى</label><input type="date" id="cnr_to" value="${D.to}"></div>
+  <div class="fld"><label for="cnr_m">المتجر</label><select id="cnr_m"><option value="">كل المتاجر</option><option value="_pf"${CNR.m==="_pf"?" selected":""}>المنصة (منتجاتك)</option>${ms.map(id=>`<option value="${esc(id)}"${CNR.m===id?" selected":""}>${esc(cnMName(id))}</option>`).join("")}</select></div>
+  <div class="fld"><label for="cnr_st">الحالة</label><select id="cnr_st">${[["","الكل"],["done","أُلغيت (كاملة أو جزئية)"],["part","جزئية فقط"],["rejected","رُفضت"],["pending","بانتظار القرار"],["rf","استرداد مستحق"]].map(([v,l])=>`<option value="${v}"${CNR.st===v?" selected":""}>${l}</option>`).join("")}</select></div>
+  <div class="row" style="gap:8px;align-items:flex-end"><button class="btn primary" data-act="cnRepF">تطبيق</button><button class="btn" data-act="cnRepGo">↻</button></div></section>
+ <div class="cn-k">${k("نسبة الإلغاء",D.rate+"%",`${D.full.length} من ${D.ords.length} طلب`,D.rate>=10?"cn-kw":"")}${k("أُلغيت",D.done.length,`${D.full.length} كاملة · ${D.done.length-D.full.length} جزئية`)}${k("قيمة الملغى (ر.ع)",cnM3(D.amt))}${k("رُفض إلغاؤها",D.L.filter(r=>r.st==="rejected").length)}${k("💳 استرداد مستحق",D.rfDue.length,cnM3(D.rfDue.reduce((a,r)=>a+(+r.ra||0),0))+" ر.ع",D.rfDue.length?"cn-kw":"")}</div>
+ <div class="cnr-g"><section class="panel"><h3 style="margin-top:0">أكثر أسباب الإلغاء</h3>${D.reasons.length?D.reasons.slice(0,10).map(x=>bar(x[0],x[1],x[2])).join(""):`<p class="muted" style="margin:0">لا شيء في هذه الفترة.</p>`}</section>
+ <section class="panel"><h3 style="margin-top:0">متى أُلغيت ومن قرّر</h3>${(()=>{const n=D.done.length||1;return[["قبل القبول",D.stg.new],["بعد القبول",D.stg.acc],["أثناء التجهيز أو التوصيل",D.stg.prep]].map(([l,v])=>bar(l,v,Math.round(v/n*1000)/10)).join("")+`<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">`+[["الزبون مباشرة",D.who.customer],["المتجر",D.who.merchant],["الإدارة",D.who.owner]].map(([l,v])=>bar(l,v,Math.round(v/n*1000)/10)).join("")})()}</section></div>
+ <section class="panel"><h3 style="margin-top:0">حسب المتجر</h3>${D.byM.length?`<div class="tbl-wrap"><table class="cnr-t"><thead><tr><th>المتجر</th><th>الطلبات</th><th>الملغاة</th><th>نسبة الإلغاء</th><th>قيمة الملغى (ر.ع)</th></tr></thead><tbody>${D.byM.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${x.orders}</td><td class="num">${x.cn}</td><td class="num">${x.rate}%</td><td class="num">${cnM3(x.amt)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted" style="margin:0">لا إلغاءات في هذه الفترة.</p>`}</section>
+ <section class="panel"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">الطلبات (${D.L.length})</h3><div class="row" style="gap:8px"><button class="btn" data-act="cnRepX">⬇️ Excel</button><button class="btn" data-act="cnRepP">⬇️ PDF</button></div></div>
+  ${D.L.length?`<div class="tbl-wrap"><table class="cnr-t"><thead><tr>${D.rowsX[0].map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${D.rowsX.slice(1,201).map(r=>`<tr>${r.map((c,i)=>`<td${[6].includes(i)?' class="num"':""}>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${D.L.length>200?`<p class="muted">يظهر أول 200 — الكل في ملف Excel.</p>`:""}`:`<p class="muted" style="margin:0">لا شيء يطابق التصفية.</p>`}</section>`}
+document.head.insertAdjacentHTML("beforeend",`<style id="cn2_css">
+.cn-part,.cn-rf{margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13.5px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--card))}
+.cn-rf.due{border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 9%,var(--card))}.cn-rf.ok{border-color:color-mix(in srgb,var(--ok) 50%,var(--line));background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.cn-k .kpi small{display:block;font-size:12px;color:var(--muted)}.cn-k .kpi.cn-kw{border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}.cn-k .kpi.cn-kw b{color:color-mix(in srgb,var(--warn) 62%,var(--ink))}
+.cnr-f{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.cnr-f .fld{min-width:150px;flex:1}
+.cnr-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0}
+.cnr-b{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}.cnr-b .t{height:10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,var(--card));overflow:hidden}.cnr-b .t i{display:block;height:100%;background:var(--brand,#1e4b41);border-radius:9px}.cnr-b .n{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.cnr-t{width:100%;border-collapse:collapse;font-size:13px}.cnr-t th,.cnr-t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.cnr-t th{color:var(--muted);font-weight:600;font-size:12.5px}
+</style>`);
 
 </script>
 </body>
