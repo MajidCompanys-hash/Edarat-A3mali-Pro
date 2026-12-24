@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 71; // server version — every reply reports this one number
+const SRV_V = 72; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -2366,6 +2366,7 @@ function _doPost0(e) {
     if (b.action === "cn") return _cn(b);
     if (b.action === "mcn") return _mcn(b);
     if (b.action === "cnadm") return _cnadm(b);
+    if (b.action === "seladm") return _seladm(b);
     if (b.action === "mvimp") return _mvImp(b);
     if (b.action === "mecset") return _mecset(b);
     if (b.action === "mecoff") return _mecoff(b);
@@ -2417,7 +2418,7 @@ function _doPost0(e) {
     if (b.action === "defcomm") return _defComm(b);
     if (b.action === "onbjoin") return _onbJoinMap(b);
     if (b.action === "msub") return _msub(b);
-    if (b.action === "mreg") return _mreg(b);
+    if (b.action === "mreg") return _selMreg(b);
     if (b.action === "ireg") return _ireg(b);
     if (b.action === "cmp") return _cmp(b);
     if (b.action === "sbrep") return _sbRep(b);
@@ -2896,3 +2897,19 @@ function _cnOrdWrap(o) { const out = _ordWrap(o); try { const j = JSON.parse(out
 /* a cancelled direct order cannot be «delivered» afterwards */
 function _cnMdeliv(b) { try { const cur = _mget(_clean(b.token, 40)); const d = cur && (cur.dord || []).filter(function (x) { return x.no === _clean(b.no, 30); })[0];
     if (d && d.s === "cancelled") return _json({ ok: false, error: "cancelled" }); } catch (e) {} return _mdeliv(b); }
+
+/* ===== (server 72, app 4.03.0) «🏪 التجار المتواجدون الآن» — the merchants' dashboards report to the database (30_sellers_live)
+   with the SHA-256 of their link; this server sends the same fingerprints each time the merchants are synced (only active,
+   not suspended ones — a removed or suspended merchant stops being counted), and the owner reads the live view here. ===== */
+function _selHash(t) { const d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t), Utilities.Charset.UTF_8);
+  return d.map(function (b) { const v = (b < 0 ? b + 256 : b).toString(16); return v.length === 1 ? "0" + v : v; }).join(""); }
+function _selKeys(list) { if (!_sbCfg()) return; const l = [];
+  (list || []).slice(0, 3000).forEach(function (m) { const t = _clean(m.token, 40), mid = _clean(m.mid, 40);
+    if (t.length >= 16 && /^[A-Za-z0-9_-]{1,40}$/.test(mid) && m.active !== false && !m.susp) l.push({ mid: mid, h: _selHash(t) }); });
+  try { _sbQ("bridge_sel_admin", { op: "keys", l: l, prune: "1" }, "selkeys"); } catch (e) {} }
+function _selMreg(b) { const out = _mreg(b); try { if (b.key === OWNER_KEY) _selKeys(b.merchants); } catch (e) {} return out; }
+function _seladm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_rate("seladm", 120, 60)) return _json({ ok: false, error: "rate" });
+  if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  const op = ["live", "log", "one"].indexOf(b.op) >= 0 ? b.op : "live"; const p = { op: op };
+  ["from", "to", "mid", "opf"].forEach(function (k) { if (b[k]) p[k] = _clean(b[k], 40); });
+  const r = _sbCall("bridge_sel_admin", p); return _json(r && r.ok !== undefined ? r : { ok: false, error: "db" }); }

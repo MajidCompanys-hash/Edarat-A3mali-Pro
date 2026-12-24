@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.02.0";
+const APP_VER="4.03.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.03.0","🏪 «التجار الآن» — تبويب جديد في «الزوار الآن»: من في لوحة متجره الآن (🟢 متفاعل · 🟡 مفتوحة بلا تفاعل 3 دقائق · 🔴 غير متصل · ⚪ لم يدخل)، وقت الدخول ومدة التواجد وآخر نشاط والصفحة ونوع العملية (إضافة، تعديل، أسعار، مخزون، طلبات، تقارير، بيانات المتجر) والجهاز؛ عدادات (الإجمالي، المتصلون، المتفاعلون، غير النشطين، دخلوا اليوم، حدّثوا منتجاتهم اليوم) تتحدث كل 20 ثانية؛ سجل النشاط مع البحث والتصفية؛ صفحة لكل تاجر بجلساته وعملياته؛ تصدير Excel وPDF. التاجر على عدة أجهزة يُحسب مرة واحدة. يُسجَّل نوع العملية فقط، 90 يومًا ثم ملخص يومي. يحتاج الخادم 72 وقاعدة البيانات 30 والموقع 3.103.0."],
  ["4.02.0","✖ «طلبات الإلغاء» — المرحلة 1: الزبون يلغي طلبه بنفسه من «طلباتي» قبل قبوله، وبعد القبول يرسل «طلب إلغاء» بسبب من قائمة وملاحظات وتأكيد قبل الإرسال (بلا رسوم). الطلب المباشر يذهب للمتجر أولًا ثم لك بعد 24 ساعة بلا رد؛ ما هو قيد التجهيز أو في الطريق يذهب لك؛ بعد التسليم لا إلغاء (الشكاوى والإرجاع). صفحة «طلبات الإلغاء»: القرار مع السبب، رسالة واتساب جاهزة للزبون، السجل، والإعدادات (تشغيل، الإلغاء المباشر، المهلة، الأسباب، متاجر مستثناة). الطلب لا يُحذف أبدًا؛ إن كان قد صار بيعًا تعود الكميات للمخزون. التاجر: «✓ قبول الطلب» وطلبات الإلغاء في «الطلبات المباشرة». يحتاج الخادم 71 والموقع 3.102.0."],
  ["4.01.2","🏷️ أسماء المنتجات يمكن أن تتكرر (لكل منتج باركود مختلف)، والباركود ممنوع تكراره منعًا باتًا. 👥 «عدد الزوار الآن في السوق»: مفتاح جديد في «الزوار الآن» ← «سجل الزوار الدائم». عند الإظهار يرى الزبائن والتجار في أعلى السوق رقمًا واحدًا فقط مثل «🟢 12 يتصفحون السوق الآن» — بلا أسماء ولا أجهزة ولا صفحات، والتفاصيل لك وحدك. يحتاج الموقع 3.101.6 وقاعدة البيانات 29."],
  ["4.01.1","🛍️ الكتالوج = «السوق العائلي» فقط: الكتالوج القديم (منتجات الأقمشة) يُنشر فارغًا وكل روابطه ورموز QR تفتح السوق، ومعاينة الكتالوج تعرض المنتجات الجديدة فقط (المنتجات تبقى في البرنامج كما هي). 🎨 يُضاف شعار المنصة وإعلاناتها الجاهزة تلقائيًا إن لم يكن للمنصة شعار، ويظهر الشعار في أعلى السوق وفي كتالوج PDF. 🔢 في الموقع: رقم المنتج فقط تحت الصورة بلا باركود؛ الباركود يبقى في كتالوج PDF وورقة تجهيز الطلب. 👥 خانة «الزوار الآن» في أعلى البرنامج بجانب الاتصال والإشعارات (تتحدث كل 30 ثانية، والضغط عليها يفتح الزوار الآن). يحتاج الموقع 3.101.1."],
@@ -16689,6 +16690,101 @@ document.head.insertAdjacentHTML("beforeend",`<style id="cn_css">
 .cn-bd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-inline-start:6px;border-radius:999px;background:#c0392b;color:#fff;font-size:11px;font-weight:700}
 .cn-onote{border-inline-start:4px solid #c0392b;padding:8px 10px;margin:8px 0}
 </style>`);
+
+</script>
+<script>
+/* ===== (4.03.0) «🏪 التجار الآن» — a tab in «الزوار الآن» (needs server 72 and database 30).
+   Who is in his dashboard right now (🟢 active · 🟡 open but idle for 3 minutes · 🔴 offline · ⚪ never signed in), since when,
+   for how long, his last operation and the page he is on; counters; the activity log with filters; one merchant's page with
+   his sessions and operations; Excel and PDF. A merchant on several devices counts once. Owner only (his key). ===== */
+const SEL_SV=72;const selSrvOk=()=>(+wcfg().sv||0)>=SEL_SV;
+const SELA={live:null,log:null,at:0,busy:false,err:"",f:"all",q:"",lf:{mid:"",opf:"",from:"",to:""},tm:0};
+const SEL_OP={login:"🔑 دخول",add:"➕ إضافة منتجات",edit:"✏️ تعديل منتج",price:"🏷️ الأسعار والخصومات",stock:"📦 المخزون",orders:"🧾 متابعة الطلبات",order_act:"✅ قبول / رفض / تسليم طلب",reports:"📊 التقارير والإحصائيات",store:"🏪 بيانات المتجر",page:"👀 تصفح"};
+const SEL_PGN={items:"منتجاتي",add:"إضافة منتج",orders:"الطلبات المباشرة",delivery:"التوصيل",sales:"المبيعات",catalog:"الكتالوج PDF",questions:"الأسئلة",services:"باقتي وخدماتي",staff:"الموظفون",store:"بيانات المتجر",account:"الحساب",money:"المستحقات",chat:"المحادثات",help:"المساعدة",home:"الرئيسية"};
+const SEL_ST={on:["🟢","متصل ومتفاعل الآن","ok"],idle:["🟡","متصل لكن غير نشط","warn"],off:["🔴","غير متصل",""],never:["⚪","لم يسجّل الدخول بعد",""]};
+const selDur=s=>{s=Math.max(0,Math.round(+s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} س ${m} د`:m?`${m} د`:`${s} ث`};
+const selAgo=t=>{if(!t)return"—";const s=(Date.now()-new Date(t).getTime())/1000;return s<60?"الآن":s<3600?`قبل ${Math.round(s/60)} د`:s<86400?`قبل ${Math.round(s/3600)} س`:new Date(t).toLocaleDateString("ar-OM-u-nu-latn",{day:"numeric",month:"short"})};
+const selT=t=>{try{return new Date(t).toLocaleString("ar-OM-u-nu-latn",{dateStyle:"medium",timeStyle:"short"})}catch(e){return""}};
+const selMs=()=>(S.db.merchants||[]).filter(m=>m&&m.id&&m.active!==false);
+const selM=id=>(S.db.merchants||[]).find(m=>m.id===id)||{id,name:"تاجر محذوف",brand:""};
+async function selApi(op,extra){try{return await wPost({action:"seladm",key:wcfg().key,op,...(extra||{})})}catch(e){return{ok:false,error:"net"}}}
+async function selLoad(force){if(!webOn()||!selSrvOk()||SELA.busy)return;if(!force&&Date.now()-SELA.at<15000)return;SELA.busy=true;
+ if(!S._selReg){S._selReg=1;try{typeof mkPortalSync==="function"&&mkPortalSync(true)}catch(e){}}
+ try{const j=await selApi("live");if(j&&j.ok){SELA.live=j;SELA.err="";SELA.at=Date.now()}else SELA.err=(j&&j.error)||"net"}finally{SELA.busy=false}if(S.view==="s-live"&&VSA.tab==="sel")vsPaint()}
+function selRows(){const L=SELA.live||{};const by={};(L.live||[]).forEach(x=>by[x.mid]=x);const seen=L.seen||{};
+ return selMs().map(m=>{const x=by[m.id];const st=x?(x.active?"on":"idle"):seen[m.id]?"off":"never";return{m,x,st,seen:seen[m.id]||""}})
+  .sort((a,b)=>["on","idle","off","never"].indexOf(a.st)-["on","idle","off","never"].indexOf(b.st)||String(b.x?b.x.act_at:b.seen).localeCompare(String(a.x?a.x.act_at:a.seen)))}
+function selTab(){if(!selSrvOk())return`<section class="panel"><p style="margin:0">هذا التبويب يحتاج خادم Google الإصدار 72 وقاعدة البيانات 30: الصق Code.gs.txt من ملفات الإصدار 4.03.0 ثم Deploy ← Manage deployments ← Edit ← New version.</p></section>`;
+ if(!SELA.live){setTimeout(()=>selLoad(true),0);return`<section class="panel"><p class="muted" style="margin:0">${SELA.err?"تعذّر الجلب — "+esc(SELA.err==="off"?"قاعدة البيانات غير متصلة":SELA.err):"جارٍ التحميل…"}</p></section>`}
+ const R=selRows(),L=SELA.live;const n=st=>R.filter(r=>r.st===st).length;
+ const k=(l,v,c)=>`<div class="vs-k sel-k ${c||""}"><span>${l}</span><b class="num">${v}</b></div>`;
+ const f=SELA.f;const q=SELA.q.trim();let l=f==="all"?R:f==="live"?R.filter(r=>r.st==="on"||r.st==="idle"):R.filter(r=>r.st===f);
+ if(q)l=l.filter(r=>(r.m.name+" "+(r.m.brand||"")).includes(q));
+ const ch=(v,lb,c)=>`<button class="chip${f===v?" on":""}" data-act="selF" data-v="${v}">${lb} <span class="num">(${c})</span></button>`;
+ return`<div class="vs-ks sel-ks">${k("إجمالي التجار",R.length)}${k("🟢 متصلون الآن",n("on")+n("idle"),"ok")}${k("متفاعلون الآن",n("on"),"ok")}${k("🟡 غير نشطين",n("idle"),"warn")}${k("دخلوا اليوم",L.today||0)}${k("حدّثوا منتجاتهم اليوم",L.updated_today||0)}</div>
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center"><div class="chips">${ch("all","الكل",R.length)}${ch("live","المتصلون",n("on")+n("idle"))}${ch("off","🔴 غير متصلين",n("off"))}${ch("never","⚪ لم يدخلوا",n("never"))}</div><span class="sp"></span>
+ <input type="search" class="sel-q" placeholder="ابحث باسم التاجر أو المتجر" value="${esc(SELA.q)}" data-selq="1" aria-label="بحث التجار"><span class="muted" style="font-size:12px">يتحدث تلقائيًا كل 20 ثانية · ${selAgo(new Date(SELA.at))}</span></div>
+ <section class="panel sel-list">${l.length?l.map(selRow).join(""):`<p class="muted" style="margin:0">لا يوجد تجار هنا.</p>`}</section>
+ <section class="panel"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🗂️ سجل نشاط التجار</h3><span class="sp"></span><button class="btn sm" data-act="selLogX" data-v="xlsx">⬇️ Excel</button><button class="btn sm" data-act="selLogX" data-v="pdf">⬇️ PDF</button></div>${selLogF()}<div id="selLog">${selLogBody()}</div></section>`}
+function selRow(r){const m=r.m,x=r.x,s=SEL_ST[r.st];
+ const info=x?`<div class="sel-d"><span>دخل ${selT(x.started)}</span><span>منذ ${selDur((Date.now()-new Date(x.started).getTime())/1000)}</span><span>آخر تفاعل ${selAgo(x.act_at)}</span><span>الصفحة: ${esc(SEL_PGN[x.page]||x.page||"—")}</span>${x.last_op?`<span>${esc(SEL_OP[x.last_op]||x.last_op)}</span>`:""}<span>${esc([x.dev,x.os,x.br].filter(Boolean).join(" · "))}${+x.devices>1?` (+${x.devices-1} جهاز)`:""}</span></div>`
+  :`<div class="sel-d"><span>${r.st==="off"?"آخر ظهور "+selAgo(r.seen):"لم يفتح لوحته بعد"}</span></div>`;
+ return`<button class="sel-r st-${r.st}" data-act="selOne" data-v="${esc(m.id)}">${typeof mLogo==="function"?mLogo(m):`<span class="sel-av">${esc((m.brand||m.name||"؟").trim()[0]||"؟")}</span>`}<span class="sel-n"><b>${esc(m.name||"")}</b><small>${esc(m.brand||"")}</small>${info}</span><span class="pill ${s[2]} sel-st">${s[0]} ${s[1]}</span></button>`}
+function selLogF(){const F=SELA.lf;return`<div class="sel-lf"><select data-self="mid" aria-label="التاجر"><option value="">كل التجار</option>${selMs().map(m=>`<option value="${esc(m.id)}"${F.mid===m.id?" selected":""}>${esc(m.brand||m.name)}</option>`).join("")}</select>
+ <select data-self="opf" aria-label="نوع النشاط"><option value="">كل الأنشطة</option>${Object.entries(SEL_OP).map(([k,v])=>`<option value="${k}"${F.opf===k?" selected":""}>${v}</option>`).join("")}</select>
+ <label>من <input type="date" data-self="from" value="${esc(F.from||selD(-6))}"></label><label>إلى <input type="date" data-self="to" value="${esc(F.to||selD(0))}"></label></div>`}
+const selD=d=>{const x=new Date(Date.now()+d*864e5);return x.toLocaleDateString("en-CA",{timeZone:"Asia/Muscat"})};
+async function selLogLoad(){const F=SELA.lf;const j=await selApi("log",{mid:F.mid,opf:F.opf,from:F.from||selD(-6),to:F.to||selD(0)});SELA.log=j&&j.ok?j:{rows:[],err:1};const b=document.getElementById("selLog");if(b)b.innerHTML=selLogBody()}
+function selLogBody(){if(!SELA.log){setTimeout(selLogLoad,0);return`<p class="muted">جارٍ التحميل…</p>`}const R=SELA.log.rows||[];if(!R.length)return`<p class="muted" style="margin:0">لا جلسات في هذه الفترة.</p>`;
+ return`<div class="tbl-w"><table class="tbl sel-tb"><thead><tr><th>التاجر</th><th>الدخول</th><th>الخروج / آخر ظهور</th><th>المدة</th><th>وقت التفاعل</th><th>العمليات</th><th>الجهاز</th></tr></thead><tbody>${R.map(r=>{const m=selM(r.mid);return`<tr><td><button class="lnk" data-act="selOne" data-v="${esc(r.mid)}">${esc(m.brand||m.name)}</button></td><td>${selT(r.start)}</td><td>${r.open?"🟢 متصل الآن":selT(r.end)}</td><td>${selDur(r.secs)}</td><td>${selDur(r.act)}</td><td class="num">${r.ops||0}</td><td>${esc([r.dev,r.os,r.br].filter(Boolean).join(" · "))}</td></tr>`}).join("")}</tbody></table></div>`}
+/* one merchant */
+async function selOneOpen(id,range){const m=selM(id);const rg=range||7;modal(`<h2 class="sel-hd" style="margin-top:0;display:flex;gap:10px;align-items:center">${typeof mLogo==="function"?mLogo(m):""} ${esc(m.brand||m.name)}</h2><p class="muted">جارٍ التحميل…</p>`,true);
+ const from=selD(-(rg-1)),to=selD(0);const[one,log]=await Promise.all([selApi("one",{mid:id,from,to}),selApi("log",{mid:id,from,to})]);
+ const r=selRows().find(x=>x.m.id===id)||{st:"never"};const s=SEL_ST[r.st],x=r.x;const S2=(log&&log.rows)||[];const E2=(one&&one.events)||[];const O=(one&&one.ops)||{};
+ const tot=S2.reduce((a,b)=>a+(+b.secs||0),0),act=S2.reduce((a,b)=>a+(+b.act||0),0);
+ SELA.one={id,m,from,to,S:S2,E:E2,O};
+ modal(`<h2 class="sel-hd" style="margin-top:0;display:flex;gap:10px;align-items:center">${typeof mLogo==="function"?mLogo(m):""}<span>${esc(m.brand||m.name)}<small class="muted" style="display:block;font-size:13px;font-weight:400">${esc(m.name||"")}</small></span></h2>
+ <div class="sel-now"><span class="pill ${s[2]}">${s[0]} ${s[1]}</span>${x?`<span>الصفحة: <b>${esc(SEL_PGN[x.page]||x.page||"—")}</b></span><span>آخر تفاعل ${selAgo(x.act_at)}</span>${x.last_op?`<span>${esc(SEL_OP[x.last_op]||"")}</span>`:""}<span>منذ ${selDur((Date.now()-new Date(x.started).getTime())/1000)}</span>`:`<span>${r.seen?"آخر ظهور "+selT(r.seen):"لم يفتح لوحته بعد"}</span>`}</div>
+ <div class="chips" style="margin:10px 0">${[[1,"اليوم"],[7,"7 أيام"],[30,"30 يومًا"],[90,"90 يومًا"]].map(([d,l])=>`<button class="chip${rg===d?" on":""}" data-act="selOneR" data-v="${esc(id)}" data-d="${d}">${l}</button>`).join("")}</div>
+ <div class="vs-ks sel-ks">${[["مرات الدخول",S2.length],["إجمالي التواجد",selDur(tot)],["وقت التفاعل",selDur(act)],["العمليات",Object.entries(O).filter(([k])=>k!=="login").reduce((a,[,v])=>a+v,0)],["آخر نشاط",E2[0]?selAgo(E2[0].at):"—"]].map(([l,v])=>`<div class="vs-k"><span>${l}</span><b class="num">${v}</b></div>`).join("")}</div>
+ ${Object.keys(O).length?`<div class="sel-ops">${Object.entries(O).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="pill">${esc(SEL_OP[k]||k)} <b class="num">${v}</b></span>`).join("")}</div>`:""}
+ <h3>الجلسات</h3>${S2.length?`<div class="tbl-w"><table class="tbl sel-tb"><thead><tr><th>الدخول</th><th>الخروج</th><th>المدة</th><th>التفاعل</th><th>العمليات</th><th>الجهاز</th></tr></thead><tbody>${S2.map(r=>`<tr><td>${selT(r.start)}</td><td>${r.open?"🟢 الآن":selT(r.end)}</td><td>${selDur(r.secs)}</td><td>${selDur(r.act)}</td><td class="num">${r.ops||0}</td><td>${esc([r.dev,r.os,r.br].filter(Boolean).join(" · "))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">لا جلسات في هذه الفترة.</p>`}
+ <h3>سجل العمليات</h3>${E2.length?`<div class="sel-ev">${E2.slice(0,200).map(e=>`<div><span class="muted">${selT(e.at)}</span> ${esc(SEL_OP[e.op]||e.op)}${e.page?` <small class="muted">— ${esc(SEL_PGN[e.page]||e.page)}</small>`:""}</div>`).join("")}</div>`:`<p class="muted">لا عمليات.</p>`}
+ <p class="muted" style="font-size:12px">يُسجَّل نوع العملية فقط — لا ما كتبه التاجر ولا الأسعار ولا بيانات الزبائن. التفاصيل تُحفظ 90 يومًا ثم يبقى ملخص كل يوم.</p>
+ <div class="row-end"><button class="btn" data-act="selOneX" data-v="xlsx">⬇️ Excel</button><button class="btn" data-act="selOneX" data-v="pdf">⬇️ PDF</button><span class="sp"></span><button class="btn ghost" data-act="close">إغلاق</button></div>`,true)}
+async function selXlsx(name,sheets){await loadScript(LIB.xlsx);const wb=XLSX.utils.book_new();sheets.forEach(([t,rows])=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws["!views"]=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,t.slice(0,30))});wb.Workbook={Views:[{RTL:true}]};
+ const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});return new File([out],name+".xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+const selSessRows=(R,withM)=>[[...(withM?["التاجر"]:[]),"الدخول","الخروج / آخر ظهور","المدة (دقائق)","وقت التفاعل (دقائق)","العمليات","الجهاز","النظام","المتصفح"],...R.map(r=>[...(withM?[selM(r.mid).brand||selM(r.mid).name]:[]),selT(r.start),r.open?"متصل الآن":selT(r.end),Math.round((+r.secs||0)/60),Math.round((+r.act||0)/60),+r.ops||0,r.dev||"",r.os||"",r.br||""])];
+async function selDone(f,title){if(typeof vsReady==="function")return vsReady(f,title);S.ofFile=f;const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+async function selPdf(name,title,R,withM){const h=`${typeof pdfHead==="function"?pdfHead(title,selD(0),""):`<h2>${esc(title)}</h2>`}<table style="width:100%;border-collapse:collapse;font-size:11px" dir="rtl">${selSessRows(R,withM).map((row,i)=>`<tr>${row.map(c=>`<${i?"td":"th"} style="border:1px solid #ccc;padding:4px">${esc(String(c))}</${i?"td":"th"}>`).join("")}</tr>`).join("")}</table>`;
+ return await htmlToPDF(h,name)}
+Object.assign(ACT2,{
+ selF:ds=>{SELA.f=ds.v;vsPaint()},selOne:ds=>selOneOpen(ds.v),selOneR:ds=>selOneOpen(ds.v,+ds.d),
+ selOneX:async ds=>{const o=SELA.one;if(!o)return;const nm=`نشاط-${(o.m.brand||o.m.name||"تاجر").replace(/[\\/:*?"<>|]/g,"")}-${o.from}_${o.to}`;toast("جارٍ تجهيز الملف…",6000);
+  try{const f=ds.v==="xlsx"?await selXlsx(nm,[["الجلسات",selSessRows(o.S,false)],["العمليات",[["الوقت","العملية","الصفحة"],...o.E.map(e=>[selT(e.at),SEL_OP[e.op]||e.op,SEL_PGN[e.page]||e.page||""])]]]):await selPdf(nm,"نشاط "+(o.m.brand||o.m.name),o.S,false);selDone(f,"نشاط التاجر")}catch(e){toast("تعذّر التصدير: "+(e.message||e),5000)}},
+ selLogX:async ds=>{if(!SELA.log)await selLogLoad();const R=(SELA.log&&SELA.log.rows)||[];const F=SELA.lf;const nm=`نشاط-التجار-${F.from||selD(-6)}_${F.to||selD(0)}`;toast("جارٍ تجهيز الملف…",6000);
+  try{const f=ds.v==="xlsx"?await selXlsx(nm,[["الجلسات",selSessRows(R,true)]]):await selPdf(nm,"سجل نشاط التجار",R,true);selDone(f,"سجل نشاط التجار")}catch(e){toast("تعذّر التصدير: "+(e.message||e),5000)}}});
+document.addEventListener("change",e=>{const x=e.target;if(!x||!x.dataset||!x.dataset.self||S.view!=="s-live")return;SELA.lf[x.dataset.self]=x.value;SELA.log=null;const b=document.getElementById("selLog");if(b)b.innerHTML=selLogBody()});
+document.addEventListener("input",e=>{const x=e.target;if(!x||!x.dataset||!x.dataset.selq)return;SELA.q=x.value;clearTimeout(SELA.qt);SELA.qt=setTimeout(()=>{const p=x.selectionStart;vsPaint();const i=document.querySelector("[data-selq]");if(i){i.focus();try{i.setSelectionRange(p,p)}catch(_){}}},250)});
+/* the tab in «الزوار الآن» */
+{const _t=vsTabs;vsTabs=function(){const h=_t.apply(this,arguments);return h.replace('data-v="now">🟢 المتصلون الآن</button>',`data-v="now">🟢 المتصلون الآن</button><button role="tab" class="${VSA.tab==="sel"?"on":""}" data-act="vsTab" data-v="sel">🏪 التجار الآن</button>`)}}
+{const _b=vsBody;vsBody=function(){if(VSA.tab!=="sel")return _b.apply(this,arguments);return selTab()}}
+{const _l=vsLoad;vsLoad=async function(what){const T=what||VSA.tab;if(T!=="sel")return _l.apply(this,arguments);await selLoad(true)}}
+{const _p=vsPaint;vsPaint=function(){const r=_p.apply(this,arguments);try{if(VSA.tab==="sel"){const lb=document.getElementById("lvBox");if(lb)lb.style.display="none"}}catch(e){}return r}}
+setInterval(()=>{if(S.view==="s-live"&&VSA.tab==="sel"&&document.visibilityState==="visible"&&!document.querySelector("#scrim"))selLoad(true)},20000);
+document.head.insertAdjacentHTML("beforeend",`<style id="sel_css">
+.sel-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.sel-k.ok b{color:#2e8b57}.sel-k.warn b{color:#a86f0c}
+.sel-q{min-width:220px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit}
+.sel-list{display:grid;gap:8px}.sel-r{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.sel-r.st-on{box-shadow:inset 4px 0 0 #2e9e5b}.sel-r.st-idle{box-shadow:inset 4px 0 0 #d4a017}.sel-r.st-never{opacity:.75}
+.sel-r .mlg,.sel-av{flex:none;width:44px!important;height:44px!important}.sel-hd .mlg{flex:none;width:52px!important;height:52px!important}.sel-r .mlg svg,.sel-r .mlg img,.sel-hd .mlg svg,.sel-hd .mlg img{width:100%!important;height:100%!important;object-fit:cover;border-radius:12px}.sel-av{display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--brand,#1e4b41) 14%,var(--card));font-weight:800;font-size:18px}
+.sel-n{flex:1;min-width:0;display:grid;gap:2px}.sel-n small{color:var(--muted)}.sel-d{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:2px}
+.sel-st{flex:none;white-space:nowrap}.sel-lf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.sel-lf select,.sel-lf input{padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit}
+.sel-tb td,.sel-tb th{white-space:nowrap}.sel-tb .lnk{background:none;border:0;padding:0;color:var(--brand,#1e4b41);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;font-weight:700}.sel-now{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.sel-ops{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.sel-ev{max-height:320px;overflow:auto;display:grid;gap:4px;font-size:13px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+@media (max-width:640px){.sel-r{flex-wrap:wrap}.sel-st{order:-1;margin-inline-start:auto}.sel-q{min-width:0;flex:1}}
+</style>`);
+{const _s=vsSetup;vsSetup=function(){if(VSA.tab==="sel")return"";return _s.apply(this,arguments)}}
 
 </script>
 </body>
