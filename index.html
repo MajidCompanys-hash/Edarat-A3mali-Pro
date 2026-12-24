@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.04.0";
+const APP_VER="4.05.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.05.0","🛍️ لوحة التاجر — المرحلة 2: «منتجاتي» عند التاجر فيه بحث بالاسم أو الباركود أو رقم المنتج، وتصفية (معروض، قارب النفاد، نفد، موقوف، مرفوض، ناقص البيانات، القسم)، وترتيب (الأحدث، الأقدم، الأكثر مبيعًا، السعر، الاسم)، و30 منتجًا في الصفحة؛ تحديد عدة منتجات وتغيير السعر أو الكمية أو العرض دفعة واحدة (يُطبَّق فورًا لمن يُسمح له بالنشر المباشر)؛ حد تنبيه المخزون لكل تاجر (الافتراضي 3). تقبل لوحة التاجر الآن حتى 3000 منتج. يحتاج الخادم 74 والموقع 3.105.0."],
  ["4.04.0","🛍️ لوحة التاجر — المرحلة 1: منتجات التاجر المسموح له بالنشر المباشر تظهر في السوق فورًا حتى لو كان البرنامج مغلقًا، ثم تُستورد هنا كالمعتاد وتُربط الطلبات التي وصلت قبل الاستيراد بالمنتج الصحيح؛ حجز الكمية: الخادم يعرف المتوفر (المخزون − الطلبات المفتوحة) ويرفض أي طلب يتجاوزه حتى مع طلبين في الوقت نفسه؛ «نشر الكل» يرسل 10 منتجات في الطلب الواحد. يحتاج الخادم 73 والموقع 3.104.0."],
  ["4.03.0","🏪 «التجار الآن» — تبويب جديد في «الزوار الآن»: من في لوحة متجره الآن (🟢 متفاعل · 🟡 مفتوحة بلا تفاعل 3 دقائق · 🔴 غير متصل · ⚪ لم يدخل)، وقت الدخول ومدة التواجد وآخر نشاط والصفحة ونوع العملية (إضافة، تعديل، أسعار، مخزون، طلبات، تقارير، بيانات المتجر) والجهاز؛ عدادات (الإجمالي، المتصلون، المتفاعلون، غير النشطين، دخلوا اليوم، حدّثوا منتجاتهم اليوم) تتحدث كل 20 ثانية؛ سجل النشاط مع البحث والتصفية؛ صفحة لكل تاجر بجلساته وعملياته؛ تصدير Excel وPDF. التاجر على عدة أجهزة يُحسب مرة واحدة. يُسجَّل نوع العملية فقط، 90 يومًا ثم ملخص يومي. يحتاج الخادم 72 وقاعدة البيانات 30 والموقع 3.103.0."],
  ["4.02.0","✖ «طلبات الإلغاء» — المرحلة 1: الزبون يلغي طلبه بنفسه من «طلباتي» قبل قبوله، وبعد القبول يرسل «طلب إلغاء» بسبب من قائمة وملاحظات وتأكيد قبل الإرسال (بلا رسوم). الطلب المباشر يذهب للمتجر أولًا ثم لك بعد 24 ساعة بلا رد؛ ما هو قيد التجهيز أو في الطريق يذهب لك؛ بعد التسليم لا إلغاء (الشكاوى والإرجاع). صفحة «طلبات الإلغاء»: القرار مع السبب، رسالة واتساب جاهزة للزبون، السجل، والإعدادات (تشغيل، الإلغاء المباشر، المهلة، الأسباب، متاجر مستثناة). الطلب لا يُحذف أبدًا؛ إن كان قد صار بيعًا تعود الكميات للمخزون. التاجر: «✓ قبول الطلب» وطلبات الإلغاء في «الطلبات المباشرة». يحتاج الخادم 71 والموقع 3.102.0."],
@@ -16818,6 +16819,27 @@ async function stkPush(force){try{if(!webOn())return;const w=wcfg();if(!w.key||+
 {const _f=fetchOrders;fetchOrders=async function(){const r=await _f.apply(this,arguments);try{lvFix();stkPush(false)}catch(e){}return r}}
 {const _p=publishCatalog;publishCatalog=async function(){const r=await _p.apply(this,arguments);try{setTimeout(()=>stkPush(false),1500)}catch(e){}return r}}
 {const _s=save;save=async function(){const r=await _s.apply(this,arguments);try{clearTimeout(S._stkT);S._stkT=setTimeout(()=>stkPush(false),4000)}catch(e){}return r}}
+
+</script>
+<script>
+/* ===== (4.05.0) لوحة التاجر — المرحلة 2 (يحتاج الخادم 74) =====
+   (1) «منتجاتي» عند التاجر يعرف تاريخ إضافة المنتج، وهل له صورة ووصف، ليرتّب ويصفّي ويعرف المنتجات الناقصة.
+   (2) طلب «إيقاف العرض / إعادة العرض» من التاجر يُطبَّق تلقائيًا لمن يُسمح له بالنشر المباشر. */
+{const _ms=mkStatement;mkStatement=function(m){const r=_ms.apply(this,arguments);try{const by={};(S.db.products||[]).forEach((p,i)=>{if(p.merchantId===m.id)by[p.id]=[p,i]});
+  (r.items||[]).forEach(x=>{const z=x&&x.id&&by[x.id];if(!z)return;const p=z[0];x.t=Date.parse(p.created||"")||0;x.o=z[1];x.im=p.img?1:0;x.ds=String(p.desc||"").trim().length>=10?1:0})}catch(e){}return r}}
+const pa5Info=i=>{try{return typeof i==="string"?JSON.parse(i||"{}")||{}:(i||{})}catch(e){return{}}};
+if(typeof polApply==="function"){const _pa=polApply;polApply=async function(r){const res=await _pa.apply(this,arguments);
+ try{if(!r||r.kind!=="edit")return res;const inf=pa5Info(r.info);if(inf.vis!=="off"&&inf.vis!=="on")return res;const m=mById(r.merchantId);if(!m||m.autoProd===false)return res;
+  const p=prodById(r.pid);if(!p||p.merchantId!==m.id)return res;const web=inf.vis==="on";if((p.web!==false)===web)return res;
+  upsert("products",{...p,web,u:now()});await save();try{logIt(web?"إعادة عرض منتج بطلب الشريك":"إيقاف عرض منتج بطلب الشريك","products",{id:p.id,name:p.name})}catch(e){}
+  clearTimeout(S._polT);S._polT=setTimeout(()=>{try{mkPortalSync(true);pfAuto()}catch(e){}},800)}catch(e){}return res}}
+/* «الكمية 0» from a merchant who publishes directly is applied like any restock (the product shows «نفد» at once) */
+{const _u=upsert;upsert=function(coll,rec){let z=null;try{if(coll==="msubs"&&rec&&rec.kind==="edit"&&!(S.db.msubs||[]).some(x=>x.id===rec.id)){const inf=pa5Info(rec.info);
+  if(inf.restock&&String(rec.qty)!==""&&Math.floor(+rec.qty||0)===0){const m=mById(rec.merchantId),p=prodById(rec.pid);if(m&&p&&p.merchantId===m.id&&m.autoRs!==false&&m.autoProd!==false)z={m,p}}}}catch(e){}
+ const r=_u.apply(this,arguments);
+ if(z){try{const cur=(S.db.msubs||[]).find(x=>x.id===rec.id);if(cur&&cur.status!=="auto")_u.call(this,"msubs",{...cur,status:"auto",decided:today()});rsApply(z.p,0);
+   try{logIt("الكمية 0 بطلب الشريك","products",{id:z.p.id,name:z.p.name})}catch(e){}setTimeout(()=>{try{save();mkPortalSync(true);pfAuto()}catch(e){}},400)}catch(e){}}
+ return r}}
 
 </script>
 </body>
