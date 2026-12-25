@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 77; // server version — every reply reports this one number
+const SRV_V = 79; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -422,6 +422,7 @@ function _pubCat(c) {
   try { const qn = {}; ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { qn[e.t] = (qn[e.t] || 0) + 1; }); (o.products || []).forEach(function (p) { if (qn["p_" + p.id]) p.qn = qn["p_" + p.id]; }); } catch (e) {}
   try { _lvMerge(o); } catch (e) {}
   try { _cnPolPub(o); } catch (e) {}
+  try { _mpxFilter(o); } catch (e) {}
   try { _imgMark(o); } catch (e) {}
   try { const ab = _abMap(); if (ab) { const ids = {}; (o.products || []).forEach(function (p) { ids[p.id] = 1; }); const out = {}; Object.keys(ab).forEach(function (k) { if (!ids[k]) return; const l = (ab[k] || []).filter(function (x) { return ids[x]; }); if (l.length) out[k] = l; }); o.ab = out; } } catch (e) {}
   return o;
@@ -1701,7 +1702,7 @@ function _ssGet(id) { if (!/^ss[0-9a-f]{30}$/.test(String(id || ""))) return nul
 function _ssIs(v) { return /^ss[0-9a-f]{30}$/.test(String(v || "")); }
 function _ssCan(s, k) { return !!s && (s.r === "owner" || (s.p || []).indexOf(k) >= 0); }
 /* which permission each partner action needs when it comes with a session (anything not listed is refused) */
-function _ssNeed(a, b, s, m) {
+function _ssNeed0(a, b, s, m) {
   /* (v75) the partner-page tools of phases 1–4, each with its permission */
   if (a === "mbulk") return "products.add";
   if (a === "mbedit") { const need = []; (Array.isArray(b.list) ? b.list : []).forEach(function (x) { x = x || {}; if (+x.price > 0 && need.indexOf("prices.edit") < 0) need.push("prices.edit"); if (x.qty !== undefined && x.qty !== null && String(x.qty) !== "" && need.indexOf("inventory.edit") < 0) need.push("inventory.edit"); if ((x.vis === "off" || x.vis === "on") && need.indexOf("products.edit") < 0) need.push("products.edit"); }); return need.length ? need : "products.edit"; }
@@ -2010,7 +2011,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} m.low = +(_props().getProperty("ML_" + tk) || 3); try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} m.low = +(_props().getProperty("ML_" + tk) || 3); try { _mpxAttach(m); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmps") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, list: _rows(_shN("الشكاوى", ["رقم الشكوى"]), 10, +p.since || 0, 800) }); }
@@ -2321,7 +2322,7 @@ function _pkChOk(ch) { let u; try { u = _pkB64u(ch); } catch (e) { return ""; } 
 function _pk2Sess(s) { const a = s.split("."); if (a.length !== 3) return null; const m = _pkMac(_pkU8(Utilities.newBlob("pk2." + a[1]).getBytes())); if (!m || _pkEnc(m) !== a[2]) return null;
   let pl = null; try { pl = JSON.parse(_pkStr(_pkB64u(a[1]))); } catch (e) { return null; } if (!pl || pl.w !== "c" || +pl.exp < _now()) return null; const ph = _ph8(pl.p); if (ph.length < 8) return null;
   const P = _props(); if (+P.getProperty("SE_" + ph) > +pl.iat) return null; if (P.getProperty("CSX_" + _pkEnc(_pkSha(_pkU8(Utilities.newBlob(s).getBytes()))).slice(0, 24))) return null; return ph; }
-function doPost(e) { const out = _doPost0(e);
+function _doPost1(e) { const out = _doPost0(e);
   try { const b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); if (b && b.key !== OWNER_KEY) {
       let k = SIG_KIND[b.action] || (/^och/.test(String(b.action || "")) && b.action !== "och" ? "q" : "");
       if (!k && b.action === "ps") { k = SIG_PS[b.op] || ""; if (k && (b.sub === "list" || b.sub === "history" || b.sub === "policy")) k = ""; }
@@ -2387,6 +2388,7 @@ function _doPost0(e) {
     if (b.action === "mhist") return _mhist(b);
     if (b.action === "imgerr") return _imgerr(b);
     if (b.action === "imgdoc") return _imgdoc(b);
+    if (b.action === "mpx") return _mpx(b);
     if (b.action === "stk") return _stk(b);
     if (b.action === "lvadm") return _lvAdm(b);
     if (b.action === "mvimp") return _mvImp(b);
@@ -2510,7 +2512,7 @@ function _order(o) {
   try {
     const cid = _clean(o.cid, 60); const cache = CacheService.getScriptCache();
     if (cid) { const prev = cache.get("cid_" + cid); if (prev) return ContentService.createTextOutput(prev).setMimeType(ContentService.MimeType.JSON); }
-    const cat = _lvOrd(_psMerge(_catalog(_clean(o.biz, 40))));
+    const cat = _mpxOrd(_lvOrd(_psMerge(_catalog(_clean(o.biz, 40)))));
     if (!cat.products) return _json({ ok: false, error: "nocatalog" });
     const name = _clean(o.name, 80), phone = _clean(o.phone, 30).replace(/[^\d+]/g, "").slice(0, 20);
     if (!name || phone.replace(/\D/g, "").length < 7) return _json({ ok: false, error: "contact" });
@@ -3316,3 +3318,90 @@ function _msub(b) { const out = _msub0(b);
         if (by.length > 600 && (by[0] & 255) === 0xFF && (by[1] & 255) === 0xD8) { const r = _sbStorage("post", "object/product-public/c/" + h + "_t.jpg", { contentType: "image/jpeg", payload: by, headers: { "x-upsert": "true", "cache-control": "max-age=31536000" } });
           if (r && r.getResponseCode() < 300) _imgStateDrop(); } } } } } catch (e) {}
   return out; }
+
+/* ===================== (v78) لوحة التاجر — التطوير الشامل، المرحلة 1: المنتجات =====================
+   🗑️ حذف منتج (فردي أو جماعي) إلى «سلة المحذوفات» 30 يومًا ثم يبقى مخفيًا نهائيًا — الطلبات السابقة تحتفظ ببياناته كما هي
+   ↩︎ استعادة من السلة · 🗂️ تعديل القسم والنوع والمقاسات والألوان بعد الإضافة · ⏰ جدولة النشر أو الإيقاف (تُطبَّق عند قراءة الكتالوج،
+   فتعمل حتى لو كان برنامج المالك مغلقًا؛ النسخة السريعة تتحدث كل 5 دقائق).
+   كل عملية تمر بمسار طلبات التاجر نفسه (_msub): تصل لبرنامج المالك، وتظهر في «🕘 السجل»، وتحترم صلاحيات الموظفين. */
+const MPX_DAYS = 30;
+function _mpxDZ() { return _jget("MX_", "dz") || {}; }
+function _mpxSC() { return _jget("MX_", "sc") || {}; }
+function _mpxMine(mid, M) { const o = {}; Object.keys(M || {}).forEach(function (k) { if (M[k] && M[k].m === mid) o[k] = M[k]; }); return o; }
+function _mpxDate(ms) { try { return Utilities.formatDate(new Date(ms), "Asia/Muscat", "yyyy-MM-dd HH:mm"); } catch (e) { return ""; } }
+
+function _mpx(b) {
+  const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
+  if (!_rate("mpx_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
+  const L = (Array.isArray(b.list) ? b.list : []).slice(0, 100); if (!L.length) return _json({ ok: false, error: "empty" });
+  const items = {}; (m.items || []).forEach(function (x) { if (x && x.id) items[String(x.id)] = x; });
+  const base = {}; Object.keys(b).forEach(function (k) { if (k !== "list" && k !== "action") base[k] = b[k]; });
+  const lock = LockService.getScriptLock(); try { lock.waitLock(20000); } catch (e) { return _json({ ok: false, error: "busy" }); }
+  try {
+    const DZ = _mpxDZ(), SC = _mpxSC(); const now = Date.now(); const res = []; let n = 0;
+    L.forEach(function (x) { x = x || {}; const pid = _clean(x.pid, 60); const it = items[pid]; const dz = DZ[pid] && DZ[pid].m === m.mid ? DZ[pid] : null;
+      if (!it && !dz) { res.push({ pid: pid, ok: false, error: "pid" }); return; }
+      const info = {}; const notes = [];
+      if (x.del) { if (dz) { res.push({ pid: pid, ok: false, error: "already" }); return; } info.del = 1; info.vis = "off"; notes.push("حذف — في سلة المحذوفات " + MPX_DAYS + " يومًا"); }
+      else if (x.undel) { if (!dz) { res.push({ pid: pid, ok: false, error: "notdel" }); return; }
+        if (now - (+dz.at || 0) > MPX_DAYS * 864e5) { res.push({ pid: pid, ok: false, error: "gone" }); return; }
+        info.undel = 1; info.vis = "on"; notes.push("استعادة من سلة المحذوفات"); }
+      if (x.dept !== undefined && x.dept !== null) { info.dept = _clean(x.dept, 20).replace(/[^a-z_]/g, ""); notes.push("القسم"); }
+      if (x.cat !== undefined && x.cat !== null) { info.cat = _clean(x.cat, 60); notes.push("النوع: " + info.cat); }
+      if (x.sizes !== undefined && x.sizes !== null) { info.sizes = _clean(x.sizes, 300); notes.push("المقاسات"); }
+      if (x.colors !== undefined && x.colors !== null) { info.colors = _clean(x.colors, 300); notes.push("الألوان"); }
+      if (x.sa !== undefined || x.su !== undefined) { const sa = Math.max(0, Math.floor(+x.sa || 0)), su = Math.max(0, Math.floor(+x.su || 0));
+        if (sa && su && su <= sa) { res.push({ pid: pid, ok: false, error: "sched" }); return; }
+        if (su && su <= now) { res.push({ pid: pid, ok: false, error: "past" }); return; }
+        if (sa && sa > now + 366 * 864e5) { res.push({ pid: pid, ok: false, error: "far" }); return; }
+        info.sa = sa > now ? sa : 0; info.su = su;
+        notes.push(info.sa || info.su ? "جدولة: " + (info.sa ? "يُنشر " + _mpxDate(info.sa) : "") + (info.sa && info.su ? " · " : "") + (info.su ? "يتوقف " + _mpxDate(info.su) : "") : "إلغاء الجدولة"); }
+      if (!notes.length) { res.push({ pid: pid, ok: false, error: "nothing" }); return; }
+      info.note = notes.join(" · ");
+      const src = it || {}; const pr = m.model === "price" ? +src.y || 0 : +src.p || 0;
+      const prod = { kind: "edit", pid: pid, name: src.n || (dz && dz.n) || "", price: pr, info: info };
+      let j = { ok: false, error: "server" };
+      try { j = JSON.parse(_msub(Object.assign({}, base, { token: t, prod: prod, _bulk: 1 })).getContent()); } catch (e) {}
+      if (j.ok) { n++;
+        if (info.del) DZ[pid] = { m: m.mid, at: now, n: prod.name, p: pr };
+        if (info.undel) delete DZ[pid];
+        if ("sa" in info) { if (info.sa || info.su) SC[pid] = { m: m.mid, a: info.sa, u: info.su }; else delete SC[pid]; } }
+      res.push({ pid: pid, ok: !!j.ok, error: j.error || "" }); });
+    /* the trash keeps its own entries 30 days for the merchant; the product itself stays hidden afterwards (a year in this list, then the program's own record keeps it hidden) */
+    Object.keys(DZ).forEach(function (k) { if (now - (+DZ[k].at || 0) > 400 * 864e5) delete DZ[k]; });
+    Object.keys(SC).forEach(function (k) { if (SC[k].u && SC[k].u < now - 30 * 864e5) delete SC[k]; });
+    if (n) { _jput("MX_", "dz", DZ); _jput("MX_", "sc", SC); try { _liveSync(); } catch (e) {} }
+    try { _peFlush(); } catch (e) {}
+    return _json({ ok: true, res: res, dz: _mpxMine(m.mid, DZ), sc: _mpxMine(m.mid, SC), days: MPX_DAYS });
+  } finally { try { lock.releaseLock(); } catch (e) {} } }
+
+/* the catalog the customers read: a deleted product is never shown; a scheduled one only inside its window */
+function _mpxFilter(o) { if (!o || !Array.isArray(o.products)) return; const DZ = _mpxDZ(), SC = _mpxSC(); if (!Object.keys(DZ).length && !Object.keys(SC).length) return;
+  const now = Date.now();
+  o.products = o.products.filter(function (p) { const id = String(p && p.id || ""); if (DZ[id]) return false; const s = SC[id]; if (!s) return true;
+    if (s.a && s.a > now) return false; if (s.u && s.u <= now) return false; return true; }); }
+
+/* the merchant's page: his trash and his schedules */
+function _mpxAttach(m) { if (!m || !m.mid) return; m.dz = _mpxMine(m.mid, _mpxDZ()); m.sc = _mpxMine(m.mid, _mpxSC()); m.dzDays = MPX_DAYS; }
+
+/* staff: deleting or restoring needs «products.delete»; the rest «products.edit» */
+function _ssNeed(a, b, s, m) { if (a === "mpx") { const L = Array.isArray(b.list) ? b.list : [];
+    return L.some(function (x) { return x && (x.del || x.undel); }) ? "products.delete" : "products.edit"; }
+  return _ssNeed0(a, b, s, m); }
+
+/* ===================== (v79) لوحة التاجر — المرحلة 2: رفع الصور بلا خوف من انقطاع الإنترنت =====================
+   صفحة التاجر تعيد إرسال الطلب تلقائيًا إذا انقطع الاتصال. كل طلب يحمل رقمًا فريدًا (rid)، والخادم يتذكر جوابه 15 دقيقة:
+   الإرسال الثاني يأخذ الجواب نفسه ولا يُنفَّذ مرتين (لا منتج مكرر ولا تعديل مزدوج). */
+const RID_ACT = { msub: 1, mbulk: 1, mpx: 1, mbedit: 1 };
+function doPost(e) { let b = null; try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) {}
+  const rid = b && RID_ACT[b.action] ? String(b.rid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 40) : "";
+  if (rid.length < 12) return _doPost1(e);
+  const C = CacheService.getScriptCache(); const k = "RID_" + String(b.token || (b.__ss && b.__ss.e) || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 12) + "_" + rid;
+  let hit = null; try { hit = C.get(k); } catch (x) {}
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  const out = _doPost1(e);
+  try { const s = out.getContent(); if (s && s.length < 90000) C.put(k, s, 900); } catch (x) {}
+  return out; }
+
+/* (v79) an order is checked against the same catalog the customers see: a deleted product, or one outside its scheduled window, cannot be ordered from an old page */
+function _mpxOrd(c) { if (!c || !Array.isArray(c.products)) return c; const o = Object.assign({}, c); o.products = c.products.slice(); try { _mpxFilter(o); } catch (e) {} return o; }

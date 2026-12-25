@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.08.0";
+const APP_VER="4.10.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.10.0","لوحة التاجر — المنتجات والصور (المرحلتان 1 و2): المنتجات المحذوفة أو خارج وقت جدولتها لا يمكن طلبها حتى من صفحة قديمة؛ الصور: ⬇️ سحب الصور من الكمبيوتر وإفلاتها، ⟳ تدوير الصورة، 🗑️ حذف كل الصور في المحرر، ⬆️ نسبة تقدّم الرفع، 📶 إعادة الإرسال تلقائيًا إذا انقطع الإنترنت دون تكرار الطلب. المحرر نفسه في برنامجك أيضًا. يحتاج الخادم 79 والموقع 3.111.0."],
+ ["4.09.0","لوحة التاجر — المنتجات: 🗑️ حذف منتج (فردي أو جماعي) إلى «سلة المحذوفات» 30 يومًا مع ↩︎ استعادة، والطلبات السابقة لا تتأثر؛ 🗂️ تعديل القسم والنوع والمقاسات والألوان بعد الإضافة؛ ⏰ جدولة النشر والإيقاف (تعمل حتى لو كان البرنامج مغلقًا)؛ ↩︎ التراجع عن تعديل السعر أو الكمية أو العرض من «السجل»؛ 📝 حفظ تلقائي لمسودة المنتج الجديد؛ ☰ عرض جدولي للمنتجات بالصورة والسعر والمتوفر والحالة وتاريخ الإضافة وآخر تحديث والمبيعات. يحتاج الخادم 78 والموقع 3.110.0."],
  ["4.08.0","🖼️ نظام الصور التلقائي: يصنع البرنامج النسخ المصغّرة لكل الصور القديمة والجديدة في الخلفية (بعد كل نشر، وعند فتحه، وكل 30 دقيقة) ويعيد المحاولة عند الخطأ — حلّ محل زر «تصغير الصور القديمة»؛ الموقع لم يعد يخمّن النسخة المصغّرة، ويعرض الأصلية فورًا عند أي خطأ ويبلّغ عنه ليُصلَح تلقائيًا؛ صور HEIC/HEIF من الآيفون وهواوي وسامسونج تتحول إلى JPEG قبل الرفع؛ «🖼️ صحة الصور» في صفحة الكتالوج: الجاهز والمنتظر والمُصلَح والأعطال حسب نوع الجهاز. يحتاج الخادم 77 والموقع 3.109.0 وقاعدة البيانات 32."],
  ["4.07.0","↩︎ طلبات الإلغاء — المرحلتان 2 و3: الإلغاء الجزئي (يختار الزبون منتجات وكميات)، ويُطبَّق على الطلب هنا مع حفظ أصله؛ الاسترداد للطلبات المدفوعة إلكترونيًا بالمبلغ الصحيح، تتابعه حتى «تم الاسترداد» ويُبلَّغ الزبون؛ إشعارات الزبون بالاستلام والقرار والاسترداد؛ مهلة الإلغاء من وقت الطلب، ونص سياسة الإلغاء قبل تأكيد الطلب؛ «📊 التقارير»: العدد والقيمة ونسبة الإلغاء وأكثر الأسباب ولكل متجر ومن قرّر والاسترداد، مع التصفية بالتاريخ والمتجر والحالة والتصدير إلى Excel وPDF. يحتاج الخادم 76 والموقع 3.108.0."],
  ["4.06.0","🕘 لوحة التاجر — المرحلة 4: «سجل المنتج» — كل تغيير على منتجات التاجر (السعر، الكمية، العرض، الاسم، الصورة، الوصف، منتج جديد، الاعتماد) بالوقت ومن قام به: التاجر أو موظفه أو المنصة؛ «👁️ معاينة» المنتج كما يراه الزبون قبل الحفظ؛ «🏷️ ملصق باركود» للطباعة. الموظفون يستطيعون الآن النشر الجماعي والتعديل الجماعي حسب صلاحياتهم. يحتاج الخادم 75 والموقع 3.107.0 وقاعدة البيانات 31."],
@@ -8840,12 +8842,12 @@ function phCompose(srcs,opt){opt=opt||{};const max=opt.max||5;let A=opt.aspect||
  function draw(){if(cur>=L.length)cur=Math.max(0,L.length-1);const it=L[cur];
   d.innerHTML=`<div class="phc-top"><button type="button" class="phc-x" data-p="cancel" aria-label="إلغاء">✕</button><b>${L.length?`الصور ${L.length} / ${max}`:"صور المنتج"}</b><button type="button" class="phc-ok" data-p="done"${L.length?"":" disabled"}>تم ✓</button></div>
   <div class="phc-stw"><div class="phc-st"></div></div>
-  ${L.length?`<div class="phc-tabs"><button type="button" class="${tool==="crop"?"on":""}" data-p="tool" data-v="crop">✂️ القص</button><button type="button" class="${tool==="filter"?"on":""}" data-p="tool" data-v="filter">🎨 الفلاتر</button><button type="button" class="${tool==="light"?"on":""}" data-p="tool" data-v="light">☀️ الإضاءة</button></div>
+  ${L.length?`<div class="phc-tabs"><button type="button" class="${tool==="crop"?"on":""}" data-p="tool" data-v="crop">✂️ القص</button><button type="button" class="${tool==="filter"?"on":""}" data-p="tool" data-v="filter">🎨 الفلاتر</button><button type="button" class="${tool==="light"?"on":""}" data-p="tool" data-v="light">☀️ الإضاءة</button><button type="button" data-p="rot" aria-label="تدوير الصورة 90 درجة">⟳ تدوير</button></div>
   <div class="phc-tool">${tool==="crop"?`<div class="phc-chips">${PHC_A.map(a=>`<button type="button" class="${A===a[0]?"on":""}" data-p="asp" data-v="${a[0]}">${a[1]}</button>`).join("")}</div><label class="phc-rg">🔍<input type="range" min="1" max="3" step=".01" value="${it.z}" data-p="zoom"></label><small class="phc-hint">اسحب الصورة لتحريكها، وقرّب بإصبعين أو بالشريط</small>`
    :tool==="filter"?`<div class="phc-fl">${PHC_F.map(f=>`<button type="button" class="${it.f===f[0]?"on":""}" data-p="flt" data-v="${f[0]}"><span style="background-image:url('${it.src}');filter:${f[2]||"none"}"></span>${f[1]}</button>`).join("")}</div>`
    :`<label class="phc-rg">☀️ الإضاءة<input type="range" min="-40" max="40" value="${it.b}" data-p="b"></label><label class="phc-rg">◐ التباين<input type="range" min="-40" max="40" value="${it.c}" data-p="c"></label>`}</div>`:""}
   <div class="phc-strip">${L.map((x,i)=>`<div class="phc-th${i===cur?" on":""}" data-i="${i}" draggable="true"><img src="${x.src}" alt="" style="filter:${filt(x)}">${i===0?`<em>الغلاف</em>`:""}<button type="button" data-p="del" data-i="${i}" aria-label="حذف">✕</button></div>`).join("")}${L.length<max?`<label class="phc-th phc-add"><input type="file" accept="image/*" multiple hidden class="phc-in"><span>＋</span></label>`:""}</div>
-  ${L.length>1?`<small class="phc-hint" style="text-align:center">اسحب الصور لترتيبها — الأولى تظهر على بطاقة المنتج</small>`:""}`;
+  ${L.length>1?`<small class="phc-hint" style="text-align:center">اسحب الصور لترتيبها — الأولى تظهر على بطاقة المنتج</small><button type="button" class="phc-dall" data-p="delall">🗑️ حذف كل الصور</button>`:""}`;
   requestAnimationFrame(paint)}
  const close=()=>{d.remove();document.documentElement.classList.remove("phc-on")};
  async function done(){const ok=d.querySelector(".phc-ok");if(ok){ok.disabled=true;ok.textContent="جارٍ التجهيز…"}const R=ar();const out=[];
@@ -8861,15 +8863,16 @@ function phCompose(srcs,opt){opt=opt||{};const max=opt.max||5;let A=opt.aspect||
  const up=e=>{delete pts[e.pointerId];if(!Object.keys(pts).length)p0=null};d.addEventListener("pointerup",up);d.addEventListener("pointercancel",up);
  d.addEventListener("wheel",e=>{if(!e.target.closest(".phc-st")||!L[cur])return;e.preventDefault();L[cur].z=Math.max(1,Math.min(3,L[cur].z*(e.deltaY<0?1.08:.93)));paint();syncZ()},{passive:false});
  const syncZ=()=>{const r=d.querySelector('[data-p="zoom"]');if(r)r.value=L[cur].z};
+ const rot=async()=>{const it=L[cur];if(!it||it._rb)return;it._rb=1;try{const c=document.createElement("canvas");c.width=it.im.naturalHeight||it.im.height;c.height=it.im.naturalWidth||it.im.width;const g=c.getContext("2d");g.translate(c.width/2,c.height/2);g.rotate(Math.PI/2);g.drawImage(it.im,-c.height/2,-c.width/2);const src=c.toDataURL("image/jpeg",.92);const im=await load(src);if(im){it.src=src;it.im=im;it.x=0;it.y=0}}catch(x){}finally{it._rb=0}draw()};
  d.addEventListener("input",e=>{const t=e.target,p=t.dataset.p;if(!L[cur])return;if(p==="zoom"){L[cur].z=+t.value;paint()}else if(p==="b"||p==="c"){L[cur][p]=+t.value;paint();const th=d.querySelector(`.phc-th[data-i="${cur}"] img`);if(th)th.style.filter=filt(L[cur])}});
  d.addEventListener("change",e=>{if(e.target.classList.contains("phc-in")&&e.target.files.length){const fs=[...e.target.files].filter(f=>/^image\//.test(f.type));if(L.length+fs.length>max)setTimeout(()=>alert(`الحد الأقصى ${max} صور — أُضيف أول ${max-L.length}`),50);cur=L.length;add(fs)}});
  d.addEventListener("click",e=>{const b=e.target.closest("[data-p]");const th=e.target.closest(".phc-th[data-i]");if(b){const p=b.dataset.p;
    if(p==="cancel"){if(!L.length||confirm("إلغاء تجهيز الصور؟"))close()}else if(p==="done")done();else if(p==="tool"){tool=b.dataset.v;draw()}else if(p==="asp"){A=b.dataset.v;L.forEach(x=>{x.x=0;x.y=0});draw()}
-   else if(p==="flt"){L[cur].f=b.dataset.v;draw()}else if(p==="del"){e.stopPropagation();L.splice(+b.dataset.i,1);draw()}return}
+   else if(p==="flt"){L[cur].f=b.dataset.v;draw()}else if(p==="del"){e.stopPropagation();L.splice(+b.dataset.i,1);draw()}else if(p==="rot"){rot()}else if(p==="delall"){if(confirm("حذف كل صور هذا المنتج من المحرر؟")){L.length=0;cur=0;draw()}}return}
   if(th&&!e.target.closest("button")){cur=+th.dataset.i;draw()}});
  /* drag a thumbnail to reorder (mouse and touch) */
- let dragI=-1;d.addEventListener("dragstart",e=>{const th=e.target.closest(".phc-th[data-i]");if(th)dragI=+th.dataset.i});d.addEventListener("dragover",e=>{if(dragI>=0&&e.target.closest(".phc-th[data-i]"))e.preventDefault()});
- d.addEventListener("drop",e=>{const th=e.target.closest(".phc-th[data-i]");if(dragI<0||!th)return;e.preventDefault();const to=+th.dataset.i;const [m]=L.splice(dragI,1);L.splice(to,0,m);cur=to;dragI=-1;draw()});
+ let dragI=-1;d.addEventListener("dragstart",e=>{const th=e.target.closest(".phc-th[data-i]");if(th)dragI=+th.dataset.i});d.addEventListener("dragover",e=>{if(dragI>=0&&e.target.closest(".phc-th[data-i]"))e.preventDefault();else if(dragI<0&&e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files")){e.preventDefault();d.classList.add("p10-drop")}});d.addEventListener("dragleave",e=>{if(e.target===d)d.classList.remove("p10-drop")});
+ d.addEventListener("drop",async e=>{if(dragI<0&&e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length){e.preventDefault();d.classList.remove("p10-drop");let fs=[...e.dataTransfer.files];if(window.imgIn){const o=[];for(const f of fs){try{o.push(await window.imgIn(f))}catch(x){}}fs=o}fs=fs.filter(f=>/^image\//.test(f.type));if(!fs.length)return;if(L.length+fs.length>max)setTimeout(()=>alert(`الحد الأقصى ${max} صور — أُضيف أول ${max-L.length}`),50);cur=L.length;add(fs);return}const th=e.target.closest(".phc-th[data-i]");if(dragI<0||!th)return;e.preventDefault();const to=+th.dataset.i;const [m]=L.splice(dragI,1);L.splice(to,0,m);cur=to;dragI=-1;draw()});
  let tp=null;d.addEventListener("touchstart",e=>{const th=e.target.closest(".phc-th[data-i]");if(!th||e.target.closest("button"))return;tp={i:+th.dataset.i,t:setTimeout(()=>{tp.on=true;th.classList.add("lift");try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},350)}},{passive:true});
  d.addEventListener("touchmove",e=>{if(!tp)return;if(!tp.on){clearTimeout(tp.t);tp=null;return}e.preventDefault();const t=e.touches[0];const el=document.elementFromPoint(t.clientX,t.clientY);const th=el&&el.closest(".phc-th[data-i]");tp.to=th?+th.dataset.i:tp.to},{passive:false});
  d.addEventListener("touchend",()=>{if(!tp)return;clearTimeout(tp.t);if(tp.on&&tp.to!=null&&tp.to!==tp.i){const [m]=L.splice(tp.i,1);L.splice(tp.to,0,m);cur=tp.to;draw()}else d.querySelectorAll(".phc-th.lift").forEach(x=>x.classList.remove("lift"));tp=null});
@@ -17059,6 +17062,36 @@ function imdPaint(){const b=document.getElementById("imdBox");if(b)b.outerHTML=i
 {const _w8=VIEWS["s-web"];VIEWS["s-web"]=function(){const h=_w8.apply(this,arguments);if(!imdOn()||typeof h!=="string")return h;setTimeout(imdStats,60);return h+imdHTML()}}
 Object.assign(ACT2,{imdOpen:ds=>{try{const p=prodById(ds.v);if(p)formProd(p)}catch(e){}}});
 {const st=document.createElement("style");st.textContent=`.im-k .kpi small{display:block;margin-top:2px}.im-dev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.im-t{width:100%;border-collapse:collapse;font-size:13px}.im-t th,.im-t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}#imdBox summary{cursor:pointer;font-weight:600}.im-warn a{color:inherit;font-weight:700;text-decoration:underline}.im-warn{margin:10px 0 0;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--warn,#c98a1b) 45%,transparent);background:color-mix(in srgb,var(--warn,#c98a1b) 12%,transparent);color:var(--ink)}`;document.head.appendChild(st)}
+
+</script>
+<script>
+/* ===== (4.09.0) لوحة التاجر — المرحلة 1: ما يرسله التاجر عن منتجاته =====
+   🗑️ حذف (إلى سلة المحذوفات: يُخفى فورًا، وتبقى بياناته وطلباته السابقة) · ↩︎ استعادة · 🗂️ القسم والنوع والمقاسات والألوان · ⏰ الجدولة.
+   الحذف والاستعادة يُطبَّقان دائمًا (التاجر يُخفي بضاعته)؛ تعديل القسم والمقاسات يُطبَّق تلقائيًا لمن «ينشر بنفسه» فقط. */
+{const _ms9=mkStatement;mkStatement=function(m){const r=_ms9.apply(this,arguments);try{const by={};(S.db.products||[]).forEach(p=>{if(p.merchantId===m.id)by[p.id]=p});
+  (r.items||[]).forEach(x=>{const p=x&&x.id&&by[x.id];if(!p)return;x.up=Date.parse(p.updatedAt||p.u||"")||+p.u||0;if(p.dept)x.dp=p.dept;if(p.sizes)x.sz=String(p.sizes);if(p.colors)x.cl=String(p.colors);
+   if(p.mDel)x.del=Date.parse(p.mDel)||+p.mDel||1;if(+p.pubAt)x.sa=+p.pubAt;if(+p.pubUntil)x.su=+p.pubUntil})}catch(e){}return r}}
+if(typeof polApply==="function"){const _pa9=polApply;polApply=async function(r){let pre=null;
+ try{if(r&&r.kind==="edit"){const inf=pa5Info(r.info);if(inf.del||inf.undel)pre={inf,p:prodById(r.pid)}}}catch(e){}
+ const res=await _pa9.apply(this,arguments);
+ try{if(!r||r.kind!=="edit")return res;const inf=pa5Info(r.info);const m=mById(r.merchantId);if(!m)return res;const p=prodById(r.pid);if(!p||p.merchantId!==m.id)return res;
+  const ch={};const auto=m.autoProd!==false;
+  if(inf.del&&!p.mDel){ch.web=false;ch.mDel=new Date().toISOString()}
+  if(inf.undel&&p.mDel){ch.web=true;ch.mDel=""}
+  if(auto){if(typeof inf.dept==="string"&&inf.dept!==(p.dept||""))ch.dept=inf.dept;if(typeof inf.cat==="string"&&inf.cat&&inf.cat!==(p.category||""))ch.category=inf.cat;
+   if(typeof inf.sizes==="string"&&inf.sizes!==String(p.sizes||""))ch.sizes=inf.sizes;if(typeof inf.colors==="string"&&inf.colors!==String(p.colors||""))ch.colors=inf.colors;
+   if("sa" in inf||"su" in inf){ch.pubAt=+inf.sa||0;ch.pubUntil=+inf.su||0}}
+  if(!Object.keys(ch).length)return res;
+  upsert("products",{...p,...ch,updatedAt:new Date().toISOString()});
+  const cur=(S.db.msubs||[]).find(x=>x.id===r.id);if(cur&&cur.status==="new")upsert("msubs",{...cur,status:"auto",decided:today()});
+  await save();try{logIt(ch.mDel?"حذف منتج بطلب الشريك (سلة المحذوفات)":ch.mDel===""?"استعادة منتج بطلب الشريك":"تعديل بيانات منتج بطلب الشريك","products",{id:p.id,name:p.name})}catch(e){}
+  try{mkPortalSync(true);pfAuto()}catch(e){}}catch(e){}
+ return res}}
+
+</script>
+<script>
+/* ===== (4.10.0) محرر الصور: ⟳ تدوير، 🗑️ حذف كل الصور، وسحب الصور من الكمبيوتر إلى المحرر ===== */
+{const st=document.createElement("style");st.textContent=`.phc-dall{display:block;margin:6px auto 2px;border:1px solid color-mix(in srgb,#a3261e 45%,transparent);background:transparent;color:#c0453c;border-radius:10px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;min-height:36px}#phc.p10-drop{outline:3px dashed color-mix(in srgb,var(--brand) 70%,transparent);outline-offset:-6px}`;document.head.appendChild(st)}
 
 </script>
 </body>
