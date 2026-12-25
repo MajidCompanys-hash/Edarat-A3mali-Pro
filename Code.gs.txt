@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 80; // server version — every reply reports this one number
+const SRV_V = 81; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -2389,6 +2389,8 @@ function _doPost0(e) {
     if (b.action === "mhist") return _mhist(b);
     if (b.action === "imgerr") return _imgerr(b);
     if (b.action === "imgdoc") return _imgdoc(b);
+    if (b.action === "aclog") return _aclog(b);
+    if (b.action === "aclist") return _aclist(b);
     if (b.action === "mpx") return _mpx(b);
     if (b.action === "mst") return _mst(b);
     if (b.action === "mstc") return _mstc(b);
@@ -3400,13 +3402,13 @@ function _ssNeed(a, b, s, m) { if (a === "mpx") { const L = Array.isArray(b.list
    الإرسال الثاني يأخذ الجواب نفسه ولا يُنفَّذ مرتين (لا منتج مكرر ولا تعديل مزدوج). */
 const RID_ACT = { msub: 1, mbulk: 1, mpx: 1, mbedit: 1 };
 function doPost(e) { let b = null; try { b = JSON.parse((e && e.postData && e.postData.contents) || "{}"); } catch (x) {}
-  const rid = b && RID_ACT[b.action] ? String(b.rid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 40) : "";
-  if (rid.length < 12) return _doPost1(e);
+  const rid = b && (RID_ACT[b.action] || (b.rid && !RID_SKIP[b.action])) ? String(b.rid || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 40) : "";
+  if (rid.length < 12) { const o1 = _doPost1(e); _alSrv(b, o1); return o1; }
   const C = CacheService.getScriptCache(); const k = "RID_" + String(b.token || (b.__ss && b.__ss.e) || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 12) + "_" + rid;
   let hit = null; try { hit = C.get(k); } catch (x) {}
   if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
-  const out = _doPost1(e);
-  try { const s = out.getContent(); if (s && s.length < 90000) C.put(k, s, 900); } catch (x) {}
+  const out = _doPost1(e); _alSrv(b, out);
+  try { const s = out.getContent(); if (s && s.length < 90000 && !/"error":"(server|busy|timeout|lock)"/.test(s)) C.put(k, s, 900); } catch (x) {}
   return out; }
 
 /* (v79) an order is checked against the same catalog the customers see: a deleted product, or one outside its scheduled window, cannot be ordered from an old page */
@@ -3555,3 +3557,23 @@ _ssNeed = function (a, b, s, m) { if (a === "mst" || a === "mstc") return "store
 /* the catalog filter of phase 1 now also applies the store states and the offers */
 function _mpxFilter(o) { _mpxFilter0(o); try { _stApply(o); } catch (e) {} }
 RID_ACT.mst = 1; RID_ACT.mstc = 1;
+
+/* ===================== (v81) «ضغطة واحدة» — منع التكرار لكل العمليات وسجل المحاولات =====================
+   كل طلب يحمل معرّفًا فريدًا (rid) يُنفَّذ مرة واحدة فقط: الإرسال الثاني (إعادة محاولة تلقائية أو ضغطة مكررة) يأخذ الجواب نفسه 15 دقيقة.
+   الصفحات ترسل للخادم ملخص العمليات التي احتاجت إعادة محاولة أو فشلت (بدون بيانات شخصية)، ويقرؤه المالك وحده بمفتاحه. */
+const RID_SKIP = { order: 1, aclog: 1, hb: 1, imgerr: 1, ordfail: 1 };
+const AL_MAX = 600;
+function _alAdd(list) { if (!list || !list.length) return; try { const L = _jget("AL_", "log") || { l: [] }; L.l = list.concat(L.l || []).slice(0, AL_MAX); _jput("AL_", "log", L); } catch (e) {} }
+/* public: the pages' short report (no names, no phones — the action, attempts, result, the error code, the time it took) */
+function _aclog(b) { if (!_rate("g_aclog", 900, 3600)) return _json({ ok: true });
+  const role = ["seller", "customer", "owner", "staff"].indexOf(b.role) >= 0 ? b.role : "customer"; const ua = _clean(b.ua, 120); const now = Date.now();
+  const ev = (Array.isArray(b.ev) ? b.ev : []).slice(0, 20).map(function (x) { x = x || {}; return { ts: now, role: role, a: _clean(x.a, 30).replace(/[^\w]/g, ""), ok: !!x.ok, t: Math.max(1, Math.min(20, Math.floor(+x.t || 1))), e: _clean(x.e, 40), ms: Math.max(0, Math.min(36e5, Math.floor(+x.ms || 0))), ua: ua, src: "page" }; })
+    .filter(function (x) { return x.a; });
+  _alAdd(ev); return _json({ ok: true, n: ev.length }); }
+/* the owner: read or clear the log */
+function _aclist(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" });
+  if (b.op === "clear") { _jput("AL_", "log", { l: [] }); return _json({ ok: true, l: [] }); }
+  const L = (_jget("AL_", "log") || { l: [] }).l || []; return _json({ ok: true, l: L.slice(0, 300), n: L.length }); }
+/* server faults are logged here too (the page's view and the server's view side by side) */
+function _alSrv(b, out) { try { const s = out && out.getContent ? out.getContent() : ""; if (!s || s.length > 4000 || s.indexOf('"error":"server"') < 0) return;
+  _alAdd([{ ts: Date.now(), role: b && b.token ? "seller" : b && b.key ? "owner" : "customer", a: _clean(b && b.action, 30), ok: false, t: 1, e: "server", ms: 0, ua: "", src: "server" }]); } catch (e) {} }
