@@ -703,7 +703,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
   <section class="panel"><div class="list">${it("guide",I.compass,"دليل تأسيس المشروع","المستندات المطلوبة في عُمان بالترتيب ومن أين تُستخرج")}${it("help",I.help,"الدليل والمساعدة","بطاقة تعريفية لكل ميزة وطريقة استخدامها")}<button class="item" data-act="tour"><span class="ico">${I.spark}</span><span class="main"><span class="t">الجولة التعريفية</span><div class="s">عرض الشرح السريع للتطبيق من جديد</div></span></button></div></section>
   <section class="panel"><div class="list">${it("log",I.history,"سجل التعديلات","ماذا تغيّر، ومتى، ومن أي جهاز")}${lockActive()?`<button class="item" data-act="lockNow"><span class="ico">${I.lock}</span><span class="main"><span class="t">قفل التطبيق الآن</span><div class="s">يحتاج رمز الدخول أو ${BION()} للفتح</div></span></button>`:""}${it("prefs",I.gear,"الشركات والإعدادات","الشركات، المزامنة مع Google Drive، النسخ الاحتياطي")}<button class="item" data-act="about"><span class="ico">${I.help}</span><span class="main"><span class="t">عن التطبيق والمصمم</span><div class="s">بإدارة وتصميم م. ماجد الرميمي · Managed &amp; Designed by MAJID ALRAMIMI</div></span></button></div></section>
   <div class="credit">بإدارة وتصميم: م. ماجد الرميمي · <span class="en" dir="ltr">Managed &amp; Designed by: Eng. MAJID ALRAMIMI</span></div>`};
-const APP_VER="4.10.0";
+const APP_VER="4.11.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1868,6 +1868,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.11.0","لوحة التاجر — إدارة المتجر (المرحلة 3): 🏪 يفتح التاجر متجره أو يغلقه مؤقتًا أو يضع إجازة حتى تاريخ (يعود مفتوحًا تلقائيًا، ولا يُطلب من المتجر المغلق)؛ 🖼️ صورة غلاف · 🎨 قالب واجهة وألوان معتمدة · 📌 ترتيب المنتجات في صفحة المتجر · 🚚 حد أدنى ورسوم توصيل خاصة بالطلبات المباشرة · 🏷️ خصم على المنتج لمدة محددة ضمن حد تضعه أنت. في برنامجك: «المزيد ← 🏪 متاجر الشركاء» لرؤية الحالات والأغلفة والخصومات وإيقاف ما لا يناسب. يحتاج الخادم 80 والموقع 3.112.0."],
  ["4.10.0","لوحة التاجر — المنتجات والصور (المرحلتان 1 و2): المنتجات المحذوفة أو خارج وقت جدولتها لا يمكن طلبها حتى من صفحة قديمة؛ الصور: ⬇️ سحب الصور من الكمبيوتر وإفلاتها، ⟳ تدوير الصورة، 🗑️ حذف كل الصور في المحرر، ⬆️ نسبة تقدّم الرفع، 📶 إعادة الإرسال تلقائيًا إذا انقطع الإنترنت دون تكرار الطلب. المحرر نفسه في برنامجك أيضًا. يحتاج الخادم 79 والموقع 3.111.0."],
  ["4.09.0","لوحة التاجر — المنتجات: 🗑️ حذف منتج (فردي أو جماعي) إلى «سلة المحذوفات» 30 يومًا مع ↩︎ استعادة، والطلبات السابقة لا تتأثر؛ 🗂️ تعديل القسم والنوع والمقاسات والألوان بعد الإضافة؛ ⏰ جدولة النشر والإيقاف (تعمل حتى لو كان البرنامج مغلقًا)؛ ↩︎ التراجع عن تعديل السعر أو الكمية أو العرض من «السجل»؛ 📝 حفظ تلقائي لمسودة المنتج الجديد؛ ☰ عرض جدولي للمنتجات بالصورة والسعر والمتوفر والحالة وتاريخ الإضافة وآخر تحديث والمبيعات. يحتاج الخادم 78 والموقع 3.110.0."],
  ["4.08.0","🖼️ نظام الصور التلقائي: يصنع البرنامج النسخ المصغّرة لكل الصور القديمة والجديدة في الخلفية (بعد كل نشر، وعند فتحه، وكل 30 دقيقة) ويعيد المحاولة عند الخطأ — حلّ محل زر «تصغير الصور القديمة»؛ الموقع لم يعد يخمّن النسخة المصغّرة، ويعرض الأصلية فورًا عند أي خطأ ويبلّغ عنه ليُصلَح تلقائيًا؛ صور HEIC/HEIF من الآيفون وهواوي وسامسونج تتحول إلى JPEG قبل الرفع؛ «🖼️ صحة الصور» في صفحة الكتالوج: الجاهز والمنتظر والمُصلَح والأعطال حسب نوع الجهاز. يحتاج الخادم 77 والموقع 3.109.0 وقاعدة البيانات 32."],
@@ -6999,7 +7000,7 @@ async function pfBuild(){const pf=pfCfg();const base=webCfgOf(pf.co)||{};const m
  for(const p of pfProducts())prods.push({id:p.id,name:p.name,nameEn:p.nameEn||"",cat:p.category||"",catEn:(typeof CAT_EN!=="undefined"&&CAT_EN[p.category])||"",unit:p.unit||"",price:+p.price,piecePrice:+p.piecePrice||0,pieceUnit:+p.piecePrice?"حبة":"",packQty:+p.packQty||0,out:p.track!=="no"&&(+p.stock||0)<=0,pop:0,img:p.img?await thumb(p.img):"",m:p.merchantId});
  const stores=[];for(const m of (S.db.merchants||[]).filter(m=>m.active!==false&&mkListed(m))){const n=prods.filter(x=>x.m===m.id).length;if(!n)continue;stores.push({id:m.id,name:mkName(m),about:m.about||"",city:m.city||"",links:m.links||"",logo:m.logo?await thumb(m.logo):"",n})}
  const src=base.url?base:main;
- return{kind:"platform",biz:PFB,co:pf.co,store:pf.name||"منصة الشركاء",storeEn:pf.nameEn||"",wa:pf.wa||src.wa||"",welcome:pf.welcome||"متاجر مختارة — نستلم ونوصل لك",welcomeEn:pf.welcomeEn||"",deliveryNote:pf.deliveryNote||src.deliveryNote||"",deliveryNoteEn:src.deliveryNoteEn||"",minOrder:+pf.minOrder||0,notify:true,notifyTo:src.notifyTo||"",areas:src.areas||[],areasOnly:!!src.areasOnly,pay:src.pay&&src.pay.length?src.pay:["cash"],showOut:"mark",view:"grid",vatInc:sset().vatInc!==false,tz:"Asia/Muscat",updated:Date.now(),products:prods,stores,
+ return{kind:"platform",biz:PFB,co:pf.co,store:pf.name||"منصة الشركاء",storeEn:pf.nameEn||"",wa:pf.wa||src.wa||"",welcome:pf.welcome||"متاجر مختارة — نستلم ونوصل لك",welcomeEn:pf.welcomeEn||"",deliveryNote:pf.deliveryNote||src.deliveryNote||"",deliveryNoteEn:src.deliveryNoteEn||"",minOrder:+pf.minOrder||0,mxOffMax:pf.offMax===undefined?30:+pf.offMax,notify:true,notifyTo:src.notifyTo||"",areas:src.areas||[],areasOnly:!!src.areasOnly,pay:src.pay&&src.pay.length?src.pay:["cash"],showOut:"mark",view:"grid",vatInc:sset().vatInc!==false,tz:"Asia/Muscat",updated:Date.now(),products:prods,stores,
   ...(pf.theme?{theme:ctTokens({...CT0,...pf.theme})}:{}),partner:{on:true,merchant:true,investor:false}}}
 const pfSig=()=>{const p=pfProducts().map(x=>[x.id,x.name,x.price,x.stock>0,x.img,x.category].join("~")).join("|");const m=(S.db.merchants||[]).map(x=>[x.id,x.brand,x.about,x.city,x.logo,x.active,mkListed(x)].join("~")).join("|");const c=JSON.stringify(pfCfg());let h=0;const s=p+m+c;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 async function pfPublish(silent){if(!webOn())return!silent&&toast("أكمل إعداد الكتالوج أولًا (المبيعات ← طلبات الكتالوج)");if(+(wcfg().sv||0)<5){const v=await srvVer();if(v<5){if(!silent){S.f.mk="ov";go("s-mk");render();toast("حدّث خادم الطلبات أولًا (الخطوات في أعلى الصفحة)",4500)}return}}
@@ -17092,6 +17093,49 @@ if(typeof polApply==="function"){const _pa9=polApply;polApply=async function(r){
 <script>
 /* ===== (4.10.0) محرر الصور: ⟳ تدوير، 🗑️ حذف كل الصور، وسحب الصور من الكمبيوتر إلى المحرر ===== */
 {const st=document.createElement("style");st.textContent=`.phc-dall{display:block;margin:6px auto 2px;border:1px solid color-mix(in srgb,#a3261e 45%,transparent);background:transparent;color:#c0453c;border-radius:10px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;min-height:36px}#phc.p10-drop{outline:3px dashed color-mix(in srgb,var(--brand) 70%,transparent);outline-offset:-6px}`;document.head.appendChild(st)}
+
+</script>
+<script>
+/* ===== (4.11.0) متاجر الشركاء — الحالة والغلاف والخصومات (للمالك) =====
+   ترى حالة كل متجر (مفتوح / مغلق / إجازة)، وصورة غلافه، وخصوماته الجارية، وتحدد أقصى نسبة خصم يضعها التاجر بنفسه.
+   تستطيع إيقاف صورة غلاف غير مناسبة، أو إغلاق متجر إداريًا، أو إلغاء خصوماته — كلها عبر الخادم بمفتاحك، ولا يصل التاجر لبياناتك. */
+const MX11={busy:0,d:null};
+async function mxApi(op,x){const w=wcfg();return wPost({action:"mxadm",key:w.key,op,...(x||{})})}
+const mxDate=ms=>{try{return new Date(+ms).toLocaleDateString("ar-OM",{day:"numeric",month:"short"})}catch(e){return""}};
+function mxCss(){if(document.getElementById("mx11_css"))return;const st=document.createElement("style");st.id="mx11_css";st.textContent=`
+.mx-l{display:grid;gap:8px;margin-top:10px}.mx-r{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
+.mx-cv{width:64px;aspect-ratio:3/1;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,var(--card)) center/cover no-repeat;border:1px solid var(--line)}
+.mx-n{font-weight:700;color:var(--ink)}.mx-s{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.mx-b{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.mx-b.ok{border-color:color-mix(in srgb,#1e7d4f 45%,var(--line));background:color-mix(in srgb,#1e7d4f 12%,var(--card))}.mx-b.w{border-color:color-mix(in srgb,#b7791f 55%,var(--line));background:color-mix(in srgb,#b7791f 14%,var(--card))}
+.mx-b.bad{border-color:color-mix(in srgb,#b3261e 50%,var(--line));background:color-mix(in srgb,#b3261e 12%,var(--card))}
+.mx-a{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.mx-a .btn{min-height:38px}
+.mx-lim{display:flex;gap:10px;align-items:end;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:10px;background:color-mix(in srgb,var(--brand,#143630) 5%,var(--card))}
+.mx-lim label{display:grid;gap:4px;font-weight:600;color:var(--ink)}.mx-lim input{width:110px}`;document.head.appendChild(st)}
+function mxRow(m,x,of){const now=x.now||"open";const nm=esc(m.brand||m.name||m.id);const st=now==="open"?`<span class="mx-b ok">🟢 مفتوح</span>`:now==="vac"?`<span class="mx-b w">🏖️ إجازة${+x.back?" حتى "+mxDate(x.back):""}</span>`:`<span class="mx-b bad">🔒 مغلق${x.blk?" (من الإدارة)":""}</span>`;
+ const L=of[m.id]||[];const cv=+x.cv&&!x.cvOff;
+ return`<div class="mx-r"><div class="mx-cv" data-mxcv="${esc(m.id)}" title="الغلاف"></div><div><div class="mx-n">${nm}</div><div class="mx-s">${st}${cv?`<span class="mx-b">🖼️ له غلاف</span>`:x.cvOff?`<span class="mx-b bad">⛔ الغلاف موقوف</span>`:""}${L.length?`<span class="mx-b ok">🏷️ ${L.length} ${L.length===1?"خصم":"خصومات"} (حتى ${Math.max(...L.map(f=>+f.pct))}%)</span>`:""}${x.msg?`<span class="mx-b">💬 ${esc(x.msg)}</span>`:""}</div></div>
+ <div class="mx-a">${cv?`<button class="btn sm" data-act="mxCv" data-id="${esc(m.id)}" data-v="off">⛔ إيقاف الغلاف</button>`:x.cvOff?`<button class="btn sm" data-act="mxCv" data-id="${esc(m.id)}" data-v="on">↩︎ السماح بالغلاف</button>`:""}
+ ${x.blk?`<button class="btn sm" data-act="mxBlk" data-id="${esc(m.id)}" data-v="off">🟢 رفع الإغلاق الإداري</button>`:`<button class="btn sm danger" data-act="mxBlk" data-id="${esc(m.id)}" data-v="on">🔒 إغلاق إداري</button>`}
+ ${L.length?`<button class="btn sm" data-act="mxOffClr" data-id="${esc(m.id)}">🏷️ إلغاء خصوماته</button>`:""}</div></div>`}
+function mxBody(){const d=MX11.d;if(!d)return`<div class="empty">جارٍ التحميل…</div>`;if(d.err)return`<div class="empty">${d.err==="action"||d.err==="op"?"حدّث خادم الطلبات إلى الإصدار 80 (الخطوات في ملف التحديث).":"تعذّر الاتصال بالخادم — حاول مرة أخرى."}</div>`;
+ const ms=(S.db.merchants||[]).filter(m=>m.active!==false);const lim=pfCfg().offMax===undefined?30:+pfCfg().offMax;
+ return`<div class="mx-lim"><label>🏷️ أقصى خصم يضعه التاجر بنفسه %<input id="mx_lim" type="number" min="0" max="90" step="1" value="${lim}"></label><button class="btn primary" data-act="mxLim">حفظ ونشر</button><div class="muted" style="font-size:12.5px;flex:1 1 220px">0 = إيقاف خصومات التجار. يُطبَّق على الخصومات الجارية فورًا بعد النشر (الأعلى منه يُخفَّض إليه).</div></div>
+ <div class="mx-l">${ms.length?ms.map(m=>mxRow(m,d.ss[m.id]||{},d.of||{})).join(""):`<div class="empty">لا يوجد شركاء بعد.</div>`}</div>`}
+async function mxLoad(){MX11.d=null;mxPaint();try{const j=await mxApi("list");MX11.t=Date.now();MX11.d=j&&j.ok?{ss:j.ss||{},of:j.of||{}}:{err:(j&&j.error)||"net"}}catch(e){MX11.d={err:"net"}}mxPaint()}
+function mxPaint(){const b=document.getElementById("mx_body");if(!b)return;b.innerHTML=mxBody();const w=wcfg();
+ b.querySelectorAll("[data-mxcv]").forEach(el=>{const id=el.dataset.mxcv;const x=(MX11.d&&MX11.d.ss&&MX11.d.ss[id])||{};if(!+x.cv)return;fetch(w.url+"?action=mcov&m="+encodeURIComponent(id)).then(r=>r.json()).then(j=>{if(j&&j.img)el.style.backgroundImage=`url("${j.img}")`}).catch(()=>{})})}
+async function mxDo(op,x,okMsg){try{const j=await mxApi(op,x);if(j&&j.ok){toast(okMsg);mxLoad()}else toast("تعذّر التنفيذ — "+((j&&j.error)||"الاتصال"))}catch(e){toast("تعذّر الاتصال بالخادم")}}
+VIEWS["s-pstores"]=()=>{mxCss();setTimeout(()=>{if(!MX11.d||Date.now()-(MX11.t||0)>20000)mxLoad();else mxPaint()},0);
+ return`${sHead("متاجر الشركاء","ما يضبطه كل تاجر من «صفحة متجري»: فتح وإغلاق وإجازة، صورة غلاف، قالب، ترتيب، توصيل مباشر، وخصومات ضمن حدّك. تستطيع إيقاف غلاف غير مناسب أو إغلاق متجر إداريًا.",`<button class="btn" data-act="mxRe">🔄 تحديث</button>`)}<div id="mx_body">${mxBody()}</div>`};
+try{PRAIL.push(["s-pstores","متاجر الشركاء",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>']);SRAIL.push(PRAIL[PRAIL.length-1]);PSET.add("s-pstores");
+ const sec=STN.find(x=>x[0]==="الشركاء والمتاجر");if(sec&&!sec[2].includes("s-pstores")){sec[2].push("s-pstores");STN_SEC["s-pstores"]=sec[0]}if(typeof stnGroups==="function"){const G=stnGroups();SB_P.length=0;G.forEach(x=>SB_P.push(x))}else{const g=SB_P.find(g=>g[0]==="المواقع");if(g)g[1].push("s-pstores")}}catch(e){}
+Object.assign(ACT2,{
+ mxOpen:()=>{go("s-pstores");render()},
+ mxRe:()=>mxLoad(),mxClose:()=>closeModal(),
+ mxCv:ds=>{const off=ds.v==="off";let why="";if(off){why=prompt("سبب إيقاف صورة الغلاف (يراه التاجر):","صورة غير مناسبة لسياسة المنصة");if(why===null)return}mxDo("cover",{mid:ds.id,off:off?1:0,why},off?"أُوقفت صورة الغلاف":"سُمح بصورة الغلاف")},
+ mxBlk:ds=>{const on=ds.v==="on";let why="";if(on){why=prompt("سبب الإغلاق الإداري (يراه التاجر):","");if(why===null)return}mxDo("block",{mid:ds.id,on:on?1:0,why},on?"أُغلق المتجر إداريًا — لا تصل منه طلبات":"رُفع الإغلاق الإداري")},
+ mxOffClr:ds=>{if(!confirm("إلغاء كل خصومات هذا المتجر؟"))return;mxDo("offclr",{mid:ds.id},"أُلغيت خصوماته")},
+ mxLim:async()=>{const v=Math.max(0,Math.min(90,Math.round(+((document.getElementById("mx_lim")||{}).value||0))));S.db.settings.pf={...pfCfg(),offMax:v};await save();toast(`تم — أقصى خصم للتاجر ${v}%`);if(pfCfg().publishedAt)pfPublish(true)}});
 
 </script>
 </body>

@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 79; // server version — every reply reports this one number
+const SRV_V = 80; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -1226,7 +1226,7 @@ function _mmApply(o) { try { (o.stores || []).forEach(function (s) { const x = _
 /* ---------- التوسّع: الأجزاء المتغيرة للكتالوج الثابت، وقياس السعة (الإصدار 17 من الخادم) ---------- */
 /* what changes between publishes (likes, reviews, questions, the members' selling choice and contact) — small, cached for a minute */
 function _ovl(p) { const b = _clean(p.b, 40); const c = CacheService.getScriptCache(); const k = "OVL_" + b; const hit = c.get(k); if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
-  const cat = _catalog(b) || {}; const st = {}; (cat.stores || []).forEach(function (s) { const x = _mmOf(s.id); const o = {}; if (x.mode) { o.mode = x.mode; o.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) o.ct = x.ct; if (Object.keys(o).length) st[s.id] = o; });
+  const cat = _catalog(b) || {}; const st = {}; (cat.stores || []).forEach(function (s) { const x = _mmOf(s.id); const o = {}; if (x.mode) { o.mode = x.mode; o.direct = x.mode !== "pf" && !s.noDirect; } if (x.ct && x.ct.on) o.ct = x.ct; try { const q = _stPub(s.id); if (q) o.ss = q; } catch (e) {} if (Object.keys(o).length) st[s.id] = o; });
   const qn = {}; try { ((_jget("Q_", "idx") || { l: [] }).l).forEach(function (e) { if (e.t.indexOf("p_") === 0) qn[e.t.slice(2)] = (qn[e.t.slice(2)] || 0) + 1; }); } catch (e) {}
   let rv = {}; try { rv = _rvAgg(); } catch (e) {} let lk = {}; try { lk = _lkPub(); } catch (e) {}
   let ab = null; try { ab = _abMap(); } catch (e) {}
@@ -1994,6 +1994,7 @@ function doGet(e) {
     if (p.action === "mvexp") return _mvExp(p);
     if (p.action === "mecst") return _mecst(p);
     if (p.action === "psord") return _psOrd(p);
+    if (p.action === "mcov") return _mcov(p);
     if (p.action === "catalog") return _json({ ok: true, catalog: _pubCat(_catalog(_clean(p.b, 40))) });
     if (p.key && p.key !== OWNER_KEY) _secBad("key", p.action || "");
     if (p.action === "seclog") return _seclog(p);
@@ -2011,7 +2012,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} m.low = +(_props().getProperty("ML_" + tk) || 3); try { _mpxAttach(m); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} m.low = +(_props().getProperty("ML_" + tk) || 3); try { _mpxAttach(m); } catch (x) {} try { _stAttach(m); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmps") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, list: _rows(_shN("الشكاوى", ["رقم الشكوى"]), 10, +p.since || 0, 800) }); }
@@ -2389,6 +2390,9 @@ function _doPost0(e) {
     if (b.action === "imgerr") return _imgerr(b);
     if (b.action === "imgdoc") return _imgdoc(b);
     if (b.action === "mpx") return _mpx(b);
+    if (b.action === "mst") return _mst(b);
+    if (b.action === "mstc") return _mstc(b);
+    if (b.action === "mxadm") return _mxadm(b);
     if (b.action === "stk") return _stk(b);
     if (b.action === "lvadm") return _lvAdm(b);
     if (b.action === "mvimp") return _mvImp(b);
@@ -2529,6 +2533,7 @@ function _order(o) {
       items.push({ v: vv, id: p.id, no: String(p.no || "").slice(0, 16), name: p.name + (vv ? " — " + vv : ""), unit: piece ? (p.pieceUnit || "حبة") : (p.unit || ""), mode: piece ? "piece" : "pack", qty: q, price: piece ? +p.piecePrice : +p.price, f: piece ? (1 / (+p.packQty || 1)) : 1 });
     });
     if (short.length) return _json({ ok: false, error: "stock", short: short });
+    { const _sc = _stShut(items, byId, cat); if (_sc.length) return _json({ ok: false, error: "stclosed", stores: _sc }); }
     if (!items.length) return _json({ ok: false, error: "items", skipped: skipped });
     const pvItems = items.filter(function (i) { const p = byId[i.id]; return p && _psNo(p.m) > 0; }); // «متجري الخاص» ومتاجره الإضافية: waits for the owner to confirm availability and price
     if (pvItems.length && o.pay === "salary") o.pay = "";
@@ -2540,6 +2545,7 @@ function _order(o) {
       if (!a && cat.areasOnly) return _json({ ok: false, error: "area" });
       if (a) { fee = +a.fee || 0; if (+a.freeOver && sub >= +a.freeOver) fee = 0; if (fee && _r5On(cat)) fee = _r5(fee); }
     }
+    { const _sd = _stDir(o, cat, items, byId, sub); if (_sd) { if (_sd.err) return _json(_sd.err); fee = _sd.fee; if (fee && _r5On(cat)) fee = _r5(fee); } }
     const _pr = _pre(o, cat, items, sub, byId);
     const pays = cat.pay && cat.pay.length ? cat.pay : ["cash"];
     const _sp = o.pay === "salary" ? _spPre(o, _pr, items, fee) : null; if (_sp && _sp.err) return _json(_sp.err);
@@ -3376,7 +3382,7 @@ function _mpx(b) {
   } finally { try { lock.releaseLock(); } catch (e) {} } }
 
 /* the catalog the customers read: a deleted product is never shown; a scheduled one only inside its window */
-function _mpxFilter(o) { if (!o || !Array.isArray(o.products)) return; const DZ = _mpxDZ(), SC = _mpxSC(); if (!Object.keys(DZ).length && !Object.keys(SC).length) return;
+function _mpxFilter0(o) { if (!o || !Array.isArray(o.products)) return; const DZ = _mpxDZ(), SC = _mpxSC(); if (!Object.keys(DZ).length && !Object.keys(SC).length) return;
   const now = Date.now();
   o.products = o.products.filter(function (p) { const id = String(p && p.id || ""); if (DZ[id]) return false; const s = SC[id]; if (!s) return true;
     if (s.a && s.a > now) return false; if (s.u && s.u <= now) return false; return true; }); }
@@ -3405,3 +3411,147 @@ function doPost(e) { let b = null; try { b = JSON.parse((e && e.postData && e.po
 
 /* (v79) an order is checked against the same catalog the customers see: a deleted product, or one outside its scheduled window, cannot be ordered from an old page */
 function _mpxOrd(c) { if (!c || !Array.isArray(c.products)) return c; const o = Object.assign({}, c); o.products = c.products.slice(); try { _mpxFilter(o); } catch (e) {} return o; }
+
+/* ===================== (v80) لوحة التاجر — المرحلة 3: إدارة المتجر =====================
+   🏪 حالة المتجر: مفتوح / مغلق مؤقتًا / إجازة حتى تاريخ (يعود مفتوحًا تلقائيًا) — المتجر المغلق يُعرض للزبائن بلافتة ولا يُطلب منه.
+   🖼️ صورة الغلاف · 📌 ترتيب المنتجات في صفحة المتجر · 🎨 قالب واجهة من قوالب معتمدة وألوان معتمدة.
+   🚚 للبيع المباشر: الحد الأدنى للطلب ورسوم التوصيل (عامة + لكل منطقة + مجاني فوق مبلغ).
+   🏷️ خصومات التاجر على منتجاته ضمن الحد الذي يحدده المالك (افتراضيًا 30%) ولمدة محددة — تُطبَّق عند قراءة الكتالوج وعند الطلب.
+   كل ذلك يُحفظ في الخادم فقط (MX_ss / MX_of / MXC_)، لا يمس برنامج المالك ولا بياناته، ويحترم صلاحيات الموظفين. */
+const ST_TPL = ["classic", "banner", "minimal"];
+const ST_COL = ["#143630", "#7a1f3d", "#1f4e79", "#8a5a14", "#3d3a8c", "#2f6b3a"];
+const ST_OFF_DEF = 30;
+function _stSS() { return _jget("MX_", "ss") || {}; }
+function _stOF() { return _jget("MX_", "of") || {}; }
+function _stOffMax(cat) { const c = cat || _catalog("souq") || {}; const v = c.mxOffMax; return v === undefined || v === null || v === "" ? ST_OFF_DEF : Math.max(0, Math.min(90, +v || 0)); }
+/* the state right now: a holiday that has ended (or not yet started) counts as open */
+function _stNow(x, now) { now = now || Date.now(); if (x && x.blk) return "closed"; if (!x || !x.st || x.st === "open") return "open";
+  if (x.st === "vac") { if (+x.back && +x.back <= now) return "open"; if (+x.from && +x.from > now) return "open"; return "vac"; }
+  return x.st === "closed" ? "closed" : "open"; }
+function _stPub(mid, SS) { const x = (SS || _stSS())[mid]; if (!x) return null; const now = Date.now(); const o = { st: _stNow(x, now) };
+  if (x.msg) o.msg = x.msg; if (o.st === "vac" && +x.back) o.back = +x.back; if (x.st === "vac" && +x.from > now) { o.soon = +x.from; if (+x.back) o.back = +x.back; }
+  if (+x.cv && !x.cvOff) o.cv = +x.cv; if (x.pin && x.pin.length) o.pin = x.pin.slice(0, 12); if (x.tpl) o.tpl = x.tpl;
+  if (x.dl) o.dl = x.dl; return o; }
+function _stClean(b, cur, m) { const x = Object.assign({}, cur || {}); const now = Date.now(); const err = function (e) { return { err: e }; };
+  if (b.st !== undefined) { const v = ["open", "closed", "vac"].indexOf(b.st) >= 0 ? b.st : "open"; x.st = v;
+    x.msg = _clean(b.msg, 140); x.from = 0; x.back = 0;
+    if (v === "vac") { const bk = Math.floor(+b.back || 0), fr = Math.floor(+b.from || 0);
+      if (!bk) return err("back"); if (bk <= now) return err("past"); if (bk > now + 120 * 864e5) return err("far"); if (fr && fr >= bk) return err("from");
+      x.back = bk; x.from = fr > now ? fr : 0; }
+    x.stAt = now; }
+  if (b.pin !== undefined) { const own = {}; (m.items || []).forEach(function (i) { if (i && i.id) own[String(i.id)] = 1; });
+    x.pin = (Array.isArray(b.pin) ? b.pin : []).map(function (v) { return _clean(v, 60); }).filter(function (v, i, a) { return own[v] && a.indexOf(v) === i; }).slice(0, 12); }
+  if (b.tpl !== undefined) { const t = b.tpl || {}; x.tpl = { k: ST_TPL.indexOf(t.k) >= 0 ? t.k : "classic", c: ST_COL.indexOf(String(t.c || "").toLowerCase()) >= 0 ? String(t.c).toLowerCase() : "" }; if (x.tpl.k === "classic" && !x.tpl.c) delete x.tpl; }
+  if (b.dl !== undefined) { const d = b.dl || {}; const money = function (v) { const n = Math.round((+v || 0) * 1000) / 1000; return n > 0 && n < 1000 ? n : 0; };
+    const o = { min: money(d.min), fee: money(d.fee), fo: money(d.fo) }; const ar = {}; let n = 0;
+    Object.keys(d.ar || {}).slice(0, 60).forEach(function (k) { const kk = _clean(k, 60); const v = Math.round((+d.ar[k] || 0) * 1000) / 1000; if (kk && v >= 0 && v < 1000 && n < 60) { ar[kk] = v; n++; } });
+    if (n) o.ar = ar; Object.keys(o).forEach(function (k) { if (!o[k]) delete o[k]; }); if (Object.keys(o).length) x.dl = o; else delete x.dl; }
+  return { x: x }; }
+
+/* the merchant saves his store settings (one call, any part) */
+function _mst(b) {
+  const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (!_rate("mst_" + t, 60, 3600)) return _json({ ok: false, error: "rate" });
+  const lock = LockService.getScriptLock(); try { lock.waitLock(20000); } catch (e) { return _json({ ok: false, error: "busy" }); }
+  try { const SS = _stSS(); const cur = SS[m.mid] || {}; if (cur.blk && b.st && b.st !== "closed") return _json({ ok: false, error: "blocked" });
+    const r = _stClean(b, cur, m); if (r.err) return _json({ ok: false, error: r.err });
+    const was = _stNow(cur), now = _stNow(r.x); SS[m.mid] = r.x; _jput("MX_", "ss", SS);
+    const notes = []; if (b.st !== undefined) notes.push(now === "open" && r.x.st === "vac" ? "إجازة مجدولة" : now === "open" ? "فتح المتجر" : now === "vac" ? "إجازة" : "إغلاق مؤقت");
+    if (b.pin !== undefined) notes.push("ترتيب المنتجات"); if (b.tpl !== undefined) notes.push("قالب الواجهة"); if (b.dl !== undefined) notes.push("التوصيل المباشر");
+    try { _malLog(t, "🏪 إعدادات المتجر: " + notes.join(" · ") + (b.__ss && b.__ss.e ? " — موظف: " + b.__ss.e : "")); } catch (e) {}
+    if (was !== now) { try { _push("owner", { t: (now === "open" ? "🟢 " : "🔴 ") + _clean(m.brand || m.name || "متجر", 60) + (now === "open" ? " فتح متجره" : now === "vac" ? " في إجازة" : " أغلق متجره مؤقتًا"), b: r.x.msg || "", u: { v: "pf" }, tag: "st_" + m.mid }); } catch (e) {} }
+    try { CacheService.getScriptCache().remove("OVL_souq"); } catch (e) {} try { _liveSync(); } catch (e) {}
+    return _json({ ok: true, ss: r.x, pub: _stPub(m.mid, SS) });
+  } finally { try { lock.releaseLock(); } catch (e) {} } }
+
+/* the cover picture: a JPEG the page has already resized (≤ 1600×600) */
+function _mstc(b) {
+  const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false || !m.mid) return _json({ ok: false, error: "token" });
+  if (!_rate("mstc_" + t, 20, 3600)) return _json({ ok: false, error: "rate" });
+  const img = String(b.img || ""); const SS = _stSS(); const x = SS[m.mid] || {};
+  if (img && x.cvOff) return _json({ ok: false, error: "cvoff" });
+  if (img && (!/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(img) || img.length > 200000)) return _json({ ok: false, error: "img" });
+  if (img) { _jput("MXC_", m.mid, { img: img, at: Date.now() }); x.cv = Date.now(); } else { try { _jdel("MXC_", m.mid); } catch (e) {} delete x.cv; }
+  SS[m.mid] = x; _jput("MX_", "ss", SS); try { CacheService.getScriptCache().remove("MXCV_" + m.mid); CacheService.getScriptCache().remove("OVL_souq"); } catch (e) {}
+  try { _malLog(t, img ? "🖼️ تغيير صورة الغلاف" : "🖼️ حذف صورة الغلاف"); } catch (e) {} try { _liveSync(); } catch (e) {}
+  return _json({ ok: true, cv: x.cv || 0 }); }
+/* public: the cover of one store (cached; the page asks only on that store's page) */
+function _mcov(p) { const id = _clean(p.m, 60); const C = CacheService.getScriptCache(); const k = "MXCV_" + id; let s = null; try { s = C.get(k); } catch (e) {}
+  if (!s) { const x = _stSS()[id]; const v = x && +x.cv && !x.cvOff ? _jget("MXC_", id) : null; s = JSON.stringify({ ok: !!(v && v.img), img: v && v.img || "", at: v && v.at || 0 }); try { if (s.length < 95000) C.put(k, s, 600); } catch (e) {} }
+  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON); }
+
+/* offers: {pid: {m, pct, a, u}} — set through «mpx» (the same path as the other product tools) */
+function _stOffSet(m, pid, off, OF, now) { if (off === null || off === 0 || (off && !+off.pct)) { delete OF[pid]; return { ok: true, note: "إلغاء الخصم" }; }
+  const pct = Math.round(+off.pct || 0), a = Math.floor(+off.a || 0), u = Math.floor(+off.u || 0); const max = _stOffMax();
+  if (!max) return { error: "offoff" }; if (!(pct >= 1 && pct <= max)) return { error: "offmax", max: max };
+  if (!u || u <= now) return { error: "offend" }; if (u > now + 92 * 864e5) return { error: "offfar" }; if (a && a >= u) return { error: "sched" };
+  OF[pid] = { m: m.mid, pct: pct, a: a > now ? a : 0, u: u, at: now };
+  return { ok: true, note: "خصم " + pct + "% حتى " + _mpxDate(u) + (a > now ? " (يبدأ " + _mpxDate(a) + ")" : "") }; }
+const _mpx80 = _mpx;
+_mpx = function (b) { const L = Array.isArray(b.list) ? b.list : []; const offs = L.filter(function (x) { return x && x.off !== undefined; });
+  if (!offs.length) return _mpx80(b);
+  const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
+  if (!_rate("mpxo_" + t, 60, 3600)) return _json({ ok: false, error: "rate" });
+  const own = {}; (m.items || []).forEach(function (x) { if (x && x.id) own[String(x.id)] = x; });
+  const lock = LockService.getScriptLock(); try { lock.waitLock(20000); } catch (e) { return _json({ ok: false, error: "busy" }); }
+  let res = []; try { const OF = _stOF(); const now = Date.now(); let n = 0;
+    offs.forEach(function (x) { const pid = _clean(x.pid, 60); if (!own[pid]) { res.push({ pid: pid, ok: false, error: "pid" }); return; }
+      const r = _stOffSet(m, pid, x.off, OF, now); if (r.error) { res.push({ pid: pid, ok: false, error: r.error, max: r.max }); return; }
+      n++; res.push({ pid: pid, ok: true }); try { const w = _peBy(m, b); _PE.push({ mid: m.mid, pid: pid, kind: "edit", old: "", new: "", by: w.by, who: w.who, note: "🏷️ " + r.note }); } catch (e) {} });
+    Object.keys(OF).forEach(function (k) { if (+OF[k].u < now - 7 * 864e5) delete OF[k]; });
+    try { _peFlush(); } catch (e) {}
+    if (n) { _jput("MX_", "of", OF); try { CacheService.getScriptCache().remove("OVL_souq"); } catch (e) {} try { _liveSync(); } catch (e) {} }
+  } finally { try { lock.releaseLock(); } catch (e) {} }
+  const rest = L.filter(function (x) { return x && x.off === undefined; });
+  if (rest.length) { try { const j = JSON.parse(_mpx80(Object.assign({}, b, { list: rest })).getContent()); res = res.concat(j.res || []); } catch (e) {} }
+  return _json({ ok: true, res: res, of: _stMine(m.mid), offMax: _stOffMax() }); };
+function _stMine(mid) { const OF = _stOF(); const o = {}; Object.keys(OF).forEach(function (k) { if (OF[k].m === mid) o[k] = OF[k]; }); return o; }
+
+/* read time: a closed store's products are flagged, a running offer lowers the price (the old price stays as «was») */
+function _stApply(o) { if (!o || !Array.isArray(o.products)) return; const SS = _stSS(), OF = _stOF(); const hasS = Object.keys(SS).length, hasO = Object.keys(OF).length; if (!hasS && !hasO) return;
+  const now = Date.now(); const max = o.kind === "platform" ? _stOffMax(o) : 0; const shut = {};
+  (o.stores || []).forEach(function (s) { const q = _stPub(s.id, SS); if (q) { s.ss = q; if (q.st !== "open") shut[s.id] = 1; } else delete s.ss; });
+  o.products.forEach(function (p) { if (!p) return; if (p.m && shut[p.m]) p.sc = 1; else delete p.sc;
+    const f = OF[String(p.id)]; if (!f || !max || f.m !== p.m || (+f.a && +f.a > now) || +f.u <= now || +p.was > +p.price) return;
+    const pct = Math.min(+f.pct || 0, max) / 100; if (!pct) return; const r = function (v) { return Math.round(v * (1 - pct) * 1000) / 1000; };
+    p.was = +p.price; p.price = r(+p.price); if (+p.piecePrice) { p.pieceWas = +p.piecePrice; p.piecePrice = r(+p.piecePrice); } p.offU = +f.u; p.offM = 1; }); }
+
+/* an order may not contain a closed store's products */
+function _stShut(items, byId, cat) { const n = []; items.forEach(function (i) { const p = byId[i.id]; if (p && p.sc) { const st = (cat.stores || []).filter(function (s) { return s.id === p.m; })[0]; const s = _clean(st ? st.name : p.m, 60); if (n.indexOf(s) < 0) n.push(s); } }); return n; }
+/* a direct order (the store delivers): its own minimum and delivery fee */
+function _stDir(o, cat, items, byId, sub) { if (o.ful !== "direct" || cat.kind !== "platform") return null;
+  const ms = []; for (let i = 0; i < items.length; i++) { const p = byId[items[i].id]; const m = p && p.m; if (!m) return null; if (_psNo(m) > 0) return null; if (ms.indexOf(m) < 0) ms.push(m); }
+  if (ms.length !== 1) return null; const st = (cat.stores || []).filter(function (s) { return s.id === ms[0]; })[0]; if (!st) return null;
+  const mm = _mmOf(st.id); const direct = mm.mode ? (mm.mode !== "pf" && !st.noDirect) : !!st.direct; if (!direct) return null;
+  const x = _stSS()[st.id]; const d = x && x.dl; if (!d) return null;
+  if (+d.min && sub < +d.min) return { err: { ok: false, error: "min", min: +d.min, dir: 1 } };
+  const area = _clean(o.area, 60); let fee = d.ar && d.ar[area] !== undefined ? +d.ar[area] : +d.fee || 0;
+  if (+d.fo && sub >= +d.fo) fee = 0; if (d.ar || d.fee || d.fo) return { fee: Math.round(fee * 1000) / 1000 }; return null; }
+
+/* the merchant's page: his store settings, his offers and the owner's limit */
+function _stAttach(m) { if (!m || !m.mid) return; const x = _stSS()[m.mid] || {}; m.ss = x; m.ssNow = _stNow(x); m.of = _stMine(m.mid); m.offMax = _stOffMax();
+  try { const c = _catalog("souq") || {}; m.pfAreas = (c.areas || []).slice(0, 60).map(function (a) { return { n: a.name, f: +a.fee || 0 }; }); } catch (e) { m.pfAreas = []; }
+  m.stTpl = ST_TPL; m.stCol = ST_COL; }
+
+/* the owner (his key): every store's state, cover and offers; switch a cover off; close / reopen a store */
+function _mxadm(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); const op = String(b.op || "list"); const SS = _stSS(), OF = _stOF();
+  if (op === "list") { const now = Date.now(); const out = {}; Object.keys(SS).forEach(function (k) { out[k] = Object.assign({ now: _stNow(SS[k], now) }, SS[k]); });
+    const of = {}; Object.keys(OF).forEach(function (k) { const f = OF[k]; if (+f.u > now) { (of[f.m] = of[f.m] || []).push(Object.assign({ pid: k }, f)); } });
+    return _json({ ok: true, ss: out, of: of, offMax: _stOffMax() }); }
+  const mid = _clean(b.mid, 60); if (!mid) return _json({ ok: false, error: "mid" }); const x = SS[mid] || {};
+  if (op === "cover") { if (b.off) { x.cvOff = 1; x.cvWhy = _clean(b.why, 140); } else { delete x.cvOff; delete x.cvWhy; } }
+  else if (op === "block") { if (b.on) { x.blk = 1; x.blkWhy = _clean(b.why, 140); } else { delete x.blk; delete x.blkWhy; } }
+  else if (op === "offclr") { Object.keys(OF).forEach(function (k) { if (OF[k].m === mid) delete OF[k]; }); _jput("MX_", "of", OF); }
+  else return _json({ ok: false, error: "op" });
+  SS[mid] = x; _jput("MX_", "ss", SS); try { const C = CacheService.getScriptCache(); C.remove("MXCV_" + mid); C.remove("OVL_souq"); } catch (e) {} try { _liveSync(); } catch (e) {}
+  return _json({ ok: true, ss: x }); }
+
+/* staff: store settings need «store.settings»; the cover too; an offer needs «offers.manage» */
+const _ssNeed80 = _ssNeed;
+_ssNeed = function (a, b, s, m) { if (a === "mst" || a === "mstc") return "store.settings";
+  if (a === "mpx") { const L = Array.isArray(b.list) ? b.list : []; if (L.some(function (x) { return x && x.off !== undefined; })) return "offers.manage"; }
+  return _ssNeed80(a, b, s, m); };
+
+/* the catalog filter of phase 1 now also applies the store states and the offers */
+function _mpxFilter(o) { _mpxFilter0(o); try { _stApply(o); } catch (e) {} }
+RID_ACT.mst = 1; RID_ACT.mstc = 1;
