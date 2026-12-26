@@ -706,7 +706,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
 /* (4.16.0) commission basis: "gross" (default) = from the full price · "net" = after taking VAT out */
 function cbNet(){try{return (pfCfg()||{}).cb==="net"}catch(e){return false}}
 function cbVf(v){return cbNet()?v:1}
-const APP_VER="4.16.0";
+const APP_VER="4.17.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1871,7 +1871,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
- ["4.16.0","حساب عمولة المنصة اختياري من «متاجر الشركاء»: من سعر البيع كاملًا (الافتراضي) أو من السعر بعد إخراج الضريبة. يُطبَّق على المبيعات الجديدة والمنتجات المعتمدة بعده، وحصص المبيعات السابقة تبقى كما هي. يعمل مع الخادم 84 والموقع 3.120.0."],
+ ["4.17.0","مقارنة حصص الشركاء لهذا الشهر بالطريقتين في «متاجر الشركاء ← حساب عمولة المنصة»، وملخص يومي للتاجر، ولوحة متابعة الشركاء. حساب عمولة المنصة اختياري من «متاجر الشركاء»: من سعر البيع كاملًا (الافتراضي) أو من السعر بعد إخراج الضريبة. يُطبَّق على المبيعات الجديدة والمنتجات المعتمدة بعده، وحصص المبيعات السابقة تبقى كما هي. يعمل مع الخادم 84 والموقع 3.120.0."],
  ["4.15.0","خيارات بوابة التاجر في «متاجر الشركاء»: الواجهة الجديدة للتاجر، تحديث التاجر لحالة طلبات المنصة (قبول وتجهيز، والرفض يصل لك للموافقة)، دعوة الموظفين، وإرفاق صورة في طلب الدعم. تحتاج الخادم 84 والموقع 3.116.0."],
  ["4.14.0","لوحة التاجر الجديدة (المرحلة أ): 🏠 صفحة «الرئيسية» للتاجر — متجره وحالته، باقته واستهلاكها والأيام المتبقية، أرقام حقيقية (المبيعات، الطلبات حسب الحالة، المنتجات، زوار المتجر، المتابعون، صافي المستحقات)، إجراءات سريعة، أحدث المنتجات وأحدث الطلبات، 🔔 مركز تنبيهات؛ 🧾 «الطلبات» و📊 «التقارير» برسم المبيعات وأفضل المنتجات؛ شريط سفلي جديد وزر «مساعدة ودعم». 🏷️ أسماء الباقات: المجانية · الأساسية · المتقدمة · الاحترافية (الحدود والأسعار كما هي). يحتاج الخادم 83 والموقع 3.115.0."],
  ["4.13.0","معايير الموثوقية: 🔔 الإشعارات والبريد التي لم تصل تُحفظ في طابور وتُعاد وحدها (حتى 5 مرات)؛ 🔒 تعديل السعر أو الكمية من جهازين لا يكتب أحدهما فوق الآخر؛ ⏱️ «سجل العمليات» يعرض زمن كل نوع عملية اليوم والبطيء منها، وطابور الإشعارات، ومعرّف كل عملية؛ ✅ «نسخ كود الخادم» من البرنامج صار ينسخ الخادم الحالي 82 (كان ينسخ نسخة قديمة 64). يحتاج الخادم 82 والموقع 3.114.0."],
@@ -2038,13 +2038,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 84 (Server v84)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 85 (Server v85)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 84; // server version — every reply reports this one number
+const SRV_V = 85; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -2203,8 +2203,8 @@ function _apply(a) {
     if (aj && aj.on && codeOk && aj.tpl && typeof aj.tpl === "object") {
       const tok = Utilities.getUuid().replace(/-/g, "").slice(0, 24); const o = JSON.parse(JSON.stringify(aj.tpl));
       o.name = name; o.brand = rec.brand || name; o.biz = rec.biz; o.active = true; o.acc = false; o.auto = true; o.at = Date.now();
-      o.link = String(aj.base || "").slice(0, 280) + tok; try { const pl = (c0.plans || []).filter(function (x) { return x.k === rec.plan; })[0] || (c0.plans || []).filter(function (x) { return x.def; })[0]; if (pl) { o.plan = pl.k; o.lim = +pl.lim || 0; o.feats = (pl.feats || []).slice(0, 12); } } catch (e) {} o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
-      _jput("M_", tok, o); _props().setProperty("MAU_" + tok, "1"); rec.auto = tok; rec.link = o.link; auto = { link: o.link };
+      const _pl = String(aj.base || "").slice(0, 280) + tok; o.link = ""; try { const pl = (c0.plans || []).filter(function (x) { return x.k === rec.plan; })[0] || (c0.plans || []).filter(function (x) { return x.def; })[0]; if (pl) { o.plan = pl.k; o.lim = +pl.lim || 0; o.feats = (pl.feats || []).slice(0, 12); } } catch (e) {} o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
+      _jput("M_", tok, o); _props().setProperty("MAU_" + tok, "1"); rec.auto = tok; rec.link = _pl; auto = { link: _pl };
     } } catch (e) {} }
   _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
     .appendRow([new Date(), type === "investor" ? "مستثمر" : type === "driver" ? "مندوب" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
@@ -2228,7 +2228,7 @@ function _mreg(b) {
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), managed: m.managed ? 1 : 0, cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 3000), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
-    o.mxf = m.mxf ? { ui: m.mxf.ui ? 1 : 0, ost: m.mxf.ost ? 1 : 0, staff: m.mxf.staff ? 1 : 0, img: m.mxf.img ? 1 : 0 } : null;
+    o.mxf = m.mxf ? { ui: m.mxf.ui ? 1 : 0, ost: m.mxf.ost ? 1 : 0, staff: m.mxf.staff ? 1 : 0, img: m.mxf.img ? 1 : 0, dly: m.mxf.dly === 0 ? 0 : 1 } : null;
     o.noDirect = !!m.noDirect; o.auto = m.auto ? 1 : 0; o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
     o.dord = (prev.dord || []).slice(0, 80); if (m.mid) _props().setProperty("MI_" + _clean(m.mid, 40), t);
     if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 1500); if (JSON.stringify(o).length > 900000) o.items = o.items.slice(0, 600); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
@@ -3546,7 +3546,7 @@ function _liveCheck() { const a = _liveDoc(); let r = null; try { r = _sbCall("b
   const m = {}; (b.products || []).forEach(function (p) { m[p.id] = p; }); let diff = 0, miss = 0; const ex = [];
   a.products.forEach(function (p) { const q = m[p.id]; if (!q) { miss++; if (ex.length < 5) ex.push(p.id); return; } if (q.price !== p.price || q.name !== p.name || (q.img || "") !== (p.img || "") || (q.cat || "") !== (p.cat || "") || !!q.out !== !!p.out) { diff++; if (ex.length < 5) ex.push(p.id); } });
   return { ok: !miss && !diff && a.products.length === b.products.length, google: a.products.length, live: b.products.length, missing: miss, different: diff, sample: ex, fast: _props().getProperty("FASTCAT") === "on" }; }
-function sbSyncNow0() { try { _liveSync(); } catch (e) {} _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} try { _fsPulseMaybe(false); } catch (e) {} try { _visAlertsRun(); } catch (e) {} try { _cnEscRun(); } catch (e) {} }
+function sbSyncNow0() { try { _liveSync(); } catch (e) {} _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} try { _fsPulseMaybe(false); } catch (e) {} try { _visAlertsRun(); } catch (e) {} try { _cnEscRun(); } catch (e) {} try { _mxDailyMaybe(); } catch (e) {} }
 function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
@@ -4054,7 +4054,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} m.low = +(_props().getProperty("ML_" + tk) || 3); try { _mpxAttach(m); } catch (x) {} try { _stAttach(m); } catch (x) {} try { _lvItems(m); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); if (m.link && (String(m.link).indexOf(tk) >= 0 || /[?&](m|acc|i)=/.test(String(m.link)))) m.link = ""; try { m.codes = _pbCodesFor(m.mid); } catch (x) {} m.low = +(_props().getProperty("ML_" + tk) || 3); try { _mpxAttach(m); } catch (x) {} try { _stAttach(m); } catch (x) {} try { _lvItems(m); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmpimg") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); try { return _json({ ok: true, img: DriveApp.getFileById(_clean(p.id, 80)).getBlob().getDataAsString() }); } catch (x) { return _json({ ok: false, error: "nf" }); } }
@@ -4429,6 +4429,7 @@ function _doPost0(e) {
     if (b.action === "mbulk") return _mbulk(b);
     if (b.action === "mbedit") return _mbedit(b);
     if (b.action === "mlow") return _mlow(b);
+    if (b.action === "mxdaily") { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json(_mxDailyRun(b.dry !== false)); }
     if (b.action === "mhist") return _mhist(b);
     if (b.action === "imgerr") return _imgerr(b);
     if (b.action === "imgdoc") return _imgdoc(b);
@@ -5722,6 +5723,28 @@ function _mvis(b) { const t = _clean(b.token, 40); const m = _mget(t); if (!m ||
   return _json({ ok: true, days: 30, views: s[0], visitors: s[1], pviews: pv, pr: own, at: A.at }); }
 const _ssNeed83 = _ssNeed;
 _ssNeed = function (a, b, s, m) { if (a === "mvis") return _ssCan(s, "revenue.view") ? "revenue.view" : _ssCan(s, "orders.view") ? "orders.view" : "products.view"; return _ssNeed83(a, b, s, m); };
+/* ===================== (v85) ملخص صباحي للتاجر =====================
+   مرة واحدة كل يوم بين 8 و11 صباحًا (بتوقيت مسقط)، ضمن المزامنة الدورية — بلا مشغّل جديد.
+   لكل متجر مفعّل: إشعار واحد بما يحتاج انتباهه فقط، ولا يُرسَل شيء إن لم يكن هناك ما يُتابَع.
+   يُطفأ لكل المتاجر من «إدارة أعمالي ← متاجر الشركاء ← خيارات بوابة التاجر ← ملخص صباحي للتاجر». */
+function _mxDailyOne(t, m, P) {
+  const low = +(P.getProperty("ML_" + t) || 3); const D = m.dord || [], I = m.intakes || [], L = m.items || [];
+  const nw = D.filter(function (x) { return x.s === "new" || !x.s; }).length, ac = D.filter(function (x) { return x.s === "acc"; }).length;
+  const pk = I.filter(function (x) { return x.k === "pick" && !x.c && !x.r; }).length;
+  const rc = I.filter(function (x) { return x.id && x.k !== "pick" && x.k !== "dlv" && !x.c; }).length;
+  const out = L.filter(function (x) { return x.s === "out"; }).length, lw = L.filter(function (x) { return x.s === "on" && +x.k > 0 && +x.k <= low; }).length;
+  const parts = []; if (nw) parts.push(nw + " طلب مباشر جديد"); if (ac) parts.push(ac + " بانتظار التسليم"); if (pk) parts.push(pk + " يستلمها المندوب منك");
+  if (rc) parts.push(rc + " سند بانتظار تأكيدك"); if (out) parts.push(out + " منتج نفد"); if (lw) parts.push(lw + " قارب على النفاد");
+  return parts; }
+function _mxDailyRun(dry) { const P = _props(); const res = { ok: true, sent: 0, skipped: 0, list: [] };
+  _jlist("M_").forEach(function (t) { try { const m = _mget(t); if (!m || m.active === false || m.susp || !m.mid) return; if (m.mxf && m.mxf.dly === 0) { res.skipped++; return; }
+    const parts = _mxDailyOne(t, m, P); if (!parts.length) return;
+    const msg = { t: "☀️ ملخص متجرك اليوم", b: parts.join(" · "), u: { v: "home" }, tag: "daily" };
+    res.list.push({ mid: m.mid, b: msg.b }); if (!dry) { _push("m:" + m.mid, msg); res.sent++; } } catch (e) {} });
+  res.list = res.list.slice(0, 50); return res; }
+function _mxDailyMaybe() { const P = _props(); const now = new Date(); const d = Utilities.formatDate(now, "Asia/Muscat", "yyyy-MM-dd"); const h = +Utilities.formatDate(now, "Asia/Muscat", "H");
+  if (h < 8 || h >= 11 || P.getProperty("MXDLY") === d) return; P.setProperty("MXDLY", d); const r = _mxDailyRun(false); P.setProperty("MXDLY_N", d + ":" + r.sent); }
+
 `;
 function webLink(){const w=wcfg();if(!w.url)return"";const m=w.url.match(/\/macros\/s\/([^/]+)\/exec/);const base=location.origin+location.pathname.replace(/[^/]*$/,"")+"catalog.html";return m?`${base}?s=${m[1]}`:`${base}?api=${encodeURIComponent(w.url)}`}
 async function wGet(params){const w=wcfg();const u=w.url+(w.url.includes("?")?"&":"?")+new URLSearchParams({...params,t:Date.now()});const r=await fetch(u);return r.json()}
@@ -18459,13 +18482,13 @@ function mdOrd(m){const L=[];const day=d=>{try{return ymd(new Date(d))}catch(e){
 <script>
 /* ===== (4.15.0) خيارات بوابة التاجر — تُفعَّل وتُوقف من «متاجر الشركاء» =====
    ui: واجهة التاجر الجديدة · ost: التاجر يقبل طلبات المنصة ويبدأ تجهيزها (الرفض يصلك للموافقة) · staff: التاجر يدعو موظفيه · img: صورة في طلب الدعم */
-const MXF0={ui:1,ost:0,staff:1,img:0};
-const mxfCfg=()=>({...MXF0,...((pfCfg().mx)||{})});
+const MXF0={ui:1,ost:0,staff:1,img:0,dly:1};
+const mxfCfg=()=>({...MXF0,...((pfCfg().mx)||{}),ui:1});
 {const _v=VIEWS["s-pstores"];VIEWS["s-pstores"]=()=>{const h=_v();const f=mxfCfg();
- const R=[["ui","واجهة التاجر الجديدة","الرئيسية والمنتجات والطلبات والإحصائيات بالتصميم الجديد. عند الإيقاف يرى التجار الواجهة السابقة."],
-  ["ost","التاجر يحدّث حالة طلبات المنصة","يقبل الطلب ويبدأ تجهيزه من صفحته، وتتحدّث الحالة هنا تلقائيًا. طلب الرفض يصلك في «طلبات الشركاء» لتقرره أنت. للطلبات التي كل منتجاتها من متجر واحد."],
+ const R=[["ost","التاجر يحدّث حالة طلبات المنصة","يقبل الطلب ويبدأ تجهيزه من صفحته، وتتحدّث الحالة هنا تلقائيًا. طلب الرفض يصلك في «طلبات الشركاء» لتقرره أنت. للطلبات التي كل منتجاتها من متجر واحد."],
   ["staff","التاجر يدعو موظفيه","يظهر قسم «الموظفون» لصاحب المتجر ليدعو موظفيه ويحدد صلاحياتهم."],
-  ["img","صورة مع طلب الدعم","يرفق التاجر صورة مع الشكوى أو الاستفسار، وتظهر لك في الشكوى."]];
+  ["img","صورة مع طلب الدعم","يرفق التاجر صورة مع الشكوى أو الاستفسار، وتظهر لك في الشكوى."],
+  ["dly","ملخص صباحي للتاجر","إشعار واحد كل صباح (8–11) بما يحتاج انتباهه فقط: طلبات مباشرة جديدة أو بانتظار التسليم، طلبات يستلمها المندوب، سندات تنتظر تأكيده، منتجات نفدت أو قاربت. لا يُرسَل إن لم يكن هناك شيء."]];
  const card=`<section class="card mxf-c"><h3>⚙️ خيارات بوابة التاجر</h3><p class="muted">تُطبَّق على كل المتاجر خلال دقائق من الحفظ.</p>${R.map(([k,t,d])=>`<label class="mxf-r"><span><b>${t}</b><small>${d}</small></span><span class="mxf-sw"><input type="checkbox" id="mxf_${k}" data-mxfk="${k}" ${f[k]?"checked":""} aria-label="${t}"><i></i></span></label>`).join("")}</section>`;
  return h.replace('<div id="mx_body">',card+'<div id="mx_body">')};}
 document.addEventListener("change",async e=>{const el=e.target;if(!el||!el.dataset||!el.dataset.mxfk)return;const ds={k:el.dataset.mxfk};const v=el.checked?1:0;
@@ -18509,12 +18532,40 @@ new MutationObserver(()=>{document.querySelectorAll(".cx-txt:not([data-mxf])").f
  const card=`<section class="card mxf-c"><h3>🧮 حساب عمولة المنصة</h3><p class="muted">مثال: منتج بسعر 10.500 ر.ع وعمولة 10%.</p>
   ${opt("gross","من سعر البيع كاملًا (الافتراضي)",`حصة الشريك = السعر × (1 − العمولة). في المثال: ${money(ex)} ر.ع`)}
   ${opt("net","من السعر بعد إخراج الضريبة",`حصة الشريك = السعر ÷ (1 + الضريبة) × (1 − العمولة). في المثال: ${money(exn)} ر.ع`)}
-  <p class="muted" style="font-size:12.5px">يُطبَّق على المبيعات الجديدة وعلى المنتجات التي تعتمدها بعد الحفظ. حصص المبيعات المسجّلة سابقًا لا تتغيّر.</p></section>`;
- const k=h.indexOf('<div id="mx_body">');return k<0?h:h.slice(0,k)+card+h.slice(k)}}
+  <p class="muted" style="font-size:12.5px">يُطبَّق على المبيعات الجديدة وعلى المنتجات التي تعتمدها بعد الحفظ. حصص المبيعات المسجّلة سابقًا لا تتغيّر.</p>${cbCompare()}</section>`;
+ const k=h.indexOf('<div id="mx_body">');return k<0?h:h.slice(0,k)+card+mkMonitor()+h.slice(k)}}
 document.addEventListener("change",async e=>{const el=e.target;if(!el||!el.dataset||!el.dataset.cbk)return;const v=el.value==="net"?"net":"gross";
  if(!confirm(v==="net"?"حساب العمولة من السعر بعد إخراج الضريبة؟ تُطبَّق على المبيعات الجديدة فقط.":"حساب العمولة من سعر البيع كاملًا؟ تُطبَّق على المبيعات الجديدة فقط.")){render();return}
  S.db.settings={...S.db.settings,pf:{...pfCfg(),cb:v},u:now()};await save();try{mkPortalSync(true)}catch(e){}render();
  toast(v==="net"?"العمولة من السعر بعد إخراج الضريبة":"العمولة من سعر البيع كاملًا",3500)});
+
+/* (4.17.0) this month's partner shares under both bases — to see what the choice changes before deciding */
+function cbCompare(){const mo=today().slice(0,7);const R={};let n=0;
+ (S.db.sales||[]).forEach(sl=>{if(!sl||sl.void||sl.cancelled||sl.deleted||!String(sl.date||"").startsWith(mo))return;const t=saleTot(sl);const df=t.sub>0?t.disc/t.sub:0;const vf=sl.vatInc?1+(+sl.vatRate||0)/100:1;
+  (sl.items||[]).forEach(it=>{const p=it.productId&&prodById(it.productId);const m=p&&p.merchantId&&mById(p.merchantId);if(!m||(m.model||"commission")!=="commission")return;
+   const q=+it.qty||1,rate=it.mr!==undefined?+it.mr:(+m.rate||0);const g=(+it.price||0)*(1-df)*q;const r=R[m.id]||(R[m.id]={m,sale:0,gross:0,net:0,rec:0});
+   r.sale+=g;r.gross+=g*(1-rate/100);r.net+=g/vf*(1-rate/100);r.rec+=it.ms!==undefined?(+it.ms||0)*q:0;n++})});
+ const L=Object.values(R).sort((a,b)=>b.sale-a.sale);if(!L.length)return`<div class="muted" style="font-size:13px;margin-top:10px">📊 لا توجد مبيعات بالعمولة لمتاجر الشركاء هذا الشهر للمقارنة.</div>`;
+ const T=L.reduce((a,r)=>({sale:a.sale+r.sale,gross:a.gross+r.gross,net:a.net+r.net}),{sale:0,gross:0,net:0});const net=cbNet();
+ const td=v=>`<td style="text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums">${money(r3(v))}</td>`;
+ return`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">📊 مقارنة حصص الشركاء لهذا الشهر (${L.length})</summary>
+  <div style="overflow-x:auto;margin-top:8px"><table class="tbl" style="width:100%;font-size:13px;border-collapse:collapse"><thead><tr><th style="text-align:right">الشريك</th><th style="text-align:left">المبيعات</th><th style="text-align:left">${net?"":"✓ "}من السعر كاملًا</th><th style="text-align:left">${net?"✓ ":""}بعد إخراج الضريبة</th><th style="text-align:left">الفرق</th></tr></thead>
+  <tbody>${L.map(r=>`<tr style="border-top:1px solid var(--line,#e5e5e5)"><td>${esc(r.m.brand||r.m.name||"")}</td>${td(r.sale)}${td(r.gross)}${td(r.net)}${td(r.gross-r.net)}</tr>`).join("")}</tbody>
+  <tfoot><tr style="border-top:2px solid var(--line,#ccc);font-weight:700"><td>الإجمالي</td>${td(T.sale)}${td(T.gross)}${td(T.net)}${td(T.gross-T.net)}</tr></tfoot></table></div>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">«الفرق» = ما يزيد للشركاء (وينقص من ربح المنصة) عند الحساب من السعر كاملًا. الأرقام لمبيعات هذا الشهر بالعمولة، بعد خصومات الفاتورة.</p></details>`}
+
+/* (4.17.0) partner watch: who needs your attention — waiting requests, open complaints, sold-out products, no activity */
+function mkMonitor(){const M=(S.db.merchants||[]).filter(m=>m&&m.active!==false&&typeof mkOk==="function"?mkOk(m):m&&m.active!==false);if(!M.length)return"";const mo=today().slice(0,7),now=Date.now();
+ const R=M.map(m=>{const P=(S.db.products||[]).filter(p=>p.merchantId===m.id);const on=P.filter(p=>p.active!==false&&p.web!==false);const out=on.filter(p=>p.track!=="no"&&(+p.stock||0)<=0).length;
+  const subs=(S.db.msubs||[]).filter(r=>r.merchantId===m.id);const wait=subs.filter(r=>r.status==="new"&&!["accept","conf"].includes(r.kind)).length;const last=Math.max(0,...subs.map(r=>+r.ts||0));
+  const cmp=(S.db.complaints||[]).filter(c=>c.merchantId===m.id&&["new","open"].includes(c.status||"new")).length;
+  let sale=0;(S.db.sales||[]).forEach(sl=>{if(!sl||sl.void||sl.cancelled||!String(sl.date||"").startsWith(mo))return;(sl.items||[]).forEach(it=>{if(it.mid===m.id)sale+=(+it.qty||1)*(+it.price||0)})});
+  const idle=last?Math.floor((now-last)/864e5):null;const att=wait*3+cmp*3+out+(idle!==null&&idle>14?2:0)+(!on.length?1:0);return{m,on:on.length,out,wait,cmp,sale,idle,att}}).sort((a,b)=>b.att-a.att||b.sale-a.sale);
+ const need=R.filter(r=>r.att>0).length;const c=(v,w)=>v?`<b style="color:${w||"var(--warn,#b45309)"}">${v}</b>`:`<span class="muted">0</span>`;
+ return`<section class="card mxf-c"><h3>👀 متابعة الشركاء</h3><p class="muted">${need?`${need} ${need===1?"شريك يحتاج":"شركاء يحتاجون"} انتباهك — الأعلى أولًا.`:"كل الشركاء بخير ✓"}</p>
+  <div style="overflow-x:auto"><table class="tbl" style="width:100%;font-size:13px;border-collapse:collapse"><thead><tr><th style="text-align:right">الشريك</th><th>طلبات بانتظارك</th><th>شكاوى مفتوحة</th><th>معروض</th><th>نفد</th><th style="text-align:left">مبيعات الشهر</th><th>آخر نشاط</th></tr></thead>
+  <tbody>${R.map(r=>`<tr style="border-top:1px solid var(--line,#e5e5e5)${r.att?";background:color-mix(in srgb,var(--warn,#f59e0b) 7%,transparent)":""}"><td>${esc(r.m.brand||r.m.name||"")}</td><td style="text-align:center">${c(r.wait)}</td><td style="text-align:center">${c(r.cmp,"var(--bad,#b91c1c)")}</td><td style="text-align:center">${r.on||`<b style="color:var(--bad,#b91c1c)">0</b>`}</td><td style="text-align:center">${c(r.out)}</td><td style="text-align:left;white-space:nowrap">${money(r3(r.sale))}</td><td style="text-align:center;white-space:nowrap">${r.idle===null?`<span class="muted">—</span>`:r.idle===0?"اليوم":r.idle>14?`<b style="color:var(--warn,#b45309)">قبل ${r.idle} يومًا</b>`:`قبل ${r.idle} ${r.idle===1?"يوم":"أيام"}`}</td></tr>`).join("")}</tbody></table></div>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">«آخر نشاط» = آخر طلب أرسله الشريك من بوابته. الطلبات المعلّقة تجدها في «طلبات الشركاء»، والشكاوى في «الشكاوى».</p></section>`}
 
 </script>
 </body>

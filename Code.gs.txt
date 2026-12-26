@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 84 (Server v84)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 85 (Server v85)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 84; // server version — every reply reports this one number
+const SRV_V = 85; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -164,8 +164,8 @@ function _apply(a) {
     if (aj && aj.on && codeOk && aj.tpl && typeof aj.tpl === "object") {
       const tok = Utilities.getUuid().replace(/-/g, "").slice(0, 24); const o = JSON.parse(JSON.stringify(aj.tpl));
       o.name = name; o.brand = rec.brand || name; o.biz = rec.biz; o.active = true; o.acc = false; o.auto = true; o.at = Date.now();
-      o.link = String(aj.base || "").slice(0, 280) + tok; try { const pl = (c0.plans || []).filter(function (x) { return x.k === rec.plan; })[0] || (c0.plans || []).filter(function (x) { return x.def; })[0]; if (pl) { o.plan = pl.k; o.lim = +pl.lim || 0; o.feats = (pl.feats || []).slice(0, 12); } } catch (e) {} o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
-      _jput("M_", tok, o); _props().setProperty("MAU_" + tok, "1"); rec.auto = tok; rec.link = o.link; auto = { link: o.link };
+      const _pl = String(aj.base || "").slice(0, 280) + tok; o.link = ""; try { const pl = (c0.plans || []).filter(function (x) { return x.k === rec.plan; })[0] || (c0.plans || []).filter(function (x) { return x.def; })[0]; if (pl) { o.plan = pl.k; o.lim = +pl.lim || 0; o.feats = (pl.feats || []).slice(0, 12); } } catch (e) {} o.items = []; o.pays = []; o.intakes = []; o.pend = []; o.st = {};
+      _jput("M_", tok, o); _props().setProperty("MAU_" + tok, "1"); rec.auto = tok; rec.link = _pl; auto = { link: _pl };
     } } catch (e) {} }
   _shN("طلبات الشراكة", ["التاريخ", "النوع", "الاسم", "الهاتف", "البريد", "المدينة", "العلامة/النشاط", "المبلغ", "نبذة", "id", "json"])
     .appendRow([new Date(), type === "investor" ? "مستثمر" : type === "driver" ? "مندوب" : "تاجر", name, "'" + phone, rec.email, rec.city, rec.brand || rec.category, rec.amount || "", rec.about, rec.id, JSON.stringify(rec)]);
@@ -189,7 +189,7 @@ function _mreg(b) {
       terms: (m.terms || []).slice(0, 20).map(function (x) { return _clean(x, 320); }), susp: m.susp ? { r: _clean(m.susp.r, 80), n: _clean(m.susp.n, 300), at: _clean(m.susp.at, 20) } : null, fee: m.fee ? { a: +m.fee.a || 0, day: +m.fee.day || 1, due: +m.fee.due || 0, n: +m.fee.n || 0, to: _clean(m.fee.to, 40), next: _clean(m.fee.next, 40) } : null, wa: _clean(m.wa, 20), managed: m.managed ? 1 : 0, cx: (m.cx || []).slice(0, 8), store: { brand: _clean((m.store || {}).brand, 80), about: _clean((m.store || {}).about, 800), city: _clean((m.store || {}).city, 60), links: _clean((m.store || {}).links, 300) },
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 3000), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
-    o.mxf = m.mxf ? { ui: m.mxf.ui ? 1 : 0, ost: m.mxf.ost ? 1 : 0, staff: m.mxf.staff ? 1 : 0, img: m.mxf.img ? 1 : 0 } : null;
+    o.mxf = m.mxf ? { ui: m.mxf.ui ? 1 : 0, ost: m.mxf.ost ? 1 : 0, staff: m.mxf.staff ? 1 : 0, img: m.mxf.img ? 1 : 0, dly: m.mxf.dly === 0 ? 0 : 1 } : null;
     o.noDirect = !!m.noDirect; o.auto = m.auto ? 1 : 0; o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
     o.dord = (prev.dord || []).slice(0, 80); if (m.mid) _props().setProperty("MI_" + _clean(m.mid, 40), t);
     if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 1500); if (JSON.stringify(o).length > 900000) o.items = o.items.slice(0, 600); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
@@ -1507,7 +1507,7 @@ function _liveCheck() { const a = _liveDoc(); let r = null; try { r = _sbCall("b
   const m = {}; (b.products || []).forEach(function (p) { m[p.id] = p; }); let diff = 0, miss = 0; const ex = [];
   a.products.forEach(function (p) { const q = m[p.id]; if (!q) { miss++; if (ex.length < 5) ex.push(p.id); return; } if (q.price !== p.price || q.name !== p.name || (q.img || "") !== (p.img || "") || (q.cat || "") !== (p.cat || "") || !!q.out !== !!p.out) { diff++; if (ex.length < 5) ex.push(p.id); } });
   return { ok: !miss && !diff && a.products.length === b.products.length, google: a.products.length, live: b.products.length, missing: miss, different: diff, sample: ex, fast: _props().getProperty("FASTCAT") === "on" }; }
-function sbSyncNow0() { try { _liveSync(); } catch (e) {} _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} try { _fsPulseMaybe(false); } catch (e) {} try { _visAlertsRun(); } catch (e) {} try { _cnEscRun(); } catch (e) {} }
+function sbSyncNow0() { try { _liveSync(); } catch (e) {} _sbFlush(60); try { _psAlertsRun(); } catch (e) {} try { if (_sbCfg()) _sbCall("bridge_discount", { op: "expire" }); } catch (e) {} try { _fsPulseMaybe(false); } catch (e) {} try { _visAlertsRun(); } catch (e) {} try { _cnEscRun(); } catch (e) {} try { _mxDailyMaybe(); } catch (e) {} }
 function sbInstallTrigger() { const F = ["sbSyncNow", "sbBackupNow", "sbFilesBackupNow", "sbRestoreTestNow"]; ScriptApp.getProjectTriggers().forEach(function (t) { if (F.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger("sbSyncNow").timeBased().everyMinutes(5).create();
   ScriptApp.newTrigger("sbBackupNow").timeBased().everyDays(1).atHour(3).inTimezone("Asia/Muscat").create();
@@ -2015,7 +2015,7 @@ function doGet(e) {
     if (p.action === "dme") return _dme(p);
     if (p.action === "partners") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json({ ok: true, apps: _rows(_shN("طلبات الشراكة", ["التاريخ"]), 11, +p.since || 0, 600) }); }
     if (p.action === "msubs") return _msubs(p);
-    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); try { m.codes = _pbCodesFor(m.mid); } catch (x) {} m.low = +(_props().getProperty("ML_" + tk) || 3); try { _mpxAttach(m); } catch (x) {} try { _stAttach(m); } catch (x) {} try { _lvItems(m); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
+    if (p.action === "mme") { const m = _mget(p.m); if (!m) return _json({ ok: false, error: "token" }); const tk = _clean(p.m, 40); if (m.link && (String(m.link).indexOf(tk) >= 0 || /[?&](m|acc|i)=/.test(String(m.link)))) m.link = ""; try { m.codes = _pbCodesFor(m.mid); } catch (x) {} m.low = +(_props().getProperty("ML_" + tk) || 3); try { _mpxAttach(m); } catch (x) {} try { _stAttach(m); } catch (x) {} try { _lvItems(m); } catch (x) {} try { const L = _lkFull(); const own = {}; (m.items || []).forEach(function (it) { const c = L["p_" + it.id]; if (c && (c[0] || c[1])) own[it.id] = c; }); m.lkc = own; } catch (x) {} _malLog(tk, p.__ss ? (p.__ss.r === "owner" ? "فتح الصفحة بالحساب" : "فتح الصفحة — موظف: " + p.__ss.e) : "فتح الصفحة"); const pw = _mpwGet(tk); m.lg = pw ? pw.l : ""; m.lge = pw ? pw.e : ""; try { _dfAttach(m.dord || []); } catch (x) {} if (p.__ss) _ssView(m, p.__ss); return _json({ ok: true, m: m }); }
     if (p.action === "ime") return _ime(p.i);
     if (p.action === "cmpst") return _cmpst(p);
     if (p.action === "cmpimg") { if (p.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); try { return _json({ ok: true, img: DriveApp.getFileById(_clean(p.id, 80)).getBlob().getDataAsString() }); } catch (x) { return _json({ ok: false, error: "nf" }); } }
@@ -2390,6 +2390,7 @@ function _doPost0(e) {
     if (b.action === "mbulk") return _mbulk(b);
     if (b.action === "mbedit") return _mbedit(b);
     if (b.action === "mlow") return _mlow(b);
+    if (b.action === "mxdaily") { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); return _json(_mxDailyRun(b.dry !== false)); }
     if (b.action === "mhist") return _mhist(b);
     if (b.action === "imgerr") return _imgerr(b);
     if (b.action === "imgdoc") return _imgdoc(b);
@@ -3683,3 +3684,25 @@ function _mvis(b) { const t = _clean(b.token, 40); const m = _mget(t); if (!m ||
   return _json({ ok: true, days: 30, views: s[0], visitors: s[1], pviews: pv, pr: own, at: A.at }); }
 const _ssNeed83 = _ssNeed;
 _ssNeed = function (a, b, s, m) { if (a === "mvis") return _ssCan(s, "revenue.view") ? "revenue.view" : _ssCan(s, "orders.view") ? "orders.view" : "products.view"; return _ssNeed83(a, b, s, m); };
+/* ===================== (v85) ملخص صباحي للتاجر =====================
+   مرة واحدة كل يوم بين 8 و11 صباحًا (بتوقيت مسقط)، ضمن المزامنة الدورية — بلا مشغّل جديد.
+   لكل متجر مفعّل: إشعار واحد بما يحتاج انتباهه فقط، ولا يُرسَل شيء إن لم يكن هناك ما يُتابَع.
+   يُطفأ لكل المتاجر من «إدارة أعمالي ← متاجر الشركاء ← خيارات بوابة التاجر ← ملخص صباحي للتاجر». */
+function _mxDailyOne(t, m, P) {
+  const low = +(P.getProperty("ML_" + t) || 3); const D = m.dord || [], I = m.intakes || [], L = m.items || [];
+  const nw = D.filter(function (x) { return x.s === "new" || !x.s; }).length, ac = D.filter(function (x) { return x.s === "acc"; }).length;
+  const pk = I.filter(function (x) { return x.k === "pick" && !x.c && !x.r; }).length;
+  const rc = I.filter(function (x) { return x.id && x.k !== "pick" && x.k !== "dlv" && !x.c; }).length;
+  const out = L.filter(function (x) { return x.s === "out"; }).length, lw = L.filter(function (x) { return x.s === "on" && +x.k > 0 && +x.k <= low; }).length;
+  const parts = []; if (nw) parts.push(nw + " طلب مباشر جديد"); if (ac) parts.push(ac + " بانتظار التسليم"); if (pk) parts.push(pk + " يستلمها المندوب منك");
+  if (rc) parts.push(rc + " سند بانتظار تأكيدك"); if (out) parts.push(out + " منتج نفد"); if (lw) parts.push(lw + " قارب على النفاد");
+  return parts; }
+function _mxDailyRun(dry) { const P = _props(); const res = { ok: true, sent: 0, skipped: 0, list: [] };
+  _jlist("M_").forEach(function (t) { try { const m = _mget(t); if (!m || m.active === false || m.susp || !m.mid) return; if (m.mxf && m.mxf.dly === 0) { res.skipped++; return; }
+    const parts = _mxDailyOne(t, m, P); if (!parts.length) return;
+    const msg = { t: "☀️ ملخص متجرك اليوم", b: parts.join(" · "), u: { v: "home" }, tag: "daily" };
+    res.list.push({ mid: m.mid, b: msg.b }); if (!dry) { _push("m:" + m.mid, msg); res.sent++; } } catch (e) {} });
+  res.list = res.list.slice(0, 50); return res; }
+function _mxDailyMaybe() { const P = _props(); const now = new Date(); const d = Utilities.formatDate(now, "Asia/Muscat", "yyyy-MM-dd"); const h = +Utilities.formatDate(now, "Asia/Muscat", "H");
+  if (h < 8 || h >= 11 || P.getProperty("MXDLY") === d) return; P.setProperty("MXDLY", d); const r = _mxDailyRun(false); P.setProperty("MXDLY_N", d + ":" + r.sent); }
+
