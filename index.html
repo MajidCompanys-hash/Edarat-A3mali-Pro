@@ -706,7 +706,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
 /* (4.16.0) commission basis: "gross" (default) = from the full price · "net" = after taking VAT out */
 function cbNet(){try{return (pfCfg()||{}).cb==="net"}catch(e){return false}}
 function cbVf(v){return cbNet()?v:1}
-const APP_VER="4.17.0";
+const APP_VER="4.18.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1871,7 +1871,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
- ["4.17.0","مقارنة حصص الشركاء لهذا الشهر بالطريقتين في «متاجر الشركاء ← حساب عمولة المنصة»، وملخص يومي للتاجر، ولوحة متابعة الشركاء. حساب عمولة المنصة اختياري من «متاجر الشركاء»: من سعر البيع كاملًا (الافتراضي) أو من السعر بعد إخراج الضريبة. يُطبَّق على المبيعات الجديدة والمنتجات المعتمدة بعده، وحصص المبيعات السابقة تبقى كما هي. يعمل مع الخادم 84 والموقع 3.120.0."],
+ ["4.18.0","زر «تحديث الصفحة» في الشريط العلوي (مثل سحب الشاشة للأسفل). مقارنة حصص الشركاء لهذا الشهر بالطريقتين في «متاجر الشركاء ← حساب عمولة المنصة»، وملخص يومي للتاجر، ولوحة متابعة الشركاء. حساب عمولة المنصة اختياري من «متاجر الشركاء»: من سعر البيع كاملًا (الافتراضي) أو من السعر بعد إخراج الضريبة. يُطبَّق على المبيعات الجديدة والمنتجات المعتمدة بعده، وحصص المبيعات السابقة تبقى كما هي. يعمل مع الخادم 84 والموقع 3.120.0."],
  ["4.15.0","خيارات بوابة التاجر في «متاجر الشركاء»: الواجهة الجديدة للتاجر، تحديث التاجر لحالة طلبات المنصة (قبول وتجهيز، والرفض يصل لك للموافقة)، دعوة الموظفين، وإرفاق صورة في طلب الدعم. تحتاج الخادم 84 والموقع 3.116.0."],
  ["4.14.0","لوحة التاجر الجديدة (المرحلة أ): 🏠 صفحة «الرئيسية» للتاجر — متجره وحالته، باقته واستهلاكها والأيام المتبقية، أرقام حقيقية (المبيعات، الطلبات حسب الحالة، المنتجات، زوار المتجر، المتابعون، صافي المستحقات)، إجراءات سريعة، أحدث المنتجات وأحدث الطلبات، 🔔 مركز تنبيهات؛ 🧾 «الطلبات» و📊 «التقارير» برسم المبيعات وأفضل المنتجات؛ شريط سفلي جديد وزر «مساعدة ودعم». 🏷️ أسماء الباقات: المجانية · الأساسية · المتقدمة · الاحترافية (الحدود والأسعار كما هي). يحتاج الخادم 83 والموقع 3.115.0."],
  ["4.13.0","معايير الموثوقية: 🔔 الإشعارات والبريد التي لم تصل تُحفظ في طابور وتُعاد وحدها (حتى 5 مرات)؛ 🔒 تعديل السعر أو الكمية من جهازين لا يكتب أحدهما فوق الآخر؛ ⏱️ «سجل العمليات» يعرض زمن كل نوع عملية اليوم والبطيء منها، وطابور الإشعارات، ومعرّف كل عملية؛ ✅ «نسخ كود الخادم» من البرنامج صار ينسخ الخادم الحالي 82 (كان ينسخ نسخة قديمة 64). يحتاج الخادم 82 والموقع 3.114.0."],
@@ -18566,6 +18566,23 @@ function mkMonitor(){const M=(S.db.merchants||[]).filter(m=>m&&m.active!==false&
   <div style="overflow-x:auto"><table class="tbl" style="width:100%;font-size:13px;border-collapse:collapse"><thead><tr><th style="text-align:right">الشريك</th><th>طلبات بانتظارك</th><th>شكاوى مفتوحة</th><th>معروض</th><th>نفد</th><th style="text-align:left">مبيعات الشهر</th><th>آخر نشاط</th></tr></thead>
   <tbody>${R.map(r=>`<tr style="border-top:1px solid var(--line,#e5e5e5)${r.att?";background:color-mix(in srgb,var(--warn,#f59e0b) 7%,transparent)":""}"><td>${esc(r.m.brand||r.m.name||"")}</td><td style="text-align:center">${c(r.wait)}</td><td style="text-align:center">${c(r.cmp,"var(--bad,#b91c1c)")}</td><td style="text-align:center">${r.on||`<b style="color:var(--bad,#b91c1c)">0</b>`}</td><td style="text-align:center">${c(r.out)}</td><td style="text-align:left;white-space:nowrap">${money(r3(r.sale))}</td><td style="text-align:center;white-space:nowrap">${r.idle===null?`<span class="muted">—</span>`:r.idle===0?"اليوم":r.idle>14?`<b style="color:var(--warn,#b45309)">قبل ${r.idle} يومًا</b>`:`قبل ${r.idle} ${r.idle===1?"يوم":"أيام"}`}</td></tr>`).join("")}</tbody></table></div>
   <p class="muted" style="font-size:12.5px;margin:6px 0 0">«آخر نشاط» = آخر طلب أرسله الشريك من بوابته. الطلبات المعلّقة تجدها في «طلبات الشركاء»، والشكاوى في «الشكاوى».</p></section>`}
+
+</script>
+<script>
+/* ===== (4.18.0) زر «تحديث الصفحة» في الشريط العلوي — يعمل مثل سحب الشاشة للأسفل:
+   مزامنة Google Drive (إن كان متصلًا) ثم سحب طلبات الشركاء الجديدة من الخادم، ثم إعادة رسم الصفحة الحالية في مكانها. ===== */
+const RFA_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
+function rfaPut(){const h=document.querySelector("#app header.top .top-in");if(!h||h.querySelector("[data-rfa]"))return;const at=h.querySelector('[data-act="help"]');
+ const b=document.createElement("button");b.className="hbtn rfa-b";b.dataset.rfa="1";b.type="button";b.setAttribute("aria-label","تحديث الصفحة");b.title="تحديث الصفحة";b.innerHTML=RFA_I;
+ if(RFA.busy)b.classList.add("on");at?at.before(b):h.appendChild(b)}
+const RFA={busy:false};
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{rfaPut()}catch(e){}return r}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-rfa]");if(!b)return;e.preventDefault();e.stopPropagation();if(RFA.busy)return;RFA.busy=true;
+ document.querySelectorAll("[data-rfa]").forEach(x=>x.classList.add("on"));const t0=Date.now();
+ try{await doRefresh()}catch(_){}try{if(typeof mkFetch==="function")await mkFetch()}catch(_){}try{render()}catch(_){}
+ setTimeout(()=>{RFA.busy=false;document.querySelectorAll("[data-rfa]").forEach(x=>x.classList.remove("on"))},Math.max(0,600-(Date.now()-t0)))},true);
+document.head.insertAdjacentHTML("beforeend",`<style id="rfa_css">.rfa-b.on svg{animation:rfaSpin .7s linear infinite}@keyframes rfaSpin{to{transform:rotate(-360deg)}}@media (prefers-reduced-motion:reduce){.rfa-b.on svg{animation:none;opacity:.5}}.rfa-b:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}</style>`);
+try{rfaPut()}catch(e){}
 
 </script>
 </body>
