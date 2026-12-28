@@ -6,6 +6,10 @@
 <meta name="copyright" content="© Eng. MAJID ALRAMIMI — All rights reserved">
 <meta name="generator" content="Managed & Designed by Eng. MAJID ALRAMIMI">
 <meta charset="utf-8">
+<script>/* (4.21) this old copy of the store moves to the store's own site at once when its address is known on this phone; until then nothing old is shown */
+(function(){try{var K=[];new URLSearchParams(location.search).forEach(function(v,k){K.push(k)});var SHOP=K.every(function(k){return /^(api|s|b|st|lc|p|utm_\w+|fbclid)$/.test(k)});if(!SHOP)return;var s=localStorage.getItem("fsq_site_base");if(s&&/^https?:\/\//.test(s)&&/catalog\.html$/.test(location.pathname)&&location.href.indexOf(s)!==0){location.replace(s.replace(/\/?$/,"/")+location.search+location.hash);return}}catch(e){}
+var H=document.documentElement;H.classList.add("cat-wait");var un=function(){H.classList.remove("cat-wait");try{mo.disconnect()}catch(e){}};setTimeout(un,2500);var mo=new MutationObserver(function(){try{if(window.__catHas&&window.__catHas()&&!window.__catGo)un()}catch(e){}});mo.observe(H,{childList:true,subtree:true})})();</script><style>html.cat-wait body{visibility:hidden}</style>
+
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://*.supabase.co; media-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.supabase.co http://localhost:*; manifest-src 'self' data: blob:; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -733,7 +737,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 /* ===== store/platform site separation, direct sales (recorded on the platform), featured ads, trial notice ===== */
 /* 1) old links on the app's site move to the separate store site automatically */
-{let _sd=0;const _dsite=draw;draw=function(){try{const c=S.cat;if(!_sd&&c&&c.site&&/catalog\.html$/.test(location.pathname)){const site=String(c.site).replace(/\/?$/,"/");if(!location.href.startsWith(site)){_sd=1;location.replace(site+location.search+location.hash);return}}}catch(e){}return _dsite.apply(this,arguments)}}
+{let _sd=0;const _dsite=draw;draw=function(){try{const c=S.cat;if(!_sd&&c&&c.site&&/catalog\.html$/.test(location.pathname)){const site=String(c.site).replace(/\/?$/,"/");try{localStorage.setItem("fsq_site_base",site)}catch(_){}if(!location.href.startsWith(site)){_sd=1;window.__catGo=1;location.replace(site+location.search+location.hash);return}}}catch(e){}try{if(S.cat)document.documentElement.classList.remove("cat-wait")}catch(e){}return _dsite.apply(this,arguments)}}
 /* 1b) the site's plain address (no ?s=) opens the store/platform from site.json, uploaded once by the owner */
 if(!API&&!window._siteTry){window._siteTry=fetch("site.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{const q=String((j&&j.q)||"");if(!/^(s|api)=/.test(q))return false;const cur=new URLSearchParams(location.search);const n=new URLSearchParams(q);cur.forEach((v,k)=>{if(!n.has(k))n.set(k,v)});location.replace(location.pathname+"?"+n.toString()+location.hash);return true}).catch(()=>false)}
 /* 2) delivery choice in the cart: through the platform, or directly from the store (still ordered & recorded here) */
@@ -4703,6 +4707,9 @@ const st=document.createElement("style");st.textContent=`
 window.SCX=SC;
 }catch(e){console.error(e)}})();
 
+/* (4.21.0) show the page as soon as any view is drawn (the pause page, a portal…), unless it is moving to the store site */
+{const _dw=draw;draw=function(){const r=_dw.apply(this,arguments);try{if(!window.__catGo)document.documentElement.classList.remove("cat-wait")}catch(e){}return r}}
+window.__catHas=()=>!!S.cat;
 load();
 }
 </script>

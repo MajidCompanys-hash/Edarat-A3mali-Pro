@@ -706,7 +706,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
 /* (4.16.0) commission basis: "gross" (default) = from the full price · "net" = after taking VAT out */
 function cbNet(){try{return (pfCfg()||{}).cb==="net"}catch(e){return false}}
 function cbVf(v){return cbNet()?v:1}
-const APP_VER="4.20.0";
+const APP_VER="4.21.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1871,6 +1871,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.21.0","تنبيه واضح في الرئيسية وصفحة الموقع عندما لا يكون «رابط موقع السوق» مضبوطًا. ثم: الروابط القديمة للكتالوج التي تمر على البرنامج (catalog.html) تنتقل فورًا إلى موقع السوق الحالي دون أن تظهر الصفحة القديمة أو سلتها القديمة. يعمل مع الخادم 86 والموقع 3.129.0."],
  ["4.20.0","🎬 «الحركات والتأثيرات البصرية» في صفحة الموقع: 26 حركة مدروسة للسوق (فتح الصفحات، ظهور المنتجات والمتاجر، الأزرار، طيران المنتج إلى السلة، نجاح الطلب، العناوين، الخلفيات، البطاقات، التحميل، القوائم، المناسبات، وعدّاد «ينتهي العرض بعد» للخصومات ذات تاريخ النهاية)، لكل حركة تشغيل/إيقاف وسرعة وشدة وصفحات، ومعاينة في السوق، واستعادة الافتراضي. يعمل مع الخادم 86 والموقع 3.127.0."],
  ["4.19.0","📊 «استهلاك المنصة» في صفحة الموقع وفي «السعة والتوسّع»: مساحة الصور وقاعدة البيانات وتحميل الصور هذا الشهر مقابل حدود Supabase المجانية، مع تنبيه عند 80%. النسخ المصغّرة للصور صارت 360 بكسل (نحو 18 ك.ب بدل 60) بنفس الشكل في البطاقات، والقديمة تُصغَّر تلقائيًا في الخلفية دون لمس الصور الأصلية. يعمل مع الخادم 86 والموقع 3.126.0."],
  ["4.18.0","زر «تحديث الصفحة» في الشريط العلوي (مثل سحب الشاشة للأسفل). مقارنة حصص الشركاء لهذا الشهر بالطريقتين في «متاجر الشركاء ← حساب عمولة المنصة»، وملخص يومي للتاجر، ولوحة متابعة الشركاء. حساب عمولة المنصة اختياري من «متاجر الشركاء»: من سعر البيع كاملًا (الافتراضي) أو من السعر بعد إخراج الضريبة. يُطبَّق على المبيعات الجديدة والمنتجات المعتمدة بعده، وحصص المبيعات السابقة تبقى كما هي. يعمل مع الخادم 84 والموقع 3.120.0."],
@@ -18752,6 +18753,17 @@ if(typeof pfBuild==="function"){const _pb=pfBuild;pfBuild=async function(){const
 {const st=document.createElement("style");st.textContent=`@media (max-width:430px){header.top .top-in{column-gap:4px!important}header.top .top-in>.hbtn,header.top .top-in>.tb-search,header.top .top-in>.ci-b,header.top .top-in>.tb-bell,header.top .top-in>.sync{width:32px!important;height:32px!important;min-width:32px}header.top .top-in>.brand{display:none}}`;document.head.appendChild(st)}
 /* the discount's end date travels with the product (only when the discount itself has one), for the market's «ينتهي العرض بعد» */
 if(typeof fsProd==="function"){const _fp=fsProd;fsProd=function(x,p){const r=_fp.apply(this,arguments);try{if(r&&p&&+r.was>+r.price&&p.offerEnd)r.offEnd=String(p.offerEnd).slice(0,40);else if(r)delete r.offEnd}catch(e){}return r}}
+
+</script>
+<script>
+/* ===== (4.21.0) ⚠️ تنبيه واضح عندما لا يكون «رابط موقع المتجر» مضبوطًا =====
+   Without it, links to customers and partners open the old copy of the store kept inside the program's site (catalog.html):
+   the old look, the old basket. The warning sits at the top of the program's home and of the website page until the address is saved. */
+function swNeed(){try{return typeof siteBase==="function"&&!siteBase()&&(webOn()||((pfCfg()||{}).on))}catch(e){return false}}
+function swHTML(){return`<div class="sw-warn" role="alert"><span class="sw-i" aria-hidden="true">⚠️</span><div class="sw-t"><b>رابط موقع السوق غير مضبوط</b><small>لذلك تفتح بعض الروابط النسخة القديمة من السوق (الشكل القديم والسلة القديمة). ضع رابط موقع السوق مرة واحدة لتذهب كل الروابط إلى الموقع الحالي.</small></div><button class="btn sm primary" data-act="swGo">ضبط الرابط</button></div>`}
+for(const v of ["home","s-web","s-dash"]){if(!VIEWS[v])continue;const _v=VIEWS[v];VIEWS[v]=function(){const h=_v.apply(this,arguments);if(typeof h!=="string"||!swNeed())return h;return swHTML()+h}}
+Object.assign(ACT2,{swGo:()=>{go("s-psite");setTimeout(()=>{const i=document.getElementById("siteUrl");if(i){i.scrollIntoView({block:"center",behavior:"smooth"});i.focus()}},250)}});
+{const st=document.createElement("style");st.textContent=`.sw-warn{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:14px;border:1px solid color-mix(in srgb,#d98a00 50%,transparent);background:color-mix(in srgb,#d98a00 13%,var(--surface));color:var(--ink)}.sw-warn .sw-i{font-size:22px}.sw-warn .sw-t{flex:1;min-width:0;display:grid;gap:2px}.sw-warn .sw-t b{font-size:14px}.sw-warn .sw-t small{font-size:12.5px;color:var(--muted)}@media(max-width:520px){.sw-warn{flex-wrap:wrap}.sw-warn .btn{width:100%}}`;document.head.appendChild(st)}
 
 </script>
 </body>
