@@ -706,7 +706,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
 /* (4.16.0) commission basis: "gross" (default) = from the full price · "net" = after taking VAT out */
 function cbNet(){try{return (pfCfg()||{}).cb==="net"}catch(e){return false}}
 function cbVf(v){return cbNet()?v:1}
-const APP_VER="4.18.0";
+const APP_VER="4.20.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1871,6 +1871,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.20.0","🎬 «الحركات والتأثيرات البصرية» في صفحة الموقع: 26 حركة مدروسة للسوق (فتح الصفحات، ظهور المنتجات والمتاجر، الأزرار، طيران المنتج إلى السلة، نجاح الطلب، العناوين، الخلفيات، البطاقات، التحميل، القوائم، المناسبات، وعدّاد «ينتهي العرض بعد» للخصومات ذات تاريخ النهاية)، لكل حركة تشغيل/إيقاف وسرعة وشدة وصفحات، ومعاينة في السوق، واستعادة الافتراضي. يعمل مع الخادم 86 والموقع 3.127.0."],
+ ["4.19.0","📊 «استهلاك المنصة» في صفحة الموقع وفي «السعة والتوسّع»: مساحة الصور وقاعدة البيانات وتحميل الصور هذا الشهر مقابل حدود Supabase المجانية، مع تنبيه عند 80%. النسخ المصغّرة للصور صارت 360 بكسل (نحو 18 ك.ب بدل 60) بنفس الشكل في البطاقات، والقديمة تُصغَّر تلقائيًا في الخلفية دون لمس الصور الأصلية. يعمل مع الخادم 86 والموقع 3.126.0."],
  ["4.18.0","زر «تحديث الصفحة» في الشريط العلوي (مثل سحب الشاشة للأسفل). مقارنة حصص الشركاء لهذا الشهر بالطريقتين في «متاجر الشركاء ← حساب عمولة المنصة»، وملخص يومي للتاجر، ولوحة متابعة الشركاء. حساب عمولة المنصة اختياري من «متاجر الشركاء»: من سعر البيع كاملًا (الافتراضي) أو من السعر بعد إخراج الضريبة. يُطبَّق على المبيعات الجديدة والمنتجات المعتمدة بعده، وحصص المبيعات السابقة تبقى كما هي. يعمل مع الخادم 84 والموقع 3.120.0."],
  ["4.15.0","خيارات بوابة التاجر في «متاجر الشركاء»: الواجهة الجديدة للتاجر، تحديث التاجر لحالة طلبات المنصة (قبول وتجهيز، والرفض يصل لك للموافقة)، دعوة الموظفين، وإرفاق صورة في طلب الدعم. تحتاج الخادم 84 والموقع 3.116.0."],
  ["4.14.0","لوحة التاجر الجديدة (المرحلة أ): 🏠 صفحة «الرئيسية» للتاجر — متجره وحالته، باقته واستهلاكها والأيام المتبقية، أرقام حقيقية (المبيعات، الطلبات حسب الحالة، المنتجات، زوار المتجر، المتابعون، صافي المستحقات)، إجراءات سريعة، أحدث المنتجات وأحدث الطلبات، 🔔 مركز تنبيهات؛ 🧾 «الطلبات» و📊 «التقارير» برسم المبيعات وأفضل المنتجات؛ شريط سفلي جديد وزر «مساعدة ودعم». 🏷️ أسماء الباقات: المجانية · الأساسية · المتقدمة · الاحترافية (الحدود والأسعار كما هي). يحتاج الخادم 83 والموقع 3.115.0."],
@@ -2038,13 +2040,13 @@ const wcfg=()=>({auto:true,pay:["cash","transfer"],showOut:"mark",view:"grid",ar
 const webOn=()=>{const w=wcfg();return!!(w.url&&w.key)};
 const normPh=p=>String(p||"").replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,"").replace(/^00/,"").replace(/^968(?=\d{8}$)/,"");
 const CODE_GS=String.raw`/**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 85 (Server v85)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 86 (Server v86)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 85; // server version — every reply reports this one number
+const SRV_V = 86; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -2466,6 +2468,7 @@ function _pubCat(c) {
   try { _cnPolPub(o); } catch (e) {}
   try { _mpxFilter(o); } catch (e) {}
   try { _imgMark(o); } catch (e) {}
+  try { if (_imgTs() === 2) o.ts = 2; } catch (e) {}
   try { const ab = _abMap(); if (ab) { const ids = {}; (o.products || []).forEach(function (p) { ids[p.id] = 1; }); const out = {}; Object.keys(ab).forEach(function (k) { if (!ids[k]) return; const l = (ab[k] || []).filter(function (x) { return ids[x]; }); if (l.length) out[k] = l; }); o.ab = out; } } catch (e) {}
   return o;
 }
@@ -4433,6 +4436,7 @@ function _doPost0(e) {
     if (b.action === "mhist") return _mhist(b);
     if (b.action === "imgerr") return _imgerr(b);
     if (b.action === "imgdoc") return _imgdoc(b);
+    if (b.action === "sbusage") return _sbUsage(b);
     if (b.action === "aclog") return _aclog(b);
     if (b.action === "aclist") return _aclist(b);
     if (b.action === "mpx") return _mpx(b);
@@ -5340,6 +5344,7 @@ function _imgerr(b) {
 function _imgdoc(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
   if (!_rate("imgdoc", 900, 3600)) return _json({ ok: false, error: "rate" });
   const op = String(b.op || "");
+  if (op === "bigt") return _imgBigT(b);
   if (op === "list") { const r = _sbCall("bridge_img", { op: "todo" }); return _json(r && r.ok ? { ok: true, l: r.l || [], open: r.open || [], base: _sbCfg().u + "/storage/v1/object/public/product-public/" } : { ok: false, error: "reach" }); }
   if (op === "stats") { const r = _sbCall("bridge_img", { op: "stats" }); return _json(r && r.ok ? r : { ok: false, error: "reach" }); }
   if (op === "fail") { const p = String(b.path || ""); if (!/^(c|ps|brand)\/[A-Za-z0-9_.-]{1,120}$/.test(p)) return _json({ ok: false, error: "path" });
@@ -5744,6 +5749,22 @@ function _mxDailyRun(dry) { const P = _props(); const res = { ok: true, sent: 0,
   res.list = res.list.slice(0, 50); return res; }
 function _mxDailyMaybe() { const P = _props(); const now = new Date(); const d = Utilities.formatDate(now, "Asia/Muscat", "yyyy-MM-dd"); const h = +Utilities.formatDate(now, "Asia/Muscat", "H");
   if (h < 8 || h >= 11 || P.getProperty("MXDLY") === d) return; P.setProperty("MXDLY", d); const r = _mxDailyRun(false); P.setProperty("MXDLY_N", d + ":" + r.sent); }
+/* ===== (الإصدار 86) 📊 استهلاك المنصة + نسخ مصغّرة أخف (360 بكسل بدل 480) =====
+   usage: sizes and counts only (no customer data) from Supabase, for the owner's program.
+   bigt: the old small copies (about 60 KB) still to be remade at 360 px; when none is left the catalog says «ts: 2»,
+   so the store asks for the new copies by a new address (the old ones stay in browsers' memory and the CDN under the old address). */
+function _imgTs() { const C = CacheService.getScriptCache(); let v = null; try { v = C.get("IMGTS"); } catch (e) {}
+  if (v == null) { v = _props().getProperty("IMG_TS") || "0"; try { C.put("IMGTS", v, 21600); } catch (e) {} } return +v || 0; }
+function _sbUsage(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("sbusage", 120, 3600)) return _json({ ok: false, error: "rate" });
+  let r = null; try { r = _sbCall("bridge_usage", {}); } catch (e) {} if (!r || r.ok === false) return _json({ ok: false, error: "reach" });
+  r.ts = _imgTs(); /* the free plan, rounded down (1 GB pictures, 500 MB database, 5 + 5 GB downloads a month) */
+  r.lim = { storage: 1e9, db: 5e8, egress: 1e10, mau: 50000 }; return _json(r); }
+function _imgBigT(b) { let r = null; try { r = _sbCall("bridge_big_thumbs", { lim: Math.min(200, Math.max(1, +b.lim || 60)) }); } catch (e) {}
+  if (!r || r.ok === false) return _json({ ok: false, error: "reach" });
+  /* «done»: only pictures that cannot be remade are left (deleted or broken files) — a handful at most */
+  if ((!(+r.n) || (b.done && +r.n <= 10)) && _imgTs() !== 2) { _props().setProperty("IMG_TS", "2"); try { CacheService.getScriptCache().remove("IMGTS"); } catch (e) {} }
+  return _json({ ok: true, n: +r.n || 0, l: r.l || [], base: _sbCfg().u + "/storage/v1/object/public/product-public/", ts: _imgTs() }); }
 
 `;
 function webLink(){const w=wcfg();if(!w.url)return"";const m=w.url.match(/\/macros\/s\/([^/]+)\/exec/);const base=location.origin+location.pathname.replace(/[^/]*$/,"")+"catalog.html";return m?`${base}?s=${m[1]}`:`${base}?api=${encodeURIComponent(w.url)}`}
@@ -14805,7 +14826,7 @@ function smartMount(p){U._smart=null;const el=document.getElementById("psx_smart
 function pImgs(){const w=document.getElementById("psx_pimgs");if(!w)return;w.innerHTML=U._p.imgs.map((u,i)=>`<span><img src="${E(thumbU(u))}" alt=""><button data-p="pImgDel" data-i="${i}" aria-label="حذف">×</button></span>`).join("")||`<span class="psx-mut">لا صور بعد</span>`}
 /* (3.93) a 480-pixel copy of every boutique photo, made on this device and uploaded beside it: store cards and lists
    load the small copy, the product page and the zoom open the full photo. A photo stored with «#t» has its small copy. */
-function thumbOf(d){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);ok(cv.toDataURL("image/jpeg",.76))};im.onerror=()=>ok("");im.src=d})}
+function thumbOf(d){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,360/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);ok(cv.toDataURL("image/jpeg",.72))};im.onerror=()=>ok("");im.src=d})}
 const thumbU=u=>/#t$/.test(u||"")?String(u).replace(/#t$/,"").replace(/\.(jpg|jpeg|png|webp)$/i,"_t.jpg"):u;
 async function pimgUp(d){let t="";try{t=await thumbOf(d)}catch(e){}const j=await api("pimg",{data:d,thumb:t||undefined});if(j&&j.ok&&j.thumb)j.url=j.url+"#t";return j}
 function shrink(file,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(cv.toDataURL("image/jpeg",q||.84))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
@@ -17460,8 +17481,8 @@ async function psMore(){const box=document.getElementById("psx_more");if(!box||b
 (()=>{try{
  const BASE="https://lvupksocgkcshrssvnaf.supabase.co/storage/v1/object/public/product-public/";
  const small=async path=>{const r=await fetch(BASE+path,{cache:"no-store"});if(!r.ok)throw 0;const im=await createImageBitmap(await r.blob());
-  const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.74)};
+  const k=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.72)};
  const _m=psMore;psMore=async function(){await _m.apply(this,arguments);const box=document.getElementById("psx_more");if(!box||box.querySelector("#thumbGo"))return;
   const b=document.createElement("button");b.id="thumbGo";b.className="btn";b.style.marginInlineStart="6px";b.textContent="🖼️ تصغير الصور القديمة";box.prepend(b);
   b.onclick=async()=>{b.disabled=true;b.textContent="جارٍ الفحص…";
@@ -18583,6 +18604,154 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  setTimeout(()=>{RFA.busy=false;document.querySelectorAll("[data-rfa]").forEach(x=>x.classList.remove("on"))},Math.max(0,600-(Date.now()-t0)))},true);
 document.head.insertAdjacentHTML("beforeend",`<style id="rfa_css">.rfa-b.on svg{animation:rfaSpin .7s linear infinite}@keyframes rfaSpin{to{transform:rotate(-360deg)}}@media (prefers-reduced-motion:reduce){.rfa-b.on svg{animation:none;opacity:.5}}.rfa-b:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px}</style>`);
 try{rfaPut()}catch(e){}
+
+</script>
+<script>
+/* ===== (4.19.0) 🪶 نسخ مصغّرة أخف + 📊 استهلاك المنصة (Supabase) ===== */
+/* 1) every new small copy: 360 px at quality .72 (about 18 KB instead of 60) — the same look on store cards, a quarter of the download */
+const TS_PX=360,TS_Q=.72,TS_MAX=30720;
+{const _d=imdDraw;imdDraw=function(bm,mx,q){if(mx===480){mx=TS_PX;q=TS_Q}return _d.call(this,bm,mx,q)}}
+/* a small copy that is still large (a detailed photo) is made once more a little lighter */
+function tsMake(bm){let d=imdDraw(bm,TS_PX,TS_Q);const n=s=>Math.floor((s.length-s.indexOf(",")-1)*3/4);if(n(d)>TS_MAX)d=imdDraw(bm,320,.64);if(n(d)>TS_MAX)d=imdDraw(bm,300,.56);return d}
+/* 2) the old small copies (made before this version, about 60 KB) are remade in the background: a few dozen per round, the picture itself is never touched */
+const TSX={busy:false,n:null,done:0,fail:0,at:0};
+async function tsRun(why){if(TSX.busy||!imdOn()||navigator.onLine===false||IMD.busy)return;TSX.busy=true;let more=false;
+ try{const j=await imdApi("bigt",{lim:40});if(!j||!j.ok)return;TSX.n=j.n;try{S.local.imgTs=j.ts===2?2:0;saveLocal&&saveLocal()}catch(e){}
+  const skip=(S.local.tsSkip=S.local.tsSkip||{});const T0=Date.now();
+  /* only pictures that failed twice are left (a picture deleted from storage, a broken file): the rest is done */
+  if((j.l||[]).length&&(j.l||[]).every(it=>skip[it.path]>=2)){const k=await imdApi("bigt",{lim:1,done:1});if(k&&k.ok)S.local.imgTs=k.ts===2?2:0;return}
+  for(const it of (j.l||[])){if(Date.now()-T0>90000)break;if(skip[it.path]>=2)continue;
+   try{const r=await fetch(j.base+it.path+"?v="+Date.now().toString(36),{cache:"no-store"});if(!r.ok)throw new Error("net "+r.status);
+    const bm=await imdDecode(await r.blob());const t=tsMake(bm);if(!(await imdCheck(t)))throw new Error("encode");
+    const u=await imdApi("put",{path:it.path,t});if(!u||!u.ok)throw new Error("upload");TSX.done++;more=true}
+   catch(e){TSX.fail++;skip[it.path]=(skip[it.path]||0)+1}}
+  if(more){try{await imdApi("sync")}catch(e){}}}
+ catch(e){}finally{TSX.busy=false;TSX.at=Date.now();try{saveLocal&&saveLocal()}catch(e){}
+  if(more)setTimeout(()=>tsRun("more"),5000);
+  if(S.view==="data"||S.view==="s-web")try{render()}catch(e){}}}
+{const _r=imdRun;imdRun=async function(){const r=await _r.apply(this,arguments);setTimeout(()=>tsRun("after"),3000);return r}}
+/* the catalog tells the store that every small copy is the new one (so it asks for them by their new address) */
+const tsMark=c=>{try{if(c&&typeof c==="object"&&S.local.imgTs===2)c.ts=2}catch(e){}return c};
+if(typeof buildCatalog==="function"){const _b=buildCatalog;buildCatalog=async function(){return tsMark(await _b.apply(this,arguments))}}
+if(typeof pfBuild==="function"){const _p=pfBuild;pfBuild=async function(){return tsMark(await _p.apply(this,arguments))}}
+
+/* 3) 📊 platform usage: pictures storage, database, this month's picture downloads (estimated from visits), against the free limits */
+async function sbuLoad(){if(!webOn())return null;try{const j=await wPost({action:"sbusage",key:wcfg().key});if(j&&j.ok){S.sbU={...j,got:Date.now()};try{S.local.imgTs=j.ts===2?2:S.local.imgTs||0}catch(e){}sbuAlert();return j}}catch(e){}return null}
+{const _cl=capLoad;capLoad=async function(){const [a]=await Promise.all([_cl.apply(this,arguments),sbuLoad()]);return a}}
+/* a visit downloads about 30 small copies and 3 large ones; a returning visitor about a third (the rest is on the phone already) */
+function sbuEst(u){const t=u.thumbs||{};const avgT=t.n?t.bytes/t.n:60000;const per=30*avgT+180000;const perNew=30*18500+180000;const v=u.visits||{};
+ const used=(+v.month_new||0)*per+Math.max(0,(+v.month||0)-(+v.month_new||0))*per*.33;
+ const day=new Date().getDate(),days=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+ return{per,perNew,used,proj:day?used*days/day:used,cap:Math.round((u.lim||{}).egress/per),capNew:Math.round((u.lim||{}).egress/perNew)}}
+function sbuRows(){const u=S.sbU;if(!u||!u.lim)return[];const L=u.lim;const bk=u.buckets||{};const st=Object.values(bk).reduce((a,b)=>a+(+b.bytes||0),0);const pp=(bk["product-public"]||{});
+ const e=sbuEst(u);const t=u.thumbs||{};const c=u.counts||{};const v=u.visits||{};
+ return[["🖼️","مساحة الصور (Supabase)",st,L.storage,`${(+pp.n||0).toLocaleString("en")} صورة ونسخها · تتسع لنحو ${Math.max(0,Math.round((L.storage-st)/190000)).toLocaleString("en")} منتج آخر بصوره`],
+  ["🗃️","قاعدة البيانات",+u.db||0,L.db,`${c.sellers||0} تاجر · ${c.products||0} منتج · ${c.customers||0} زبون · ${c.orders||0} طلب`],
+  ["📶","تحميل الصور هذا الشهر (تقدير)",Math.round(e.used),L.egress,`${(+v.month||0).toLocaleString("en")} زيارة هذا الشهر (${(+v.month_new||0).toLocaleString("en")} جديدة) · المتوقع حتى آخر الشهر ${capFmt(e.proj)} · يتسع لنحو ${e.cap.toLocaleString("en")} زيارة جديدة شهريًا${t.big?` (≈${e.capNew.toLocaleString("en")} بعد تصغير كل النسخ)`:""}`],
+  ["🪶","النسخ المصغّرة",(+t.n||0)-(+t.big||0),+t.n||0,t.big?`${t.big} نسخة قديمة كبيرة يصغّرها البرنامج الآن في الخلفية${TSX.busy?" ⏳":""} · متوسط النسخة ${capFmt((t.bytes||0)/Math.max(1,t.n||1))}`:`كل النسخ صغيرة ✓ · متوسط النسخة ${capFmt((t.bytes||0)/Math.max(1,t.n||1))}`,1]]}
+{const _cr=capRows;capRows=function(){const r=_cr.apply(this,arguments);try{return r.concat(sbuRows().filter(x=>!x[5]))}catch(e){return r}}}
+/* the bar turns amber at 80% (the 🪶 row is progress, not a limit) */
+function sbuHigh(){const u=S.sbU;if(!u)return[];return sbuRows().filter(x=>!x[5]&&x[3]&&x[2]/x[3]>=.8).map(x=>x[1])}
+function sbuAlert(){try{const hi=sbuHigh();if(!hi.length)return;const k=new Date().toISOString().slice(0,10);if(S.local.sbuWarn===k)return;S.local.sbuWarn=k;saveLocal&&saveLocal();
+  toast(`⚠️ اقترب الاستهلاك من الحد المجاني (80%): ${hi.join("، ")} — التفاصيل في «📊 استهلاك المنصة»`,7000)}catch(e){}}
+function sbuCard(){if(!webOn())return"";const u=S.sbU;if(!u&&!S._sbuL){S._sbuL=1;sbuLoad().then(()=>{if(S.view==="s-web")render()}).finally(()=>{S._sbuL=0})}
+ const rows=sbuRows();const hi=sbuHigh();
+ return`<section class="panel cap-p" id="sbuBox"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0;flex:1">📊 استهلاك المنصة</h3><button class="btn sm" data-act="sbuRe" title="تحديث القياس" aria-label="تحديث القياس">🔄</button></div>
+ <p class="muted" style="margin:6px 0 4px;font-size:12.5px">حدود الخطة المجانية: صور 1 جيجا · قاعدة بيانات 500 ميجا · تحميل 10 جيجا شهريًا. اللون يصير برتقاليًا عند 80%.</p>
+ ${hi.length?`<p class="sbu-w">⚠️ اقترب من الحد: <b>${esc(hi.join("، "))}</b>. خفّف الصور أو انتقل إلى Supabase Pro (25$ شهريًا) قبل الوصول للحد.</p>`:""}
+ <div class="cap-l">${rows.length?rows.map(([i,t,us,m,h,prog])=>{const pc=m?Math.min(100,Math.round(100*us/m)):null;const lv=pc==null?"":prog?(pc>=100?"ok":"warn"):pc>=90?"bad":pc>=80?"warn":"ok";
+   return`<div class="cap-i"><div class="cap-h"><span>${i} ${t}</span>${pc!=null?`<b class="num"><bdi>${prog?us.toLocaleString("en"):capFmt(us)}</bdi> من <bdi>${prog?m.toLocaleString("en"):capFmt(m)}</bdi></b>`:""}</div>${pc!=null?`<div class="cap-b ${lv}"><i style="width:${Math.max(2,pc)}%"></i></div>`:""}<small>${h}</small></div>`}).join(""):`<p class="muted">${S._sbuL?"⏳ جارٍ القياس…":"تعذّر القياس الآن — اضغط 🔄"}</p>`}</div>
+ ${u?`<p class="muted" style="font-size:12px;margin:6px 0 0">آخر قياس: ${new Date(u.got).toLocaleTimeString("en-GB")} · تحميل الصور تقدير من عدد الزيارات (الرقم الدقيق في لوحة Supabase ← Usage)</p>`:""}</section>`}
+{const _w=VIEWS["s-web"];VIEWS["s-web"]=function(){const h=_w.apply(this,arguments);if(typeof h!=="string"||!webOn())return h;const c=sbuCard();const i=h.indexOf('<section class="panel" id="imdBox"');return i>0?h.slice(0,i)+c+h.slice(i):h+c}}
+Object.assign(ACT2,{sbuRe:async()=>{S.sbU=null;S._sbuL=1;render();await sbuLoad();S._sbuL=0;render()}});
+/* the 80% alert also when the program opens (once a day) */
+setTimeout(()=>{if(webOn())sbuLoad()},25000);
+{const st=document.createElement("style");st.textContent=`.cap-b.warn i{background:#d98a00}.sbu-w{margin:8px 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,#d98a00 14%,var(--surface));border:1px solid color-mix(in srgb,#d98a00 45%,transparent);color:var(--ink);font-size:13px}#sbuBox .cap-h b{white-space:nowrap}`;document.head.appendChild(st)}
+
+</script>
+<script>
+/* ===== (4.20.0) 🎬 إدارة الحركات والتأثيرات البصرية — Animation & Visual Effects =====
+   One place to switch every motion of «السوق العائلي» on or off, set its speed, strength and pages, preview it on the market, and go back to the defaults.
+   Saved with the platform settings (pf.fx) and published with the catalog — the market applies it on its next open, no code change. */
+const FX_DEF={
+ page:{g:"open",n:"فتح الصفحات والانتقال",rb:"Animated Content",on:1},
+ cards:{g:"show",n:"ظهور المنتجات بالتتابع",rb:"Fade Content",on:1},
+ stores:{g:"show",n:"ظهور المتاجر والأقسام",rb:"Fade Content",on:1},
+ spark:{g:"btn",n:"شرارات عند الضغط",rb:"Click Spark",on:1},
+ glare:{g:"btn",n:"لمعة الأزرار (الكمبيوتر)",rb:"Glare Hover",on:1},
+ star:{g:"btn",n:"حدّ مضيء للعروض والمميز",rb:"Star Border",on:1},
+ fly:{g:"cart",n:"طيران المنتج إلى السلة",rb:"حركة خاصة",on:1},
+ counter:{g:"cart",n:"عدّاد إجمالي السلة",rb:"Counter",on:1},
+ status:{g:"done",n:"علامة نجاح الطلب",rb:"Status Mark",on:1},
+ send:{g:"done",n:"طائرة الإرسال",rb:"Fold Send",on:1},
+ check:{g:"done",n:"مربعات الاختيار",rb:"Spring Check",on:1},
+ reveal:{g:"scroll",n:"عناوين الأقسام أثناء التمرير",rb:"Scroll Reveal",on:1},
+ shiny:{g:"text",n:"لمعة الاسم ونسبة الخصم",rb:"Shiny Text",on:1},
+ blur:{g:"text",n:"عناوين الترحيب والانضمام",rb:"Blur Text",on:1},
+ rotate:{g:"text",n:"أقسام السوق تحت الاسم",rb:"Rotating Text",on:1},
+ count:{g:"text",n:"عدّ الأرقام",rb:"Count Up",on:1},
+ aurora:{g:"bg",n:"شفق أخضر وذهبي أعلى الصفحة",rb:"Soft Aurora",on:0,heavy:1},
+ grain:{g:"bg",n:"تدرج صفحة الانضمام",rb:"Grainient",on:0},
+ spot:{g:"card",n:"ضوء يتبع المؤشر (الكمبيوتر)",rb:"Spotlight Card",on:1},
+ tilt:{g:"card",n:"ميل صورة المنتج (الكمبيوتر)",rb:"Tilted Card",on:1},
+ skel:{g:"load",n:"لمعة الصور أثناء التحميل",rb:"Shiny Text",on:1},
+ menu:{g:"menu",n:"قائمة السوق بالتتابع",rb:"Staggered Menu",on:1},
+ toast:{g:"menu",n:"رسائل تُسحب للإغلاق",rb:"Swipe Toast",on:1},
+ flap:{g:"offer",n:"عدّاد نهاية العرض",rb:"Split Flap Text",on:1},
+ loop:{g:"offer",n:"شريط المتاجر المتحرك",rb:"Logo Loop",on:0},
+ dust:{g:"offer",n:"غبار ذهبي للمناسبات",rb:"Particles",on:0,heavy:1}};
+const FX_G={open:"فتح الصفحات",show:"ظهور المنتجات والمتاجر",btn:"الأزرار",cart:"الإضافة إلى السلة",done:"نجاح الطلب والحفظ",scroll:"التمرير",text:"العناوين والنصوص",bg:"الخلفيات",card:"البطاقات",load:"التحميل والانتظار",menu:"القوائم والرسائل",offer:"العروض والمناسبات"};
+const FX_PAGES={home:"الرئيسية",store:"المتجر",product:"المنتج",cart:"السلة",join:"الانضمام",merchant:"بوابة التاجر"};
+const FXA_SP=[[.5,"بطيئة جدًا"],[.75,"بطيئة"],[1,"عادية"],[1.5,"سريعة"],[2,"سريعة جدًا"]],FXA_IN=[[1,"هادئة"],[2,"متوسطة"],[3,"واضحة"]];
+const fxaGet=()=>{const f=(pfCfg()||{}).fx||{};return{on:f.on==null?1:+f.on,e:{...(f.e||{})}}};
+const fxaE=(f,k)=>{const d=FX_DEF[k],o=f.e[k]||{};return{on:o.on==null?d.on:+o.on,sp:+o.sp||1,in:+o.in||2,pg:Array.isArray(o.pg)&&o.pg.length?o.pg:"all",from:o.from||"",to:o.to||""}};
+async function fxaSave(f,msg){const pf=pfCfg();S.db.settings={...S.db.settings,pf:{...pf,fxPrev:pf.fx||null,fx:{on:f.on,e:f.e,at:now()}},u:now()};try{await save()}catch(e){}try{pfAuto()}catch(e){}render();if(msg)toast(msg)}
+/* the market's address with these settings for this visit only (nothing is saved on the market) */
+function fxaPreviewUrl(f){let u="";try{u=(siteCfg().url||"").trim()}catch(e){}if(!u)return"";const q=btoa(unescape(encodeURIComponent(JSON.stringify({on:f.on,e:f.e}))));return u.replace(/[?#].*$/,"")+(u.includes("?")?"&":"?")+"b=souq&fxp="+encodeURIComponent(q)}
+function fxaHTML(){const f=fxaGet();const pv=fxaPreviewUrl(f);const n=Object.keys(FX_DEF).filter(k=>fxaE(f,k).on).length;
+ const groups=Object.keys(FX_G).map(g=>{const ks=Object.keys(FX_DEF).filter(k=>FX_DEF[k].g===g);if(!ks.length)return"";
+  return`<div class="fxa-g"><div class="fxa-gh">${esc(FX_G[g])}</div>${ks.map(k=>{const d=FX_DEF[k],e=fxaE(f,k);const sp=(FXA_SP.find(x=>x[0]===e.sp)||[0,"عادية"])[1],it=(FXA_IN.find(x=>x[0]===e.in)||[0,"متوسطة"])[1];
+   const pg=e.pg==="all"?"كل الصفحات":e.pg.map(p=>FX_PAGES[p]||p).join("، ");
+   return`<div class="fxa-r${e.on?"":" off"}"><label class="fxa-sw" title="${e.on?"إيقاف":"تشغيل"}"><input type="checkbox" data-act="fxaTg" data-k="${k}"${e.on?" checked":""}${f.on?"":" disabled"}><span aria-hidden="true"></span></label>
+    <div class="fxa-t"><b>${esc(d.n)}</b><small>${esc(d.rb)} · ${esc(sp)} · ${esc(it)} · ${esc(pg)}${d.heavy?" · ثقيل: لا يعمل على الأجهزة الضعيفة":""}${k==="dust"&&(e.from||e.to)?` · ${esc(e.from||"…")} ← ${esc(e.to||"…")}`:""}</small></div>
+    <button class="btn sm" data-act="fxaEd" data-k="${k}" aria-label="إعدادات ${esc(d.n)}" title="الإعدادات">⚙️</button></div>`}).join("")}</div>`}).join("");
+ return`<section class="panel" id="fxaBox"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0;flex:1">🎬 الحركات والتأثيرات البصرية</h3>
+  <label class="fxa-sw fxa-big" title="كل الحركات"><input type="checkbox" data-act="fxaAll"${f.on?" checked":""}><span aria-hidden="true"></span></label></div>
+  <p class="muted" style="margin:6px 0 10px;font-size:12.5px">${f.on?`مفعّل: ${n} من ${Object.keys(FX_DEF).length} حركة.`:"كل الحركات متوقفة في السوق."} تُطبَّق على السوق بعد النشر التلقائي (خلال دقيقة تقريبًا). من فعّل «تقليل الحركة» في جواله لا يرى أي حركة، والأجهزة الضعيفة لا تشغّل الخلفيات الثقيلة.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">${pv?`<a class="btn sm primary" href="${esc(pv)}" target="_blank" rel="noopener">👁️ معاينة في السوق</a>`:`<span class="muted" style="font-size:12.5px">أضف رابط موقع المتجر في الإعدادات لتظهر المعاينة.</span>`}
+   <button class="btn sm" data-act="fxaDef">↺ استعادة الافتراضي</button>${(pfCfg()||{}).fxPrev?`<button class="btn sm" data-act="fxaUndo">↶ الإعدادات السابقة</button>`:""}</div>
+  ${groups}</section>`}
+{const _w=VIEWS["s-web"];VIEWS["s-web"]=function(){const h=_w.apply(this,arguments);if(typeof h!=="string"||!webOn())return h;const c=fxaHTML();const i=h.indexOf('<section class="panel cap-p" id="sbuBox"');return i>0?h.slice(0,i)+c+h.slice(i):h+c}}
+Object.assign(ACT2,{
+ fxaAll:async(ds,el)=>{const f=fxaGet();f.on=el&&el.checked?1:0;await fxaSave(f,f.on?"تم تشغيل الحركات ✓":"أُوقفت كل الحركات في السوق")},
+ fxaTg:async(ds,el)=>{const f=fxaGet();const k=ds.k;if(!FX_DEF[k])return;f.e[k]={...(f.e[k]||{}),on:el&&el.checked?1:0};await fxaSave(f)},
+ fxaDef:async()=>{if(!confirm("استعادة الإعدادات الافتراضية لكل الحركات؟ (تُحفظ الإعدادات الحالية لتستطيع الرجوع إليها)"))return;await fxaSave({on:1,e:{}},"رجعت الحركات إلى الإعدادات الافتراضية ✓")},
+ fxaUndo:async()=>{const p=(pfCfg()||{}).fxPrev;if(!p)return;await fxaSave({on:p.on==null?1:+p.on,e:{...(p.e||{})}},"رجعت الإعدادات السابقة ✓")},
+ fxaPv:()=>{},
+ fxaEd:ds=>{const k=ds.k,d=FX_DEF[k];if(!d)return;const f=fxaGet(),e=fxaE(f,k);const all=e.pg==="all";
+  const pages=`<div class="fld"><label>الصفحات</label><div class="fxa-pg"><label class="chk"><input type="checkbox" id="fxa_all"${all?" checked":""}> كل الصفحات</label>${Object.keys(FX_PAGES).map(p=>`<label class="chk"><input type="checkbox" class="fxa-p" value="${p}"${all||e.pg.includes(p)?" checked":""}> ${esc(FX_PAGES[p])}</label>`).join("")}</div></div>`;
+  const fields=[{type:"row",items:[{k:"sp",label:"السرعة",type:"select",options:FXA_SP,val:e.sp},{k:"in",label:"الشدة",type:"select",options:FXA_IN,val:e.in}]},{type:"html",html:pages}];
+  if(k==="dust")fields.push({type:"row",items:[{k:"from",label:"يبدأ في",type:"date",val:e.from},{k:"to",label:"ينتهي في",type:"date",val:e.to}]});
+  openForm({title:"⚙️ "+d.n+" — "+d.rb,fields,onSave:async v=>{const pa=document.getElementById("fxa_all");const ps=[...document.querySelectorAll(".fxa-p:checked")].map(x=>x.value);
+   const pg=pa&&pa.checked||ps.length===Object.keys(FX_PAGES).length?"all":ps;if(pg!=="all"&&!pg.length){toast("اختر صفحة واحدة على الأقل");return}
+   const o={...(f.e[k]||{}),sp:+v.sp||1,in:+v.in||2,pg:pg==="all"?undefined:pg};if(k==="dust"){o.from=v.from||"";o.to=v.to||""}f.e[k]=o;closeModal();await fxaSave(f,"تم الحفظ ✓")}})}});
+/* «كل الصفحات» and the single pages stay in step */
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="fxa_all")document.querySelectorAll(".fxa-p").forEach(x=>x.checked=t.checked);else if(t.classList&&t.classList.contains("fxa-p")){const a=document.getElementById("fxa_all");if(a)a.checked=[...document.querySelectorAll(".fxa-p")].every(x=>x.checked)}});
+/* the catalog carries the settings (only switches and numbers — no customer data) */
+if(typeof pfBuild==="function"){const _pb=pfBuild;pfBuild=async function(){const c=await _pb.apply(this,arguments);try{const f=(pfCfg()||{}).fx;if(c&&f)c.fx={on:f.on==null?1:+f.on,e:f.e||{}}}catch(e){}return c}}
+{const st=document.createElement("style");st.textContent=`#fxaBox .fxa-g{margin-top:10px}#fxaBox .fxa-gh{font-weight:700;font-size:13px;color:var(--muted);margin:4px 2px 6px}
+#fxaBox .fxa-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;background:var(--surface)}
+#fxaBox .fxa-r.off .fxa-t{opacity:.62}#fxaBox .fxa-t{flex:1;min-width:0;display:grid}#fxaBox .fxa-t b{font-size:14px;color:var(--ink)}#fxaBox .fxa-t small{font-size:12px;color:var(--muted)}
+.fxa-sw{position:relative;display:inline-block;width:42px;height:24px;flex:0 0 auto;cursor:pointer}.fxa-sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.fxa-sw span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s}.fxa-sw span::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.fxa-sw input:checked+span{background:var(--brand)}[dir=rtl] .fxa-sw input:checked+span::after{transform:translateX(-18px)}[dir=ltr] .fxa-sw input:checked+span::after{transform:translateX(18px)}
+.fxa-sw input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}.fxa-sw input:disabled+span{opacity:.5}
+.fxa-big{width:52px;height:30px}.fxa-big span::after{width:24px;height:24px}[dir=rtl] .fxa-big input:checked+span::after{transform:translateX(-22px)}
+.fxa-pg{display:flex;flex-wrap:wrap;gap:6px 14px}`;document.head.appendChild(st)}
+/* (4.20.0) phone header: with the refresh button (4.18) every button still fits on one row — a little tighter, the truncated title gives its place */
+{const st=document.createElement("style");st.textContent=`@media (max-width:430px){header.top .top-in{column-gap:4px!important}header.top .top-in>.hbtn,header.top .top-in>.tb-search,header.top .top-in>.ci-b,header.top .top-in>.tb-bell,header.top .top-in>.sync{width:32px!important;height:32px!important;min-width:32px}header.top .top-in>.brand{display:none}}`;document.head.appendChild(st)}
+/* the discount's end date travels with the product (only when the discount itself has one), for the market's «ينتهي العرض بعد» */
+if(typeof fsProd==="function"){const _fp=fsProd;fsProd=function(x,p){const r=_fp.apply(this,arguments);try{if(r&&p&&+r.was>+r.price&&p.offerEnd)r.offEnd=String(p.offerEnd).slice(0,40);else if(r)delete r.offEnd}catch(e){}return r}}
 
 </script>
 </body>

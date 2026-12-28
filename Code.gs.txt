@@ -1,11 +1,11 @@
 /**
- * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 85 (Server v85)
+ * خادم طلبات الكتالوج — إدارة أعمالي — الإصدار 86 (Server v86)
  * يحفظ طلبات الزبائن فور إرسالها في Google Sheets، ويقدّم الكتالوج المنشور من التطبيق.
  * تصميم وبرمجة: م. ماجد الرميمي
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 85; // server version — every reply reports this one number
+const SRV_V = 86; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -427,6 +427,7 @@ function _pubCat(c) {
   try { _cnPolPub(o); } catch (e) {}
   try { _mpxFilter(o); } catch (e) {}
   try { _imgMark(o); } catch (e) {}
+  try { if (_imgTs() === 2) o.ts = 2; } catch (e) {}
   try { const ab = _abMap(); if (ab) { const ids = {}; (o.products || []).forEach(function (p) { ids[p.id] = 1; }); const out = {}; Object.keys(ab).forEach(function (k) { if (!ids[k]) return; const l = (ab[k] || []).filter(function (x) { return ids[x]; }); if (l.length) out[k] = l; }); o.ab = out; } } catch (e) {}
   return o;
 }
@@ -2394,6 +2395,7 @@ function _doPost0(e) {
     if (b.action === "mhist") return _mhist(b);
     if (b.action === "imgerr") return _imgerr(b);
     if (b.action === "imgdoc") return _imgdoc(b);
+    if (b.action === "sbusage") return _sbUsage(b);
     if (b.action === "aclog") return _aclog(b);
     if (b.action === "aclist") return _aclist(b);
     if (b.action === "mpx") return _mpx(b);
@@ -3301,6 +3303,7 @@ function _imgerr(b) {
 function _imgdoc(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
   if (!_rate("imgdoc", 900, 3600)) return _json({ ok: false, error: "rate" });
   const op = String(b.op || "");
+  if (op === "bigt") return _imgBigT(b);
   if (op === "list") { const r = _sbCall("bridge_img", { op: "todo" }); return _json(r && r.ok ? { ok: true, l: r.l || [], open: r.open || [], base: _sbCfg().u + "/storage/v1/object/public/product-public/" } : { ok: false, error: "reach" }); }
   if (op === "stats") { const r = _sbCall("bridge_img", { op: "stats" }); return _json(r && r.ok ? r : { ok: false, error: "reach" }); }
   if (op === "fail") { const p = String(b.path || ""); if (!/^(c|ps|brand)\/[A-Za-z0-9_.-]{1,120}$/.test(p)) return _json({ ok: false, error: "path" });
@@ -3705,4 +3708,20 @@ function _mxDailyRun(dry) { const P = _props(); const res = { ok: true, sent: 0,
   res.list = res.list.slice(0, 50); return res; }
 function _mxDailyMaybe() { const P = _props(); const now = new Date(); const d = Utilities.formatDate(now, "Asia/Muscat", "yyyy-MM-dd"); const h = +Utilities.formatDate(now, "Asia/Muscat", "H");
   if (h < 8 || h >= 11 || P.getProperty("MXDLY") === d) return; P.setProperty("MXDLY", d); const r = _mxDailyRun(false); P.setProperty("MXDLY_N", d + ":" + r.sent); }
+/* ===== (الإصدار 86) 📊 استهلاك المنصة + نسخ مصغّرة أخف (360 بكسل بدل 480) =====
+   usage: sizes and counts only (no customer data) from Supabase, for the owner's program.
+   bigt: the old small copies (about 60 KB) still to be remade at 360 px; when none is left the catalog says «ts: 2»,
+   so the store asks for the new copies by a new address (the old ones stay in browsers' memory and the CDN under the old address). */
+function _imgTs() { const C = CacheService.getScriptCache(); let v = null; try { v = C.get("IMGTS"); } catch (e) {}
+  if (v == null) { v = _props().getProperty("IMG_TS") || "0"; try { C.put("IMGTS", v, 21600); } catch (e) {} } return +v || 0; }
+function _sbUsage(b) { if (b.key !== OWNER_KEY) return _json({ ok: false, error: "auth" }); if (!_sbCfg()) return _json({ ok: false, error: "off" });
+  if (!_rate("sbusage", 120, 3600)) return _json({ ok: false, error: "rate" });
+  let r = null; try { r = _sbCall("bridge_usage", {}); } catch (e) {} if (!r || r.ok === false) return _json({ ok: false, error: "reach" });
+  r.ts = _imgTs(); /* the free plan, rounded down (1 GB pictures, 500 MB database, 5 + 5 GB downloads a month) */
+  r.lim = { storage: 1e9, db: 5e8, egress: 1e10, mau: 50000 }; return _json(r); }
+function _imgBigT(b) { let r = null; try { r = _sbCall("bridge_big_thumbs", { lim: Math.min(200, Math.max(1, +b.lim || 60)) }); } catch (e) {}
+  if (!r || r.ok === false) return _json({ ok: false, error: "reach" });
+  /* «done»: only pictures that cannot be remade are left (deleted or broken files) — a handful at most */
+  if ((!(+r.n) || (b.done && +r.n <= 10)) && _imgTs() !== 2) { _props().setProperty("IMG_TS", "2"); try { CacheService.getScriptCache().remove("IMGTS"); } catch (e) {} }
+  return _json({ ok: true, n: +r.n || 0, l: r.l || [], base: _sbCfg().u + "/storage/v1/object/public/product-public/", ts: _imgTs() }); }
 
