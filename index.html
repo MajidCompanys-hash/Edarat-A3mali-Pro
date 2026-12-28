@@ -706,7 +706,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
 /* (4.16.0) commission basis: "gross" (default) = from the full price · "net" = after taking VAT out */
 function cbNet(){try{return (pfCfg()||{}).cb==="net"}catch(e){return false}}
 function cbVf(v){return cbNet()?v:1}
-const APP_VER="4.21.0";
+const APP_VER="4.22.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1871,6 +1871,7 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.22.0","رابط موقع السوق يُضبط ويتحدّث تلقائيًا: البرنامج يجد موقع السوق على حسابك ويحفظ رابطه، وإذا انتقل الموقع إلى عنوان جديد يقرأه من صفحة التحويل ويحدّث كل الروابط وحده."],
  ["4.21.0","تنبيه واضح في الرئيسية وصفحة الموقع عندما لا يكون «رابط موقع السوق» مضبوطًا. ثم: الروابط القديمة للكتالوج التي تمر على البرنامج (catalog.html) تنتقل فورًا إلى موقع السوق الحالي دون أن تظهر الصفحة القديمة أو سلتها القديمة. يعمل مع الخادم 86 والموقع 3.129.0."],
  ["4.20.0","🎬 «الحركات والتأثيرات البصرية» في صفحة الموقع: 26 حركة مدروسة للسوق (فتح الصفحات، ظهور المنتجات والمتاجر، الأزرار، طيران المنتج إلى السلة، نجاح الطلب، العناوين، الخلفيات، البطاقات، التحميل، القوائم، المناسبات، وعدّاد «ينتهي العرض بعد» للخصومات ذات تاريخ النهاية)، لكل حركة تشغيل/إيقاف وسرعة وشدة وصفحات، ومعاينة في السوق، واستعادة الافتراضي. يعمل مع الخادم 86 والموقع 3.127.0."],
  ["4.19.0","📊 «استهلاك المنصة» في صفحة الموقع وفي «السعة والتوسّع»: مساحة الصور وقاعدة البيانات وتحميل الصور هذا الشهر مقابل حدود Supabase المجانية، مع تنبيه عند 80%. النسخ المصغّرة للصور صارت 360 بكسل (نحو 18 ك.ب بدل 60) بنفس الشكل في البطاقات، والقديمة تُصغَّر تلقائيًا في الخلفية دون لمس الصور الأصلية. يعمل مع الخادم 86 والموقع 3.126.0."],
@@ -18764,6 +18765,28 @@ function swHTML(){return`<div class="sw-warn" role="alert"><span class="sw-i" ar
 for(const v of ["home","s-web","s-dash"]){if(!VIEWS[v])continue;const _v=VIEWS[v];VIEWS[v]=function(){const h=_v.apply(this,arguments);if(typeof h!=="string"||!swNeed())return h;return swHTML()+h}}
 Object.assign(ACT2,{swGo:()=>{go("s-psite");setTimeout(()=>{const i=document.getElementById("siteUrl");if(i){i.scrollIntoView({block:"center",behavior:"smooth"});i.focus()}},250)}});
 {const st=document.createElement("style");st.textContent=`.sw-warn{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:14px;border:1px solid color-mix(in srgb,#d98a00 50%,transparent);background:color-mix(in srgb,#d98a00 13%,var(--surface));color:var(--ink)}.sw-warn .sw-i{font-size:22px}.sw-warn .sw-t{flex:1;min-width:0;display:grid;gap:2px}.sw-warn .sw-t b{font-size:14px}.sw-warn .sw-t small{font-size:12.5px;color:var(--muted)}@media(max-width:520px){.sw-warn{flex-wrap:wrap}.sw-warn .btn{width:100%}}`;document.head.appendChild(st)}
+
+</script>
+<script>
+/* ===== (4.22.0) the store site's address keeps itself right, by itself =====
+   1) No address saved yet: the program looks for the store site on its own GitHub account (the same origin)
+      and, when it finds it (its manifest and the store's own code), saves it and publishes the catalog.
+      All links (old copies, shared links, partner pages) then lead to it.
+   2) The site moved (for example to Cloudflare Pages) and the old site is the «تحويل-الرابط-القديم» redirect pack:
+      the program reads the new address from it, saves it and publishes again. Old links follow without you doing anything.
+   Checked once per opening of the program, quietly; nothing changes when nothing is found. */
+const SW_CAND=["Family-Souq-Online-Pro","family-souq-online-pro","Family-Souq-Online","family-souq-online","FamilySouq","souq","site"];
+async function swIsSite(u){try{const r=await fetch(u+"manifest.webmanifest?t="+Date.now(),{cache:"no-store"});if(!r.ok)return false;const j=await r.json();if(!(j&&j.start_url==="./"&&j.scope==="./"))return false;
+  const h=await (await fetch(u+"index.html?t="+Date.now(),{cache:"no-store"})).text();return /const CAT_VER="/.test(h)}catch(e){return false}}
+async function swUse(u,why){S.db.settings.site={...siteCfg(),url:u,ok:true,auto:why,at:now()};await save();try{publishCatalog(true);if(pfCfg().publishedAt)pfPublish(true)}catch(e){}
+  try{render()}catch(e){}toast(why==="moved"?"🔁 انتقل موقع السوق إلى عنوان جديد — حدّثنا كل الروابط إليه تلقائيًا.":"✓ وجدنا موقع السوق وضبطنا رابطه تلقائيًا — كل الروابط تذهب إليه الآن.",6000)}
+async function swAuto(){try{if(window.__swAutoRan)return;window.__swAutoRan=1;if(typeof siteBase!=="function")return;const sb=siteBase();
+  if(sb){/* moved? the old site now only forwards */let h="";try{h=await (await fetch(sb+"index.html?t="+Date.now(),{cache:"no-store"})).text()}catch(e){return}
+   const m=/var NEW="(https:\/\/[^"]+|http:\/\/localhost[^"]+)"/.exec(h);if(m&&!/const CAT_VER="/.test(h)){const nu=m[1].replace(/\/?$/,"/");if(nu!==sb&&(await swIsSite(nu)))await swUse(nu,"moved")}return}
+  if(!(webOn()||(pfCfg()||{}).on))return;
+  const cands=(window.__swCand||(/\.github\.io$/i.test(location.hostname)?SW_CAND.map(n=>location.origin+"/"+n+"/"):[])).filter(u=>!(location.origin+location.pathname).startsWith(u));
+  for(const u of cands){if(await swIsSite(u)){await swUse(u,"found");return}}}catch(e){}}
+setTimeout(swAuto,4000);
 
 </script>
 </body>
