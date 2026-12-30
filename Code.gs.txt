@@ -5,7 +5,7 @@
  * لا تغيّر السطر التالي: مفتاح المالك الذي يربط هذا الخادم بتطبيقك.
  */
 const OWNER_KEY = "__KEY__";
-const SRV_V = 86; // server version — every reply reports this one number
+const SRV_V = 87; // server version — every reply reports this one number
 const SHEET_NAME = "الطلبات";
 
 function _json(o) { if (o && o.ok === false && typeof o.error === "string" && (o.code >= 300 || /Exception|Error:|"code"|PGRST|relation |column /.test(o.error))) { console.warn(o.error); o = { ok: false, error: "server" }; }
@@ -190,6 +190,7 @@ function _mreg(b) {
       intakes: (m.intakes || []).slice(0, 40), st: m.st || {}, items: (m.items || []).slice(0, 3000), pays: (m.pays || []).slice(0, 36),
       pend: (prev.pend || []).filter(function (x) { return (m.seen || 0) < x.ts; }).slice(-30), at: Date.now() };
     o.mxf = m.mxf ? { ui: m.mxf.ui ? 1 : 0, ost: m.mxf.ost ? 1 : 0, staff: m.mxf.staff ? 1 : 0, img: m.mxf.img ? 1 : 0, dly: m.mxf.dly === 0 ? 0 : 1 } : null;
+    o.used = (m.used === undefined || m.used === null) ? null : Math.max(0, Math.floor(+m.used || 0)); o.usedAt = +m.usedAt || 0;
     o.noDirect = !!m.noDirect; o.auto = m.auto ? 1 : 0; o.plan = _clean(m.plan, 20); o.lim = Math.max(0, +m.lim || 0); o.feats = (Array.isArray(m.feats) ? m.feats : []).slice(0, 12).map(function (x) { return _clean(x, 20); }); o.plans = (Array.isArray(m.plans) ? m.plans : []).slice(0, 8); o.freq = (Array.isArray(m.freq) ? m.freq : []).slice(0, 12);
     o.dord = (prev.dord || []).slice(0, 80); if (m.mid) _props().setProperty("MI_" + _clean(m.mid, 40), t);
     if (JSON.stringify(o).length > 900000) { o.items = o.items.slice(0, 1500); if (JSON.stringify(o).length > 900000) o.items = o.items.slice(0, 600); o.pays = o.pays.slice(0, 12); o.intakes = o.intakes.slice(0, 15); }
@@ -201,13 +202,19 @@ function _mreg(b) {
   old.forEach(function (t) { if (now.indexOf(t) < 0 && !PA["MAU_" + t]) { _jdel("M_", t); try { _peGone(t); } catch (e) {} } }); _maybeGc();
   return _json({ ok: true, n: now.length });
 }
+/* (v87) the products counted in a seller's package — the same rule in the management app, the seller's page and here:
+   products in the store (not archived) + submissions still waiting, as the app counted them (used, usedAt), plus what arrived after that count. */
+function _mUsed(m) { const P = (m.pend || []).filter(function (x) { return (x.kind || "prod") === "prod"; });
+  if (m.used !== null && m.used !== undefined && +m.usedAt > 0) return (+m.used || 0) + P.filter(function (x) { return +x.ts > +m.usedAt; }).length;
+  return (m.items || []).length + P.length; }
+var _BM = null; // (v87) a batch request collects its products for one e-mail
 function _msub0(b) {
   const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
   if (!b._bulk && !_rate("ms_" + t, 40, 3600)) return _json({ ok: false, error: "rate" });
   const p = b.prod || {}; const kind = ["prod", "edit", "profile", "accept", "conf", "doc", "payout", "feat", "plan", "ost"].indexOf(p.kind) >= 0 ? p.kind : "prod";
   if (kind === "ost") { if (!(m.mxf && m.mxf.ost)) return _json({ ok: false, error: "off" }); if (["confirmed", "preparing", "cancelled"].indexOf(String(p.about || "")) < 0 || !_clean(p.pid, 60)) return _json({ ok: false, error: "fields" }); p.name = p.name || "تحديث حالة طلب"; }
   if (kind === "prod") { const dd = _pbDupFor(m, p); if (dd) return _json({ ok: false, error: "dup", name: dd.name, reason: dd.reason, internal: dd.internal || "" }); }
-  if (kind === "prod" && +m.lim > 0) { const used = (m.items || []).length + (m.pend || []).filter(function (x) { return x.kind === "prod"; }).length; if (used >= +m.lim) return _json({ ok: false, error: "limit", lim: +m.lim }); }
+  if (kind === "prod" && +m.lim > 0) { const used = _mUsed(m); if (used >= +m.lim) return _json({ ok: false, error: "limit", lim: +m.lim }); }
   const name = _clean(p.name, 100); if (!name && (kind === "prod" || kind === "accept")) return _json({ ok: false, error: "name" });
   const img = String(p.img || ""); let imgId = "";
   if (img) { if (img.length > 1400000 || !(img.indexOf("data:image/") === 0 || (kind === "doc" && img.indexOf("data:application/pdf") === 0))) return _json({ ok: false, error: "img" }); if (kind !== "doc" && img.length > 1300000) return _json({ ok: false, error: "img" }); imgId = DriveApp.createFile("idarat-msub-" + Date.now() + ".txt", img, MimeType.PLAIN_TEXT).getId(); if (kind !== "doc") _props().setProperty("MD_" + imgId, "img|" + Date.now()); }
@@ -224,7 +231,9 @@ function _msub0(b) {
   if (_lvOk && cur.pend && cur.pend.length) cur.pend[cur.pend.length - 1].lv = 1;
   _jput("M_", t, cur);
   if (kind === "feat" || kind === "plan") _mailOwner(m.biz, "🧩 طلب " + (kind === "plan" ? "باقة" : "خدمة") + " من " + (m.brand || m.name), ["العضو: " + (m.brand || m.name), "الطلب: " + name, rec.about ? "ملاحظة: " + rec.about : "", _appLink(m.biz, "s-pfeat", rec.id) ? "👉 افتح الطلب مباشرة: " + _appLink(m.biz, "s-pfeat", rec.id) : ""]);
-  if (kind === "prod" || kind === "edit") _mailOwner("", (kind === "prod" ? "🆕 منتج جديد من الشريك " : "✏️ طلب تعديل من الشريك ") + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "افتح «إدارة أعمالي» ← المنصة العائلية ← الموافقات.", _appLink(m.biz, "s-psub", rec.id) ? "👉 افتح الموافقة مباشرة: " + _appLink(m.biz, "s-psub", rec.id) : ""]);
+  if (kind === "prod" && b._bulk && _BM) _BM.push({ name: name, price: rec.price, qty: rec.qty, lv: _lvOk, id: rec.id });
+  else if (kind === "prod" && _lvOk) _mailOwner("", "✅ منتج جديد نُشر تلقائيًا من الشريك " + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "نُشر في متجره ويراه الزبائن الآن — لا يحتاج موافقتك.", "تستطيع إخفاءه أو تعديله من «إدارة أعمالي» ← المنصة العائلية."]);
+  else if (kind === "prod" || kind === "edit") _mailOwner("", (kind === "prod" ? "🆕 منتج جديد من الشريك " : "✏️ طلب تعديل من الشريك ") + (m.brand || m.name), ["الشريك: " + (m.brand || m.name), "المنتج: " + name, "السعر: " + rec.price, "الكمية: " + rec.qty, "", "افتح «إدارة أعمالي» ← المنصة العائلية ← الموافقات.", _appLink(m.biz, "s-psub", rec.id) ? "👉 افتح الموافقة مباشرة: " + _appLink(m.biz, "s-psub", rec.id) : ""]);
   return _json({ ok: true, id: rec.id, lv: _lvOk ? 1 : 0 });
 }
 function _msubs(p) {
@@ -3025,14 +3034,19 @@ function _mbulk(b) {
   const t = _clean(b.token, 40); const m = _mget(t); if (!m || m.active === false) return _json({ ok: false, error: "token" });
   if (!_rate("mb_" + t, 60, 3600)) return _json({ ok: false, error: "rate" });
   const L = (Array.isArray(b.list) ? b.list : []).slice(0, 10); if (!L.length) return _json({ ok: false, error: "empty" });
-  const res = []; let lv = 0;
+  const res = []; let lv = 0; _BM = [];
   L.forEach(function (p) { let j = { ok: false, error: "server" };
     try { const bb = {}; Object.keys(b).forEach(function (k) { if (k !== "list" && k !== "action") bb[k] = b[k]; }); j = JSON.parse(_msub(Object.assign(bb, { token: t, prod: Object.assign({}, p || {}, { kind: "prod" }), _bulk: 1 })).getContent()); } catch (e) {}
-    if (j.lv) lv++; res.push({ k: _clean((p || {}).k, 40), ok: !!j.ok, lv: j.lv ? 1 : 0, error: j.error || "", name: j.name || "", lim: j.lim || 0 });
+    if (j.lv) lv++; res.push({ k: _clean((p || {}).k, 40), ok: !!j.ok, id: j.id || "", lv: j.lv ? 1 : 0, error: j.error || "", name: j.name || "", lim: j.lim || 0 });
     if (!j.ok && j.error === "limit") return; });
   if (lv) { try { _liveSync(); } catch (e) {} }
   try { _peFlush(); } catch (e) {}
-  return _json({ ok: true, res: res, live: lv }); }
+  try { const B = _BM || []; _BM = null; if (B.length) { const nl = B.filter(function (x) { return x.lv; }).length; const nm = m.brand || m.name;
+      const ln = ["الشريك: " + nm, ""].concat(B.map(function (x) { return (x.lv ? "✅ " : "⏳ ") + x.name + " — " + x.price + " ر.ع" + (+x.qty > 0 ? " · الكمية " + x.qty : ""); }));
+      ln.push("", nl === B.length ? "نُشرت في متجره ويراها الزبائن الآن — لا تحتاج موافقتك." : nl ? "✅ نُشر تلقائيًا · ⏳ ينتظر موافقتك. افتح «إدارة أعمالي» ← المنصة العائلية ← الموافقات." : "افتح «إدارة أعمالي» ← المنصة العائلية ← الموافقات.");
+      const first = B.filter(function (x) { return !x.lv; })[0]; if (first && _appLink(m.biz, "s-psub", first.id)) ln.push("👉 افتح الموافقة مباشرة: " + _appLink(m.biz, "s-psub", first.id));
+      _mailOwner("", (nl === B.length ? "✅ " : "🆕 ") + B.length + (B.length === 1 ? " منتج جديد" : " منتجات جديدة") + " من الشريك " + nm + (nl === B.length ? " — نُشرت تلقائيًا" : ""), ln); } } catch (e) { _BM = null; }
+  const m2 = _mget(t) || m; return _json({ ok: true, res: res, live: lv, used: _mUsed(m2), lim: +m2.lim || 0 }); }
 
 /* ---------- (2) حجز الكمية ---------- */
 var _RS = null;

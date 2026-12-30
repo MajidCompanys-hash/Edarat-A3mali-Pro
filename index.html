@@ -706,7 +706,7 @@ VIEWS.more=()=>{const it=(k,i,t,d)=>`<button class="item" data-go="${k}"><span c
 /* (4.16.0) commission basis: "gross" (default) = from the full price · "net" = after taking VAT out */
 function cbNet(){try{return (pfCfg()||{}).cb==="net"}catch(e){return false}}
 function cbVf(v){return cbNet()?v:1}
-const APP_VER="4.23.0";
+const APP_VER="4.25.0";
 function aboutPanel(){return`<section class="panel about"><div class="mono">م</div>
   <div class="nm">م. ماجد الرميمي</div><div class="rl">مهندس تقنية معلومات ومبرمج حاسب آلي</div>
   <div class="nm en" style="font-size:16px">Eng. MAJID ALRAMIMI</div><div class="rl en">Information Technology Engineer &amp; Computer Programmer</div>
@@ -1871,6 +1871,8 @@ function greet(d){d=d||new Date();const h=d.getHours();return h>=4&&h<12?"صبا
 setInterval(()=>{const h=document.querySelector("main h1");if(S.view==="home"&&h&&h.textContent!==greet()&&!document.hidden)h.textContent=greet()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.view==="home"){const h=document.querySelector("main h1");if(h)h.textContent=greet()}});
 const CHANGES=[
+ ["4.25.0","مزامنة الإعدادات بين أجهزتك صارت تدمج كل إعداد على حدة (الباقات وحدود المنتجات وإعدادات المنصة وغيرها): تعديلك لا يرجع للقديم إذا حفظ جهازك الآخر شيئًا بعده. وعدد منتجات الباقة صار يُحسب بطريقة واحدة في البرنامج وصفحة الشريك والخادم (الخادم 87)."],
+ ["4.24.0","زر «تحديث» الهادئ في الشريط الجانبي لم يعد يختفي عند تحديث الشريط في الخلفية (الرسائل، لوحة الموظفين، التنبيهات): صار جزءًا من الشريط نفسه."],
  ["4.23.0","النسخة القديمة من السوق داخل موقع البرنامج (catalog.html) حُذفت: مكانها صفحة صغيرة تنقل كل رابط قديم — متجر، منتج، شريك، مستثمر، توصيل، طلب — إلى موقع السوق الحالي."],
  ["4.22.0","رابط موقع السوق يُضبط ويتحدّث تلقائيًا: البرنامج يجد موقع السوق على حسابك ويحفظ رابطه، وإذا انتقل الموقع إلى عنوان جديد يقرأه من صفحة التحويل ويحدّث كل الروابط وحده."],
  ["4.21.0","تنبيه واضح في الرئيسية وصفحة الموقع عندما لا يكون «رابط موقع السوق» مضبوطًا. ثم: الروابط القديمة للكتالوج التي تمر على البرنامج (catalog.html) تنتقل فورًا إلى موقع السوق الحالي دون أن تظهر الصفحة القديمة أو سلتها القديمة. يعمل مع الخادم 86 والموقع 3.129.0."],
@@ -7446,7 +7448,7 @@ function sbBuild(){const r=document.querySelector(".rail");if(!r)return;const v=
  <div class="sb-seg"><button ${sales?'data-act="toAdmin"':""} class="${sales?"":"on"}" title="الإدارة">${I.building}<span>الإدارة</span></button><button ${sales?"":'data-act="toSales"'} class="${sales?"on":""}" title="المبيعات">${I.cart}<span>المبيعات</span></button></div>
  <button class="sb-search" data-act="cmdk" title="بحث أو أمر (⌘K)">${UI_I.search}<span>بحث أو أمر…</span><kbd>${isMac()?"⌘":"Ctrl"} K</kbd></button>
  <nav class="sb-nav" aria-label="الأقسام">${groups}</nav>
- <div class="sb-foot"><button class="sb-ic" data-act="lookMode" title="${dark?"الوضع الفاتح":"الوضع الداكن"}">${dark?UI_I.sun:UI_I.moon}</button><button class="sb-ic" data-act="keys" title="اختصارات لوحة المفاتيح (?)">${UI_I.key}</button><span class="sb-cr">م. ماجد الرميمي · <span class="num">${APP_VER}</span></span></div>`}
+ <div class="sb-foot"><button class="sb-ic" data-act="lookMode" title="${dark?"الوضع الفاتح":"الوضع الداكن"}">${dark?UI_I.sun:UI_I.moon}</button><button class="sb-ic" data-act="keys" title="اختصارات لوحة المفاتيح (?)">${UI_I.key}</button><span class="sb-cr">م. ماجد الرميمي · <span class="num">${APP_VER}</span></span></div>`;try{const rl_=document.querySelector(".rail");if(rl_&&!rl_.querySelector(".rl-b"))rl_.insertAdjacentHTML("beforeend",rlBtn())}catch(e){}}
 const isMac=()=>/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 function topBuild(){const t=document.querySelector(".top-in");if(!t||t.querySelector(".tb-search"))return;const v=S.view;const lst=[...(isS(v)?SRAIL:RAIL),LOOKNAV];const cur=lst.find(x=>x[0]===v);
  const sy=t.querySelector(".sync");if(sy){const q=syncQuiet();sy.classList.toggle("quiet",q);sy.classList.toggle("s-err",S.syncState==="err");sy.insertAdjacentHTML("afterbegin",UI_I.cloud);if(q){sy.title="Google Drive متزامن ✓";sy.setAttribute("aria-label","Google Drive متزامن")}}
@@ -10413,7 +10415,7 @@ async function rlGo(){document.body.insertAdjacentHTML("beforeend",`<div id="upd
  try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=="push-cfg").map(k=>caches.delete(k)))}catch(e){}location.reload()}
 ACT2.rlGo=rlGo;
 const rlBtn=()=>`<button type="button" class="rl-b" data-act="rlGo" title="يحفظ ويجلب آخر نسخة ويعيد التحميل"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>تحديث</span><small class="num">v${APP_VER}</small></button>`;
-{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const rail=document.querySelector(".rail");if(rail&&!rail.querySelector(".rl-b"))rail.insertAdjacentHTML("beforeend",rlBtn())}catch(e){}return r}}
+/* (4.24) the «تحديث» button is added by sbBuild itself */
 {const _m=VIEWS.more;VIEWS.more=function(){return _m.apply(this,arguments)+`<div style="text-align:center;margin:18px 0 6px">${rlBtn()}</div>`}}
 {const st=document.createElement("style");st.textContent=`.rl-b{display:inline-flex;align-items:center;gap:7px;margin:10px auto 6px;padding:6px 12px;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;opacity:.75;transition:opacity .2s,color .2s}.rl-b:hover,.rl-b:focus-visible{opacity:1;color:var(--ink)}.rl-b small{font-size:11px;opacity:.7}.rail>.rl-b{align-self:center}.rail.mini .rl-b span,.rail.mini .rl-b small{display:none}`;document.head.appendChild(st)}
 
@@ -10983,7 +10985,8 @@ const PK_SOON=[["🎓","أكاديمية البائعين","دروس قصيرة 
 const FEATS=[["direct","🚚","البيع والتوصيل المباشر","يدير طلبات زبائنه ويسلّمها بنفسه، والطلب مسجّل في المنصة"],["video","🎬","فيديو المنتجات","فيديو قصير مع كل منتج"],["qa","💬","الأسئلة والتعليقات","يرد على أسئلة الزبائن تحت منتجاته"],["ads","⭐","إعلان مميز","يظهر متجره أعلى الصفحة الرئيسية"],["coupon","🎟️","كوبون خاص بمتجره","خصم يمنحه لزبائنه"],["pdf","📕","كتالوج PDF","كتالوج مصمم لمنتجاته يحفظه في جهازه ويرسله لزبائنه"]];
 const pkList=()=>{const l=(pfCfg().plans||[]);return l.length?l:PK_DEF};
 const pkOf=m=>m&&m.plan?pkList().find(p=>p.k===m.plan)||null:null;
-const pkUsed=m=>(S.db.products||[]).filter(p=>p.merchantId===m.id&&!p.archived).length;
+/* (4.25) the products counted in a package — the same rule on the seller's page and the server: in the store (not archived) + submissions waiting for review */
+const pkUsed=m=>(S.db.products||[]).filter(p=>p.merchantId===m.id&&!p.archived).length+(S.db.msubs||[]).filter(r=>r.merchantId===m.id&&r.status==="new"&&(r.kind||"prod")==="prod").length;
 const fxOn=(m,k)=>{if(!m)return false;if(k==="direct")return!!m.direct||!!(m.ov&&m.ov.direct===true);if(k==="qa")return!(qaCfg().off||[]).includes(m.id);const ov=m.ov||{};if(k in ov)return!!ov[k];const p=pkOf(m);if(p)return(p.feats||[]).includes(k);return k==="video"};
 const fxList=m=>FEATS.map(f=>f[0]).filter(k=>fxOn(m,k));
 async function fxSet(m,k,on){m=mById(m.id);if(!m||fxOn(m,k)===on)return;
@@ -18473,8 +18476,7 @@ function alNqHTML(){const d=AMA.d;const q=d&&!d.err&&d.nq;if(!q)return"";const d
   return alPerfHTML()+alNqHTML()+`<h3 style="margin:16px 0 6px">🧾 العمليات التي احتاجت إعادة أو لم تكتمل</h3>`+t}}
 {const st=document.createElement("style");st.textContent=`.al-warn{border:1.5px solid color-mix(in srgb,#b7791f 55%,var(--line));background:color-mix(in srgb,#b7791f 13%,var(--surface,var(--card)));color:var(--ink);border-radius:12px;padding:10px 12px;margin:6px 0 8px;font-weight:600}`;document.head.appendChild(st)}
 /* the sidebar's quiet «تحديث» button also on the very first screen (it appeared only after the first navigation) */
-{let pend=0;const rl=()=>{pend=0;try{const rail=document.querySelector(".rail");if(rail&&!rail.querySelector(".rl-b")&&typeof rlBtn==="function")rail.insertAdjacentHTML("beforeend",rlBtn())}catch(e){}};
- rl();try{new MutationObserver(()=>{if(!pend){pend=1;setTimeout(rl,120)}}).observe(document.body,{childList:true})}catch(e){}}
+/* (4.24) the «تحديث» button is added by sbBuild itself (it was also added here and by a render layer) */
 /* (4.13) «طلبات الانضمام»: when the join list cannot be read (server or database busy), the page asked again at once, and again —
    a request and a full redraw every second for as long as the page stayed open. Now: one try, then a pause of a minute (a fresh fetch still forces it). */
 if(typeof jhMap==="function"){jhMap=async function(force){if(!(webOn()&&+(wcfg().sv||0)>=DC52))return null;if(S._jhM&&!force&&Date.now()-S._jhM.t<(S._jhM.err?60000:120000))return S._jhM;if(S._jhL)return S._jhM;S._jhL=1;let ok=false;
@@ -18788,6 +18790,34 @@ async function swAuto(){try{if(window.__swAutoRan)return;window.__swAutoRan=1;if
   const cands=(window.__swCand||(/\.github\.io$/i.test(location.hostname)?SW_CAND.map(n=>location.origin+"/"+n+"/"):[])).filter(u=>!(location.origin+location.pathname).startsWith(u));
   for(const u of cands){if(await swIsSite(u)){await swUse(u,"found");return}}}catch(e){}}
 setTimeout(swAuto,4000);
+
+</script>
+<script>
+/* (4.25) the seller's page and the server count the package with the app's own count (and add what arrived after it) */
+{const _ms=mkStatement;mkStatement=function(m){const r=_ms.apply(this,arguments);try{r.used=pkUsed(m);r.usedAt=now()}catch(e){}return r}}
+/* ===== (4.25.0) الإعدادات تُدمج جزءًا جزءًا بين أجهزتك =====
+   كانت المزامنة تأخذ «كل الإعدادات» من الجهاز الأحدث حفظًا — فإن حفظ جهازك الآخر أي شيء صغير (بحث، تبديل شركة…) بعد أن عدّلت الباقات
+   أو حدود المنتجات أو أي إعداد للمنصة هنا، رجعت إعداداتك القديمة. الآن كل جزء (مثل pf.plans) يحمل وقت آخر تعديل له، والدمج يأخذ الأحدث لكل جزء.
+   جهاز لم يُحدَّث بعد يُعامل كما كان (الأحدث حفظًا) حتى يُحدَّث. */
+const SETK_SKIP={u:1,_ku:1};
+const setIsObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+function setFlat(st){const o={};for(const k of Object.keys(st||{})){if(SETK_SKIP[k])continue;const v=st[k];if(setIsObj(v)){o[k]="{}";for(const k2 of Object.keys(v))o[k+"."+k2]=JSON.stringify(v[k2])}else o[k]=JSON.stringify(v)}return o}
+/* every save: the parts of the settings that changed since the last one get the time */
+function setStamp(){try{const st=S&&S.db&&S.db.settings;if(!st)return;const cur=setFlat(st);
+  if(S._setSnap&&S._setSnapOf===st._ku){const ku=st._ku||(st._ku={});const t=now();const snap=S._setSnap;
+   for(const k of Object.keys(cur))if(snap[k]!==cur[k])ku[k]=t;for(const k of Object.keys(snap))if(!(k in cur))ku[k]=t}
+  if(!st._ku)st._ku={};S._setSnap=cur;S._setSnapOf=st._ku}catch(e){}}
+function setMerge(A,B){A=A||{};B=B||{};const ka=A._ku||{},kb=B._ku||{};const aNew=(+B.u||0)>(+A.u||0)?false:true;
+ const pick=key=>{const ta=+ka[key]||0,tb=+kb[key]||0;return ta>tb?"a":tb>ta?"b":(aNew?"a":"b")};
+ const r={};const keys=new Set([...Object.keys(A),...Object.keys(B)]);
+ for(const k of keys){if(SETK_SKIP[k])continue;const va=A[k],vb=B[k];
+  if(setIsObj(va)&&setIsObj(vb)){const o={};const sub=new Set([...Object.keys(va),...Object.keys(vb)]);
+   for(const k2 of sub){const key=k+"."+k2;const w=pick(key);const src=w==="a"?va:vb,oth=w==="a"?vb:va;if(k2 in src)o[k2]=src[k2];else if(!(+(w==="a"?ka:kb)[key]||0)&&k2 in oth)o[k2]=oth[k2]}r[k]=o;continue}
+  const w=pick(k);const src=w==="a"?A:B;if(k in src)r[k]=src[k];else{const other=w==="a"?B:A;const tw=+(w==="a"?ka:kb)[k]||0;if(!tw&&k in other)r[k]=other[k]}}
+ r.u=Math.max(+A.u||0,+B.u||0);const ku={};for(const k of new Set([...Object.keys(ka),...Object.keys(kb)]))ku[k]=Math.max(+ka[k]||0,+kb[k]||0);r._ku=ku;return r}
+{const _mg=mergeDB;mergeDB=function(a,b){const r=_mg.apply(this,arguments);try{r.settings=setMerge((a||{}).settings,(b||{}).settings)}catch(e){}return r}}
+{const _sv=save;save=async function(){setStamp();return _sv.apply(this,arguments)}}
+{const _t=setInterval(()=>{try{if(S&&S.db&&S.db.settings){setStamp();clearInterval(_t)}}catch(e){}},300)}
 
 </script>
 </body>
